@@ -11,7 +11,7 @@ import { fileJournal } from "./journal.js";
 import { orphanWaitMin, resolveOrphans } from "./orphans.js";
 import { STARTUP_NETWORK_LIMIT_MS, retryTransient, waitSentence } from "./network.js";
 import { nodeProcessTable } from "./processes.js";
-import { gitOps, issueOps, postReportOnce, remoteUrlOf } from "./gitOps.js";
+import { gitArgs, gitOps, issueOps, postReportOnce, remoteUrlOf } from "./gitOps.js";
 import { ghIssueHistory, ghReader } from "./github.js";
 import { clearConsumed, markConsumed, readConsumed } from "./consumed.js";
 import { lastReportFrom, readLastReport, writeLastReport } from "./lastReport.js";
@@ -221,7 +221,7 @@ export async function verifyCommand(cmd: Extract<Command, { name: "verify" }>, i
   const workDir = workDirOf(io);
   const branch = `port/${cmd.pr}`;
   const git = async (cwd: string, ...args: string[]): Promise<string> => {
-    const result = await io.exec("git", args, { cwd });
+    const result = await io.exec("git", gitArgs(args), { cwd });
     if (result.code !== 0) throw new Error(`git ${args.slice(0, 2).join(" ")} failed: ${result.stderr.trim().split("\n")[0] ?? ""}`.trim());
     return result.stdout;
   };
@@ -621,7 +621,7 @@ export const DRILL_ISSUE = 1;
  */
 export async function prepareDrillTarget(io: Io, target: string, pin: string): Promise<{ issue: number; said: string[] }> {
   const run = async (file: "git" | "gh", args: string[], cwd?: string): Promise<string> => {
-    const result = await io.exec(file, args, cwd ? { cwd } : {});
+    const result = await io.exec(file, file === "git" ? gitArgs(args) : args, cwd ? { cwd } : {});
     if (result.code !== 0) throw new Error(`The command "${file} ${args.slice(0, 3).join(" ")}" failed with code ${result.code}: ${result.stderr.trim().split("\n")[0] ?? ""}`.trim());
     return result.stdout;
   };

@@ -21,7 +21,7 @@ import {
   usesTimers,
 } from "./examiner.js";
 import type { ExamCheck } from "./examiner.js";
-import { foreignPushSentence, gitOps, isOurCommit } from "./gitOps.js";
+import { foreignPushSentence, gitOps, isOurCommit, withoutHooks, withoutHooksFor } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
 import { portBranch } from "./legs.js";
 import type { Crew, GateReading, Item, PortSaid, PortTree, TirionCall, TrialMerge, Verdict } from "./legs.js";
@@ -234,8 +234,10 @@ function isSpec(path: string): boolean {
 
 export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   const remote = config.remote ?? "origin";
-  const git = gitOps(deps.tools, { repo: config.copy, remote });
-  const { tools, shell } = deps;
+  // Every git command of the crew runs without the copy's developer hooks, whichever call site makes it.
+  const tools = withoutHooks(deps.tools);
+  const shell = withoutHooksFor(deps.shell);
+  const git = gitOps(tools, { repo: config.copy, remote });
   /** The port worktree, on the branch `port/<pr>`. Commits are made here. */
   const worktreeOf = (pr: number): string => join(config.worktrees, `pr-${pr}`);
   /** The verdict worktree, detached at the pin: the proof is written and run on the untouched pin here. */

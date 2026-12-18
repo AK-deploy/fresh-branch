@@ -808,7 +808,7 @@ describe("the trial merge (point 2)", () => {
     expect(trial).toEqual({ outcome: "clean", proof: "pass", sentence: "The proof passes on port/7311 merged with the current main." });
     expect(ran(w, /git -C \/work fetch origin \+refs\/heads\/main:refs\/remotes\/origin\/main refs\/heads\/port\/7311/)).toBe(true);
     expect(ran(w, /worktree add --detach \/wt\/pr-7311-trial 8bd6ead/)).toBe(true);
-    expect(w.shells.map((s) => [s.command, ...s.args].join(" "))).toEqual(["git merge --no-commit --no-ff origin/main", `./node_modules/.bin/vitest run ${SPEC}`]);
+    expect(w.shells.map((s) => [s.command, ...s.args].join(" "))).toEqual(["git -c core.hooksPath=/dev/null merge --no-commit --no-ff origin/main", `./node_modules/.bin/vitest run ${SPEC}`]);
     expect(w.shells.every((s) => s.cwd === "/wt/pr-7311-trial")).toBe(true);
     expect(ran(w, /worktree remove --force \/wt\/pr-7311-trial/)).toBe(true);
     expect(ran(w, /push|merge --abort/)).toBe(false);
@@ -856,7 +856,7 @@ describe("commits", () => {
     expect(await crewFor(w).commit("port/7311", "Port 7311: fixes #12 by @bob")).toBe("deadbeef");
     const commit = w.tools.find(([, args]) => (args as string[]).includes("commit"))![1] as string[];
     expect(commit.join(" ")).not.toContain("@bob");
-    expect(commit.slice(0, 2)).toEqual(["-C", "/wt/pr-7311"]);
+    expect(commit.slice(0, 4)).toEqual(["-c", "core.hooksPath=/dev/null", "-C", "/wt/pr-7311"]);
   });
 
   it("commits through the real commit path with the marker and then finds that commit", async () => {
@@ -1271,5 +1271,37 @@ describe("the Examiner's code checks", () => {
     expect(out.check).toBe("generated files and lint");
     expect(out.sentence).toContain("Generated files are out of date");
     expect(out.sentence).toContain("Lint found");
+  });
+});
+
+describe("the copy's developer hooks (never part of the run)", () => {
+  const OFF = ["-c", "core.hooksPath=/dev/null"];
+  const HOOK_COMMANDS = ["commit", "push", "merge", "rebase", "checkout"];
+  const subcommand = (args: string[]): string => {
+    const rest = [...args];
+    while (rest[0] === "-C" || rest[0] === "-c") rest.splice(0, 2);
+    return rest[0] ?? "";
+  };
+
+  it("starts every commit, push, merge and worktree checkout the crew runs with the hooks switched off", async () => {
+    const w = world({ answers: [[/ls-remote/, ""], [/rev-parse HEAD/, "deadbeef\n"], [/diff --name-only 1234567 8bd6ead/, `${SPEC}\n`], [/--diff-filter=U/, ""]] });
+    const crew = crewFor(w);
+    await crew.commit("port/7311", "Port 7311");
+    await crew.git.push("port/7311", "8bd6ead");
+    await crew.trialMerge(item, "8bd6ead");
+    const gitCalls = [
+      ...w.tools.filter(([tool]) => tool === "git").map(([, args]) => args as string[]),
+      ...w.shells.filter((s) => s.command === "git").map((s) => s.args),
+    ];
+    const risky = gitCalls.filter((args) => HOOK_COMMANDS.includes(subcommand(args)) || (subcommand(args) === "worktree" && args.includes("add")));
+    expect(risky.map(subcommand)).toEqual(expect.arrayContaining(["commit", "push", "merge", "worktree"]));
+    for (const args of risky) expect(args.slice(0, 2)).toEqual(OFF);
+  });
+
+  it("leaves commands that fire no hook as they were", async () => {
+    const w = world({ answers: [[/rev-parse HEAD/, "deadbeef\n"]] });
+    await crewFor(w).commit("port/7311", "Port 7311");
+    const revParse = w.tools.find(([, args]) => (args as string[]).includes("rev-parse"))![1] as string[];
+    expect(revParse).toEqual(["-C", "/wt/pr-7311", "rev-parse", "HEAD"]);
   });
 });

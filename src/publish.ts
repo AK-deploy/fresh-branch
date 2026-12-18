@@ -4,7 +4,7 @@
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { remoteUrlOf } from "./gitOps.js";
+import { remoteUrlOf, withoutHooksFor } from "./gitOps.js";
 import type { Exec } from "./realDeps.js";
 
 export const DEFAULT_SELF_REPO = "AkashKumar7902/fresh-branch";
@@ -54,7 +54,9 @@ export function isOpen(pull: PullInfo): boolean {
 }
 
 /** Puts the run folder on `runs/<date>` and opens a pull request for it. Returns what was done and what was found, one sentence each. */
-export async function publishRun(exec: Exec, request: PublishRequest, files: PublishFiles = nodePublishFiles): Promise<string[]> {
+export async function publishRun(rawExec: Exec, request: PublishRequest, files: PublishFiles = nodePublishFiles): Promise<string[]> {
+  // The commit and the push of the run folder skip the developer hooks, like every other git command of the program.
+  const exec = withoutHooksFor(rawExec);
   const { root, date, repo } = request;
   const branch = `runs/${date}`;
   const ref = `refs/heads/${branch}`;

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ParkItem } from "../src/failures.js";
 import {
   bodyHash,
+  gitArgs,
   gitOps,
   issueOps,
   itemMarker,
@@ -16,6 +17,9 @@ import {
   type DraftPrRequest,
   type GitOps,
   type PrInfo,
+  withoutHookOptions,
+  withoutHooks,
+  withoutHooksFor,
   type ToolRunner,
 } from "../src/gitOps.js";
 
@@ -78,7 +82,7 @@ describe("gitOps over a command runner", () => {
     await ops.fetchBranch("port/6970");
     expect(calls.map((c) => c.args)).toEqual([
       ["ls-remote", "--heads", url, "refs/heads/port/6970"],
-      ["push", url, `${SHA}:refs/heads/port/6970`],
+      ["-c", "core.hooksPath=/dev/null", "push", url, `${SHA}:refs/heads/port/6970`],
       ["fetch", url, "refs/heads/port/6970"],
     ]);
     expect(calls.some((c) => c.args.includes("origin"))).toBe(false);
@@ -139,7 +143,7 @@ describe("gitOps over a command runner", () => {
   it("push sends one commit to one branch and never forces", async () => {
     const { run, calls } = fakeRunner(() => "");
     await gitOps(run, config).push("port/6970", SHA);
-    expect(calls).toEqual([{ tool: "git", args: ["push", "origin", `${SHA}:refs/heads/port/6970`] }]);
+    expect(calls).toEqual([{ tool: "git", args: ["-c", "core.hooksPath=/dev/null", "push", "origin", `${SHA}:refs/heads/port/6970`] }]);
     expect(calls[0]!.args.join(" ")).not.toMatch(/force|-f\b|\+/);
   });
 
@@ -383,5 +387,59 @@ describe("posting the report", () => {
     state.body = "The report\r\n";
     expect((await postReportOnce(ops, 1, "The report\n")).posted).toBe(false);
     expect(state.edits).toBe(1);
+  });
+});
+
+describe("the developer hooks of the copy", () => {
+  const OFF = ["-c", "core.hooksPath=/dev/null"];
+
+  it("puts the hook switch in front of every git command that can fire a hook", () => {
+    for (const args of [
+      ["commit", "-m", "x"],
+      ["push", "origin", "a:b"],
+      ["merge", "--no-commit", "origin/main"],
+      ["rebase", "main"],
+      ["checkout", "--force", "-B", "b", "c"],
+      ["worktree", "add", "--detach", "/d", "c"],
+      ["-C", "/d", "commit", "--allow-empty", "-m", "x"],
+    ]) {
+      expect(gitArgs(args)).toEqual([...OFF, ...args]);
+    }
+  });
+
+  it("leaves commands that fire no hook, and commands that already have the switch, as they were", () => {
+    for (const args of [["ls-remote", "--heads", "origin"], ["worktree", "list", "--porcelain"], ["-C", "/d", "rev-parse", "HEAD"], ["--version"], []]) {
+      expect(gitArgs(args)).toEqual(args);
+    }
+    const once = gitArgs(["push", "origin", "a:b"]);
+    expect(gitArgs(once)).toEqual(once);
+    expect(withoutHookOptions(once)).toEqual(["push", "origin", "a:b"]);
+    expect(withoutHookOptions(["status"])).toEqual(["status"]);
+  });
+
+  it("wraps a tools runner so git commands skip hooks and gh and pnpm are untouched", async () => {
+    const { run, calls } = fakeRunner(() => "");
+    const wrapped = withoutHooks(run);
+    await wrapped("git", ["commit", "-m", "x"]);
+    await wrapped("git", ["status"]);
+    await wrapped("gh", ["pr", "merge", "1"]);
+    await wrapped("pnpm", ["checkout"]);
+    expect(calls.map((c) => c.args)).toEqual([[...OFF, "commit", "-m", "x"], ["status"], ["pr", "merge", "1"], ["checkout"]]);
+  });
+
+  it("wraps a program-and-arguments runner the same way and passes the rest through", async () => {
+    const seen: [string, string[], string][] = [];
+    const wrapped = withoutHooksFor(async (file: string, args: string[], cwd: string) => void seen.push([file, args, cwd]));
+    await wrapped("git", ["push", "u", "HEAD:r"], "/tree");
+    await wrapped("gh", ["push"], "/tree");
+    expect(seen).toEqual([["git", [...OFF, "push", "u", "HEAD:r"], "/tree"], ["gh", ["push"], "/tree"]]);
+  });
+
+  it("gives every push the hook switch, however the push is asked for", async () => {
+    const { run, calls } = fakeRunner(() => "");
+    await pushOnce(gitOps(run, { repo: "fresh-branch/copy" }), "port/1", SHA);
+    const pushes = calls.filter((c) => c.args.includes("push"));
+    expect(pushes).toHaveLength(1);
+    expect(pushes[0]!.args.slice(0, 2)).toEqual(OFF);
   });
 });

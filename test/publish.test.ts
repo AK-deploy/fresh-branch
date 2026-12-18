@@ -58,11 +58,11 @@ describe("publishRun", () => {
       `gh pr list --repo ${REPO} --head runs/2026-12-21 --state all --json number,url,state --limit 10`,
       `git ls-remote --heads ${URL} refs/heads/runs/2026-12-21`,
       `git fetch ${URL} refs/heads/main`,
-      "git worktree add -B runs/2026-12-21 /tmp/publish/tree FETCH_HEAD",
+      "git -c core.hooksPath=/dev/null worktree add -B runs/2026-12-21 /tmp/publish/tree FETCH_HEAD",
       "git add -f -- runs/2026-12-21",
       "git status --porcelain -- runs/2026-12-21",
-      "git commit -m Add the run of 2026-12-21",
-      `git push ${URL} HEAD:refs/heads/runs/2026-12-21`,
+      "git -c core.hooksPath=/dev/null commit -m Add the run of 2026-12-21",
+      `git -c core.hooksPath=/dev/null push ${URL} HEAD:refs/heads/runs/2026-12-21`,
       "git worktree remove --force /tmp/publish/tree",
       `gh pr list --repo ${REPO} --head runs/2026-12-21 --state all --json number,url,state --limit 10`,
       `gh pr create --repo ${REPO} --head runs/2026-12-21 --base main --title Run of 2026-12-21 --body ${w.calls.find((c) => c.args[1] === "create")!.args.at(-1)}`,
@@ -70,9 +70,9 @@ describe("publishRun", () => {
     // The branch is made in a worktree of its own, so the checkout and the run folder on disk are untouched.
     expect(w.copies).toEqual([["/self/runs/2026-12-21", "/tmp/publish/tree/runs/2026-12-21"]]);
     expect(w.removed).toEqual(["/tmp/publish"]);
-    expect(w.calls.find((c) => c.args[0] === "commit")!.cwd).toBe("/tmp/publish/tree");
+    expect(w.calls.find((c) => c.args.includes("commit"))!.cwd).toBe("/tmp/publish/tree");
     // Nothing names main as a target, and nothing forces.
-    const push = w.text().filter((line) => line.startsWith("git push"));
+    const push = w.text().filter((line) => line.includes(" push "));
     expect(push).toHaveLength(1);
     expect(push[0]).not.toMatch(/main|--force|\+/);
   });
@@ -96,7 +96,7 @@ describe("publishRun", () => {
       "Opened a pull request for runs/2026-12-21 on AkashKumar7902/fresh-branch: https://github.com/AkashKumar7902/fresh-branch/pull/5",
     ]);
     expect(said.join(" ")).not.toContain("already holds");
-    expect(w.text().filter((line) => line.startsWith("git push"))).toHaveLength(1);
+    expect(w.text().filter((line) => line.includes(" push "))).toHaveLength(1);
     expect(w.text().filter((line) => line.startsWith("gh pr create"))).toHaveLength(1);
   });
 
@@ -112,7 +112,7 @@ describe("publishRun", () => {
     const said = await publishRun(w.exec, REQUEST, w.files);
     expect(said[0]).toBe("The branch runs/2026-12-21 is already on AkashKumar7902/fresh-branch, so nothing was committed or pushed.");
     expect(said[1]).toContain("Opened a pull request for runs/2026-12-21");
-    expect(w.text().some((line) => /^git (fetch|commit|push|worktree)/.test(line))).toBe(false);
+    expect(w.text().some((line) => /^git (-c core.hooksPath=\/dev\/null )?(fetch|commit|push|worktree)/.test(line))).toBe(false);
   });
 
   it("does not take another branch for its own, and does not open a second pull request that appeared meanwhile", async () => {
@@ -123,7 +123,7 @@ describe("publishRun", () => {
       [/^gh pr list/, { get code() { return 0; }, get stdout() { lists += 1; return lists === 1 ? "[]" : JSON.stringify([{ number: 11, url: "u", state: "OPEN" }]); }, stderr: "" }],
     ]);
     const said = await publishRun(w.exec, REQUEST, w.files);
-    expect(w.text().some((line) => line.startsWith("git push"))).toBe(true);
+    expect(w.text().some((line) => line.includes(" push "))).toBe(true);
     expect(said.at(-1)).toBe("Pull request 11 already holds the run of 2026-12-21 on AkashKumar7902/fresh-branch, so none was opened.");
     expect(w.text().some((line) => line.startsWith("gh pr create"))).toBe(false);
   });
@@ -137,7 +137,7 @@ describe("publishRun", () => {
   });
 
   it("stops at the step that failed, says which, and cleans up", async () => {
-    const w = world([[/^git push/, fail(128, "remote: Permission denied\nmore")], [/^git status/, ok("A  x\n")]]);
+    const w = world([[/ push /, fail(128, "remote: Permission denied\nmore")], [/^git status/, ok("A  x\n")]]);
     await expect(publishRun(w.exec, REQUEST, w.files)).rejects.toThrow('The command "git push https://github.com/AkashKumar7902/fresh-branch.git" failed with code 128: remote: Permission denied');
     expect(w.text().some((line) => line.startsWith("gh pr create"))).toBe(false);
     expect(w.removed).toEqual(["/tmp/publish"]);

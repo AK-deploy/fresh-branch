@@ -796,13 +796,13 @@ describe("run", () => {
       expect(await runCli(args, io)).toBe(0);
       expect(copy.world.edits).toHaveLength(1);
       const post = log.findIndex((l) => l.startsWith("gh issue edit"));
-      const commit = log.findIndex((l) => l.startsWith("git commit"));
-      const push = log.findIndex((l) => l.startsWith("git push"));
+      const commit = log.findIndex((l) => l.startsWith("git -c core.hooksPath=/dev/null commit"));
+      const push = log.findIndex((l) => l.includes(" push "));
       expect(commit).toBeGreaterThan(-1);
       expect(push).toBeGreaterThan(commit);
       expect(post).toBeGreaterThan(push);
-      expect(log).toContain(`git push https://github.com/${SELF}.git HEAD:refs/heads/runs/${DATE}`);
-      expect(log.some((l) => l.startsWith("git push") && /main/.test(l))).toBe(false);
+      expect(log).toContain(`git -c core.hooksPath=/dev/null push https://github.com/${SELF}.git HEAD:refs/heads/runs/${DATE}`);
+      expect(log.some((l) => l.includes(" push ") && /main/.test(l))).toBe(false);
       expect(log.some((l) => l.startsWith(`gh pr create --repo ${SELF} --head runs/${DATE} --base main`))).toBe(true);
       expect(io.outs).toContain(`Opened a pull request for runs/${DATE} on ${SELF}: https://github.com/${SELF}/pull/12`);
       // The commands run in the checkout that holds runs/, not in the copy.
@@ -813,7 +813,7 @@ describe("run", () => {
       const log: string[] = [];
       const io = fakeIo(root, { env: { FRESH_BRANCH_SELF_REPO: "me/mine" }, exec: (file, a) => (a[0] === "pr" && a[1] === "list" && a.includes("me/mine") ? ok("[]") : (log.push(`${file} ${a.join(" ")}`), selfWorld([]).exec(file, a))), worker });
       expect(await runCli(args, io)).toBe(0);
-      expect(log).toContain(`git push https://github.com/me/mine.git HEAD:refs/heads/runs/${DATE}`);
+      expect(log).toContain(`git -c core.hooksPath=/dev/null push https://github.com/me/mine.git HEAD:refs/heads/runs/${DATE}`);
     });
 
     it("opens nothing twice when its pull request is already there", async () => {
@@ -821,14 +821,14 @@ describe("run", () => {
       const { exec } = selfWorld(log, { pulls: JSON.stringify([{ number: 12, url: "u", state: "OPEN" }]) });
       const io = fakeIo(root, { exec, worker });
       expect(await runCli(args, io)).toBe(0);
-      expect(log.some((l) => /^git (commit|push)|^gh pr create/.test(l))).toBe(false);
+      expect(log.some((l) => /^git -c core.hooksPath=\/dev\/null (commit|push)|^gh pr create/.test(l))).toBe(false);
       expect(io.outs.join("\n")).toContain(`Pull request 12 already holds the run of ${DATE}`);
     });
 
     it("says what failed and exits 1, with the report already posted", async () => {
       const log: string[] = [];
       const { exec, copy } = selfWorld(log);
-      const io = fakeIo(root, { exec: (file, a) => (file === "git" && a[0] === "push" ? fail(128, "remote: Permission denied") : exec(file, a)), worker });
+      const io = fakeIo(root, { exec: (file, a) => (file === "git" && a.includes("push") ? fail(128, "remote: Permission denied") : exec(file, a)), worker });
       expect(await runCli(args, io)).toBe(1);
       expect(copy.world.edits).toHaveLength(1);
       expect(io.errs.join("\n")).toContain(`The run folder ${runPaths(root, DATE).dir} could not be committed and opened as a pull request:`);
@@ -1093,7 +1093,7 @@ describe("pull-the-plug", () => {
     const handle = (file: string, args: string[]): ReturnType<typeof ok> | undefined => {
       if (file === "git" && args[0] === "ls-remote") return ok(t.main ? `${"a".repeat(40)}\trefs/heads/main\n` : "");
       if (file === "git" && args[0] === "rev-parse") return ok(`${"b".repeat(40)}\n`);
-      if (file === "git" && args[0] === "push") {
+      if (file === "git" && args.includes("push")) {
         t.pushes.push(args);
         t.main = true;
         return ok();
@@ -1157,7 +1157,7 @@ describe("pull-the-plug", () => {
     const io = drill(clean, { target: world });
     expect(await runCli(plugArgs, io)).toBe(0);
     const { state } = world;
-    expect(state.pushes).toEqual([["push", "https://github.com/me/empty.git", `${"b".repeat(40)}:refs/heads/main`]]);
+    expect(state.pushes).toEqual([["-c", "core.hooksPath=/dev/null", "push", "https://github.com/me/empty.git", `${"b".repeat(40)}:refs/heads/main`]]);
     expect(state.pushes.flat()).not.toContain("--force");
     expect(state.edits).toEqual([["repo", "edit", "me/empty", "--enable-issues"]]);
     expect(state.created).toBe(1);

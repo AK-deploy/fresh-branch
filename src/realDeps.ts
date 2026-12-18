@@ -6,6 +6,7 @@ import { dirname } from "node:path";
 import { nodeProcessTable, nodeTimers, watchRun } from "./processes.js";
 import type { ProcessExit, ProcessTable, Timers } from "./processes.js";
 import type { Shell } from "./crew.js";
+import { withoutHookOptions } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
 import type { CommandRunner } from "./github.js";
 import type { FetchJson } from "./sonar.js";
@@ -49,7 +50,7 @@ export function toolRunner(exec: Exec, cwd?: string): ToolRunner {
     if (opts.timeoutMs !== undefined) options.timeoutMs = opts.timeoutMs;
     const result = await exec(tool, args, options);
     if (result.code !== 0) {
-      throw new Error(`The command "${tool} ${args.slice(0, 3).join(" ")}" failed with code ${result.code}: ${result.stderr.trim().split("\n")[0] ?? ""}`.trim());
+      throw new Error(`The command "${tool} ${withoutHookOptions(args).slice(0, 3).join(" ")}" failed with code ${result.code}: ${result.stderr.trim().split("\n")[0] ?? ""}`.trim());
     }
     return result.stdout;
   };

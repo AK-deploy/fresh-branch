@@ -42,6 +42,8 @@ describe("the wrappers around exec", () => {
     expect(await toolRunner(ok, "/work")("git", ["status"])).toBe("out");
     expect(ok.calls[0]).toEqual(["git", ["status"], { cwd: "/work" }]);
     await expect(toolRunner(fake(1))("gh", ["pr", "list", "--repo", "x"])).rejects.toThrow('"gh pr list --repo" failed with code 1: oops');
+    // The hook switch in front of a git command is left out of the sentence.
+    await expect(toolRunner(fake(1))("git", ["-c", "core.hooksPath=/dev/null", "push", "origin", "a:b"])).rejects.toThrow('"git push origin a:b" failed with code 1: oops');
   });
 
   it("toolRunner runs a tool in another folder with a time limit when asked", async () => {

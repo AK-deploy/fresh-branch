@@ -14,6 +14,50 @@ export interface ToolOptions {
 /** Runs `git`, `gh` or `pnpm` with these arguments and returns its standard output. A failed command rejects. */
 export type ToolRunner = (tool: "git" | "gh" | "pnpm", args: string[], opts?: ToolOptions) => Promise<string>;
 
+/** The git options that switch the copy's developer hooks off. The Examiner, the copy's CI and SonarQube are the gates. */
+export const NO_HOOKS: readonly string[] = ["-c", "core.hooksPath=/dev/null"];
+
+const HOOK_COMMANDS = new Set(["commit", "push", "merge", "rebase", "checkout", "switch", "cherry-pick", "revert", "am", "pull", "clone"]);
+
+/** The git subcommand of an argument list, skipping the options that come before it (`-C <dir>`, `-c <key=value>`). */
+function gitSubcommand(args: string[]): { name: string; next: string | undefined } {
+  let i = 0;
+  while (i < args.length) {
+    const arg = args[i] ?? "";
+    if (arg === "-C" || arg === "-c" || arg === "--git-dir" || arg === "--work-tree") i += 2;
+    else if (arg.startsWith("-")) i += 1;
+    else return { name: arg, next: args[i + 1] };
+  }
+  return { name: "", next: undefined };
+}
+
+/**
+ * The one place that decides whether a git command runs without the developer hooks. A command that can fire a hook
+ * (commit, push, merge, rebase, checkout and their kin, and `worktree add`, which checks a tree out) gets
+ * `-c core.hooksPath=/dev/null` in front. Every other command comes back as it was. Adding it twice does nothing.
+ */
+export function gitArgs(args: string[]): string[] {
+  if (args[0] === NO_HOOKS[0] && args[1] === NO_HOOKS[1]) return args;
+  const { name, next } = gitSubcommand(args);
+  const canFire = HOOK_COMMANDS.has(name) || (name === "worktree" && next === "add");
+  return canFire ? [...NO_HOOKS, ...args] : args;
+}
+
+/** The arguments as the person gave them: without the hook options this module put in front, for messages. */
+export function withoutHookOptions(args: string[]): string[] {
+  return args[0] === NO_HOOKS[0] && args[1] === NO_HOOKS[1] ? args.slice(2) : args;
+}
+
+/** A tools runner whose git commands never fire the copy's hooks. Wrap a runner once, where it is first used. */
+export function withoutHooks(run: ToolRunner): ToolRunner {
+  return (tool, args, opts) => (tool === "git" ? run(tool, gitArgs(args), opts) : run(tool, args, opts));
+}
+
+/** The same for a command runner that takes the program's name, as the crew's shell and the publish step do. */
+export function withoutHooksFor<A extends unknown[], R>(run: (file: string, args: string[], ...rest: A) => R): (file: string, args: string[], ...rest: A) => R {
+  return (file, args, ...rest) => run(file, file === "git" ? gitArgs(args) : args, ...rest);
+}
+
 /** The trailer every commit of this program carries. A commit without it is someone else's. */
 export const LEG_TRAILER = "Fresh-Branch-Leg:";
 
@@ -108,7 +152,8 @@ function parsePr(raw: unknown): PrInfo {
 
 const PR_FIELDS = "number,url,state,headRefOid,body,isDraft";
 
-export function gitOps(run: ToolRunner, config: GitOpsConfig): GitOps {
+export function gitOps(rawRun: ToolRunner, config: GitOpsConfig): GitOps {
+  const run = withoutHooks(rawRun);
   const remote = config.remote ?? "origin";
   const repo = config.repo;
 
