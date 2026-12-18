@@ -174,8 +174,11 @@ export interface IssueEdit {
   login: string | null;
   /** When the edit was made, as GitHub writes it (ISO, UTC). */
   editedAt: string;
-  /** The change as GitHub shows it: added lines start with `+`, removed lines with `-`. */
-  diff: string;
+  /**
+   * The whole text of the issue as it was after this edit. GitHub names this field `diff`, but it is not a diff: it
+   * is the full body at that revision.
+   */
+  body: string;
 }
 
 /** Who edited the decision issue, and who owns the copy. */
@@ -218,7 +221,7 @@ export function ghIssueHistory(run: CommandRunner): IssueHistory {
         if (!issue) throw new Error(`Issue ${n} was not found in ${repo}.`);
         const connection: Connection<EditNode> | null = issue.userContentEdits;
         for (const node of nodesOf(connection)) {
-          edits.push({ login: node.editor?.login ?? null, editedAt: node.editedAt, diff: node.diff ?? "" });
+          edits.push({ login: node.editor?.login ?? null, editedAt: node.editedAt, body: node.diff ?? "" });
         }
         const info = connection?.pageInfo;
         if (!info?.hasNextPage || !info.endCursor) break;

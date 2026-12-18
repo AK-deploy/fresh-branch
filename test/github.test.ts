@@ -35,11 +35,20 @@ describe("ghIssueHistory", () => {
       ["fresh-branch", "2026-12-20T01:55:00Z"],
       ["fresh-branch", "2026-12-20T00:30:00Z"],
     ]);
-    expect(edits[1]!.diff).toContain("+- [x] Merge 7311");
+    expect(edits[1]!.body).toContain("- [x] Merge 7311 (#3).");
+    expect(edits[1]!.body).toContain("# Report, 20 Dec");
     expect(calls).toHaveLength(1);
     expect(queryOf(calls[0]!.args)).toContain("userContentEdits");
     expect(queryOf(calls[0]!.args)).toContain("editor { login }");
     expect(calls[0]!.args).toEqual(expect.arrayContaining(["owner=fresh-branch", "name=copy", "number=1"]));
+  });
+
+  it("reads GitHub's real answer: each node holds the whole body at that revision, newest first", async () => {
+    const { run } = fakeRunner(() => fixture("user-content-edits.real.json"));
+    const edits = await ghIssueHistory(run).issueEdits("AkashKumar7902/fresh-branch-lab", 1);
+    expect(edits.map((e) => e.editedAt)).toEqual(["2026-12-18T12:27:41Z", "2026-12-18T12:27:38Z", "2026-12-18T12:21:56Z"]);
+    expect(edits[0]!.body).toBe("Report\n\n- [x] Merge 1. <!-- fb:test:merge:1 -->\n- [ ] Merge 2. <!-- fb:test:merge:2 -->");
+    expect(edits[2]!.body).toBe("The first run writes here.");
   });
 
   it("follows the pages, and keeps an edit whose editor GitHub no longer names", async () => {
@@ -48,8 +57,8 @@ describe("ghIssueHistory", () => {
     const { run, calls } = fakeRunner((args) => (args.includes("after=c1") ? page(null, null, false) : page("c1", "fresh-branch", true)));
     const edits = await ghIssueHistory(run).issueEdits("fresh-branch/copy", 1);
     expect(edits).toEqual([
-      { login: "fresh-branch", editedAt: "2026-12-20T01:00:00Z", diff: "" },
-      { login: null, editedAt: "2026-12-20T01:00:00Z", diff: "" },
+      { login: "fresh-branch", editedAt: "2026-12-20T01:00:00Z", body: "" },
+      { login: null, editedAt: "2026-12-20T01:00:00Z", body: "" },
     ]);
     expect(calls).toHaveLength(2);
   });

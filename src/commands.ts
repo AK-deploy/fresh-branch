@@ -13,6 +13,7 @@ import { STARTUP_NETWORK_LIMIT_MS, retryTransient, waitSentence } from "./networ
 import { nodeProcessTable } from "./processes.js";
 import { gitOps, issueOps, postReportOnce, remoteUrlOf } from "./gitOps.js";
 import { ghIssueHistory, ghReader } from "./github.js";
+import { clearConsumed, markConsumed, readConsumed } from "./consumed.js";
 import { lastReportFrom, readLastReport, writeLastReport } from "./lastReport.js";
 import { formatJudge, judgeReplay } from "./judge.js";
 import { recordKills } from "./kills.js";
@@ -159,7 +160,10 @@ export async function postReport(io: Io, paths: RunPaths, info: RunInfo): Promis
     if (copyPr?.headSha) heads.set(box.pr, copyPr.headSha);
   }
   const done = await postReportOnce(issueOps(tools, { repo: info.copy }), info.issue, issue.body);
-  writeLastReport(io.env["FRESH_BRANCH_ROOT"] ?? io.root, lastReportFrom(summary, info.date, heads));
+  const root = io.env["FRESH_BRANCH_ROOT"] ?? io.root;
+  writeLastReport(root, lastReportFrom(summary, info.date, heads));
+  // A new report under a run id that was used before is a fresh body, so its ticks count once.
+  clearConsumed(root, summary.runId);
   return { posted: done.posted, sentence: done.sentence };
 }
 
@@ -346,18 +350,22 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         if (item.mergeableUnknown) appendFileSync(paths.log, `${mergeableUnknownSentence(item.pr)}\n`, "utf8");
       }
       let back = EMPTY_BACK;
+      let readDone: string | null = null;
       try {
         const config = { copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin };
-        back = await readBack(config, { tools, reader, git, sonar, history: ghIssueHistory(ghCommandRunner(tools)), store: checkpoints, items: queue.items, last: readLastReport(root) });
+        back = await readBack(config, { tools, reader, git, sonar, history: ghIssueHistory(ghCommandRunner(tools)), store: checkpoints, items: queue.items, last: readLastReport(root), consumed: readConsumed(root) });
         // The owner's retries start fresh once, here, before the read-back is saved, so a restart never wipes a night's progress.
         for (const pr of back.retries) resetAttempts(checkpoints, pr);
         writeJson(paths.readback, back.record);
+        readDone = back.record.runId;
       } catch (error) {
         io.err(`The decision issue could not be read, so no box counts as ticked: ${message(error)}`);
         back = EMPTY_BACK;
       }
       saved = { ...queue, readBack: back };
       writeJson(paths.queue, saved);
+      // The report's ticks are used up once this run has read them and saved what it did, whether or not the next report is posted.
+      if (readDone !== null) markConsumed(root, readDone);
     }
     if (!existsSync(paths.context)) writeJson(paths.context, contextFor(cmd.date, saved, saved.readBack));
     writeIntakeLines(ledger, cmd.date, saved, io.now());
@@ -517,6 +525,55 @@ export async function readPlugCounts(io: Io, target: string): Promise<PlugCounts
   };
 }
 
+/** The decision issue a drill works on, unless the target already has another one at a different number. */
+export const DRILL_ISSUE = 1;
+
+/**
+ * Gets a judge's repository ready for the drill, one step at a time, each looking before it acts: a `main` (the pin
+ * commit, pushed normally and never forced), issues turned on, and the decision issue. Returns the number of the
+ * decision issue and one sentence for each step.
+ */
+export async function prepareDrillTarget(io: Io, target: string, pin: string): Promise<{ issue: number; said: string[] }> {
+  const run = async (file: "git" | "gh", args: string[], cwd?: string): Promise<string> => {
+    const result = await io.exec(file, args, cwd ? { cwd } : {});
+    if (result.code !== 0) throw new Error(`The command "${file} ${args.slice(0, 3).join(" ")}" failed with code ${result.code}: ${result.stderr.trim().split("\n")[0] ?? ""}`.trim());
+    return result.stdout;
+  };
+  const url = remoteUrlOf(target);
+  const workDir = workDirOf(io);
+  const said: string[] = [];
+
+  const ref = "refs/heads/main";
+  const hasMain = (await run("git", ["ls-remote", "--heads", url, ref], workDir)).split("\n").some((line) => line.trim().split(/\s+/)[1] === ref);
+  if (hasMain) {
+    said.push(`${target} already has a main branch, so nothing was pushed.`);
+  } else {
+    const sha = (await run("git", ["rev-parse", "--verify", `${pin}^{commit}`], workDir)).trim();
+    // A plain push: the remote has no main, so there is nothing to overwrite, and a force is never used.
+    await run("git", ["push", url, `${sha}:${ref}`], workDir);
+    said.push(`${target} had no main branch, so the pin commit ${pin} was pushed as main.`);
+  }
+
+  const flags = JSON.parse(await run("gh", ["repo", "view", target, "--json", "hasIssuesEnabled"])) as { hasIssuesEnabled?: boolean };
+  if (flags.hasIssuesEnabled === true) {
+    said.push(`Issues are already on for ${target}, so nothing was changed.`);
+  } else {
+    await run("gh", ["repo", "edit", target, "--enable-issues"]);
+    said.push(`Issues were off for ${target}, so they were turned on.`);
+  }
+
+  const issues = JSON.parse(await run("gh", ["issue", "list", "--repo", target, "--state", "all", "--json", "number", "--limit", "100"])) as { number: number }[];
+  if (issues.some((issue) => issue.number === DRILL_ISSUE)) {
+    said.push(`Issue ${DRILL_ISSUE} already exists on ${target}, so none was made.`);
+    return { issue: DRILL_ISSUE, said };
+  }
+  const created = (await run("gh", ["issue", "create", "--repo", target, "--title", "Decision issue for the drill", "--body", "The drill writes here."])).trim();
+  const number = Number(/\/issues\/(\d+)\s*$/.exec(created)?.[1]);
+  if (!Number.isInteger(number)) throw new Error(`GitHub did not say which issue it made on ${target}: "${created}".`);
+  said.push(`${target} had no decision issue, so issue ${number} was made.`);
+  return { issue: number, said };
+}
+
 export async function plugCommand(cmd: Extract<Command, { name: "pull-the-plug" }>, io: Io): Promise<number> {
   const steps = KILL_STEPS[cmd.killAt]!;
   const start = io.now();
@@ -525,7 +582,10 @@ export async function plugCommand(cmd: Extract<Command, { name: "pull-the-plug" 
   const paths = runPaths(plugRoot, date);
   mkdirp(paths.dir);
   const end = istParts(new Date(start.getTime() + cmd.minutes * 60_000)).hm;
-  const info = resolveInfo(io, paths, date, { copy: cmd.target, issue: 1 });
+  let info = resolveInfo(io, paths, date, { copy: cmd.target, issue: DRILL_ISSUE });
+  const ready = await prepareDrillTarget(io, cmd.target, info.pin);
+  for (const sentence of ready.said) io.out(sentence);
+  if (ready.issue !== info.issue) info = { ...info, issue: ready.issue };
   writeJson(paths.info, info);
   const args = ["worker", "--date", date, "--end", end, "--copy", info.copy, "--upstream", info.upstream, "--project", info.project, "--issue", String(info.issue), "--pin", info.pin];
   if (cmd.pr !== undefined) args.push("--only-pr", String(cmd.pr));

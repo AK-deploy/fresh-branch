@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { USAGE } from "../src/args.js";
-import { contextFor, dayLabel, endTime, istParts, judgeCommand, latestInfo, postReport, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, workerCommand, writeReport } from "../src/commands.js";
+import { contextFor, dayLabel, endTime, istParts, judgeCommand, latestInfo, postReport, prepareDrillTarget, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, workerCommand, writeReport } from "../src/commands.js";
 import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import { fileJournal } from "../src/journal.js";
 import { readLedger } from "../src/ledger.js";
@@ -12,6 +12,7 @@ import { summarise } from "../src/report.js";
 import { readJson, runPaths, writeJson } from "../src/runFolder.js";
 import type { RunInfo, SavedQueue } from "../src/runFolder.js";
 import type { ReadBack } from "../src/queue.js";
+import { readConsumed, markConsumed } from "../src/consumed.js";
 import { readLastReport, writeLastReport } from "../src/lastReport.js";
 import type { LastReport } from "../src/lastReport.js";
 import { fail, fakeIo, ok } from "./fakeIo.js";
@@ -331,6 +332,28 @@ describe("the worker", () => {
     expect(io.errs.join("\n")).toContain("SONAR_TOKEN is not set");
   });
 
+  it("uses a report's ticks once: a later night finds them used even when no new report was posted", async () => {
+    expect(readConsumed(root)).toEqual([]);
+    expect(await workerCommand(cmd, fakeIo(root, { env: ENV, exec: quiet }))).toBe(0);
+    expect(readConsumed(root)).toEqual(["2026-12-20"]);
+    // last-report.json still names the 20 Dec report, as it does when posting the next one failed.
+    expect(readLastReport(root)!.runId).toBe("2026-12-20");
+    const next = { ...cmd, date: "2026-12-22" };
+    expect(await workerCommand(next, fakeIo(root, { env: ENV, exec: quiet }))).toBe(0);
+    const record = readJson<{ ticked: unknown[]; ignored: { marker: string; reason: string }[]; actions: unknown[] }>(runPaths(root, "2026-12-22").readback)!;
+    expect(record.ticked).toEqual([]);
+    expect(record.actions).toEqual([]);
+    expect(record.ignored.find((t) => t.marker === "2026-12-20:cap")!.reason).toContain("already used the ticks");
+    expect(readJson<RunContext>(runPaths(root, "2026-12-22").context)).toMatchObject({ mergeCap: 5, mergeCapNext: 8 });
+  });
+
+  it("does not use a report's ticks up when the decision issue could not be read", async () => {
+    const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "gh" && args[0] === "issue" ? fail(1, "HTTP 502") : quiet(file, args)) });
+    expect(await workerCommand(cmd, io)).toBe(0);
+    expect(io.errs.join("\n")).toContain("The decision issue could not be read");
+    expect(readConsumed(root)).toEqual([]);
+  });
+
   describe("the queue cutoff and the merge state", () => {
     const node = (number: number, createdAt: string) => ({
       number,
@@ -617,6 +640,10 @@ describe("run", () => {
     expect(merges.every((box) => box.headSha === HEAD && box.pr !== null && box.marker === `${DATE}:merge:${box.pr}`)).toBe(true);
     expect(saved.offered.filter((box) => box.kind !== "merge").every((box) => box.headSha === null)).toBe(true);
     expect((world.body.match(/<!-- fb:/g) ?? []).length).toBe(saved.offered.length);
+    // A report posted under a run id that was used before is a new report: its ticks count once.
+    markConsumed(root, DATE);
+    await postReport(io, paths, INFO);
+    expect(readConsumed(root)).toEqual([]);
     // The body there is already the report, so the second look finds nothing to write.
     expect(await postReport(io, paths, INFO)).toEqual({ posted: false, sentence: "The report is already the body of issue 1, so nothing was written." });
     expect(world.edits).toHaveLength(1);
@@ -789,14 +816,44 @@ describe("pull-the-plug", () => {
   const plugPaths = () => runPaths(join(root, "plug"), DATE);
   const barStart = JSON.stringify({ t: "2026-12-21T19:00:05+05:30", leg: "pr:7311@08e038d/port", superstep: 1, kind: "bar", role: "Gate", item: "pr:7311@08e038d", sentence: "Gate started push.", loud: false, data: { action: "start", step: "push" } });
 
-  function drill(gh: (args: string[]) => string, o: { startStep?: boolean } = {}) {
+  /** A judge's repository as GitHub would show it: what it has, and every push, edit and issue made on it. */
+  function target(has: { main?: boolean; issues?: boolean; issue?: boolean } = { main: true, issues: true, issue: true }) {
+    const t = { main: has.main === true, issues: has.issues === true, issue: has.issue === true, pushes: [] as string[][], edits: [] as string[][], created: 0 };
+    const handle = (file: string, args: string[]): ReturnType<typeof ok> | undefined => {
+      if (file === "git" && args[0] === "ls-remote") return ok(t.main ? `${"a".repeat(40)}\trefs/heads/main\n` : "");
+      if (file === "git" && args[0] === "rev-parse") return ok(`${"b".repeat(40)}\n`);
+      if (file === "git" && args[0] === "push") {
+        t.pushes.push(args);
+        t.main = true;
+        return ok();
+      }
+      if (file !== "gh") return undefined;
+      if (args[0] === "repo" && args[1] === "view") return ok(JSON.stringify({ hasIssuesEnabled: t.issues }));
+      if (args[0] === "repo" && args[1] === "edit") {
+        t.edits.push(args);
+        t.issues = true;
+        return ok();
+      }
+      if (args[0] === "issue" && args[1] === "list") return ok(JSON.stringify(t.issue ? [{ number: 1 }] : []));
+      if (args[0] === "issue" && args[1] === "create") {
+        t.created += 1;
+        t.issue = true;
+        return ok("https://github.com/me/empty/issues/1\n");
+      }
+      return undefined;
+    };
+    return { state: t, handle };
+  }
+
+  function drill(gh: (args: string[]) => string, o: { startStep?: boolean; target?: ReturnType<typeof target> } = {}) {
+    const world = o.target ?? target();
     let release: (exit: { code: number | null; signal: string | null }) => void = () => undefined;
     const first = new Promise<{ code: number | null; signal: string | null }>((resolve) => {
       release = resolve;
     });
     return fakeIo(root, {
       env: { ...ENV, FRESH_BRANCH_WORKDIR: "/copy-clone" },
-      exec: (file, args) => (file === "gh" ? ok(gh(args)) : ok()),
+      exec: (file, args) => world.handle(file, args) ?? (file === "gh" ? ok(gh(args)) : ok()),
       worker: (n) => (n === 1 && o.startStep !== false ? first : { code: 0, signal: null }),
       onSleep: (calls) => {
         if (calls === 1 && o.startStep !== false) appendFileSync(plugPaths().ledger, `${barStart}\n`);
@@ -822,6 +879,32 @@ describe("pull-the-plug", () => {
     expect(text).toContain("1 port branches, 1 pull requests, 0 merged");
     expect(text).toContain("Repeated after the resume: branches 0, pull requests 0, merges 0. Expected 0.");
     expect(text).toContain("No SonarQube step");
+  });
+
+  it("makes an empty target ready first: pushes the pin as main once, turns issues on, makes the decision issue, and repeats none of it", async () => {
+    const world = target({});
+    const io = drill(clean, { target: world });
+    expect(await runCli(plugArgs, io)).toBe(0);
+    const { state } = world;
+    expect(state.pushes).toEqual([["push", "https://github.com/me/empty.git", `${"b".repeat(40)}:refs/heads/main`]]);
+    expect(state.pushes.flat()).not.toContain("--force");
+    expect(state.edits).toEqual([["repo", "edit", "me/empty", "--enable-issues"]]);
+    expect(state.created).toBe(1);
+    expect(io.outs.join("\n")).toContain("had no main branch, so the pin commit 08e038d was pushed as main.");
+    // The same target a second time: each step looks and finds its work done.
+    const again = fakeIo(root, { env: ENV, exec: (file, args) => world.handle(file, args) ?? ok() });
+    const done = await prepareDrillTarget(again, "me/empty", "08e038d");
+    expect(done.issue).toBe(1);
+    expect(done.said).toEqual(["me/empty already has a main branch, so nothing was pushed.", "Issues are already on for me/empty, so nothing was changed.", "Issue 1 already exists on me/empty, so none was made."]);
+    expect([state.pushes.length, state.edits.length, state.created]).toEqual([1, 1, 1]);
+  });
+
+  it("fails plainly when GitHub names no issue it made, or git cannot read the target", async () => {
+    const world = target({ main: true, issues: true });
+    const odd = fakeIo(root, { env: ENV, exec: (file, args) => (file === "gh" && args[0] === "issue" && args[1] === "create" ? ok("done") : (world.handle(file, args) ?? ok())) });
+    await expect(prepareDrillTarget(odd, "me/empty", "08e038d")).rejects.toThrow("did not say which issue it made");
+    const broken = fakeIo(root, { env: ENV, exec: (file) => (file === "git" ? fail(128, "fatal: no such repository") : ok()) });
+    await expect(prepareDrillTarget(broken, "me/empty", "08e038d")).rejects.toThrow("failed with code 128");
   });
 
   it("exits 1 when GitHub shows a repeated pull request", async () => {

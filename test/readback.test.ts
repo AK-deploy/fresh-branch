@@ -115,32 +115,81 @@ describe("nextRunActions", () => {
   });
 });
 
-const edit = (login: string | null, editedAt: string, ...diff: string[]): IssueEdit => ({ login, editedAt, diff: diff.join("\n") });
+/** An edit of the issue: GitHub's record holds the whole body at that revision. */
+const edit = (login: string | null, editedAt: string, ...lines: string[]): IssueEdit => ({ login, editedAt, body: lines.join("\n") });
 const MERGE = "- [x] Merge 6970. <!-- fb:2026-12-21:merge:6970 -->";
 const OPEN_MERGE = "- [ ] Merge 6970. <!-- fb:2026-12-21:merge:6970 -->";
+const RETRY = "- [x] Try 2 again. <!-- fb:2026-12-21:retry:2 -->";
 
 describe("whoTicked", () => {
-  it("takes the login and time of the edit whose diff added the ticked line", () => {
-    const who = whoTicked([edit("owner", "2026-12-21T02:00:00Z", "@@ -1 +1 @@", `-${OPEN_MERGE}`, `+${MERGE}`)]);
+  it("reads GitHub's real edit history: the owner ticked merge 1 at the time of the newest revision", () => {
+    const edits = (JSON.parse(read("user-content-edits.real.json")) as { data: { repository: { issue: { userContentEdits: { nodes: { editedAt: string; editor: { login: string }; diff: string }[] } } } } }).data.repository.issue.userContentEdits.nodes.map((n) => ({ login: n.editor.login, editedAt: n.editedAt, body: n.diff }));
+    const who = whoTicked(edits);
+    expect([...who]).toEqual([["test:merge:1", { login: "AkashKumar7902", at: "2026-12-18T12:27:41Z" }]]);
+    const current = parseTicks(edits[0]!.body);
+    expect(current.map((t) => [t.id, t.ticked])).toEqual([["test:merge:1", true], ["test:merge:2", false]]);
+    const last: LastReport = { runId: "test", runDate: "2026-12-18", mergeCap: 5, mergeCapNext: 8, offered: current.map((t) => ({ marker: t.id, kind: t.kind, pr: t.pr, headSha: null })) };
+    const out = judgeTicks({ ticks: current, edits, owner: "AkashKumar7902", last });
+    expect(out.counted).toEqual([{ marker: "test:merge:1", kind: "merge", pr: 1, login: "AkashKumar7902", time: "2026-12-18T12:27:41Z" }]);
+    expect(out.ignored).toEqual([]);
+  });
+
+  it("takes the login and time of the revision that ticked the box after one that had it unticked", () => {
+    const who = whoTicked([edit("owner", "2026-12-21T02:00:00Z", MERGE), edit("owner", "2026-12-21T01:00:00Z", OPEN_MERGE)]);
     expect(who.get("2026-12-21:merge:6970")).toEqual({ login: "owner", at: "2026-12-21T02:00:00Z" });
   });
 
-  it("takes the newest edit that ticked it, however the history is ordered", () => {
-    const older = edit("bob", "2026-12-21T01:00:00Z", `+${MERGE}`);
-    const newer = edit("owner", "2026-12-21T03:00:00Z", `+${MERGE}`);
-    expect(whoTicked([older, newer]).get("2026-12-21:merge:6970")?.login).toBe("owner");
-    expect(whoTicked([newer, older]).get("2026-12-21:merge:6970")?.login).toBe("owner");
+  it("takes a box that was absent from the revision before it", () => {
+    const who = whoTicked([edit("owner", "2026-12-21T02:00:00Z", MERGE, RETRY), edit("bob", "2026-12-21T01:00:00Z", RETRY)]);
+    expect(who.get("2026-12-21:merge:6970")?.login).toBe("owner");
+    expect(who.get("2026-12-21:retry:2")?.login).toBe("bob");
   });
 
-  it("does not take an unticked line, a context line, or a line that moved while staying ticked", () => {
-    expect(whoTicked([edit("owner", "2026-12-21T02:00:00Z", `+${OPEN_MERGE}`, ` ${MERGE}`)]).size).toBe(0);
-    expect(whoTicked([edit("owner", "2026-12-21T02:00:00Z", `-${MERGE}`, `+${MERGE}`)]).size).toBe(0);
+  it("keeps the first tick when later revisions leave the box ticked, whoever edits them", () => {
+    const edits = [edit("bob", "2026-12-21T03:00:00Z", MERGE, RETRY), edit("owner", "2026-12-21T02:00:00Z", MERGE), edit("owner", "2026-12-21T01:00:00Z", OPEN_MERGE)];
+    const who = whoTicked(edits);
+    expect(who.get("2026-12-21:merge:6970")).toEqual({ login: "owner", at: "2026-12-21T02:00:00Z" });
+    expect(who.get("2026-12-21:retry:2")).toEqual({ login: "bob", at: "2026-12-21T03:00:00Z" });
+  });
+
+  it("takes the newest tick when a box was ticked, unticked and ticked again", () => {
+    const edits = [edit("bob", "2026-12-21T04:00:00Z", MERGE), edit("owner", "2026-12-21T03:00:00Z", OPEN_MERGE), edit("owner", "2026-12-21T02:00:00Z", MERGE), edit("owner", "2026-12-21T01:00:00Z", OPEN_MERGE)];
+    expect(whoTicked(edits).get("2026-12-21:merge:6970")).toEqual({ login: "bob", at: "2026-12-21T04:00:00Z" });
+  });
+
+  it("does not count a box that was ticked and later unticked", () => {
+    const edits = [edit("owner", "2026-12-21T03:00:00Z", OPEN_MERGE), edit("owner", "2026-12-21T02:00:00Z", MERGE), edit("owner", "2026-12-21T01:00:00Z", OPEN_MERGE)];
+    expect(whoTicked(edits).size).toBe(0);
+    const removed = [edit("owner", "2026-12-21T03:00:00Z", "Nothing here."), edit("owner", "2026-12-21T02:00:00Z", MERGE)];
+    expect(whoTicked(removed).size).toBe(0);
+    // A tick the body still shows is not counted when the history says it was unticked: nobody ticked it.
+    const out = judgeTicks({ ticks: parseTicks(MERGE), edits, owner: "owner", last: { runId: "2026-12-21", runDate: "2026-12-21", mergeCap: 5, mergeCapNext: 8, offered: [{ marker: "2026-12-21:merge:6970", kind: "merge", pr: 6970, headSha: null }] } });
+    expect(out.counted).toEqual([]);
+    expect(out.ignored[0]!.reason).toBe("GitHub's edit history does not show who ticked it.");
+  });
+
+  it("takes the first revision as the tick of a box that was ticked from the start", () => {
+    expect(whoTicked([edit("owner", "2026-12-21T01:00:00Z", MERGE), edit("owner", "2026-12-21T01:00:00Z", MERGE)]).get("2026-12-21:merge:6970")).toEqual({ login: "owner", at: "2026-12-21T01:00:00Z" });
+    expect(whoTicked([]).size).toBe(0);
+  });
+
+  it("puts the revisions oldest first by their times, and keeps GitHub's order for equal times", () => {
+    const older = edit("bob", "2026-12-21T01:00:00Z", OPEN_MERGE);
+    const newer = edit("owner", "2026-12-21T03:00:00Z", MERGE);
+    expect(whoTicked([older, newer]).get("2026-12-21:merge:6970")?.login).toBe("owner");
+    expect(whoTicked([newer, older]).get("2026-12-21:merge:6970")?.login).toBe("owner");
+    const same = whoTicked([edit("owner", "2026-12-21T01:00:00Z", MERGE), edit("bob", "2026-12-21T01:00:00Z", OPEN_MERGE)]);
+    expect(same.get("2026-12-21:merge:6970")?.login).toBe("owner");
   });
 
   it("keeps an edit whose editor is not named, and copes with a time it cannot read", () => {
-    const who = whoTicked([edit(null, "not a time", `+${MERGE}`), edit("owner", "also not a time", "+- [x] Try 2 again. <!-- fb:2026-12-21:retry:2 -->")]);
+    const who = whoTicked([edit(null, "not a time", MERGE, RETRY), edit("owner", "also not a time", RETRY.replace("[x]", "[ ]"))]);
     expect(who.get("2026-12-21:merge:6970")).toEqual({ login: null, at: "not a time" });
-    expect(who.get("2026-12-21:retry:2")?.login).toBe("owner");
+    expect(who.get("2026-12-21:retry:2")?.login).toBeNull();
+  });
+
+  it("counts a box listed twice as ticked when either line is", () => {
+    expect(whoTicked([edit("owner", "2026-12-21T01:00:00Z", OPEN_MERGE, MERGE)]).get("2026-12-21:merge:6970")?.login).toBe("owner");
   });
 });
 
@@ -155,11 +204,16 @@ describe("judgeTicks", () => {
       { marker: "2026-12-21:retry:2", kind: "retry", pr: 2, headSha: null },
     ],
   };
-  const body = [MERGE, "- [x] Try 2 again. <!-- fb:2026-12-21:retry:2 -->", "- [x] Old. <!-- fb:2026-12-20:merge:6970 -->", "- [ ] Open. <!-- fb:2026-12-21:cap -->", "- [x] Typed. <!-- fb:2026-12-21:merge:5 -->"].join("\n");
+  const OLD = "- [x] Old. <!-- fb:2026-12-20:merge:6970 -->";
+  const TYPED = "- [x] Typed. <!-- fb:2026-12-21:merge:5 -->";
+  const OPEN_CAP = "- [ ] Open. <!-- fb:2026-12-21:cap -->";
+  const body = [MERGE, RETRY, OLD, OPEN_CAP, TYPED].join("\n");
+  // Newest first, as GitHub lists them: each revision is the whole body.
   const edits = [
-    edit("owner", "2026-12-21T03:00:00Z", `+${MERGE}`),
-    edit("Bob", "2026-12-21T02:00:00Z", "+- [x] Try 2 again. <!-- fb:2026-12-21:retry:2 -->"),
-    edit("owner", "2026-12-21T01:00:00Z", "+- [x] Old. <!-- fb:2026-12-20:merge:6970 -->", "+- [x] Typed. <!-- fb:2026-12-21:merge:5 -->"),
+    edit("owner", "2026-12-21T03:00:00Z", MERGE, RETRY, OLD, OPEN_CAP, TYPED),
+    edit("Bob", "2026-12-21T02:00:00Z", OPEN_MERGE, RETRY, OLD, OPEN_CAP, TYPED),
+    edit("owner", "2026-12-21T01:00:00Z", OPEN_MERGE, "- [ ] Try 2 again. <!-- fb:2026-12-21:retry:2 -->", OLD, OPEN_CAP, TYPED),
+    edit("owner", "2026-12-21T00:30:00Z", OPEN_MERGE, "- [ ] Try 2 again. <!-- fb:2026-12-21:retry:2 -->", "- [ ] Old. <!-- fb:2026-12-20:merge:6970 -->", OPEN_CAP, "- [ ] Typed. <!-- fb:2026-12-21:merge:5 -->"),
   ];
 
   it("counts the owner's tick on an offered box and lists every other tick as ignored, with a reason", () => {
@@ -176,7 +230,7 @@ describe("judgeTicks", () => {
     const out = judgeTicks({ ticks: parseTicks(MERGE), edits: [], owner: "owner", last });
     expect(out.counted).toEqual([]);
     expect(out.ignored).toEqual([{ marker: "2026-12-21:merge:6970", kind: "merge", pr: 6970, login: null, time: null, reason: "GitHub's edit history does not show who ticked it." }]);
-    const unnamed = judgeTicks({ ticks: parseTicks(MERGE), edits: [edit(null, "2026-12-21T03:00:00Z", `+${MERGE}`)], owner: "owner", last });
+    const unnamed = judgeTicks({ ticks: parseTicks(MERGE), edits: [edit(null, "2026-12-21T03:00:00Z", MERGE)], owner: "owner", last });
     expect(unnamed.ignored[0]!.reason).toBe("GitHub's edit history does not show who ticked it.");
   });
 
@@ -184,5 +238,16 @@ describe("judgeTicks", () => {
     expect(judgeTicks({ ticks: parseTicks(MERGE), edits, owner: "owner", last: null }).ignored[0]!.reason).toBe("No report was recorded as offered, so no box counts.");
     const twice = judgeTicks({ ticks: parseTicks(`${MERGE}\n${MERGE}`), edits, owner: "owner", last });
     expect(twice.counted).toHaveLength(1);
+  });
+
+  it("ignores the ticks of a report an earlier run already used, and still says a tick of another run is of another run", () => {
+    const out = judgeTicks({ ticks: parseTicks(body), edits, owner: "owner", last, consumed: true });
+    expect(out.counted).toEqual([]);
+    expect(out.ignored.map((t) => [t.marker, t.reason])).toEqual([
+      ["2026-12-21:merge:6970", "An earlier run already used the ticks on the report from 2026-12-21, so they do not count again."],
+      ["2026-12-21:retry:2", "An earlier run already used the ticks on the report from 2026-12-21, so they do not count again."],
+      ["2026-12-20:merge:6970", "It was ticked on a report of another run, not the one from 2026-12-21."],
+      ["2026-12-21:merge:5", "An earlier run already used the ticks on the report from 2026-12-21, so they do not count again."],
+    ]);
   });
 });

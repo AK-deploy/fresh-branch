@@ -26,7 +26,8 @@ export interface NextRunActions {
   oneRunBox: boolean;
 }
 
-const TASK_LINE = /^\s*[-*+]\s+\[([ xX])\]\s.*<!--\s*fb:([0-9]{4}-[0-9]{2}-[0-9]{2}):([a-z-]+)(?::([0-9]+))?\s*-->\s*$/;
+// The run id is a date in a real report, but GitHub's own recorded fixtures use other words, so any word without a colon is read.
+const TASK_LINE = /^\s*[-*+]\s+\[([ xX])\]\s.*<!--\s*fb:([0-9A-Za-z][0-9A-Za-z._-]*):([a-z-]+)(?::([0-9]+))?\s*-->\s*$/;
 const boxKinds: readonly string[] = BOX_KINDS;
 const NEEDS_PR: ReadonlySet<string> = new Set(["merge", "port-anyway", "sweep-port", "retry"]);
 
@@ -66,30 +67,35 @@ export interface Ticker {
   at: string;
 }
 
+/** Which boxes a body ticks: id to ticked. A box that appears twice is ticked when any of its lines is. */
+function tickedIn(body: string): Map<string, boolean> {
+  const state = new Map<string, boolean>();
+  for (const tick of parseTicks(body)) state.set(tick.id, (state.get(tick.id) ?? false) || tick.ticked);
+  return state;
+}
+
 /**
- * For each box id, the newest edit that ticked it: an edit whose diff adds the box's line ticked and does not also
- * remove it ticked. A box no edit in the history ticked is left out.
+ * For each box id, the edit that ticked it. GitHub's history gives the full body at each revision, newest first, so the
+ * revisions are put oldest first and each is compared with the one before it. The tick is the latest revision where the
+ * box is ticked and the revision before had it unticked or absent. A box that is unticked (or gone) in the newest
+ * revision is left out, and so is a box no revision ticked.
  */
 export function whoTicked(edits: readonly IssueEdit[]): Map<string, Ticker> {
   const found = new Map<string, Ticker>();
-  const newestFirst = edits
+  // GitHub lists newest first, so reversing first keeps that order for edits with the same time.
+  const oldestFirst = edits
     .map((edit, order) => ({ edit, order, ms: Date.parse(edit.editedAt) }))
-    .sort((a, b) => (Number.isNaN(b.ms) ? 0 : b.ms) - (Number.isNaN(a.ms) ? 0 : a.ms) || a.order - b.order);
-  for (const { edit } of newestFirst) {
-    const added: Tick[] = [];
-    const removed = new Set<string>();
-    for (const raw of edit.diff.split(/\r?\n/)) {
-      const sign = raw[0];
-      if (sign !== "+" && sign !== "-") continue;
-      const tick = parseLine(raw.slice(1));
-      if (!tick || !tick.ticked) continue;
-      if (sign === "+") added.push(tick);
-      else removed.add(tick.id);
+    .reverse()
+    .sort((a, b) => (Number.isNaN(a.ms) ? -Infinity : a.ms) - (Number.isNaN(b.ms) ? -Infinity : b.ms) || 0);
+  let before = new Map<string, boolean>();
+  for (const { edit } of oldestFirst) {
+    const now = tickedIn(edit.body);
+    for (const [id, ticked] of now) {
+      if (ticked && !before.get(id)) found.set(id, { login: edit.login, at: edit.editedAt });
+      else if (!ticked) found.delete(id);
     }
-    for (const tick of added) {
-      if (removed.has(tick.id) || found.has(tick.id)) continue;
-      found.set(tick.id, { login: edit.login, at: edit.editedAt });
-    }
+    for (const id of before.keys()) if (!now.has(id)) found.delete(id);
+    before = now;
   }
   return found;
 }
@@ -120,13 +126,15 @@ export interface JudgeInput {
   owner: string;
   /** What the last report offered; null when none was recorded. */
   last: LastReport | null;
+  /** True when an earlier run already read and acted on the ticks of that report, so none of them count again. */
+  consumed?: boolean;
 }
 
 /**
  * Splits the ticked boxes into those that count and those that do not. A box counts only when its marker is in the
  * offered list of the last report with that report's run id, and the edit that ticked it was made by the owner.
  * A box ticked on an older report, typed by hand or never offered is ignored; so is a tick by anyone else, and a
- * tick whose editor the history does not show.
+ * tick whose editor the history does not show. When the report's ticks were already used by an earlier run, none counts.
  */
 export function judgeTicks(input: JudgeInput): { counted: CountedTick[]; ignored: IgnoredTick[] } {
   const counted: CountedTick[] = [];
@@ -146,6 +154,8 @@ export function judgeTicks(input: JudgeInput): { counted: CountedTick[]; ignored
       skip("No report was recorded as offered, so no box counts.");
     } else if (!tick.id.startsWith(`${input.last.runId}:`)) {
       skip(`It was ticked on a report of another run, not the one from ${input.last.runDate}.`);
+    } else if (input.consumed) {
+      skip(`An earlier run already used the ticks on the report from ${input.last.runDate}, so they do not count again.`);
     } else if (!offered.has(tick.id)) {
       skip(`The report from ${input.last.runDate} did not offer this box.`);
     } else if (!by || by.login === null) {

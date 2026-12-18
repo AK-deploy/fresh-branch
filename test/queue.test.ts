@@ -290,6 +290,15 @@ describe("readBack", () => {
     expect(back.record.ignored.every((t) => t.reason === "No report was recorded as offered, so no box counts.")).toBe(true);
   });
 
+  it("ignores every tick on a report whose run id was already used, and says so", async () => {
+    const back = await readBack(config, deps({ 6970: info(2) }, "OK", issueBody, portedBoth, { consumed: ["2026-12-20"] }));
+    expect(back).toMatchObject({ tickedRead: 0, ticksOffered: 5, raiseCap: false, cap: 5, ownMergesTime: null, merges: [], ticks: { prs: [], oneRunBox: false } });
+    expect(back.record.ignored.map((t) => t.marker)).toEqual(expect.arrayContaining(["2026-12-20:merge:6970", "2026-12-20:own-merges", "2026-12-20:cap"]));
+    expect(back.record.ignored.find((t) => t.marker === "2026-12-20:cap")!.reason).toBe("An earlier run already used the ticks on the report from 2026-12-20, so they do not count again.");
+    const other = await readBack(config, deps({ 6970: info(2) }, "OK", issueBody, portedBoth, { consumed: ["2026-12-19"] }));
+    expect(other.tickedRead).toBe(3);
+  });
+
   it("ends the one-run box and the cap box with their run: a later report does not carry them on", async () => {
     const later: LastReport = { runId: "2026-12-21", runDate: "2026-12-21", mergeCap: 5, mergeCapNext: 8, offered: [{ marker: "2026-12-21:own-merges", kind: "own-merges", pr: null, headSha: null }, { marker: "2026-12-21:cap", kind: "cap", pr: null, headSha: null }] };
     const back = await readBack(config, deps({ 6970: info(2) }, "OK", issueBody, portedBoth, { last: later }));
@@ -311,7 +320,7 @@ describe("readBack", () => {
   });
 
   const retryIssue = JSON.stringify({ body: "- [x] Port 6100 anyway. <!-- fb:2026-12-20:port-anyway:6100 -->\n- [x] Port 7234. <!-- fb:2026-12-20:sweep-port:7234 -->\n- [x] Try 7610 again. <!-- fb:2026-12-20:retry:7610 -->\n- [x] Port 8000 anyway. <!-- fb:2026-12-20:port-anyway:8000 -->" });
-  const ownerEdit: IssueEdit = { login: "fresh-branch", editedAt: "2026-12-20T03:00:00Z", diff: (JSON.parse(retryIssue) as { body: string }).body.split("\n").map((l) => `+${l}`).join("\n") };
+  const ownerEdit: IssueEdit = { login: "fresh-branch", editedAt: "2026-12-20T03:00:00Z", body: (JSON.parse(retryIssue) as { body: string }).body };
   const ownerHistory: IssueHistory = { issueEdits: async () => [ownerEdit], repoOwner: async () => "Fresh-Branch" };
   const offeredAll: LastReport = {
     ...last,
@@ -345,7 +354,7 @@ describe("readBack", () => {
 
   it("raises the cap to the figure the box offered, not by a fixed step", async () => {
     const cap = JSON.stringify({ body: "- [x] Raise it. <!-- fb:2026-12-20:cap -->" });
-    const edit: IssueEdit = { login: "fresh-branch", editedAt: "2026-12-20T03:00:00Z", diff: "+- [x] Raise it. <!-- fb:2026-12-20:cap -->" };
+    const edit: IssueEdit = { login: "fresh-branch", editedAt: "2026-12-20T03:00:00Z", body: "- [x] Raise it. <!-- fb:2026-12-20:cap -->" };
     const back = await readBack(config, deps({}, "OK", cap, portedBoth, { history: { issueEdits: async () => [edit], repoOwner: async () => "fresh-branch" }, last: { ...last, mergeCap: 8, mergeCapNext: 11 } }));
     expect(back).toMatchObject({ raiseCap: true, cap: 11 });
   });

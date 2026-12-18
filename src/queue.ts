@@ -171,6 +171,8 @@ export interface ReadBackDeps {
   items: readonly Item[];
   /** What the last report offered, or null when none was saved. */
   last: LastReport | null;
+  /** The run ids of reports whose ticks an earlier run already used. Their ticks never count again. */
+  consumed?: readonly string[];
 }
 
 /** What the checkpoint store records about a port's checks, at the last head this program pushed. */
@@ -277,7 +279,7 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
   const anyTicked = ticks.some((t) => t.ticked);
   const owner = anyTicked ? await deps.history.repoOwner(config.copy) : null;
   const edits = anyTicked ? await deps.history.issueEdits(config.copy, config.issue) : [];
-  const { counted, ignored } = judgeTicks({ ticks, edits, owner: owner ?? "", last: deps.last });
+  const { counted, ignored } = judgeTicks({ ticks, edits, owner: owner ?? "", last: deps.last, consumed: deps.last !== null && (deps.consumed ?? []).includes(deps.last.runId) });
 
   const queued = new Set(deps.items.map((item) => item.pr));
   const actions: ReadbackAction[] = [];
