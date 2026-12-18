@@ -1,0 +1,78 @@
+{
+ "totals": {
+  "needs_you_count": 10,
+  "checked": 17,
+  "ported": 9,
+  "merged": 5,
+  "valid_to_port": 11,
+  "needs_decision": 3,
+  "already_fixed": 2,
+  "obsolete": 1,
+  "reading_only": 2,
+  "gate_scanned": 9,
+  "gate_first_pass": 6,
+  "gate_green": 8,
+  "gate_parked": 1,
+  "over_cap": 1,
+  "sonar_new_issues": 2,
+  "not_reached": 62,
+  "boxes": [
+   {
+    "kind": "merge",
+    "pr": 6970,
+    "shown": true
+   },
+   {
+    "kind": "merge",
+    "pr": 7311,
+    "shown": true
+   },
+   {
+    "kind": "port-anyway",
+    "pr": 6100,
+    "shown": true
+   },
+   {
+    "kind": "port-anyway",
+    "pr": 7304,
+    "shown": false
+   },
+   {
+    "kind": "port-anyway",
+    "pr": 7733,
+    "shown": false
+   },
+   {
+    "kind": "sweep-port",
+    "pr": 7234,
+    "shown": true
+   },
+   {
+    "kind": "sweep-port",
+    "pr": 7936,
+    "shown": false
+   },
+   {
+    "kind": "retry",
+    "pr": 7610,
+    "shown": true
+   },
+   {
+    "kind": "own-merges",
+    "pr": null,
+    "shown": true
+   },
+   {
+    "kind": "cap",
+    "pr": null,
+    "shown": true
+   }
+  ],
+  "longest_minutes": 75,
+  "quickest_minutes": 4,
+  "oldest": 6100,
+  "longest": 7610,
+  "quickest": 7304
+ },
+ "run_minutes": 382
+}

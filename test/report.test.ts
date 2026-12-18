@@ -1,0 +1,331 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import type { LedgerLine } from "../src/ledger.js";
+import { readLedger } from "../src/ledger.js";
+import { parseTicks } from "../src/readback.js";
+import { renderIssue, stateWord, summarise, type LedgerSummary, type RunContext } from "../src/report.js";
+
+const read = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
+const lines = readLedger(read("sample-night.ledger.jsonl"));
+const context = JSON.parse(read("sample-night.context.json")) as RunContext;
+const expected = JSON.parse(read("sample-night.report.expected.json")) as {
+  totals: Record<string, unknown> & { boxes: { kind: string; pr: number | null; shown: boolean }[] };
+  run_minutes: number;
+};
+const images = {
+  stripUrl: "https://example.test/runs/2026-12-21/strip-1280.png",
+  pairUrl: "https://example.test/runs/2026-12-21/items/7611/pair-1280.png",
+};
+
+const summary = summarise(lines, context);
+const issue = renderIssue(summary, images);
+const bodyLines = issue.body.split("\n");
+
+function line(kind: LedgerLine["kind"], overrides: Partial<LedgerLine> = {}): LedgerLine {
+  return {
+    t: "2026-12-21T19:02:11+05:30",
+    leg: "run",
+    superstep: 1,
+    kind,
+    role: "Clerk",
+    item: null,
+    sentence: "x",
+    loud: true,
+    data: {},
+    ...overrides,
+  };
+}
+
+function plain(overrides: Partial<RunContext> = {}): RunContext {
+  return { runId: "2026-12-21", queueTotal: 5, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec", ...overrides };
+}
+
+describe("summarise on the sample night", () => {
+  it("counts what the sample ledger says", () => {
+    const c = summary.counts;
+    const t = expected.totals;
+    expect(c.checked).toBe(t.checked);
+    expect(c.ported).toBe(t.ported);
+    expect(c.merged).toBe(t.merged);
+    expect(c.validToPort).toBe(t.valid_to_port);
+    expect(c.needsDecision).toBe(t.needs_decision);
+    expect(c.alreadyFixed).toBe(t.already_fixed);
+    expect(c.obsolete).toBe(t.obsolete);
+    expect(c.readingOnly).toBe(t.reading_only);
+    expect(c.gateScanned).toBe(t.gate_scanned);
+    expect(c.gateFirstPass).toBe(t.gate_first_pass);
+    expect(c.gateGreen).toBe(t.gate_green);
+    expect(c.gateParked).toBe(t.gate_parked);
+    expect(c.overCap).toBe(t.over_cap);
+    expect(c.sonarNewIssues).toBe(t.sonar_new_issues);
+    expect(c.notReached).toBe(t.not_reached);
+    expect(summary.runMinutes).toBe(expected.run_minutes);
+  });
+
+  it("offers the boxes the design offers, and shows the same seven", () => {
+    expect(summary.boxes).toEqual(expected.totals.boxes);
+  });
+
+  it("finds the oldest, the longest and the quickest", () => {
+    expect(summary.oldest).toBe(expected.totals.oldest);
+    expect(summary.longest).toBe(expected.totals.longest);
+    expect(summary.quickest).toBe(expected.totals.quickest);
+  });
+
+  it("reads the kill, the window wait and the read-back", () => {
+    expect(summary.kill).toMatchObject({ hms: "22:17:58", resumeHms: "22:18:40", downS: 42, item: 7611, stepsRedone: 0, adoptedMin: 9 });
+    expect(summary.windowWait).toEqual({ minutes: 18 });
+    expect(summary.wasted).toEqual({ count: 2, minutes: 8 });
+    expect(summary.readback).toMatchObject({ tickedRead: 3, ticksOffered: 4, mergedByTick: [7998, 7035], mergedByBox: [7537, 7611, 7798] });
+    expect(summary.unplannedStops.count).toBe(0);
+  });
+
+  it("reads misreads back as valid to port", () => {
+    const misread = summary.items.filter((i) => i.verdictRead === "ALREADY_FIXED" && i.verdict === "VALID_TO_PORT").map((i) => i.pr);
+    expect(misread).toEqual([7234, 7611]);
+  });
+});
+
+describe("renderIssue on the sample night", () => {
+  it("titles it with the state word and no count", () => {
+    expect(issue.title).toBe("Report, 21 Dec: Needs you");
+    expect(stateWord(summary)).toBe("Needs you");
+  });
+
+  it("opens with the lead sentence", () => {
+    expect(bodyLines[0]).toBe(
+      "**10 decisions are yours.** Overnight 17 of the 81 pull requests stranded by v13 got a verdict, 9 were ported and 5 merged.",
+    );
+    expect(bodyLines[2]).toBe("The next run reads these boxes at 19:00 IST on 22 Dec. An unticked box changes nothing.");
+  });
+
+  it("shows seven boxes and folds three, each with its hidden id", () => {
+    const boxes = bodyLines.filter((l) => l.startsWith("- [ ] "));
+    expect(boxes).toHaveLength(10);
+    const foldAt = bodyLines.findIndex((l) => l.startsWith("<details><summary>3 more decisions"));
+    expect(foldAt).toBeGreaterThan(0);
+    expect(bodyLines.slice(0, foldAt).filter((l) => l.startsWith("- [ ] "))).toHaveLength(7);
+    expect(bodyLines.slice(foldAt).filter((l) => l.startsWith("- [ ] ")).slice(0, 3)).toHaveLength(3);
+    expect(boxes[0]).toBe(
+      "- [ ] Merge 6970 (#2, sankey). 5 of 7 values kept, expected link thickness 14 (was 12). Unticked on 20 Dec. <!-- fb:2026-12-21:merge:6970 -->",
+    );
+    expect(boxes).toContain(
+      "- [ ] Merge 7311 (#6, flowchart). 5 of 6 values kept, expected node count 12 (was 5). SonarQube passed it on try 2. <!-- fb:2026-12-21:merge:7311 -->",
+    );
+    expect(boxes).toContain('- [ ] Port 6100 (timeline) anyway. "Changes a default other diagrams read." (Reviewer) <!-- fb:2026-12-21:port-anyway:6100 -->');
+    expect(boxes).toContain("- [ ] Port 7733 (gantt) anyway. Held, below. <!-- fb:2026-12-21:port-anyway:7733 -->");
+    expect(boxes).toContain(
+      '- [ ] Port 7234 (architecture). Mermaid\'s sweep says "no longer reproduces on Mermaid v13". The contributor\'s test still fails. <!-- fb:2026-12-21:sweep-port:7234 -->',
+    );
+    expect(boxes).toContain("- [ ] Try 7610 again. Parked, below. <!-- fb:2026-12-21:retry:7610 -->");
+    expect(boxes).toContain("- [ ] Raise the merge cap from 5 to 8. 7838 (#11) passed and waited over the cap. <!-- fb:2026-12-21:cap -->");
+  });
+
+  it("round-trips: every box it writes is read back unticked, with the same ids", () => {
+    const ticks = parseTicks(issue.body);
+    expect(ticks).toHaveLength(10);
+    expect(ticks.every((t) => !t.ticked)).toBe(true);
+  });
+
+  it("admits the misreads, then lists what went wrong", () => {
+    const at = bodyLines.indexOf("### Went wrong");
+    expect(bodyLines[at + 2]).toBe("The first reading was wrong twice: it called 7234 and 7611 already fixed, and both contributors' tests still failed.");
+    expect(bodyLines).toContain("**Parked:** 7610 (#8). Its new-code coverage went 58.0%, 64.4%, 69.5% on 3 SonarQube scans. It needs 80%.");
+    expect(bodyLines).toContain("**Held:** 7733. Its port changed 13 fixtures outside gantt.");
+    expect(bodyLines).toContain("**Rewritten:** 7311, its box shows the change.");
+    expect(bodyLines).toContain("**Lost:** 8 Tirion minutes on 2 attempts that ended with nothing, and 18 min to the Claude window.");
+    expect(bodyLines).toContain("**Not reached:** 62.");
+    expect(bodyLines).toContain("**Unplanned stops:** none.");
+  });
+
+  it("says the plug line", () => {
+    expect(bodyLines).toContain(
+      "Plug pulled at 22:17:58 as planned, during a Tirion call on 7611. Back in 42 s, nothing redone, 9 finished Tirion minutes kept.",
+    );
+  });
+
+  it("says the read-back, the queue and the oldest, longest and quickest", () => {
+    expect(bodyLines).toContain("**Read back:** 3 of 4 ticked on the 20 Dec report, at 08:12. Your ticks merged 7998 and 7035, then the one-run box merged 7537, 7611 and 7798.");
+    expect(bodyLines).toContain("**Queue:** none new since 20 Dec, none left.");
+    expect(bodyLines).toContain("Oldest: 6100, opened 30 Nov 2024, needs a decision. Longest: 7610, 75 min over 3 tries, parked. Quickest: 7304, 4 min, reading only.");
+  });
+
+  it("shows the pair with the picture passed in", () => {
+    expect(bodyLines).toContain('7611, one of the two misread, draws after the port (was "Parse error on line 2" on v13).');
+    expect(bodyLines).toContain(`![7611, the contributor's class diagram: a parse error at the pin, drawn after the port](${images.pairUrl})`);
+  });
+
+  it("folds the timeline with the strip, twelve lines, in time order", () => {
+    const at = bodyLines.findIndex((l) => l.startsWith("<details><summary>Timeline"));
+    expect(bodyLines[at]).toBe("<details><summary>Timeline, 12 lines, all times IST</summary>");
+    expect(bodyLines[at + 2]).toBe(
+      `![The night on one clock, 19:02 to 01:23 IST, with the plug pulled at 22:17:58](${images.stripUrl})`,
+    );
+    const rows = bodyLines.slice(at + 4, at + 16);
+    expect(rows[0]).toBe("19:02  Read back: 3 of 4 ticked on the 20 Dec report at 08:12.");
+    expect(rows[rows.length - 1]).toBe("01:23  Ended 01:23. 62 not reached.");
+    expect(rows.map((r) => r.slice(0, 5))).toEqual([...rows.map((r) => r.slice(0, 5))].sort((a, b) => (a < "12:00" ? "z" + a : a).localeCompare(b < "12:00" ? "z" + b : b)));
+  });
+
+  it("prints every fold, in order, with counts in the summaries", () => {
+    const summaries = bodyLines.filter((l) => l.startsWith("<details><summary>")).map((l) => l.replace(/^<details><summary>|<\/summary>$/g, ""));
+    expect(summaries).toEqual([
+      "3 more decisions",
+      "Timeline, 12 lines, all times IST",
+      "VALID_TO_PORT (11): 9 ported, 8 passed SonarQube, 5 merged",
+      "NEEDS_DECISION (3)",
+      "ALREADY_FIXED (2): both checked by the contributor's test",
+      "OBSOLETE_IN_V13 (1): reading only",
+      "Parked (1) · Over the cap (1) · Refused (2) · After the pin (0) · Not reached (62)",
+      "SonarQube: 9 ports scanned, 6 passed first time, 2 new issues",
+      "Where the 382 min went",
+    ]);
+  });
+
+  it("writes the rows of the verdict folds", () => {
+    expect(bodyLines).toContain(
+      "7610 → #8 parked · fix: support nested generic types in class diagram definitions · test fails on v13, passes on the port · values kept 4 of 4 · SonarQube failed on tries 1, 2 and 3 · 29 min of Tirion · credit `M-a-c` · [gate](https://sonarcloud.io/summary/new_code?id=fresh-branch_fresh-branch-mermaid-copy&pullRequest=8) · [proof job](https://github.com/fresh-branch/fresh-branch-mermaid-copy/actions/runs/4218469786) · [session](https://github.com/fresh-branch/fresh-branch/blob/main/runs/2026-12-21/items/7610/session-bf843350.jsonl) · [upstream](https://redirect.github.com/mermaid-js/mermaid/pull/7610)",
+    );
+    const unported = bodyLines.find((l) => l.startsWith("7234 not ported"));
+    expect(unported).toContain("test fails on v13: \"Parse error on line 3 … Expecting 'EOF', 'NEWLINE', got 'ARROW_DIRECTION'\"");
+    expect(unported).toContain("read as ALREADY_FIXED, the test said otherwise · the sweep says fixed, waits for a tick · values kept 4 of 4");
+    const decision = bodyLines.find((l) => l.startsWith("7733 ·"));
+    expect(decision).toContain("port changes 13 fixtures outside gantt, 9 in er, 4 in flowchart");
+    expect(bodyLines.find((l) => l.startsWith("7304 ·"))).toContain('reading only, the test could not run · "Needs a browser to reproduce the CJK trimming; nothing here can run it." (Verdict)');
+    expect(bodyLines.find((l) => l.startsWith("7776 ·"))).toContain("test passes on v13 · sweep agrees · values kept 8 of 8");
+    expect(bodyLines.find((l) => l.startsWith("7490 ·"))).toContain("3 of 3 files it changes are gone");
+  });
+
+  it("writes the bucket, SonarQube and time folds", () => {
+    expect(bodyLines).toContain("Parked: 7610 (#8), 3 tries, new-code coverage");
+    expect(bodyLines).toContain("Over the cap: 7838 (#11)");
+    expect(bodyLines).toContain("Refused: 8306 and 8511, both change generated files");
+    expect(bodyLines).toContain("After the pin: none");
+    expect(bodyLines).toContain("The gate raised a condition on 3 of 9 ports, in 5 of 13 scans.");
+    expect(bodyLines).toContain("7311 try 1: new issues 2, needs 0 · `packages/mermaid/src/diagrams/flowchart/flowDb.ts`");
+    expect(bodyLines).toContain("New security hotspots: none");
+    expect(bodyLines).toContain("Tirion working: 258 min");
+    expect(bodyLines).toContain("Claude window wait: 18 min");
+  });
+
+  it("is built the same way every time", () => {
+    expect(renderIssue(summarise(lines, context), images)).toEqual(issue);
+  });
+});
+
+describe("states and empty states", () => {
+  const base = (over: Partial<LedgerSummary> = {}): LedgerSummary => ({ ...summarise([], plain()), ...over });
+
+  it("says nothing was waiting when the queue is empty", () => {
+    const s = summarise([line("run.end", { data: { ended_hm: "19:05", not_reached: 0 } })], plain({ queueTotal: 0 }));
+    const out = renderIssue(s, { stripUrl: "s.png" });
+    expect(out.title).toBe("Report, 21 Dec: Queue empty");
+    expect(out.body.split("\n")[0]).toBe("**Nothing was waiting.**");
+  });
+
+  it("says no decisions and no boxes, and prints empty folds", () => {
+    const s = summarise([line("run.end", { data: { not_reached: 0 } })], plain());
+    const out = renderIssue(s, { stripUrl: "s.png" });
+    expect(out.title).toBe("Report, 21 Dec: Nothing needs you");
+    expect(out.body).toContain("**No decisions today.**");
+    expect(out.body).toContain("No boxes to tick today.");
+    expect(out.body).not.toContain("The next run reads these boxes");
+    expect(out.body).toContain("Went wrong: nothing.");
+    expect(out.body).toContain("**Read back:** first run, nothing to read.");
+    expect(out.body).toContain("<details><summary>OBSOLETE_IN_V13 (0)</summary>\n\nNone.\n\n</details>");
+    expect(out.body).toContain("No scan raised a condition.");
+    expect(out.body).toContain("Parked: none");
+    expect(out.body).toContain("Not reached: none");
+    expect(out.body).not.toContain("Plug pulled");
+    expect(out.body).not.toContain("Oldest:");
+    expect(out.body).not.toContain("![7611");
+  });
+
+  it("says did not finish when no run.end line was written", () => {
+    const s = summarise([line("readback", { t: "2026-12-21T19:02:11+05:30", data: { ticked_read: 0, ticks_offered: 2, tick_time: "08:00" }, sentence: "Read back: 0 of 2 ticked on the 20 Dec report at 08:00." }), line("verdict", { t: "2026-12-21T20:30:00+05:30", item: "pr:1@abc1234", role: "Verdict", data: { verdict: "OBSOLETE_IN_V13" }, sentence: "1: OBSOLETE_IN_V13. Gone." })], plain());
+    const out = renderIssue(s, { stripUrl: "s.png" });
+    expect(out.title).toBe("Report, 21 Dec: Did not finish");
+    expect(out.body.split("\n")[0]).toBe("**Stopped at 20:30. No decisions today.** Overnight 1 of the 5 pull requests stranded by v13 got a verdict, 0 were ported and 0 merged.");
+    expect(out.body).toContain("**Read back:** no boxes ticked on the 20 Dec report. Nothing merged.");
+  });
+
+  it("says stopped early for an unplanned stop with a later resume, and leaves the plug line out", () => {
+    const s = summarise(
+      [
+        line("kill", { t: "2026-12-21T21:00:00+05:30", item: "pr:9@abc1234", role: "Supervisor", data: { planned: false, inflight_step: "push" } }),
+        line("resume", { t: "2026-12-21T21:01:00+05:30", item: "pr:9@abc1234", role: "Supervisor" }),
+        line("run.end", { t: "2026-12-21T23:00:00+05:30", data: { not_reached: 3 } }),
+      ],
+      plain({ notReached: [1, 2, 3] }),
+    );
+    const out = renderIssue(s, { stripUrl: "s.png" });
+    expect(out.title).toBe("Report, 21 Dec: Stopped early");
+    // The worst bucket moves up as the admission, so it is not said twice.
+    expect(out.body).toContain("### Went wrong\n\nUnplanned stops: 1, the first at 21:00 during push.\n");
+    expect(out.body).not.toContain("**Unplanned stops:**");
+    expect(out.body).not.toContain("Plug pulled");
+    expect(out.body).toContain("Not reached: 1 2 3");
+  });
+
+  it("reports a read-back with no ticks, new queue entries and a plug that never came back", () => {
+    const s = summarise(
+      [
+        line("readback", { data: { ticked_read: 0, ticks_offered: 3, tick_time: "08:00" }, sentence: "Read back: 0 of 3 ticked on the 20 Dec report at 08:00." }),
+        line("queue.changed", { data: { queue_new: 4, queue_left: 1, new_prs: [11, 12, 13, 14] } }),
+        line("kill", { role: "Supervisor", item: "pr:9@abc1234", data: { inflight_step: "gate wait" } }),
+        line("run.end", { data: {} }),
+      ],
+      plain(),
+    );
+    const out = renderIssue(s, { stripUrl: "s.png" });
+    expect(out.body).toContain("**Read back:** no boxes ticked on the 20 Dec report. Nothing merged.");
+    expect(out.body).toContain("**Queue:** 4 new since 20 Dec (11 12 13), 1 left.");
+    expect(out.body).toContain("Plug pulled at 19:02:11 as planned, during gate wait on 9. It did not come back before the run ended.");
+  });
+
+  it("moves the worst bucket up when nothing was misread", () => {
+    const s = summarise(
+      [
+        line("tirion.wasted", { item: "pr:1@abc1234", sentence: "1: a Tirion attempt ended without a result after 6 min.", role: "Porter" }),
+        line("window.wait", { data: { window_wait_min: 12 } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      plain(),
+    );
+    const out = renderIssue(s, { stripUrl: "s.png" }).body.split("\n");
+    const at = out.indexOf("### Went wrong");
+    expect(out[at + 2]).toBe("Lost: 6 Tirion minutes on 1 attempt that ended with nothing, and 12 min to the Claude window.");
+    expect(out).not.toContain("**Lost:** 6 Tirion minutes on 1 attempt that ended with nothing, and 12 min to the Claude window.");
+    expect(out).toContain("**Unplanned stops:** none.");
+  });
+
+  it("says two parked items and a non-coverage failure in the design's words", () => {
+    const failed = (pr: number, condition: string, value: string, threshold: string): LedgerLine =>
+      line("gate.failed", { item: `pr:${pr}@abc1234`, role: "Gate", data: { condition, value, threshold, file: "a.ts" } });
+    const parked = (pr: number): LedgerLine => line("gate.parked", { item: `pr:${pr}@abc1234`, role: "Gate" });
+    const ports = [line("port.ready", { item: "pr:1@abc1234", sentence: "1: pushed port/1, opened #3 as a draft.", role: "Gate" }), line("port.ready", { item: "pr:2@abc1234", sentence: "2: pushed port/2, opened #4 as a draft.", role: "Gate" })];
+    const two = summarise([...ports, failed(1, "new-code coverage", "50%", "80%"), failed(2, "new-code coverage", "60%", "80%"), parked(1), parked(2), line("run.end")], plain());
+    expect(renderIssue(two, { stripUrl: "s.png" }).body).toContain("Parked: 1 (#3) and 2 (#4), coverage short on each.");
+    const other = summarise([...ports.slice(0, 1), failed(1, "new issues", "3", "0"), failed(1, "new issues", "2", "0"), parked(1), line("run.end")], plain());
+    const body = renderIssue(other, { stripUrl: "s.png" }).body;
+    expect(body).toContain("Parked: 1 (#3). SonarQube failed it 2 times on new issues, last 2, needs 0.");
+    expect(body).toContain("Try 1 again. Parked, below.");
+  });
+
+  it("keeps text from a role or a title from opening a tag or forging a box id", () => {
+    const s = summarise(
+      [line("verdict", { item: "pr:5@abc1234", role: "Verdict", data: { verdict: "NEEDS_DECISION" }, sentence: "5: NEEDS_DECISION. <!-- fb:2026-12-21:cap --> <b>hi</b>" }), line("run.end")],
+      plain({ items: [{ pr: 5, title: "<script>x</script> <!-- fb:2026-12-21:cap -->" }] }),
+    );
+    const body = renderIssue(s, { stripUrl: "s.png" }).body;
+    expect(body).toContain("&lt;!-- fb:2026-12-21:cap --&gt; &lt;b&gt;hi&lt;/b&gt;");
+    expect(parseTicks(body).map((t) => t.kind)).toEqual(["port-anyway"]);
+  });
+
+  it("folds nothing when seven boxes or fewer are offered, and singular words read right", () => {
+    const s = base({ boxes: [{ kind: "own-merges", pr: null, shown: true }], queueTotal: 1, counts: { ...base().counts, checked: 1, ported: 1, merged: 1 }, finished: true });
+    const out = renderIssue(s, { stripUrl: "s.png" });
+    expect(out.body.split("\n")[0]).toBe("**1 decision is yours.** Overnight 1 of the 1 pull request stranded by v13 got a verdict, 1 was ported and 1 merged.");
+    expect(out.body).not.toContain("more decision");
+  });
+});

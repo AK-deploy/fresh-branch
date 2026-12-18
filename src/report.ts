@@ -1,0 +1,1212 @@
+// The morning decision issue, built from the ledger. No model writes any sentence here:
+// every slot is a ledger value, a count of them, or a quote that a role recorded.
+// Product design: section 7 "Morning report spec"; words from ui/issue/TEMPLATE.md.
+import type { LedgerLine } from "./ledger.js";
+import { accountTime, TIME_STATES, type MinutesByState } from "./timeStates.js";
+
+export const VERDICTS = ["VALID_TO_PORT", "NEEDS_DECISION", "ALREADY_FIXED", "OBSOLETE_IN_V13"] as const;
+export type Verdict = (typeof VERDICTS)[number];
+
+/** The kinds of box a report can offer. The hidden id of each box starts with one of these. */
+export const BOX_KINDS = ["merge", "port-anyway", "sweep-port", "retry", "own-merges", "cap"] as const;
+export type BoxKind = (typeof BOX_KINDS)[number];
+
+/** How many boxes stay unfolded. */
+export const MAX_SHOWN_BOXES = 7;
+const MAX_TIMELINE_LINES = 12;
+
+export type ItemState = "merged" | "open" | "parked" | "over_cap" | "held" | "not_ported";
+export type QuoteRole = "Verdict" | "Reviewer";
+
+export interface GateScan {
+  try: number;
+  status: "failed" | "passed";
+  condition?: string;
+  value?: string;
+  threshold?: string;
+  file?: string;
+  rule?: string;
+  message?: string;
+}
+
+export interface SummaryItem {
+  pr: number;
+  /** The ledger's id for the item, such as `pr:7610@08e038d`. */
+  id: string;
+  title?: string;
+  diagramType?: string;
+  /** ISO date the contributor opened the pull request. */
+  openedDate?: string;
+  authorHandle?: string;
+  /** The number of the pull request in the copy. */
+  copyPr?: number;
+  /** What the Verdict role first said, and what the item ended as. */
+  verdictRead?: Verdict;
+  verdict?: Verdict;
+  /** Words a role recorded about the verdict. Only Verdict and Reviewer words are ever quoted. */
+  quote?: { text: string; role: QuoteRole };
+  testSaid?: "fails" | "passes";
+  baseError?: string;
+  sweep?: { result: "agree" | "disagree" | "unrunnable"; said?: string };
+  values?: number;
+  kept?: number;
+  proofRewritten: boolean;
+  changedValues: { name: string; old: unknown; new: unknown }[];
+  /** The report date the box was first offered on, when it was offered before and left unticked. */
+  carriedFrom?: string;
+  gate: GateScan[];
+  gateStatus: "passed" | "parked" | "none";
+  gateTries: number;
+  state: ItemState;
+  mergedBy?: "tick" | "one-run box";
+  fixturesOutside: number;
+  fixturesOutsideTypes?: Record<string, number>;
+  pathsGone?: number;
+  pathsTouched?: number;
+  /** True when the verdict came from reading alone because no test could run. */
+  readingOnly: boolean;
+  tirionMin?: number;
+  /** Whole minutes the item took, from the time-state lines that name it. */
+  minutes?: number;
+  gateUrl?: string;
+  proofJobUrl?: string;
+  sessionUrl?: string;
+  receiptUrl?: string;
+  upstreamUrl?: string;
+}
+
+/** Facts about an item that the ledger lines do not carry. They win over what the lines say. */
+export type ItemFacts = Partial<Omit<SummaryItem, "id">> & { pr: number };
+
+/** What the report needs from outside the ledger lines. */
+export interface RunContext {
+  /** The run's date, such as `2026-12-21`. It is the first part of every hidden box id. */
+  runId: string;
+  queueTotal: number;
+  mergeCap: number;
+  mergeCapNext: number;
+  nextStartHm: string;
+  nextDate: string;
+  /** The date of the report that was read back, such as `20 Dec`. */
+  prevDate?: string;
+  afterPin?: number;
+  notReached?: number[];
+  /** The item whose contributor's diagram failed at the pin and draws at the port. */
+  pairPr?: number;
+  items?: ItemFacts[];
+}
+
+export interface Box {
+  kind: BoxKind;
+  pr: number | null;
+  shown: boolean;
+}
+
+export interface KillFacts {
+  hms: string;
+  resumeHms?: string;
+  downS?: number;
+  item?: number;
+  step: string;
+  planned: boolean;
+  stepsRedone: number;
+  adoptedMin?: number;
+  tirionLostMin: number;
+}
+
+export interface LedgerSummary {
+  runId: string;
+  /** Such as `21 Dec`. */
+  reportDate: string;
+  prevDate?: string;
+  startedHm: string;
+  endedHm: string;
+  /** False when the run ended before its planned end without a `run.end` line. */
+  finished: boolean;
+  queueTotal: number;
+  queue?: { added: number; left: number; addedPrs: number[] };
+  counts: {
+    checked: number;
+    ported: number;
+    merged: number;
+    validToPort: number;
+    needsDecision: number;
+    alreadyFixed: number;
+    obsolete: number;
+    readingOnly: number;
+    gateScanned: number;
+    gateFirstPass: number;
+    gateGreen: number;
+    gateParked: number;
+    overCap: number;
+    sonarNewIssues: number;
+    securityHotspots: number;
+    notReached: number;
+    afterPin: number;
+  };
+  items: SummaryItem[];
+  refused: { pr: number; reason: string }[];
+  notReached: number[];
+  boxes: Box[];
+  mergeCap: number;
+  mergeCapNext: number;
+  nextStartHm: string;
+  nextDate: string;
+  readback?: {
+    tickedRead: number;
+    ticksOffered: number;
+    tickTime: string;
+    mergedByTick: number[];
+    mergedByBox: number[];
+  };
+  kill?: KillFacts;
+  unplannedStops: { count: number; firstHm?: string; firstStep?: string; resumed: boolean };
+  windowWait?: { minutes: number };
+  wasted: { count: number; minutes: number };
+  runMinutes: number;
+  timeMinutes: MinutesByState;
+  timeline: { hm: string; sentence: string }[];
+  pairPr?: number;
+  oldest?: number;
+  longest?: number;
+  quickest?: number;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Small helpers
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function str(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+function num(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function isVerdict(value: unknown): value is Verdict {
+  return typeof value === "string" && (VERDICTS as readonly string[]).includes(value);
+}
+
+function hm(iso: string): string {
+  return iso.slice(11, 16);
+}
+
+/** `2026-12-21` becomes `21 Dec`, or `21 Dec 2026` with the year. */
+function dayLabel(iso: string, withYear: boolean): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!m) return iso;
+  const label = `${Number(m[3])} ${MONTHS[Number(m[2]) - 1] ?? ""}`;
+  return withYear ? `${label} ${m[1]}` : label;
+}
+
+/** Whole minutes, halves going to the even number, as the ledger's own report rounds them. */
+function wholeMinutes(value: number): number {
+  const floor = Math.floor(value);
+  const rest = value - floor;
+  return rest > 0.5 || (rest === 0.5 && floor % 2 === 1) ? floor + 1 : floor;
+}
+
+function prOf(item: string | null): number | undefined {
+  const m = item === null ? null : /^pr:(\d+)@/.exec(item);
+  return m ? Number(m[1]) : undefined;
+}
+
+/** The text after `7304: NEEDS_DECISION. ` in a verdict sentence. */
+function verdictReason(sentence: string, verdict: string): string | undefined {
+  const marker = `${verdict}. `;
+  const at = sentence.indexOf(marker);
+  if (at < 0) return undefined;
+  const rest = sentence.slice(at + marker.length).trim();
+  return rest === "" ? undefined : rest;
+}
+
+function quotedIn(sentence: string): string | undefined {
+  return /"([^"]+)"/.exec(sentence)?.[1];
+}
+
+function sum(values: readonly number[]): number {
+  return values.reduce((a, b) => a + b, 0);
+}
+
+function newItem(pr: number, id: string): SummaryItem {
+  return {
+    pr,
+    id,
+    proofRewritten: false,
+    changedValues: [],
+    gate: [],
+    gateStatus: "none",
+    gateTries: 0,
+    state: "not_ported",
+    fixturesOutside: 0,
+    readingOnly: false,
+  };
+}
+
+/** Per-item facts the lines build up, before the end-of-run rules are applied. */
+interface Work {
+  item: SummaryItem;
+  downgradedTo?: Verdict;
+  held: boolean;
+  parked: boolean;
+  merged: boolean;
+  failed: GateScan[];
+}
+
+// Which loud lines the timeline keeps when there are more than twelve: the first line of each
+// kind, kinds ranked by how much the owner needs to know that they happened.
+const TIMELINE_RANK = [
+  "readback",
+  "kill",
+  "resume",
+  "tirion.adopted",
+  "gate.parked",
+  "examiner.blocked",
+  "window.wait",
+  "cap.reached",
+  "run.end",
+  "merged",
+  "sweep.disagree",
+  "gate.failed",
+  "proof.rewritten",
+  "reviewer.sent_back",
+  "reviewer.downgraded",
+  "gate.passed",
+  "queue.changed",
+  "verdict",
+  "base.run",
+];
+
+function pickTimeline(lines: readonly LedgerLine[]): { hm: string; sentence: string }[] {
+  const loud = lines.filter((line) => line.loud);
+  const rank = (kind: string): number => {
+    const at = TIMELINE_RANK.indexOf(kind);
+    return at < 0 ? TIMELINE_RANK.length : at;
+  };
+  const seenKinds = new Set<string>();
+  const firsts: LedgerLine[] = [];
+  const others: LedgerLine[] = [];
+  for (const line of loud) {
+    if (seenKinds.has(line.kind)) others.push(line);
+    else {
+      seenKinds.add(line.kind);
+      firsts.push(line);
+    }
+  }
+  const byRank = (a: LedgerLine, b: LedgerLine): number => rank(a.kind) - rank(b.kind);
+  const chosen = [...firsts.sort(byRank), ...others.sort(byRank)].slice(0, MAX_TIMELINE_LINES);
+  return chosen
+    .sort((a, b) => Date.parse(a.t) - Date.parse(b.t) || loud.indexOf(a) - loud.indexOf(b))
+    .map((line) => ({ hm: hm(line.t), sentence: line.sentence }));
+}
+
+/**
+ * Reduces ledger lines to the facts the report needs. `context` carries what the lines do not:
+ * the queue size, the caps, the next run's time, and facts about items that this run did not
+ * touch (a port from last night, say). Where the context names a value, it wins over the lines.
+ *
+ * Assumptions, stated so they can be changed in one place:
+ * - A `kill` line is the timer's planned plug pull unless its data says `planned: false`.
+ * - A port that has a copy pull request and was not parked passed SonarQube on the try after its
+ *   last failure, because a first-time pass leaves no ledger line.
+ * - A merge by "the one-run box" is told from a merge by a tick by the merged line's sentence.
+ */
+export function summarise(lines: readonly LedgerLine[], context: RunContext): LedgerSummary {
+  const works = new Map<number, Work>();
+  const work = (pr: number, id?: string): Work => {
+    let found = works.get(pr);
+    if (!found) {
+      found = {
+        item: newItem(pr, id ?? `pr:${pr}`),
+        held: false,
+        parked: false,
+        merged: false,
+        failed: [],
+      };
+      works.set(pr, found);
+    }
+    return found;
+  };
+
+  const refused: { pr: number; reason: string }[] = [];
+  let readback: LedgerSummary["readback"];
+  let prevFromLine: string | undefined;
+  let queue: LedgerSummary["queue"];
+  let kill: KillFacts | undefined;
+  let unplanned: LedgerSummary["unplannedStops"] = { count: 0, resumed: false };
+  let windowWait: LedgerSummary["windowWait"];
+  let capReached = false;
+  let notReachedCount: number | undefined;
+  let runEnd: LedgerLine | undefined;
+  let adoptedMin: number | undefined;
+  const wasted = { count: 0, minutes: 0 };
+  const mergedOrder: { pr: number; by: "tick" | "one-run box"; at: number }[] = [];
+
+  for (const line of lines) {
+    const pr = prOf(line.item);
+    const w = pr === undefined ? undefined : work(pr, line.item ?? undefined);
+    const data = line.data;
+    switch (line.kind) {
+      case "verdict": {
+        const verdict = str(data.verdict);
+        if (w && isVerdict(verdict)) {
+          w.item.verdictRead = verdict;
+          const reason = verdictReason(line.sentence, verdict);
+          if (reason && (verdict === "NEEDS_DECISION" || verdict === "OBSOLETE_IN_V13")) {
+            w.item.quote = { text: reason, role: "Verdict" };
+          }
+        }
+        break;
+      }
+      case "reviewer.downgraded": {
+        if (!w) break;
+        const to = str(data.verdict) ?? /downgraded to (\w+)/.exec(line.sentence)?.[1];
+        if (isVerdict(to)) w.downgradedTo = to;
+        const said = str(data.reviewer_note) ?? quotedIn(line.sentence);
+        if (said) w.item.quote = { text: said, role: "Reviewer" };
+        break;
+      }
+      case "base.run": {
+        const said = str(data.test_said);
+        if (w && (said === "fails" || said === "passes")) w.item.testSaid = said;
+        const error = str(data.base_error);
+        if (w && error) w.item.baseError = error;
+        break;
+      }
+      case "sweep.disagree":
+        if (w) w.item.sweep = { result: "disagree" };
+        break;
+      case "proof.rewritten":
+        if (w) {
+          w.item.proofRewritten = true;
+          w.item.kept = num(data.kept) ?? w.item.kept;
+          w.item.values = num(data.values) ?? w.item.values;
+        }
+        break;
+      case "port.ready":
+        if (w) {
+          const copy = num(data.copy_pr) ?? Number(/#(\d+)/.exec(line.sentence)?.[1] ?? "NaN");
+          if (Number.isFinite(copy)) w.item.copyPr = copy;
+        }
+        break;
+      case "gate.failed":
+        if (w) {
+          w.failed.push({
+            try: w.failed.length + 1,
+            status: "failed",
+            condition: str(data.condition),
+            value: str(data.value),
+            threshold: str(data.threshold),
+            file: str(data.file),
+            rule: str(data.rule),
+            message: str(data.message),
+          });
+        }
+        break;
+      case "gate.parked":
+        if (w) w.parked = true;
+        break;
+      case "merged":
+        if (w) {
+          w.merged = true;
+          const by = str(data.merged_by) === "one-run box" || line.sentence.includes("one-run box") ? "one-run box" : "tick";
+          w.item.mergedBy = by;
+          mergedOrder.push({ pr: w.item.pr, by, at: Date.parse(line.t) });
+        }
+        break;
+      case "examiner.blocked":
+        if (w) {
+          w.held = true;
+          w.item.fixturesOutside = num(data.render_outside) ?? w.item.fixturesOutside;
+          const type = /outside (.+?)\.$/.exec(line.sentence)?.[1];
+          if (type) w.item.diagramType = type;
+        }
+        break;
+      case "intake.refused": {
+        const refusedPr = num(data.pr);
+        if (refusedPr !== undefined) refused.push({ pr: refusedPr, reason: str(data.reason) ?? "" });
+        break;
+      }
+      case "readback":
+        readback = {
+          tickedRead: num(data.ticked_read) ?? 0,
+          ticksOffered: num(data.ticks_offered) ?? 0,
+          tickTime: str(data.tick_time) ?? "",
+          mergedByTick: [],
+          mergedByBox: [],
+        };
+        prevFromLine = /on the (.+?) report/.exec(line.sentence)?.[1];
+        break;
+      case "queue.changed": {
+        const added = num(data.queue_new) ?? 0;
+        const list = Array.isArray(data.new_prs) ? data.new_prs.filter((v): v is number => typeof v === "number") : [];
+        queue = { added, left: num(data.queue_left) ?? 0, addedPrs: list };
+        break;
+      }
+      case "kill": {
+        const planned = data.planned !== false;
+        const step = str(data.inflight_step) ?? "";
+        if (!planned) {
+          unplanned = {
+            count: unplanned.count + 1,
+            firstHm: unplanned.firstHm ?? hm(line.t),
+            firstStep: unplanned.firstStep ?? step,
+            resumed: unplanned.resumed,
+          };
+        } else if (!kill) {
+          kill = {
+            hms: str(data.kill_hms) ?? line.t.slice(11, 19),
+            item: pr,
+            step,
+            planned,
+            stepsRedone: num(data.steps_redone) ?? Number(/redone: (\d+)/.exec(line.sentence)?.[1] ?? "0"),
+            tirionLostMin: num(data.tirion_lost_min) ?? 0,
+          };
+        }
+        break;
+      }
+      case "resume":
+        if (kill && kill.resumeHms === undefined) {
+          kill.resumeHms = str(data.resume_hms) ?? line.t.slice(11, 19);
+          kill.downS = num(data.down_s);
+        }
+        if (unplanned.count > 0) unplanned = { ...unplanned, resumed: true };
+        break;
+      case "tirion.adopted":
+        adoptedMin = (adoptedMin ?? 0) + (num(data.adopted_min) ?? 0);
+        break;
+      case "tirion.wasted": {
+        wasted.count += 1;
+        const minutes = num(data.minutes) ?? Number(/after (\d+(?:\.\d+)?) min/.exec(line.sentence)?.[1] ?? "0");
+        wasted.minutes += minutes;
+        break;
+      }
+      case "window.wait": {
+        const minutes = num(data.window_wait_min) ?? Number(/waited (\d+) min/.exec(line.sentence)?.[1] ?? "0");
+        windowWait = { minutes };
+        break;
+      }
+      case "cap.reached":
+        capReached = true;
+        break;
+      case "run.end":
+        runEnd = line;
+        notReachedCount = num(data.not_reached);
+        break;
+      default:
+        break;
+    }
+  }
+  if (kill && adoptedMin !== undefined) kill.adoptedMin = adoptedMin;
+
+  // Facts from outside the ledger lines, then the end-of-run rules for each item.
+  const factKeys = new Map<number, Set<string>>();
+  for (const facts of context.items ?? []) {
+    const w = work(facts.pr);
+    const defined = Object.fromEntries(Object.entries(facts).filter(([, v]) => v !== undefined));
+    Object.assign(w.item, defined);
+    factKeys.set(facts.pr, new Set(Object.keys(defined)));
+  }
+
+  const sorted = [...refused].sort((a, b) => a.pr - b.pr);
+  const times = lines.map((line) => Date.parse(line.t));
+  const startIso = lines.length ? (lines[times.indexOf(Math.min(...times))] as LedgerLine).t : "";
+  const lastIso = lines.length ? (lines[times.indexOf(Math.max(...times))] as LedgerLine).t : "";
+  const endIso = runEnd?.t ?? lastIso;
+  const account = lines.length ? accountTime(lines, startIso, endIso) : null;
+  const timeMinutes: MinutesByState = account?.total ?? { tirion: 0, tests: 0, review: 0, waiting: 0, down: 0, window: 0, idle: 0 };
+
+  for (const w of works.values()) {
+    const item = w.item;
+    const given = factKeys.get(item.pr) ?? new Set<string>();
+    const misread = item.verdictRead === "ALREADY_FIXED" && item.testSaid === "fails";
+    if (!given.has("verdict")) {
+      item.verdict = w.downgradedTo ?? (w.held ? "NEEDS_DECISION" : misread ? "VALID_TO_PORT" : item.verdictRead);
+    }
+    if (item.verdictRead === undefined) item.verdictRead = item.verdict;
+    item.readingOnly = item.verdict !== undefined && item.testSaid === undefined;
+    if (!given.has("gate")) {
+      item.gate = [...w.failed];
+      if (w.parked) item.gateStatus = "parked";
+      else if (item.copyPr !== undefined) {
+        item.gate.push({ try: w.failed.length + 1, status: "passed" });
+        item.gateStatus = "passed";
+      }
+      item.gateTries = item.gate.length;
+    }
+    if (!given.has("state")) {
+      item.state = w.merged ? "merged" : w.parked ? "parked" : w.held ? "held" : item.copyPr !== undefined ? "open" : "not_ported";
+    }
+    if (item.fixturesOutside > 0 && !w.held && !given.has("state") && item.state === "not_ported") item.state = "held";
+    if (account && !given.has("minutes")) {
+      const byState = account.byItem[item.id];
+      // An item's own time is work and waiting on it; a window wait, a down spell or idleness is the run's.
+      if (byState) item.minutes = wholeMinutes(byState.tirion + byState.tests + byState.review + byState.waiting);
+    }
+  }
+
+  const items = [...works.values()].map((w) => w.item).sort((a, b) => a.pr - b.pr);
+  const checked = items.filter((i) => i.verdict !== undefined);
+  const ported = items.filter((i) => i.copyPr !== undefined);
+  const scanTries = ported.filter((i) => i.gateTries > 0);
+  const failedScans = items.flatMap((i) => i.gate.filter((g) => g.status === "failed"));
+  const overCap = items.filter((i) => i.state === "over_cap");
+  const notReached = context.notReached ?? [];
+
+  const counts = {
+    checked: checked.length,
+    ported: ported.length,
+    merged: items.filter((i) => i.state === "merged").length,
+    validToPort: checked.filter((i) => i.verdict === "VALID_TO_PORT").length,
+    needsDecision: checked.filter((i) => i.verdict === "NEEDS_DECISION").length,
+    alreadyFixed: checked.filter((i) => i.verdict === "ALREADY_FIXED").length,
+    obsolete: checked.filter((i) => i.verdict === "OBSOLETE_IN_V13").length,
+    readingOnly: items.filter((i) => i.readingOnly).length,
+    gateScanned: scanTries.length,
+    gateFirstPass: scanTries.filter((i) => i.gate[0]?.status === "passed").length,
+    gateGreen: scanTries.filter((i) => i.gateStatus === "passed").length,
+    gateParked: items.filter((i) => i.gateStatus === "parked").length,
+    overCap: overCap.length,
+    sonarNewIssues: sum(failedScans.filter((g) => /new issues/i.test(g.condition ?? "")).map((g) => Number(g.value) || 0)),
+    securityHotspots: sum(failedScans.filter((g) => /hotspot/i.test(g.condition ?? "")).map((g) => Number(g.value) || 0)),
+    notReached: notReachedCount ?? notReached.length,
+    afterPin: context.afterPin ?? 0,
+  };
+
+  const prevDate = context.prevDate ?? prevFromLine;
+  if (readback) {
+    mergedOrder.sort((a, b) => a.at - b.at);
+    readback.mergedByTick = mergedOrder.filter((m) => m.by === "tick").map((m) => m.pr);
+    readback.mergedByBox = mergedOrder.filter((m) => m.by === "one-run box").map((m) => m.pr);
+  }
+
+  const boxes = chooseBoxes(items, context, notReached.length > 0 || (notReachedCount ?? 0) > 0, capReached);
+
+  const dated = checked.filter((i) => i.openedDate !== undefined);
+  const timed = checked.filter((i) => i.minutes !== undefined && i.minutes > 0);
+  const pick = (list: SummaryItem[], better: (a: SummaryItem, b: SummaryItem) => boolean): number | undefined =>
+    list.length ? list.reduce((a, b) => (better(b, a) ? b : a)).pr : undefined;
+
+  const runMinutes = wholeMinutes(sum(TIME_STATES.map((s) => timeMinutes[s])));
+  return {
+    runId: context.runId,
+    reportDate: dayLabel(context.runId, false),
+    prevDate,
+    startedHm: startIso ? hm(startIso) : "",
+    endedHm: runEnd ? (str(runEnd.data.ended_hm) ?? hm(runEnd.t)) : lastIso ? hm(lastIso) : "",
+    finished: runEnd !== undefined,
+    queueTotal: context.queueTotal,
+    queue,
+    counts,
+    items,
+    refused: sorted,
+    notReached,
+    boxes,
+    mergeCap: context.mergeCap,
+    mergeCapNext: context.mergeCapNext,
+    nextStartHm: context.nextStartHm,
+    nextDate: context.nextDate,
+    readback,
+    kill,
+    unplannedStops: unplanned,
+    windowWait,
+    wasted,
+    runMinutes,
+    timeMinutes,
+    timeline: pickTimeline(lines),
+    pairPr: context.pairPr,
+    oldest: pick(dated, (a, b) => (a.openedDate as string) < (b.openedDate as string)),
+    longest: pick(timed, (a, b) => (a.minutes as number) > (b.minutes as number)),
+    quickest: pick(timed, (a, b) => (a.minutes as number) < (b.minutes as number)),
+  };
+}
+
+/**
+ * The boxes to offer, and which stay unfolded. Boxes are listed by kind, then by number. When there
+ * are more than seven, one box of each kind is shown first and then the rest in turn, so no kind
+ * is folded away entirely while another has several showing.
+ */
+function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToDo: boolean, capReached: boolean): Box[] {
+  const offered: Box[] = [];
+  const add = (kind: BoxKind, pr: number | null): void => {
+    offered.push({ kind, pr, shown: false });
+  };
+  for (const i of items) if (i.state === "open" && i.copyPr !== undefined) add("merge", i.pr);
+  for (const i of items) if (i.verdict === "NEEDS_DECISION" && i.copyPr === undefined) add("port-anyway", i.pr);
+  for (const i of items) if (i.sweep?.result === "disagree" && i.copyPr === undefined) add("sweep-port", i.pr);
+  for (const i of items) if (i.state === "parked") add("retry", i.pr);
+  const waiting = items.some((i) => i.verdict === "VALID_TO_PORT" && i.state !== "merged");
+  if (context.mergeCap > 0 && (waiting || moreToDo)) add("own-merges", null);
+  if (capReached || items.some((i) => i.state === "over_cap")) add("cap", null);
+
+  const rounds = new Map<BoxKind, Box[]>();
+  for (const box of offered) rounds.set(box.kind, [...(rounds.get(box.kind) ?? []), box]);
+  let shown = 0;
+  for (let round = 0; shown < MAX_SHOWN_BOXES; round += 1) {
+    let any = false;
+    for (const kind of BOX_KINDS) {
+      const box = rounds.get(kind)?.[round];
+      if (!box) continue;
+      any = true;
+      if (shown < MAX_SHOWN_BOXES) {
+        box.shown = true;
+        shown += 1;
+      }
+    }
+    if (!any) break;
+  }
+  return offered;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The issue
+
+export interface ReportImages {
+  /** The strip PNG for the timeline fold. */
+  stripUrl: string;
+  /** The two-panel picture of the pair item. Without it the pair lines are left out. */
+  pairUrl?: string;
+}
+
+export interface Issue {
+  title: string;
+  body: string;
+}
+
+export type StateWord = "Did not finish" | "Stopped early" | "Queue empty" | "Needs you" | "Nothing needs you";
+
+/** Text from the ledger or a role goes into Markdown, so nothing in it may open a tag or a hidden id. */
+function esc(text: string): string {
+  return text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function list(values: readonly string[]): string {
+  return values.length < 2 ? values.join("") : `${values.slice(0, -1).join(", ")} and ${values[values.length - 1]}`;
+}
+
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+function word(count: number): string {
+  return count === 0 ? "none" : String(count);
+}
+
+function capital(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function copyLabel(item: SummaryItem): string {
+  return item.copyPr === undefined ? String(item.pr) : `${item.pr} (#${item.copyPr})`;
+}
+
+export function stateWord(summary: LedgerSummary): StateWord {
+  if (!summary.finished) return "Did not finish";
+  if (summary.unplannedStops.count > 0 && summary.unplannedStops.resumed) return "Stopped early";
+  if (summary.queueTotal === 0) return "Queue empty";
+  return summary.boxes.length > 0 ? "Needs you" : "Nothing needs you";
+}
+
+function decisionsSentence(count: number): string {
+  if (count === 0) return "No decisions today.";
+  return count === 1 ? "1 decision is yours." : `${count} decisions are yours.`;
+}
+
+function leadLine(s: LedgerSummary, state: StateWord): string {
+  if (state === "Queue empty") return "**Nothing was waiting.**";
+  const c = s.counts;
+  const head =
+    state === "Did not finish" || state === "Stopped early"
+      ? `Stopped at ${s.endedHm}. ${decisionsSentence(s.boxes.length)}`
+      : decisionsSentence(s.boxes.length);
+  return (
+    `**${head}** Overnight ${c.checked} of the ${plural(s.queueTotal, "pull request", "pull requests")} stranded by v13 ` +
+    `got a verdict, ${c.ported} ${c.ported === 1 ? "was" : "were"} ported and ${c.merged} merged.`
+  );
+}
+
+function byPr(s: LedgerSummary, pr: number | null): SummaryItem | undefined {
+  return pr === null ? undefined : s.items.find((i) => i.pr === pr);
+}
+
+function boxText(s: LedgerSummary, box: Box): string {
+  const it = byPr(s, box.pr);
+  const pr = box.pr ?? 0;
+  const type = it?.diagramType;
+  switch (box.kind) {
+    case "merge": {
+      const inside = [it?.copyPr === undefined ? "" : `#${it.copyPr}`, type ?? ""].filter((part) => part !== "").join(", ");
+      const head = inside ? `Merge ${pr} (${inside}).` : `Merge ${pr}.`;
+      let kept = "";
+      if (it?.kept !== undefined && it.values !== undefined) {
+        const first = it.proofRewritten ? it.changedValues[0] : undefined;
+        const change = first ? `, ${esc(first.name)} ${esc(String(first.new))} (was ${esc(String(first.old))})` : "";
+        kept = ` ${it.kept} of ${it.values} values kept${change}.`;
+      }
+      const gate = it && it.gateTries > 1 ? ` SonarQube passed it on try ${it.gateTries}.` : "";
+      const unticked = it?.carriedFrom ? ` Unticked on ${esc(it.carriedFrom)}.` : "";
+      return `${head}${kept}${gate}${unticked}`;
+    }
+    case "port-anyway": {
+      const head = `Port ${pr}${type ? ` (${type})` : ""} anyway.`;
+      if (it && it.state === "held") return `${head} Held, below.`;
+      return it?.quote ? `${head} "${esc(it.quote.text)}" (${it.quote.role})` : head;
+    }
+    case "sweep-port": {
+      const said = it?.sweep?.said?.split(" (checked")[0];
+      const sweep = said ? `Mermaid's sweep says "${esc(said)}".` : "Mermaid's sweep says it is fixed.";
+      return `Port ${pr}${type ? ` (${type})` : ""}. ${sweep} The contributor's test still fails.`;
+    }
+    case "retry":
+      return `Try ${pr} again. Parked, below.`;
+    case "own-merges":
+      return `Let the next run merge up to ${s.mergeCap} of its own ports: every contributor's value kept, all three checks green.`;
+    case "cap": {
+      const over = s.items.filter((i) => i.state === "over_cap").map(copyLabel);
+      const tail = over.length ? ` ${list(over)} passed and waited over the cap.` : "";
+      return `Raise the merge cap from ${s.mergeCap} to ${s.mergeCapNext}.${tail}`;
+    }
+  }
+}
+
+/** The box as a task-list line, ending in its hidden id. */
+function boxLine(s: LedgerSummary, box: Box): string {
+  const marker = `<!-- fb:${s.runId}:${box.kind}${box.pr === null ? "" : `:${box.pr}`} -->`;
+  return `- [ ] ${boxText(s, box)} ${marker}`;
+}
+
+function misreadPrs(s: LedgerSummary): number[] {
+  return s.items.filter((i) => i.verdictRead === "ALREADY_FIXED" && i.testSaid === "fails").map((i) => i.pr);
+}
+
+interface Bucket {
+  label: string;
+  text: string;
+  empty: boolean;
+}
+
+function parkedText(parked: readonly SummaryItem[]): string {
+  const failed = (i: SummaryItem): GateScan[] => i.gate.filter((g) => g.status === "failed");
+  const isCoverage = (i: SummaryItem): boolean => /coverage/i.test(failed(i)[0]?.condition ?? "");
+  if (parked.length >= 2 && parked.every(isCoverage)) {
+    return `${list(parked.map(copyLabel))}, coverage short on each.`;
+  }
+  return parked
+    .map((i) => {
+      const scans = failed(i);
+      const last = scans[scans.length - 1];
+      if (isCoverage(i)) {
+        return (
+          `${copyLabel(i)}. Its new-code coverage went ${scans.map((g) => g.value ?? "").join(", ")} ` +
+          `on ${scans.length} SonarQube scans. It needs ${last?.threshold ?? ""}.`
+        );
+      }
+      return (
+        `${copyLabel(i)}. SonarQube failed it ${scans.length} times on ${last?.condition ?? "a condition"}, ` +
+        `last ${last?.value ?? ""}, needs ${last?.threshold ?? ""}.`
+      );
+    })
+    .join(" ");
+}
+
+function buckets(s: LedgerSummary): Bucket[] {
+  const parked = s.items.filter((i) => i.state === "parked");
+  const held = s.items.filter((i) => i.fixturesOutside > 0);
+  const rewritten = s.items.filter((i) => i.proofRewritten && !i.carriedFrom);
+  const boxed = new Set(s.boxes.filter((b) => b.kind === "merge").map((b) => b.pr));
+  const lost: string[] = [];
+  if (s.wasted.count > 0) {
+    lost.push(
+      `${wholeMinutes(s.wasted.minutes)} Tirion minutes on ${plural(s.wasted.count, "attempt", "attempts")} that ended with nothing`,
+    );
+  }
+  if (s.windowWait) lost.push(`${s.windowWait.minutes} min to the Claude window`);
+  const unplanned = s.unplannedStops;
+  return [
+    { label: "Parked", text: parkedText(parked), empty: parked.length === 0 },
+    {
+      label: "Held",
+      text: held.map((i) => `${i.pr}. Its port changed ${i.fixturesOutside} fixtures outside ${i.diagramType ?? "its diagram type"}.`).join(" "),
+      empty: held.length === 0,
+    },
+    {
+      label: "Rewritten",
+      text:
+        rewritten.length === 1 && rewritten[0]
+          ? `${rewritten[0].pr}, ${boxed.has(rewritten[0].pr) ? "its box shows the change" : "held for a tick"}.`
+          : `${list(rewritten.map((i) => String(i.pr)))}, ${rewritten.every((i) => boxed.has(i.pr)) ? "their boxes show the change" : "held for a tick"}.`,
+      empty: rewritten.length === 0,
+    },
+    {
+      label: "Lost",
+      text: lost.length === 2 ? `${lost[0]}, and ${lost[1]}.` : `${lost[0] ?? ""}.`,
+      empty: lost.length === 0,
+    },
+    { label: "Not reached", text: `${s.counts.notReached}.`, empty: s.counts.notReached === 0 },
+    {
+      label: "Unplanned stops",
+      text: unplanned.count === 0 ? "none." : `${unplanned.count}, the first at ${unplanned.firstHm ?? ""} during ${unplanned.firstStep ?? "a step"}.`,
+      empty: unplanned.count === 0,
+    },
+  ];
+}
+
+function wentWrong(s: LedgerSummary): string[] {
+  const all = buckets(s);
+  const misread = misreadPrs(s).map(String);
+  let admission: string | undefined;
+  let dropped: string | undefined;
+  if (misread.length === 1) {
+    admission = `The first reading was wrong once: it called ${misread[0]} already fixed, and the contributor's test still failed.`;
+  } else if (misread.length === 2) {
+    admission = `The first reading was wrong twice: it called ${list(misread)} already fixed, and both contributors' tests still failed.`;
+  } else if (misread.length > 2) {
+    admission = `The first reading was wrong ${misread.length} times: it called ${list(misread)} already fixed, and every contributor's test still failed.`;
+  } else {
+    // The worst non-empty bucket, an unplanned stop first, moves up as the admission.
+    const order = ["Unplanned stops", "Parked", "Held", "Rewritten", "Lost", "Not reached"];
+    const worst = order.map((label) => all.find((b) => b.label === label)).find((b) => b && !b.empty);
+    if (worst) {
+      admission = `${worst.label}: ${worst.text}`;
+      dropped = worst.label;
+    }
+  }
+  if (admission === undefined && all.every((b) => b.empty)) return ["Went wrong: nothing."];
+  const lines: string[] = [];
+  if (admission !== undefined) lines.push(admission, "");
+  for (const b of all) {
+    if (b.label === dropped) continue;
+    if (b.empty && b.label !== "Unplanned stops") continue;
+    lines.push(`**${b.label}:** ${b.text}`);
+  }
+  return lines;
+}
+
+function secondsBetween(from: string, to: string): number {
+  const toSeconds = (hms: string): number => {
+    const [h = 0, m = 0, sec = 0] = hms.split(":").map(Number);
+    return h * 3600 + m * 60 + sec;
+  };
+  return (toSeconds(to) - toSeconds(from) + 86400) % 86400;
+}
+
+function plugLine(k: KillFacts): string {
+  const inside = /\((.+)\)/.exec(k.step)?.[1];
+  const where = inside ? `a ${inside}` : k.step || "a step";
+  const head = `Plug pulled at ${k.hms}${k.planned ? " as planned" : ""}, during ${where}${k.item === undefined ? "" : ` on ${k.item}`}.`;
+  if (k.resumeHms === undefined) return `${head} It did not come back before the run ended.`;
+  const down = k.downS ?? secondsBetween(k.hms, k.resumeHms);
+  const redone = k.stepsRedone === 0 ? "nothing redone" : `${plural(k.stepsRedone, "finished step", "finished steps")} redone`;
+  const kept = k.adoptedMin ? `, ${k.adoptedMin} finished Tirion minutes kept${k.tirionLostMin > 0 ? `, ${k.tirionLostMin} lost` : ""}` : "";
+  return `${head} Back in ${down} s, ${redone}${kept}.`;
+}
+
+function readBackLine(s: LedgerSummary): string {
+  const r = s.readback;
+  if (!r) return "**Read back:** first run, nothing to read.";
+  const prev = s.prevDate ?? "previous";
+  if (r.tickedRead === 0) return `**Read back:** no boxes ticked on the ${prev} report. Nothing merged.`;
+  const head = `**Read back:** ${r.tickedRead} of ${r.ticksOffered} ticked on the ${prev} report, at ${r.tickTime}.`;
+  const byTick = r.mergedByTick.map(String);
+  const byBox = r.mergedByBox.map(String);
+  if (byTick.length && byBox.length) return `${head} Your ticks merged ${list(byTick)}, then the one-run box merged ${list(byBox)}.`;
+  if (byTick.length) return `${head} Your ticks merged ${list(byTick)}.`;
+  if (byBox.length) return `${head} The one-run box merged ${list(byBox)}.`;
+  return head;
+}
+
+function queueLine(s: LedgerSummary): string | undefined {
+  if (!s.queue) return undefined;
+  const prev = s.prevDate ?? "the last report";
+  const first = s.queue.addedPrs.slice(0, 3);
+  const numbers = s.queue.added > 0 && first.length ? ` (${first.join(" ")})` : "";
+  return `**Queue:** ${word(s.queue.added)} new since ${prev}${numbers}, ${word(s.queue.left)} left.`;
+}
+
+/** The item's end state in plain words, from a fixed list. */
+function endWord(i: SummaryItem): string {
+  if (i.state === "merged") return "merged";
+  if (i.state === "open") return "open";
+  if (i.state === "parked") return "parked";
+  if (i.state === "held") return "held";
+  if (i.state === "over_cap") return "over the cap";
+  if (i.verdict === "ALREADY_FIXED") return "already fixed";
+  if (i.verdict === "OBSOLETE_IN_V13") return "obsolete";
+  return i.readingOnly ? "reading only" : "needs a decision";
+}
+
+function extremesLine(s: LedgerSummary): string | undefined {
+  const o = byPr(s, s.oldest ?? null);
+  const l = byPr(s, s.longest ?? null);
+  const q = byPr(s, s.quickest ?? null);
+  if (s.counts.checked < 3 || !o || !l || !q) return undefined;
+  const tries = l.gateTries > 0 ? ` over ${plural(l.gateTries, "try", "tries")}` : "";
+  return (
+    `Oldest: ${o.pr}, opened ${dayLabel(o.openedDate ?? "", true)}, ${endWord(o)}. ` +
+    `Longest: ${l.pr}, ${l.minutes} min${tries}, ${endWord(l)}. ` +
+    `Quickest: ${q.pr}, ${q.minutes} min, ${endWord(q)}.`
+  );
+}
+
+function firstErrorLine(error: string): string {
+  return (error.split("\n")[0] ?? "").replace(/:$/, "");
+}
+
+function pairLines(s: LedgerSummary, images: ReportImages): string[] {
+  const pair = byPr(s, s.pairPr ?? null);
+  if (!pair || !images.pairUrl) return [];
+  const misread = misreadPrs(s);
+  let clause = "";
+  if (misread.includes(pair.pr)) clause = misread.length === 1 ? ", the one misread" : `, one of the ${misread.length === 2 ? "two" : misread.length} misread`;
+  const was = pair.baseError ? ` (was "${esc(firstErrorLine(pair.baseError))}" on v13)` : "";
+  const type = pair.diagramType ? ` ${pair.diagramType}` : "";
+  return [
+    `${pair.pr}${clause}, draws after the port${was}.`,
+    "",
+    `![${pair.pr}, the contributor's${type} diagram: a parse error at the pin, drawn after the port](${images.pairUrl})`,
+  ];
+}
+
+// ---- Folds
+
+function fold(summary: string, rows: readonly string[]): string[] {
+  return [`<details><summary>${summary}</summary>`, "", ...rows, "", "</details>"];
+}
+
+function link(label: string, url: string | undefined): string | undefined {
+  return url ? `[${label}](${url})` : undefined;
+}
+
+function joinParts(parts: readonly (string | undefined | false)[]): string {
+  return parts.filter((p): p is string => typeof p === "string" && p !== "").join(" · ");
+}
+
+/** The error with its caret line dropped and a long middle elided. */
+function errorText(error: string): string {
+  const rows = error.split("\n").filter((row) => !/^-*\^$/.test(row.trim()));
+  if (rows.length > 2) return `${(rows[0] ?? "").replace(/:$/, "")} … ${rows[rows.length - 1] ?? ""}`;
+  return rows.join(" ");
+}
+
+function readAs(i: SummaryItem): string | undefined {
+  if (i.verdictRead === undefined || i.verdictRead === i.verdict) return undefined;
+  return i.verdictRead === "ALREADY_FIXED" && i.testSaid === "fails"
+    ? `read as ${i.verdictRead}, the test said otherwise`
+    : `read as ${i.verdictRead}`;
+}
+
+function keptText(i: SummaryItem): string | undefined {
+  return i.kept !== undefined && i.values !== undefined ? `values kept ${i.kept} of ${i.values}` : undefined;
+}
+
+function titleOf(i: SummaryItem): string | undefined {
+  return i.title === undefined ? undefined : esc(i.title);
+}
+
+const STATE_WORDS: Record<ItemState, string> = {
+  merged: "merged",
+  open: "open",
+  parked: "parked",
+  over_cap: "over the cap",
+  held: "held",
+  not_ported: "not ported",
+};
+
+function portedRow(i: SummaryItem): string {
+  const failedTries = i.gate.filter((g) => g.status === "failed").map((g) => String(g.try));
+  const gate =
+    i.gateStatus === "passed" ? `SonarQube passed on try ${i.gateTries}` : failedTries.length ? `SonarQube failed on tries ${list(failedTries)}` : undefined;
+  return joinParts([
+    `${i.pr} → #${i.copyPr} ${STATE_WORDS[i.state]}`,
+    titleOf(i),
+    "test fails on v13, passes on the port",
+    readAs(i),
+    keptText(i),
+    gate,
+    i.tirionMin === undefined ? undefined : `${wholeMinutes(i.tirionMin)} min of Tirion`,
+    i.authorHandle && `credit \`${i.authorHandle}\``,
+    link("gate", i.gateUrl),
+    link("proof job", i.proofJobUrl),
+    link("session", i.sessionUrl),
+    link("upstream", i.upstreamUrl),
+  ]);
+}
+
+function sweepClause(i: SummaryItem): string | undefined {
+  if (!i.sweep) return undefined;
+  if (i.sweep.result === "disagree") return "the sweep says fixed, waits for a tick";
+  return i.sweep.result === "agree" ? "sweep agrees" : "sweep could not be checked";
+}
+
+function unportedRow(i: SummaryItem): string {
+  const test = i.testSaid === "fails" ? `test fails on v13${i.baseError ? `: "${esc(errorText(i.baseError))}"` : ""}` : undefined;
+  return joinParts([
+    `${i.pr} not ported`,
+    titleOf(i),
+    test,
+    readAs(i),
+    sweepClause(i),
+    keptText(i),
+    link("receipt", i.receiptUrl),
+    link("upstream", i.upstreamUrl),
+  ]);
+}
+
+function decisionRow(i: SummaryItem): string {
+  const test = i.testSaid === "fails" ? "test fails on v13" : i.readingOnly ? "reading only, the test could not run" : undefined;
+  let detail: string | undefined;
+  if (i.quote) detail = `"${esc(i.quote.text)}" (${i.quote.role})`;
+  else if (i.fixturesOutside > 0) {
+    const split = Object.entries(i.fixturesOutsideTypes ?? {}).map(([type, n]) => `${n} in ${type}`);
+    detail = `port changes ${i.fixturesOutside} fixtures outside ${i.diagramType ?? "its diagram type"}${split.length ? `, ${split.join(", ")}` : ""}`;
+  }
+  return joinParts([String(i.pr), titleOf(i), test, readAs(i), detail, link("receipt", i.receiptUrl), link("upstream", i.upstreamUrl)]);
+}
+
+function fixedRow(i: SummaryItem): string {
+  const sweep = i.sweep ? (i.sweep.result === "agree" ? "sweep agrees" : i.sweep.result === "disagree" ? "sweep disagrees" : "sweep could not be checked") : undefined;
+  return joinParts([
+    String(i.pr),
+    titleOf(i),
+    i.testSaid === "passes" ? "test passes on v13" : i.readingOnly ? "reading only" : undefined,
+    sweep,
+    keptText(i),
+    link("receipt", i.receiptUrl),
+    link("upstream", i.upstreamUrl),
+  ]);
+}
+
+function obsoleteRow(i: SummaryItem): string {
+  return joinParts([
+    String(i.pr),
+    titleOf(i),
+    i.quote && `"${esc(i.quote.text)}" (${i.quote.role})`,
+    i.pathsGone !== undefined && i.pathsTouched !== undefined ? `${i.pathsGone} of ${i.pathsTouched} files it changes are gone` : undefined,
+    link("receipt", i.receiptUrl),
+    link("upstream", i.upstreamUrl),
+  ]);
+}
+
+function verdictFold(s: LedgerSummary, verdict: Verdict): string[] {
+  const rows = s.items.filter((i) => i.verdict === verdict);
+  const c = s.counts;
+  let suffix = "";
+  if (verdict === "VALID_TO_PORT") suffix = `: ${c.ported} ported, ${c.gateGreen} passed SonarQube, ${c.merged} merged`;
+  if (verdict === "ALREADY_FIXED" && rows.length > 0) {
+    const checked = rows.filter((i) => !i.readingOnly).length;
+    if (checked === rows.length) suffix = rows.length === 2 ? ": both checked by the contributor's test" : rows.length === 1 ? ": checked by the contributor's test" : `: all ${rows.length} checked by the contributor's test`;
+    else if (checked > 0) suffix = `: ${checked} of ${rows.length} checked by the contributor's test`;
+  }
+  if (verdict === "OBSOLETE_IN_V13" && rows.length > 0 && rows.every((i) => i.readingOnly)) suffix = ": reading only";
+  const row = (i: SummaryItem): string => {
+    if (verdict === "VALID_TO_PORT") return i.copyPr === undefined ? unportedRow(i) : portedRow(i);
+    if (verdict === "NEEDS_DECISION") return decisionRow(i);
+    return verdict === "ALREADY_FIXED" ? fixedRow(i) : obsoleteRow(i);
+  };
+  return fold(`${verdict} (${rows.length})${suffix}`, rows.length ? rows.map(row) : ["None."]);
+}
+
+function bucketFold(s: LedgerSummary): string[] {
+  const parked = s.items.filter((i) => i.state === "parked");
+  const over = s.items.filter((i) => i.state === "over_cap");
+  const heads = `Parked (${parked.length}) · Over the cap (${over.length}) · Refused (${s.refused.length}) · After the pin (${s.counts.afterPin}) · Not reached (${s.counts.notReached})`;
+  const lastCondition = (i: SummaryItem): string => i.gate.filter((g) => g.status === "failed").pop()?.condition ?? "gate";
+  const generated = s.refused.length > 0 && s.refused.every((r) => r.reason === "generated_file");
+  const generatedClause = generated ? (s.refused.length === 1 ? ", it changes generated files" : s.refused.length === 2 ? ", both change generated files" : ", each changes generated files") : "";
+  return fold(heads, [
+    `Parked: ${parked.length ? list(parked.map((i) => `${copyLabel(i)}, ${i.gateTries} tries, ${lastCondition(i)}`)) : "none"}`,
+    `Over the cap: ${over.length ? list(over.map(copyLabel)) : "none"}`,
+    `Refused: ${s.refused.length ? `${list(s.refused.map((r) => String(r.pr)))}${generatedClause}` : "none"}`,
+    `After the pin: ${word(s.counts.afterPin)}`,
+    `Not reached: ${s.notReached.length ? s.notReached.join(" ") : s.counts.notReached > 0 ? `${s.counts.notReached}, not listed` : "none"}`,
+  ]);
+}
+
+function sonarFold(s: LedgerSummary): string[] {
+  const c = s.counts;
+  const scans = s.items.flatMap((i) => i.gate.map((g) => ({ i, g })));
+  const fails = scans.filter((x) => x.g.status === "failed");
+  const hit = new Set(fails.map((x) => x.i.pr));
+  const summary = `SonarQube: ${plural(c.gateScanned, "port", "ports")} scanned, ${c.gateFirstPass} passed first time, ${plural(c.sonarNewIssues, "new issue", "new issues")}`;
+  if (fails.length === 0) return fold(summary, ["No scan raised a condition."]);
+  const rows = fails.map(({ i, g }) =>
+    joinParts([
+      `${i.pr} try ${g.try}: ${esc(g.condition ?? "a condition")} ${esc(g.value ?? "")}, needs ${esc(g.threshold ?? "")}`,
+      g.file && `\`${g.file.replace(/`/g, "")}\``,
+      g.rule && `${esc(g.rule)}${g.message ? ` "${esc(g.message)}"` : ""}`,
+    ]),
+  );
+  return fold(summary, [
+    `The gate raised a condition on ${hit.size} of ${c.gateScanned} ports, in ${fails.length} of ${scans.length} scans.`,
+    "",
+    ...rows,
+    `New security hotspots: ${word(c.securityHotspots)}`,
+  ]);
+}
+
+const STATE_NAMES: Record<keyof MinutesByState, string> = {
+  tirion: "Tirion working",
+  tests: "Local tests",
+  window: "Claude window wait",
+  review: "Review",
+  idle: "Idle",
+  waiting: "Waiting only",
+  down: "Down",
+};
+
+function timeFold(s: LedgerSummary): string[] {
+  const minutes = (state: keyof MinutesByState): number =>
+    state === "window" && s.windowWait ? s.windowWait.minutes : wholeMinutes(s.timeMinutes[state]);
+  const order = [...TIME_STATES].sort((a, b) => s.timeMinutes[b] - s.timeMinutes[a]);
+  return fold(`Where the ${s.runMinutes} min went`, order.map((state) => `${STATE_NAMES[state]}: ${minutes(state)} min`));
+}
+
+function timelineFold(s: LedgerSummary, images: ReportImages): string[] {
+  const plug = s.kill ? `, with the plug pulled at ${s.kill.hms}` : "";
+  const alt = `The night on one clock, ${s.startedHm} to ${s.endedHm} IST${plug}`;
+  const rows = s.timeline.map((t) => `${t.hm}  ${esc(t.sentence)}`);
+  return fold(`Timeline, ${plural(s.timeline.length, "line", "lines")}, all times IST`, [`![${alt}](${images.stripUrl})`, "", ...(rows.length ? rows : ["No events."])]);
+}
+
+/** The morning issue: a title and GitHub Markdown, built only from the summary and two image links. */
+export function renderIssue(summary: LedgerSummary, images: ReportImages): Issue {
+  const s = summary;
+  const state = stateWord(s);
+  const out: string[] = [];
+
+  out.push(leadLine(s, state), "");
+
+  if (s.boxes.length === 0) {
+    out.push("No boxes to tick today.", "");
+  } else {
+    out.push(`The next run reads these boxes at ${s.nextStartHm} IST on ${s.nextDate}. An unticked box changes nothing.`, "");
+    for (const box of s.boxes.filter((b) => b.shown)) out.push(boxLine(s, box));
+    const folded = s.boxes.filter((b) => !b.shown);
+    if (folded.length) {
+      out.push("", `<details><summary>${plural(folded.length, "more decision", "more decisions")}</summary>`, "");
+      for (const box of folded) out.push(boxLine(s, box));
+      out.push("", "</details>");
+    }
+    out.push("");
+  }
+
+  out.push("### Went wrong", "", ...wentWrong(s), "");
+  if (s.kill?.planned) out.push(plugLine(s.kill), "");
+
+  out.push("### Done", "", readBackLine(s));
+  const queue = queueLine(s);
+  if (queue) out.push(queue);
+  out.push("");
+  const extremes = extremesLine(s);
+  if (extremes) out.push(extremes, "");
+  const pair = pairLines(s, images);
+  if (pair.length) out.push(...pair, "");
+
+  out.push(...timelineFold(s, images));
+  for (const verdict of VERDICTS) out.push(...verdictFold(s, verdict));
+  out.push(...bucketFold(s), ...sonarFold(s), ...timeFold(s));
+
+  return { title: `Report, ${s.reportDate}: ${state}`, body: `${out.join("\n")}\n` };
+}
