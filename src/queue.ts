@@ -3,14 +3,16 @@
 // Product design: section 5 (Intake) and section 7 "Checkboxes and read-back".
 import { itemId, orderQueue, queueRule, refusal } from "./intake.js";
 import type { PullRecord, QueueOptions } from "./intake.js";
-import type { GitHubReader } from "./github.js";
-import type { GitOps, ToolRunner } from "./gitOps.js";
+import type { GitHubReader, IssueHistory } from "./github.js";
+import type { GitOps, PrInfo, ToolRunner } from "./gitOps.js";
+import type { LastReport, OfferedBox } from "./lastReport.js";
 import { legId } from "./legs.js";
 import type { GateOutput, Item, LegName, PortOutput, VerdictOutput } from "./legs.js";
 import { MAX_ATTEMPTS } from "./gate.js";
 import type { Ticks } from "./gate.js";
-import type { CheckpointStore } from "./checkpoints.js";
-import { parseTicks, nextRunActions } from "./readback.js";
+import type { CheckpointStore, LegRecord } from "./checkpoints.js";
+import { judgeTicks, parseTicks } from "./readback.js";
+import type { BoxKind } from "./report.js";
 import type { SonarClient } from "./sonar.js";
 import type { MergeTick } from "./worker.js";
 import type { SavedQueue } from "./runFolder.js";
@@ -59,14 +61,50 @@ export async function buildQueue(reader: GitHubReader, upstream: string, pin: st
   return { items: accepted.map((pull) => toItem(pull, pin)), refused, total: accepted.length };
 }
 
+/** The merge cap a run starts with, and what the cap box adds. */
+export const BASE_MERGE_CAP = 5;
+export const CAP_STEP = 3;
+
+/** One thing the read-back did, or did not do, for a ticked box. */
+export interface ReadbackAction {
+  action: BoxKind;
+  pr: number | null;
+  taken: boolean;
+  sentence: string;
+}
+
+/** What `runs/<date>/readback.json` holds. */
+export interface ReadbackRecord {
+  /** The report that was read back; null when none was recorded. */
+  runId: string | null;
+  runDate: string | null;
+  /** The owner of the copy, whose ticks count; null when no box was ticked and nobody was asked. */
+  owner: string | null;
+  offered: OfferedBox[];
+  ticked: { marker: string; login: string; time: string }[];
+  ignored: { marker: string; login: string | null; time: string | null; reason: string }[];
+  actions: ReadbackAction[];
+}
+
 export interface ReadBack {
+  /** Ticked boxes that count. */
   tickedRead: number;
+  /** Boxes the last report offered. */
   ticksOffered: number;
-  /** HH:MM of the issue's last edit, the best time GitHub gives for a tick. */
+  /** HH:MM of the newest tick that counts, from the edit that made it; 00:00 when none counts. */
   tickTime: string;
   merges: MergeTick[];
   ticks: Ticks;
   raiseCap: boolean;
+  /** The merge cap for this run only: the base cap, or the cap the cap box offered. */
+  cap: number;
+  /** HH:MM of the owner's tick on the one-run box, or null when it was not ticked. */
+  ownMergesTime: string | null;
+  /** Parked items to try again, all in tonight's queue. */
+  retries: number[];
+  /** Items to port although the verdict or the sweep said otherwise, all in tonight's queue. */
+  portAnyway: number[];
+  record: ReadbackRecord;
 }
 
 export interface ReadBackDeps {
@@ -74,8 +112,14 @@ export interface ReadBackDeps {
   reader: GitHubReader;
   git: GitOps;
   sonar: SonarClient;
+  /** The owner and the edit history of the decision issue. */
+  history: IssueHistory;
   /** The checkpoint store the nights share: what the Examiner and the Reviewer said is read from it. */
   store: Pick<CheckpointStore, "load">;
+  /** Tonight's queue, which the boxes about a port or a retry must name an item of. */
+  items: readonly Item[];
+  /** What the last report offered, or null when none was saved. */
+  last: LastReport | null;
 }
 
 /** What the checkpoint store records about a port's checks, at the last head this program pushed. */
@@ -128,53 +172,164 @@ export interface ReadBackConfig {
   pin: string;
 }
 
+/** The port's copy pull request as a merge candidate, with its gate and checks read from SonarQube and the store. */
+async function mergeTickFor(
+  config: ReadBackConfig,
+  deps: Pick<ReadBackDeps, "sonar" | "store">,
+  item: Item,
+  copyPr: PrInfo,
+  headSha: string,
+  tickTime: string,
+): Promise<MergeTick> {
+  const analysis = await deps.sonar.prAnalysis(config.project, copyPr.number, copyPr.headSha);
+  const recorded = recordedChecks(deps.store, item);
+  const gatePassed = analysis?.qualityGateStatus === "OK";
+  const sameHead = recorded.headSha === copyPr.headSha;
+  return {
+    item,
+    prNumber: copyPr.number,
+    headSha,
+    candidate: {
+      pr: item.pr,
+      gatePassed,
+      proofCarried: recorded.proofCarried,
+      fixturesOutsideType: recorded.fixturesOutsideType,
+      checksGreen: sameHead && recorded.examinerPassed && recorded.reviewerPassed && gatePassed,
+      downgraded: recorded.downgraded,
+    },
+    tickTime,
+  };
+}
+
 /**
- * Reads the decision issue and finds the ports the owner ticked. A port is a candidate only while its copy pull
- * request is open, and its gate counts as passed only when SonarQube says so for the head GitHub reports now.
- * Its checks count as green only when the store records the Examiner and the Reviewer passing that same head and
- * SonarQube passed it. The tick is for the head the report offered (the last head recorded), so a branch that moved
- * since is caught by the merge leg.
+ * A port this run made, as a candidate for the one-run box. Null while its copy pull request is not open. The head is
+ * the one GitHub reports now, since the box was ticked before this port existed.
+ */
+export async function ownMergeTick(config: ReadBackConfig, deps: Pick<ReadBackDeps, "git" | "sonar" | "store">, item: Item, tickTime: string): Promise<MergeTick | null> {
+  const copyPr = await deps.git.findPrByHead(`port/${item.pr}`);
+  if (!copyPr || copyPr.state !== "OPEN") return null;
+  return mergeTickFor(config, deps, item, copyPr, copyPr.headSha, tickTime);
+}
+
+/**
+ * Reads the decision issue once and decides which ticks count. A box counts only when the last report offered it for
+ * its own run and the owner of the copy ticked it, as the issue's edit history shows; every other tick is listed as
+ * ignored. A merge counts only while its copy pull request is open and still at the head the report offered. Its gate
+ * counts as passed only when SonarQube says so for the head GitHub reports now, and its checks as green only when the
+ * store records the Examiner and the Reviewer passing that head. The one-run box and the cap box are for this run only:
+ * nothing here is saved as a standing permission.
  */
 export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Promise<ReadBack> {
-  const raw = await deps.tools("gh", ["issue", "view", String(config.issue), "--repo", config.copy, "--json", "body,updatedAt"]);
-  const issue = JSON.parse(raw) as { body?: string; updatedAt?: string };
+  const raw = await deps.tools("gh", ["issue", "view", String(config.issue), "--repo", config.copy, "--json", "body"]);
+  const issue = JSON.parse(raw) as { body?: string };
   const ticks = parseTicks(issue.body ?? "");
-  const actions = nextRunActions(ticks);
-  const tickTime = typeof issue.updatedAt === "string" ? istHm(issue.updatedAt) : "00:00";
+  const anyTicked = ticks.some((t) => t.ticked);
+  const owner = anyTicked ? await deps.history.repoOwner(config.copy) : null;
+  const edits = anyTicked ? await deps.history.issueEdits(config.copy, config.issue) : [];
+  const { counted, ignored } = judgeTicks({ ticks, edits, owner: owner ?? "", last: deps.last });
 
+  const queued = new Set(deps.items.map((item) => item.pr));
+  const actions: ReadbackAction[] = [];
   const merges: MergeTick[] = [];
-  for (const pr of actions.merges) {
-    const copyPr = await deps.git.findPrByHead(`port/${pr}`);
-    if (!copyPr || copyPr.state !== "OPEN") continue;
-    const pull = await deps.reader.getPull(config.upstream, pr);
-    const analysis = await deps.sonar.prAnalysis(config.project, copyPr.number, copyPr.headSha);
-    const item = toItem(pull, config.pin);
-    const recorded = recordedChecks(deps.store, item);
-    const gatePassed = analysis?.qualityGateStatus === "OK";
-    const sameHead = recorded.headSha === copyPr.headSha;
-    merges.push({
-      item,
-      prNumber: copyPr.number,
-      headSha: recorded.headSha ?? copyPr.headSha,
-      candidate: {
-        pr,
-        gatePassed,
-        proofCarried: recorded.proofCarried,
-        fixturesOutsideType: recorded.fixturesOutsideType,
-        checksGreen: sameHead && recorded.examinerPassed && recorded.reviewerPassed && gatePassed,
-        downgraded: recorded.downgraded,
-      },
-      tickTime,
-    });
-  }
-  return {
-    tickedRead: ticks.filter((t) => t.ticked).length,
-    ticksOffered: ticks.length,
-    tickTime,
-    merges,
-    ticks: { prs: actions.merges, oneRunBox: actions.oneRunBox },
-    raiseCap: actions.raiseCap,
+  const retries: number[] = [];
+  const portAnyway: number[] = [];
+  let raiseCap = false;
+  let ownMergesTime: string | null = null;
+  const act = (action: BoxKind, pr: number | null, taken: boolean, sentence: string): void => {
+    actions.push({ action, pr, taken, sentence });
   };
+
+  for (const tick of counted) {
+    const at = istHm(tick.time);
+    const pr = tick.pr;
+    switch (tick.kind) {
+      case "merge": {
+        const offered = deps.last?.offered.find((box) => box.marker === tick.marker);
+        const copyPr = await deps.git.findPrByHead(`port/${pr}`);
+        if (!copyPr || copyPr.state !== "OPEN") {
+          act(tick.kind, pr, false, `${pr}: its copy pull request is not open, so nothing was merged.`);
+        } else if (!offered?.headSha || copyPr.headSha !== offered.headSha) {
+          act(tick.kind, pr, false, `${pr}: the port branch is no longer at the head the report offered, so it was not merged.`);
+        } else {
+          const item = deps.items.find((i) => i.pr === pr) ?? toItem(await deps.reader.getPull(config.upstream, pr!), config.pin);
+          merges.push(await mergeTickFor(config, deps, item, copyPr, offered.headSha, at));
+          act(tick.kind, pr, true, `${pr}: merged first this run if the head is still the one offered and the checks are green.`);
+        }
+        break;
+      }
+      case "port-anyway":
+      case "sweep-port":
+        if (queued.has(pr!)) {
+          if (!portAnyway.includes(pr!)) portAnyway.push(pr!);
+          act(tick.kind, pr, true, `${pr}: the port leg is queued although the ${tick.kind === "sweep-port" ? "sweep" : "verdict"} said otherwise.`);
+        } else {
+          act(tick.kind, pr, false, `${pr}: it is not in tonight's queue, so nothing was queued.`);
+        }
+        break;
+      case "retry":
+        if (queued.has(pr!)) {
+          if (!retries.includes(pr!)) retries.push(pr!);
+          act(tick.kind, pr, true, `${pr}: its attempts are reset and it is queued again.`);
+        } else {
+          act(tick.kind, pr, false, `${pr}: it is not in tonight's queue, so nothing was reset.`);
+        }
+        break;
+      case "own-merges":
+        ownMergesTime = at;
+        break;
+      case "cap":
+        raiseCap = true;
+        break;
+    }
+  }
+  const cap = raiseCap ? (deps.last?.mergeCapNext ?? BASE_MERGE_CAP + CAP_STEP) : BASE_MERGE_CAP;
+  if (ownMergesTime !== null) {
+    act("own-merges", null, true, `This run may merge up to ${cap} of its own ports whose proof is carried, with no fixture changed outside the diagram type and all three checks green. It ends with this run.`);
+  }
+  if (raiseCap) act("cap", null, true, `The merge cap is ${cap} for this run only.`);
+
+  const newest = counted.reduce<string | null>((best, tick) => (best === null || Date.parse(tick.time) > Date.parse(best) ? tick.time : best), null);
+  return {
+    tickedRead: counted.length,
+    ticksOffered: deps.last?.offered.length ?? 0,
+    tickTime: newest === null ? "00:00" : istHm(newest),
+    merges,
+    ticks: { prs: merges.map((m) => m.candidate.pr), oneRunBox: ownMergesTime !== null },
+    raiseCap,
+    cap,
+    ownMergesTime,
+    retries,
+    portAnyway,
+    record: {
+      runId: deps.last?.runId ?? null,
+      runDate: deps.last?.runDate ?? null,
+      owner,
+      offered: deps.last?.offered ?? [],
+      ticked: counted.map((t) => ({ marker: t.marker, login: t.login, time: t.time })),
+      ignored: ignored.map((t) => ({ marker: t.marker, login: t.login, time: t.time, reason: t.reason })),
+      actions,
+    },
+  };
+}
+
+/**
+ * Gives the owner's retry a fresh start for one pull request: every parked leg is forgotten, and when a gate try was
+ * parked or ended in a park, every gate try is, so the tries count from 1 again. Failure and wasted-attempt counts on
+ * legs that stay are zeroed. Returns the legs it removed.
+ */
+export function resetAttempts(store: Pick<CheckpointStore, "list" | "save" | "remove">, pr: number): string[] {
+  const mine = store.list().filter((record) => record.item.startsWith(`pr:${pr}@`));
+  const isGate = (record: LegRecord): boolean => record.leg.startsWith("gate-");
+  const ended = (record: LegRecord): boolean => record.status === "parked" || (record.status === "finished" && (record.output as GateOutput | null)?.action === "park" && isGate(record));
+  const gatesEnded = mine.some((record) => isGate(record) && ended(record));
+  const drop = mine.filter((record) => record.status === "parked" || (gatesEnded && isGate(record)));
+  const dropped = new Set(drop.map((record) => record.legId));
+  for (const record of mine) {
+    if (dropped.has(record.legId) || (record.failures === undefined && record.wasted === undefined)) continue;
+    store.save({ ...record, failures: 0, wasted: {} });
+  }
+  for (const id of dropped) store.remove(id);
+  return [...dropped];
 }
 
 /** `2026-12-20T08:12:00Z` as HH:MM on the IST clock. */

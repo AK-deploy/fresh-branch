@@ -1,6 +1,7 @@
 // The Gate's side effects on the copy: push, draft pull request, merge. Each sits behind one small interface.
 // Every `...Once` helper checks whether the step already happened and then does nothing, so a resumed step is safe.
 // Product design: section 5, "Legs, resume and the ledger" (side effects look before they act).
+import { createHash } from "node:crypto";
 import { ParkItem } from "./failures.js";
 import { lintOutgoing } from "./textLint.js";
 
@@ -247,6 +248,43 @@ export async function readyOnce(ops: GitOps, number: number): Promise<{ changed:
   if (pr.isDraft !== true) return { changed: false, sentence: `Pull request ${number} is not a draft, so nothing was changed.` };
   await ops.markReady(number);
   return { changed: true, sentence: `Marked pull request ${number} ready for review.` };
+}
+
+/** The decision issue on the copy: reading and replacing its text. */
+export interface IssueOps {
+  readBody(number: number): Promise<string>;
+  replaceBody(number: number, body: string): Promise<void>;
+}
+
+export function issueOps(run: ToolRunner, config: GitOpsConfig): IssueOps {
+  return {
+    async readBody(number) {
+      const out = await run("gh", ["issue", "view", String(number), "--repo", config.repo, "--json", "body"]);
+      const body = (JSON.parse(out) as Record<string, unknown>)["body"];
+      return typeof body === "string" ? body : "";
+    },
+    async replaceBody(number, body) {
+      await run("gh", ["issue", "edit", String(number), "--repo", config.repo, "--body", body]);
+    },
+  };
+}
+
+/** A hash of an issue body that ignores the line ends GitHub may rewrite and trailing blank lines. */
+export function bodyHash(body: string): string {
+  return createHash("sha256").update(body.replaceAll("\r\n", "\n").replace(/\s+$/, "")).digest("hex");
+}
+
+/**
+ * Replaces the body of the decision issue with the report, looking first: when the hash of the body there is already
+ * the hash of the report, nothing is written. Anything an earlier step added to the issue is replaced with the rest.
+ */
+export async function postReportOnce(ops: IssueOps, issue: number, body: string): Promise<{ posted: boolean; hash: string; sentence: string }> {
+  const hash = bodyHash(body);
+  if (bodyHash(await ops.readBody(issue)) === hash) {
+    return { posted: false, hash, sentence: `The report is already the body of issue ${issue}, so nothing was written.` };
+  }
+  await ops.replaceBody(issue, body);
+  return { posted: true, hash, sentence: `Replaced the body of issue ${issue} with the report.` };
 }
 
 export type MergeOutcome = "merged" | "already_merged";

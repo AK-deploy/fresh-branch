@@ -796,10 +796,14 @@ function boxText(s: LedgerSummary, box: Box): string {
   }
 }
 
+/** What follows `fb:` in a box's hidden marker: the run id, the kind and, for a box about one pull request, its number. */
+export function boxId(runId: string, box: Pick<Box, "kind" | "pr">): string {
+  return `${runId}:${box.kind}${box.pr === null ? "" : `:${box.pr}`}`;
+}
+
 /** The box as a task-list line, ending in its hidden id. */
 function boxLine(s: LedgerSummary, box: Box): string {
-  const marker = `<!-- fb:${s.runId}:${box.kind}${box.pr === null ? "" : `:${box.pr}`} -->`;
-  return `- [ ] ${boxText(s, box)} ${marker}`;
+  return `- [ ] ${boxText(s, box)} <!-- fb:${boxId(s.runId, box)} -->`;
 }
 
 function misreadPrs(s: LedgerSummary): number[] {

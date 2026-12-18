@@ -10,18 +10,19 @@ import { fileCheckpointStore, stateDir } from "./checkpoints.js";
 import { fileJournal } from "./journal.js";
 import { orphanWaitMin, resolveOrphans } from "./orphans.js";
 import { nodeProcessTable } from "./processes.js";
-import { gitOps } from "./gitOps.js";
-import { ghReader } from "./github.js";
+import { gitOps, issueOps, postReportOnce } from "./gitOps.js";
+import { ghIssueHistory, ghReader } from "./github.js";
+import { lastReportFrom, readLastReport, writeLastReport } from "./lastReport.js";
 import { formatJudge, judgeReplay } from "./judge.js";
 import { recordKills } from "./kills.js";
 import { appendLine, readLedger, toIstIso } from "./ledger.js";
 import type { LedgerLine } from "./ledger.js";
-import { buildQueue, readBack, refusalSentence } from "./queue.js";
+import { BASE_MERGE_CAP, CAP_STEP, buildQueue, ownMergeTick, readBack, refusalSentence, resetAttempts } from "./queue.js";
 import type { ReadBack } from "./queue.js";
 import { ghCommandRunner, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "./realDeps.js";
 import type { Io } from "./realDeps.js";
 import { renderIssue, summarise } from "./report.js";
-import type { ItemFacts, RunContext } from "./report.js";
+import type { Issue, ItemFacts, LedgerSummary, RunContext } from "./report.js";
 import { ledgerWithLog, mkdirp, readJson, runPaths, runPathsIn, writeJson } from "./runFolder.js";
 import type { RunInfo, RunPaths, SavedQueue } from "./runFolder.js";
 import { sonarClient } from "./sonar.js";
@@ -32,8 +33,6 @@ import { killAtStep } from "./timer.js";
 import { runNight } from "./worker.js";
 
 export const DEFAULT_UPSTREAM = "mermaid-js/mermaid";
-const BASE_MERGE_CAP = 5;
-const CAP_STEP = 3;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const IST_MS = 330 * 60_000;
 const DAY_MS = 86_400_000;
@@ -98,9 +97,16 @@ function itemFacts(queue: SavedQueue): ItemFacts[] {
   return queue.items.map((item) => ({ pr: item.pr, title: item.title, diagramType: item.diagramType, openedDate: item.createdAt.slice(0, 10) }));
 }
 
+/** The merge cap this run has: what the read-back found, or the base cap. It is never carried over from an earlier run. */
+function capOf(back: ReadBack | null | undefined): number {
+  if (typeof back?.cap === "number") return back.cap;
+  return back?.raiseCap ? BASE_MERGE_CAP + CAP_STEP : BASE_MERGE_CAP;
+}
+
 /** The facts the report needs that the ledger lacks, from what the worker saved at its first start. */
 export function contextFor(date: string, queue: SavedQueue | null, back: ReadBack | null): RunContext {
-  const cap = back?.raiseCap ? BASE_MERGE_CAP + CAP_STEP : BASE_MERGE_CAP;
+  const cap = capOf(back);
+  const readDate = back?.record?.runDate;
   return {
     runId: date,
     queueTotal: queue?.total ?? 0,
@@ -108,7 +114,7 @@ export function contextFor(date: string, queue: SavedQueue | null, back: ReadBac
     mergeCapNext: cap + CAP_STEP,
     nextStartHm: "19:00",
     nextDate: dayLabel(date, 1),
-    prevDate: dayLabel(date, -1),
+    prevDate: readDate ? dayLabel(readDate) : dayLabel(date, -1),
     afterPin: 0,
     items: queue ? itemFacts(queue) : [],
   };
@@ -118,16 +124,40 @@ type SavedNight = SavedQueue & { readBack: ReadBack };
 
 // ---- report ----
 
-export function writeReport(paths: RunPaths, date: string): { reportPath: string; stripPath: string; lines: number } {
+function buildReport(paths: RunPaths, date: string): { lines: LedgerLine[]; summary: LedgerSummary; issue: Issue } {
   const lines = readLedger(readText(paths.ledger));
   if (lines.length === 0) throw new UsageError(`There is no ledger for ${date} at ${paths.ledger}, so there is nothing to report.`);
   const saved = readJson<SavedNight>(paths.queue);
   const context = readJson<RunContext>(paths.context) ?? contextFor(date, saved, saved?.readBack ?? null);
   const summary = summarise(lines, context);
-  const issue = renderIssue(summary, { stripUrl: "strip.png" });
+  return { lines, summary, issue: renderIssue(summary, { stripUrl: "strip.png" }) };
+}
+
+export function writeReport(paths: RunPaths, date: string): { reportPath: string; stripPath: string; lines: number } {
+  const { lines, summary, issue } = buildReport(paths, date);
   writeFileSync(paths.report, `# ${issue.title}\n\n${issue.body}\n`, "utf8");
   writeFileSync(paths.strip, renderStrip(stripSummaryFrom(lines, summary), { width: 1280, ruler: true, footer: true }), "utf8");
   return { reportPath: paths.report, stripPath: paths.strip, lines: lines.length };
+}
+
+/**
+ * The Clerk's last step: replaces the body of the decision issue on the copy with the report, looking first, and then
+ * saves `<root>/state/last-report.json` with every box the report offered and, for each merge box, the head of its
+ * pull request, so the next run can tell which ticks are real.
+ */
+export async function postReport(io: Io, paths: RunPaths, info: RunInfo): Promise<{ posted: boolean; sentence: string }> {
+  const { summary, issue } = buildReport(paths, info.date);
+  const tools = toolRunner(io.exec, workDirOf(io));
+  const git = gitOps(tools, { repo: info.copy });
+  const heads = new Map<number, string>();
+  for (const box of summary.boxes) {
+    if (box.kind !== "merge" || box.pr === null) continue;
+    const copyPr = await git.findPrByHead(`port/${box.pr}`);
+    if (copyPr?.headSha) heads.set(box.pr, copyPr.headSha);
+  }
+  const done = await postReportOnce(issueOps(tools, { repo: info.copy }), info.issue, issue.body);
+  writeLastReport(io.env["FRESH_BRANCH_ROOT"] ?? io.root, lastReportFrom(summary, info.date, heads));
+  return { posted: done.posted, sentence: done.sentence };
 }
 
 export async function reportCommand(cmd: Extract<Command, { name: "report" }>, io: Io): Promise<number> {
@@ -233,13 +263,30 @@ function writeIntakeLines(ledger: ReturnType<typeof ledgerWithLog>, date: string
   const t = toIstIso(now);
   const back = saved.readBack;
   let step = Math.max(0, ...earlier.filter((l) => l.leg === "run").map((l) => l.superstep));
-  appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", `Read back: ${back.tickedRead} of ${back.ticksOffered} ticked on the ${dayLabel(date, -1)} report at ${back.tickTime}.`, { ticked_read: back.tickedRead, ticks_offered: back.ticksOffered, tick_time: back.tickTime }));
+  const readDate = back.record?.runDate ? dayLabel(back.record.runDate) : dayLabel(date, -1);
+  const ignored = back.record?.ignored ?? [];
+  appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", `Read back: ${back.tickedRead} of ${back.ticksOffered} ticked on the ${readDate} report at ${back.tickTime}.`, { ticked_read: back.tickedRead, ticks_offered: back.ticksOffered, tick_time: back.tickTime, ignored: ignored.length }));
+  for (const tick of ignored) {
+    appendLine(ledger, { ...ledgerLine(t, (step += 1), "readback.ignored", "Intake", `Ignored the tick on box ${tick.marker}. ${tick.reason}`, { marker: tick.marker, login: tick.login, time: tick.time, reason: tick.reason }), loud: false });
+  }
   for (const refused of saved.refused) {
     appendLine(ledger, ledgerLine(t, (step += 1), "intake.refused", "Intake", `${refused.pr}: refused. ${refusalSentence(refused.reason)}`, { pr: refused.pr, reason: refused.reason }));
   }
 }
 
-const EMPTY_BACK: ReadBack = { tickedRead: 0, ticksOffered: 0, tickTime: "00:00", merges: [], ticks: { prs: [], oneRunBox: false }, raiseCap: false };
+const EMPTY_BACK: ReadBack = {
+  tickedRead: 0,
+  ticksOffered: 0,
+  tickTime: "00:00",
+  merges: [],
+  ticks: { prs: [], oneRunBox: false },
+  raiseCap: false,
+  cap: BASE_MERGE_CAP,
+  ownMergesTime: null,
+  retries: [],
+  portAnyway: [],
+  record: { runId: null, runDate: null, owner: null, offered: [], ticked: [], ignored: [], actions: [] },
+};
 
 /** What the supervisor starts: one run of the worker, which ends when the queue is done or the end time passes. */
 export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, io: Io): Promise<number> {
@@ -275,6 +322,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
     return 1;
   }
 
+  const checkpoints = fileCheckpointStore(stateDir(root));
   try {
     let saved = readJson<SavedNight>(paths.queue);
     if (!saved) {
@@ -282,9 +330,14 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
       const queue = await buildQueue(reader, info.upstream, info.pin, rule, cmd.onlyPr);
       let back = EMPTY_BACK;
       try {
-        back = await readBack({ copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin }, { tools, reader, git, sonar, store: fileCheckpointStore(stateDir(root)) });
+        const config = { copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin };
+        back = await readBack(config, { tools, reader, git, sonar, history: ghIssueHistory(ghCommandRunner(tools)), store: checkpoints, items: queue.items, last: readLastReport(root) });
+        // The owner's retries start fresh once, here, before the read-back is saved, so a restart never wipes a night's progress.
+        for (const pr of back.retries) resetAttempts(checkpoints, pr);
+        writeJson(paths.readback, back.record);
       } catch (error) {
         io.err(`The decision issue could not be read, so no box counts as ticked: ${message(error)}`);
+        back = EMPTY_BACK;
       }
       saved = { ...queue, readBack: back };
       writeJson(paths.queue, saved);
@@ -293,7 +346,6 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
     writeIntakeLines(ledger, cmd.date, saved, io.now());
 
     // A Tirion call the killed worker left behind is waited for before any new call starts, then adopted or counted as lost.
-    const checkpoints = fileCheckpointStore(stateDir(root));
     const journal = fileJournal(join(stateDir(root), "tirion"));
     const clock = { now: () => io.now(), sleep: (ms: number) => io.sleep(ms) };
     const orphans = await resolveOrphans({
@@ -324,7 +376,8 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
       },
       { tools, shell: shellFrom(io.exec), tirion: io.tirion ?? tirionSpawnFrom(io.exec), journal, adopted: orphans.adopted, now: () => io.now(), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), readFile: (path) => readText(path) || null, makeDir: mkdirp },
     );
-    const cap = saved.readBack.raiseCap ? BASE_MERGE_CAP + CAP_STEP : BASE_MERGE_CAP;
+    const back = saved.readBack;
+    const mergeConfig = { copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin };
     const summary = await runNight(
       {
         crew,
@@ -332,8 +385,9 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         ledger,
         clock,
         log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8"),
+        ownMergeTick: (item) => ownMergeTick(mergeConfig, { git, sonar, store: checkpoints }, item, back.ownMergesTime ?? ""),
       },
-      { items: saved.items, merges: saved.readBack.merges, ticks: saved.readBack.ticks, mergeCap: cap, endAt: endTime(cmd.date, cmd.end, io.now()), stopNewPortsMin: 30 },
+      { items: saved.items, merges: back.merges, ticks: back.ticks, mergeCap: capOf(back), portAnyway: back.portAnyway ?? [], endAt: endTime(cmd.date, cmd.end, io.now()), stopNewPortsMin: 30 },
     );
     const context = readJson<RunContext>(paths.context) ?? contextFor(cmd.date, saved, saved.readBack);
     const notReached = summary.notReached.map((id) => saved.items.find((item) => item.id === id)?.pr).filter((pr): pr is number => pr !== undefined);
@@ -374,9 +428,18 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
     },
     { maxRestarts: 20, restartDelayMs: 2000 },
   );
-  if (existsSync(paths.ledger)) writeReport(paths, cmd.date);
+  let posted = true;
+  if (existsSync(paths.ledger)) {
+    writeReport(paths, cmd.date);
+    try {
+      io.out((await postReport(io, paths, info)).sentence);
+    } catch (error) {
+      posted = false;
+      io.err(`The report was written to ${paths.report} but could not be posted to issue ${info.issue}: ${message(error)}`);
+    }
+  }
   io.out(result.finished ? `The night ended after ${result.restarts.length} restarts. The report is in ${paths.report}.` : "The worker kept dying, so the night did not finish.");
-  return result.finished ? 0 : 1;
+  return result.finished && posted ? 0 : 1;
 }
 
 // ---- pull-the-plug ----

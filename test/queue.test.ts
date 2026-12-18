@@ -1,11 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { GitHubReader } from "../src/github.js";
 import type { GitOps, PrInfo } from "../src/gitOps.js";
 import type { PullRecord } from "../src/intake.js";
-import { buildQueue, diagramTypeOf, istHm, readBack, recordedChecks, refusalSentence, toItem } from "../src/queue.js";
+import { buildQueue, diagramTypeOf, istHm, ownMergeTick, readBack, recordedChecks, refusalSentence, resetAttempts, toItem } from "../src/queue.js";
+import type { ReadBackDeps } from "../src/queue.js";
 import type { SonarClient } from "../src/sonar.js";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileCheckpointStore } from "../src/checkpoints.js";
 import type { LegRecord } from "../src/checkpoints.js";
-import type { GateOutput, PortOutput } from "../src/legs.js";
+import { ghIssueHistory } from "../src/github.js";
+import type { IssueEdit, IssueHistory } from "../src/github.js";
+import type { LastReport } from "../src/lastReport.js";
+import type { GateOutput, Item, PortOutput } from "../src/legs.js";
+
+const recorded = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 
 function pull(number: number, over: Partial<PullRecord> = {}): PullRecord {
   return {
@@ -108,15 +118,25 @@ describe("recordedChecks", () => {
 });
 
 describe("readBack", () => {
-  const body = [
-    "- [x] Merge 6970 <!-- fb:2026-12-20:merge:6970 -->",
-    "- [x] Merge 7311 <!-- fb:2026-12-20:merge:7311 -->",
-    "- [ ] Merge 7500 <!-- fb:2026-12-20:merge:7500 -->",
-    "- [x] Raise the cap <!-- fb:2026-12-20:cap -->",
-  ].join("\n");
-
-  const config = { copy: "c/c", upstream: "u/u", project: "p", issue: 1, pin: "08e038d" };
+  const config = { copy: "fresh-branch/copy", upstream: "u/u", project: "p", issue: 1, pin: "08e038d" };
   const HEAD = "h".repeat(40);
+  /** The report of 20 Dec: what it offered, and the head each merge box offered. */
+  const last: LastReport = {
+    runId: "2026-12-20",
+    runDate: "2026-12-20",
+    mergeCap: 5,
+    mergeCapNext: 8,
+    offered: [
+      { marker: "2026-12-20:merge:6970", kind: "merge", pr: 6970, headSha: HEAD },
+      { marker: "2026-12-20:merge:7311", kind: "merge", pr: 7311, headSha: HEAD },
+      { marker: "2026-12-20:merge:7500", kind: "merge", pr: 7500, headSha: HEAD },
+      { marker: "2026-12-20:own-merges", kind: "own-merges", pr: null, headSha: null },
+      { marker: "2026-12-20:cap", kind: "cap", pr: null, headSha: null },
+    ],
+  };
+  /** The decision issue as gh gave it, its edit history as GraphQL gave it, and the repository as the API gave it. */
+  const issueBody = recorded("github-report-issue.json");
+  const history = ghIssueHistory(async (args) => (args[1] === "graphql" ? recorded("github-issue-edits.json") : recorded("github-repo.json")));
   const info = (number: number, state: PrInfo["state"] = "OPEN", headSha = HEAD): PrInfo => ({ number, url: "", state, headSha, body: "" });
 
   /** A checkpoint store holding finished legs, by `<pr>/<leg>`. */
@@ -134,17 +154,113 @@ describe("readBack", () => {
   });
   const portedBoth: Records = { "6970/port": ported(), "6970/verdict": { carried: true }, "7311/port": ported() };
 
-  function deps(open: Record<number, PrInfo>, gate: "OK" | "ERROR", issue: unknown = { body, updatedAt: "2026-12-20T02:42:00Z" }, records: Records = portedBoth) {
+  function deps(open: Record<number, PrInfo>, gate: "OK" | "ERROR", issue: string = issueBody, records: Records = portedBoth, more: Partial<ReadBackDeps> = {}): ReadBackDeps {
     const git = { findPrByHead: async (branch: string) => open[Number(branch.split("/")[1])] ?? null } as unknown as GitOps;
     const sonar = { prAnalysis: async () => ({ key: "1", sha: "s", analysisDate: null, qualityGateStatus: gate }) } as unknown as SonarClient;
-    return { tools: async () => JSON.stringify(issue), reader: reader([pull(6970), pull(7311), pull(7500)]), git, sonar, store: storeOf(records) };
+    return { tools: async () => issue, reader: reader([pull(6970), pull(7311), pull(7500)]), git, sonar, history, store: storeOf(records), items: [], last, ...more };
   }
 
-  it("finds ticked ports whose copy pull request is open and reads the gate", async () => {
+  it("counts what the owner ticked on the offered report and reads the gate", async () => {
     const back = await readBack(config, deps({ 6970: info(2), 7311: info(3) }, "OK"));
-    expect(back).toMatchObject({ tickedRead: 3, ticksOffered: 4, tickTime: "08:12", raiseCap: true, ticks: { prs: [6970, 7311], oneRunBox: false } });
-    expect(back.merges.map((m) => [m.item.pr, m.prNumber, m.candidate.gatePassed])).toEqual([[6970, 2, true], [7311, 3, true]]);
+    expect(back).toMatchObject({ tickedRead: 3, ticksOffered: 5, tickTime: "08:12", raiseCap: true, cap: 8, ownMergesTime: "07:25", ticks: { prs: [6970], oneRunBox: true } });
+    expect(back.merges.map((m) => [m.item.pr, m.prNumber, m.headSha, m.candidate.gatePassed])).toEqual([[6970, 2, HEAD, true]]);
     expect(back.merges[0]!.tickTime).toBe("08:12");
+    expect(back.record).toMatchObject({ runId: "2026-12-20", runDate: "2026-12-20", owner: "fresh-branch" });
+    expect(back.record.offered).toHaveLength(5);
+    expect(back.record.ticked).toEqual([
+      { marker: "2026-12-20:merge:6970", login: "fresh-branch", time: "2026-12-20T02:42:00Z" },
+      { marker: "2026-12-20:own-merges", login: "fresh-branch", time: "2026-12-20T01:55:00Z" },
+      { marker: "2026-12-20:cap", login: "fresh-branch", time: "2026-12-20T02:42:00Z" },
+    ]);
+    expect(back.record.actions.map((a) => [a.action, a.pr, a.taken])).toEqual([["merge", 6970, true], ["own-merges", null, true], ["cap", null, true]]);
+  });
+
+  it("ignores a tick by a collaborator and says who made it", async () => {
+    const back = await readBack(config, deps({ 6970: info(2), 7311: info(3) }, "OK"));
+    expect(back.merges.map((m) => m.item.pr)).not.toContain(7311);
+    expect(back.record.ignored).toContainEqual({ marker: "2026-12-20:merge:7311", login: "helper-bob", time: "2026-12-20T02:30:00Z", reason: "helper-bob ticked it, and only fresh-branch counts." });
+  });
+
+  it("ignores a tick on an older report's marker and a box typed by hand", async () => {
+    const back = await readBack(config, deps({ 6970: info(2) }, "OK"));
+    const reasons = Object.fromEntries(back.record.ignored.map((t) => [t.marker, t.reason]));
+    expect(reasons["2026-12-19:merge:6970"]).toBe("It was ticked on a report of another run, not the one from 2026-12-20.");
+    expect(reasons["2026-12-20:port-anyway:9999"]).toBe("The report from 2026-12-20 did not offer this box.");
+    expect(back.portAnyway).toEqual([]);
+    expect(back.record.ignored).toHaveLength(3);
+  });
+
+  it("counts nothing when no report was recorded as offered", async () => {
+    const back = await readBack(config, deps({ 6970: info(2) }, "OK", issueBody, portedBoth, { last: null }));
+    expect(back).toMatchObject({ tickedRead: 0, ticksOffered: 0, tickTime: "00:00", merges: [], cap: 5, raiseCap: false, ticks: { prs: [], oneRunBox: false } });
+    expect(back.record.ignored).toHaveLength(6);
+    expect(back.record.ignored.every((t) => t.reason === "No report was recorded as offered, so no box counts.")).toBe(true);
+  });
+
+  it("ends the one-run box and the cap box with their run: a later report does not carry them on", async () => {
+    const later: LastReport = { runId: "2026-12-21", runDate: "2026-12-21", mergeCap: 5, mergeCapNext: 8, offered: [{ marker: "2026-12-21:own-merges", kind: "own-merges", pr: null, headSha: null }, { marker: "2026-12-21:cap", kind: "cap", pr: null, headSha: null }] };
+    const back = await readBack(config, deps({ 6970: info(2) }, "OK", issueBody, portedBoth, { last: later }));
+    expect(back).toMatchObject({ tickedRead: 0, ticksOffered: 2, cap: 5, raiseCap: false, ownMergesTime: null, merges: [], ticks: { prs: [], oneRunBox: false } });
+    expect(back.record.ignored.map((t) => t.marker)).toEqual(expect.arrayContaining(["2026-12-20:own-merges", "2026-12-20:cap"]));
+  });
+
+  it("does not merge a tick whose head moved since the report offered it", async () => {
+    const back = await readBack(config, deps({ 6970: info(2, "OPEN", "m".repeat(40)) }, "OK"));
+    expect(back.merges).toEqual([]);
+    expect(back.ticks.prs).toEqual([]);
+    expect(back.record.actions[0]).toEqual({ action: "merge", pr: 6970, taken: false, sentence: "6970: the port branch is no longer at the head the report offered, so it was not merged." });
+  });
+
+  it("does not merge a tick whose box offered no head", async () => {
+    const headless: LastReport = { ...last, offered: last.offered.map((box) => ({ ...box, headSha: null })) };
+    const back = await readBack(config, deps({ 6970: info(2) }, "OK", issueBody, portedBoth, { last: headless }));
+    expect(back.merges).toEqual([]);
+  });
+
+  const retryIssue = JSON.stringify({ body: "- [x] Port 6100 anyway. <!-- fb:2026-12-20:port-anyway:6100 -->\n- [x] Port 7234. <!-- fb:2026-12-20:sweep-port:7234 -->\n- [x] Try 7610 again. <!-- fb:2026-12-20:retry:7610 -->\n- [x] Port 8000 anyway. <!-- fb:2026-12-20:port-anyway:8000 -->" });
+  const ownerEdit: IssueEdit = { login: "fresh-branch", editedAt: "2026-12-20T03:00:00Z", diff: (JSON.parse(retryIssue) as { body: string }).body.split("\n").map((l) => `+${l}`).join("\n") };
+  const ownerHistory: IssueHistory = { issueEdits: async () => [ownerEdit], repoOwner: async () => "Fresh-Branch" };
+  const offeredAll: LastReport = {
+    ...last,
+    offered: [
+      { marker: "2026-12-20:port-anyway:6100", kind: "port-anyway", pr: 6100, headSha: null },
+      { marker: "2026-12-20:sweep-port:7234", kind: "sweep-port", pr: 7234, headSha: null },
+      { marker: "2026-12-20:retry:7610", kind: "retry", pr: 7610, headSha: null },
+      { marker: "2026-12-20:port-anyway:8000", kind: "port-anyway", pr: 8000, headSha: null },
+    ],
+  };
+  const queued = (...prs: number[]): Item[] => prs.map((pr) => toItem(pull(pr), "08e038d"));
+
+  it("queues the port and the retry of items in tonight's queue, and says so for the rest", async () => {
+    const back = await readBack(config, deps({}, "OK", retryIssue, portedBoth, { history: ownerHistory, last: offeredAll, items: queued(6100, 7234, 7610) }));
+    expect(back).toMatchObject({ tickedRead: 4, portAnyway: [6100, 7234], retries: [7610] });
+    expect(back.record.actions.map((a) => [a.action, a.pr, a.taken])).toEqual([
+      ["port-anyway", 6100, true],
+      ["sweep-port", 7234, true],
+      ["retry", 7610, true],
+      ["port-anyway", 8000, false],
+    ]);
+    expect(back.record.actions[3]!.sentence).toBe("8000: it is not in tonight's queue, so nothing was queued.");
+    expect(back.record.owner).toBe("Fresh-Branch");
+  });
+
+  it("does not reset a retry for an item that is not in tonight's queue", async () => {
+    const back = await readBack(config, deps({}, "OK", retryIssue, portedBoth, { history: ownerHistory, last: offeredAll, items: [] }));
+    expect(back.retries).toEqual([]);
+    expect(back.record.actions.find((a) => a.action === "retry")).toMatchObject({ taken: false, sentence: "7610: it is not in tonight's queue, so nothing was reset." });
+  });
+
+  it("raises the cap to the figure the box offered, not by a fixed step", async () => {
+    const cap = JSON.stringify({ body: "- [x] Raise it. <!-- fb:2026-12-20:cap -->" });
+    const edit: IssueEdit = { login: "fresh-branch", editedAt: "2026-12-20T03:00:00Z", diff: "+- [x] Raise it. <!-- fb:2026-12-20:cap -->" };
+    const back = await readBack(config, deps({}, "OK", cap, portedBoth, { history: { issueEdits: async () => [edit], repoOwner: async () => "fresh-branch" }, last: { ...last, mergeCap: 8, mergeCapNext: 11 } }));
+    expect(back).toMatchObject({ raiseCap: true, cap: 11 });
+  });
+
+  it("names no cap when the box was never ticked", async () => {
+    const back = await readBack(config, deps({}, "OK", JSON.stringify({ body: "- [ ] Raise it. <!-- fb:2026-12-20:cap -->" })));
+    expect(back).toMatchObject({ raiseCap: false, cap: 5, tickedRead: 0, ticksOffered: 5 });
+    expect(back.record.owner).toBeNull();
   });
 
   it("does not offer a port that is not open any more, or has no pull request", async () => {
@@ -169,14 +285,69 @@ describe("readBack", () => {
     expect(blocked.merges[0]!.candidate.checksGreen).toBe(false);
   });
 
-  it("offers the head the report offered, so a branch that moved since is not what the tick covers", async () => {
-    const moved = await readBack(config, deps({ 6970: info(2, "OPEN", "m".repeat(40)) }, "OK"));
-    expect(moved.merges[0]!.headSha).toBe(HEAD);
-    expect(moved.merges[0]!.candidate.checksGreen).toBe(false);
+  it("keeps checks red for a head the recorded Examiner and Reviewer never saw", async () => {
+    const unseen = await readBack(config, deps({ 6970: info(2, "OPEN", HEAD) }, "OK", undefined, { "6970/port": ported("a".repeat(40)), "6970/verdict": { carried: true } }));
+    expect(unseen.merges[0]!.headSha).toBe(HEAD);
+    expect(unseen.merges[0]!.candidate.checksGreen).toBe(false);
   });
 
-  it("copes with an issue that has no body or time", async () => {
-    const back = await readBack(config, deps({}, "OK", {}));
-    expect(back).toMatchObject({ tickedRead: 0, ticksOffered: 0, tickTime: "00:00", merges: [] });
+  it("copes with an issue that has no body", async () => {
+    const back = await readBack(config, deps({}, "OK", "{}"));
+    expect(back).toMatchObject({ tickedRead: 0, ticksOffered: 5, tickTime: "00:00", merges: [] });
+  });
+
+  it("offers a port this run made to the one-run box at the head GitHub reports now", async () => {
+    const item = toItem(pull(6970), "08e038d");
+    const tick = await ownMergeTick(config, deps({ 6970: info(2, "OPEN", HEAD) }, "OK"), item, "07:25");
+    expect(tick).toMatchObject({ prNumber: 2, headSha: HEAD, tickTime: "07:25", candidate: { pr: 6970, gatePassed: true, proofCarried: true, checksGreen: true } });
+    expect(await ownMergeTick(config, deps({ 6970: info(2, "MERGED") }, "OK"), item, "07:25")).toBeNull();
+    expect(await ownMergeTick(config, deps({}, "OK"), item, "07:25")).toBeNull();
+  });
+});
+
+describe("resetAttempts", () => {
+  let dir = "";
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "fresh-branch-reset-"));
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const record = (item: string, leg: string, over: Partial<LegRecord> = {}): LegRecord => ({
+    legId: `${item}/${leg}`, item, leg, status: "finished", input: {}, checkpoint: null, output: {}, starts: {}, inflightStep: null, updatedAt: "2026-12-20T01:00:00.000Z", ...over,
+  });
+  const A = "pr:6970@08e038d";
+  const B = "pr:7311@08e038d";
+
+  it("forgets a parked leg and zeroes the counts of a leg that stays", () => {
+    const store = fileCheckpointStore(dir);
+    store.save(record(A, "verdict", { output: { toPort: true } }));
+    store.save(record(A, "port", { status: "parked", failures: 3, parked: { step: "push", reason: "x" } }));
+    store.save(record(B, "port", { status: "parked" }));
+    store.save(record(A, "merge", { status: "running", failures: 2, wasted: { trial: 2 } }));
+    expect(resetAttempts(store, 6970)).toEqual([`${A}/port`]);
+    expect(store.load(`${A}/port`)).toBeNull();
+    expect(store.load(`${A}/verdict`)).not.toBeNull();
+    expect(store.load(`${A}/merge`)).toMatchObject({ failures: 0, wasted: {} });
+    expect(store.load(`${B}/port`)).not.toBeNull();
+  });
+
+  it("starts the gate tries again from 1 when one ended in a park", () => {
+    const store = fileCheckpointStore(dir);
+    store.save(record(A, "port", { output: { ready: true } }));
+    store.save(record(A, "gate-1", { output: { action: "handback" } }));
+    store.save(record(A, "gate-2", { output: { action: "handback" } }));
+    store.save(record(A, "gate-3", { output: { action: "park" } }));
+    expect(resetAttempts(store, 6970).sort()).toEqual([`${A}/gate-1`, `${A}/gate-2`, `${A}/gate-3`]);
+    expect(store.list().map((r) => r.leg)).toEqual(["port"]);
+  });
+
+  it("leaves a finished item alone and does nothing for an item with no records", () => {
+    const store = fileCheckpointStore(dir);
+    store.save(record(A, "gate-1", { output: { action: "pass" } }));
+    expect(resetAttempts(store, 6970)).toEqual([]);
+    expect(resetAttempts(store, 1)).toEqual([]);
+    expect(store.list()).toHaveLength(1);
   });
 });

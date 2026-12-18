@@ -150,21 +150,95 @@ export function mapPull(node: PullNode, files: string[]): PullRecord {
   return record;
 }
 
-export function ghReader(run: CommandRunner): GitHubReader {
-  async function query<T>(text: string, variables: Record<string, string | number | null | undefined>): Promise<T> {
-    if (/\bmutation\b/i.test(text)) throw new Error("Fresh Branch only reads from GitHub, so a mutation is refused.");
-    const args = ["api", "graphql", "-f", `query=${text}`];
-    for (const [key, value] of Object.entries(variables)) {
-      if (value === null || value === undefined) continue;
-      args.push(typeof value === "number" ? "-F" : "-f", `${key}=${value}`);
-    }
-    const parsed = JSON.parse(await run(args)) as { data?: T; errors?: { message?: string }[] };
-    if (parsed.errors?.length) {
-      throw new Error(`GitHub answered with an error: ${parsed.errors.map((e) => e.message ?? "unknown").join("; ")}`);
-    }
-    if (!parsed.data) throw new Error("GitHub answered without any data.");
-    return parsed.data;
+type Variables = Record<string, string | number | null | undefined>;
+
+/** Runs one GraphQL query through `gh api graphql`. A mutation is refused, so nothing here can write. */
+async function graphql<T>(run: CommandRunner, text: string, variables: Variables): Promise<T> {
+  if (/\bmutation\b/i.test(text)) throw new Error("Fresh Branch only reads from GitHub, so a mutation is refused.");
+  const args = ["api", "graphql", "-f", `query=${text}`];
+  for (const [key, value] of Object.entries(variables)) {
+    if (value === null || value === undefined) continue;
+    args.push(typeof value === "number" ? "-F" : "-f", `${key}=${value}`);
   }
+  const parsed = JSON.parse(await run(args)) as { data?: T; errors?: { message?: string }[] };
+  if (parsed.errors?.length) {
+    throw new Error(`GitHub answered with an error: ${parsed.errors.map((e) => e.message ?? "unknown").join("; ")}`);
+  }
+  if (!parsed.data) throw new Error("GitHub answered without any data.");
+  return parsed.data;
+}
+
+/** One edit of an issue's text, from GitHub's edit history. */
+export interface IssueEdit {
+  /** Who made the edit; null when GitHub no longer names the account. */
+  login: string | null;
+  /** When the edit was made, as GitHub writes it (ISO, UTC). */
+  editedAt: string;
+  /** The change as GitHub shows it: added lines start with `+`, removed lines with `-`. */
+  diff: string;
+}
+
+/** Who edited the decision issue, and who owns the copy. */
+export interface IssueHistory {
+  /** Every edit of the issue, newest first. */
+  issueEdits(repo: string, n: number): Promise<IssueEdit[]>;
+  /** The login of the account that owns the repository. */
+  repoOwner(repo: string): Promise<string>;
+}
+
+const EDITS_PAGE = 100;
+const MAX_EDIT_PAGES = 10;
+
+const EDITS_QUERY = `query($owner: String!, $name: String!, $number: Int!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    issue(number: $number) {
+      userContentEdits(first: ${EDITS_PAGE}, after: $after) {
+        nodes { editor { login } editedAt diff }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}`;
+
+interface EditNode {
+  editor?: { login?: string | null } | null;
+  editedAt: string;
+  diff?: string | null;
+}
+
+export function ghIssueHistory(run: CommandRunner): IssueHistory {
+  return {
+    async issueEdits(repo, n) {
+      const { owner, name } = parseRepo(repo);
+      const edits: IssueEdit[] = [];
+      let after: string | null = null;
+      for (let page = 0; page < MAX_EDIT_PAGES; page += 1) {
+        const data: { repository: { issue: { userContentEdits: Connection<EditNode> | null } | null } } = await graphql(run, EDITS_QUERY, { owner, name, number: n, after });
+        const issue = data.repository.issue;
+        if (!issue) throw new Error(`Issue ${n} was not found in ${repo}.`);
+        const connection: Connection<EditNode> | null = issue.userContentEdits;
+        for (const node of nodesOf(connection)) {
+          edits.push({ login: node.editor?.login ?? null, editedAt: node.editedAt, diff: node.diff ?? "" });
+        }
+        const info = connection?.pageInfo;
+        if (!info?.hasNextPage || !info.endCursor) break;
+        after = info.endCursor;
+      }
+      return edits;
+    },
+
+    async repoOwner(repo) {
+      parseRepo(repo);
+      const parsed = JSON.parse(await run(["api", `repos/${repo}`])) as { owner?: { login?: string } | null };
+      const login = parsed.owner?.login;
+      if (!login) throw new Error(`GitHub did not name the owner of ${repo}.`);
+      return login;
+    },
+  };
+}
+
+export function ghReader(run: CommandRunner): GitHubReader {
+  const query = <T>(text: string, variables: Variables): Promise<T> => graphql<T>(run, text, variables);
 
   async function allFiles(repo: string, node: PullNode): Promise<string[]> {
     const { owner, name } = parseRepo(repo);

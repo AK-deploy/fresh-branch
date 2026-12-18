@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { USAGE } from "../src/args.js";
-import { contextFor, dayLabel, endTime, istParts, judgeCommand, latestInfo, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, workerCommand, writeReport } from "../src/commands.js";
+import { contextFor, dayLabel, endTime, istParts, judgeCommand, latestInfo, postReport, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, workerCommand, writeReport } from "../src/commands.js";
 import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import { fileJournal } from "../src/journal.js";
 import { readLedger } from "../src/ledger.js";
@@ -11,6 +11,9 @@ import type { RunContext } from "../src/report.js";
 import { summarise } from "../src/report.js";
 import { readJson, runPaths, writeJson } from "../src/runFolder.js";
 import type { RunInfo, SavedQueue } from "../src/runFolder.js";
+import type { ReadBack } from "../src/queue.js";
+import { readLastReport, writeLastReport } from "../src/lastReport.js";
+import type { LastReport } from "../src/lastReport.js";
 import { fail, fakeIo, ok } from "./fakeIo.js";
 
 const fixture = (name: string): string => new URL(`./fixtures/${name}`, import.meta.url).pathname;
@@ -87,8 +90,24 @@ describe("contextFor", () => {
     const plain = contextFor(DATE, queue, null);
     expect(plain).toMatchObject({ runId: DATE, queueTotal: 9, mergeCap: 5, mergeCapNext: 8, nextDate: "22 Dec", prevDate: "20 Dec" });
     expect(plain.items).toEqual([{ pr: 1, title: "T", diagramType: "gantt", openedDate: "2025-05-06" }]);
-    const raised = contextFor(DATE, queue, { tickedRead: 1, ticksOffered: 1, tickTime: "08:00", merges: [], ticks: { prs: [], oneRunBox: false }, raiseCap: true });
-    expect(raised.mergeCap).toBe(8);
+    const back: ReadBack = {
+      tickedRead: 1,
+      ticksOffered: 1,
+      tickTime: "08:00",
+      merges: [],
+      ticks: { prs: [], oneRunBox: false },
+      raiseCap: true,
+      cap: 8,
+      ownMergesTime: null,
+      retries: [],
+      portAnyway: [],
+      record: { runId: "2026-12-19", runDate: "2026-12-19", owner: "o", offered: [], ticked: [], ignored: [], actions: [] },
+    };
+    const raised = contextFor(DATE, queue, back);
+    expect(raised).toMatchObject({ mergeCap: 8, mergeCapNext: 11, prevDate: "19 Dec" });
+    // The cap is the figure the box offered for this run alone; the next run starts from the base cap again.
+    expect(contextFor(DATE, queue, { ...back, cap: 11 }).mergeCap).toBe(11);
+    expect(contextFor(DATE, queue, { ...back, raiseCap: false, cap: 5 }).mergeCap).toBe(5);
     expect(contextFor(DATE, null, null).queueTotal).toBe(0);
   });
 });
@@ -233,18 +252,37 @@ describe("verify", () => {
 
 describe("the worker", () => {
   const graphql = JSON.stringify({ data: { repository: { pullRequests: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } } } } });
-  const issue = JSON.stringify({ body: "- [x] Merge 6970 <!-- fb:2026-12-20:merge:6970 -->", updatedAt: "2026-12-20T02:42:00Z" });
+  // The decision issue, its edit history and its repository, as GitHub answered when they were recorded.
+  const issue = readFileSync(fixture("github-report-issue.json"), "utf8");
+  const edits = readFileSync(fixture("github-issue-edits.json"), "utf8");
+  const repo = readFileSync(fixture("github-repo.json"), "utf8");
   const quiet = (file: string, args: string[]) => {
-    if (file === "gh" && args[0] === "api") return ok(graphql);
+    if (file === "gh" && args[0] === "api") {
+      if (args[1] !== "graphql") return ok(repo);
+      return ok(args.some((a) => a.includes("userContentEdits")) ? edits : graphql);
+    }
     if (file === "gh" && args[0] === "issue") return ok(issue);
     if (file === "gh" && args[0] === "pr") return ok("[]");
     return ok();
   };
   const cmd = { name: "worker" as const, date: DATE, end: "02:00" };
+  const HEAD = "h".repeat(40);
+  /** What the report of 20 Dec offered, saved as the program saves it when it posts a report. */
+  const offered = (runId = "2026-12-20"): LastReport => ({
+    runId,
+    runDate: runId,
+    mergeCap: 5,
+    mergeCapNext: 8,
+    offered: ["merge:6970", "merge:7311", "merge:7500", "own-merges", "cap"].map((id) => {
+      const [kind, pr] = id.split(":") as [LastReport["offered"][number]["kind"], string | undefined];
+      return { marker: `${runId}:${id}`, kind, pr: pr ? Number(pr) : null, headSha: kind === "merge" ? HEAD : null };
+    }),
+  });
   // The base copy clone (the default <root>/copy) holds its test runner once `pnpm install` has run.
   beforeEach(() => {
     mkdirSync(join(root, "copy", "node_modules", ".bin"), { recursive: true });
     writeFileSync(join(root, "copy", "node_modules", ".bin", "vitest"), "");
+    writeLastReport(root, offered());
   });
 
   it("installs the base copy's dependencies at start-up and stops the night when its test runner is missing", async () => {
@@ -265,10 +303,27 @@ describe("the worker", () => {
     const paths = runPaths(root, DATE);
     const lines = readLedger(readFileSync(paths.ledger, "utf8"));
     expect(lines.map((l) => l.kind)).toEqual(expect.arrayContaining(["readback", "run.end"]));
-    expect(lines.find((l) => l.kind === "readback")!.sentence).toBe("Read back: 1 of 1 ticked on the 20 Dec report at 08:12.");
-    expect(readFileSync(paths.log, "utf8")).toContain("Read back: 1 of 1 ticked");
+    expect(lines.find((l) => l.kind === "readback")!.sentence).toBe("Read back: 3 of 5 ticked on the 20 Dec report at 08:12.");
+    expect(lines.find((l) => l.kind === "readback")!.data).toMatchObject({ ticked_read: 3, ticks_offered: 5, ignored: 3 });
+    expect(readFileSync(paths.log, "utf8")).toContain("Read back: 3 of 5 ticked");
+    const ignored = lines.filter((l) => l.kind === "readback.ignored");
+    expect(ignored.map((l) => l.data.marker)).toEqual(["2026-12-20:merge:7311", "2026-12-19:merge:6970", "2026-12-20:port-anyway:9999"]);
+    expect(ignored[0]).toMatchObject({ loud: false, sentence: "Ignored the tick on box 2026-12-20:merge:7311. helper-bob ticked it, and only fresh-branch counts." });
+    expect(readFileSync(paths.log, "utf8")).toContain("Ignored the tick on box 2026-12-19:merge:6970.");
     expect(readJson<SavedQueue>(paths.queue)).toMatchObject({ items: [], total: 0 });
-    expect(readJson<RunContext>(paths.context)).toMatchObject({ runId: DATE, notReached: [] });
+    // The ticks are for this run only: the cap is the figure the box offered, and the one-run box is not saved anywhere.
+    expect(readJson<RunContext>(paths.context)).toMatchObject({ runId: DATE, notReached: [], mergeCap: 8, mergeCapNext: 11, prevDate: "20 Dec" });
+    const record = readJson<{ owner: string; offered: unknown[]; ticked: { marker: string; login: string; time: string }[]; ignored: unknown[]; actions: { action: string; taken: boolean }[] }>(paths.readback)!;
+    expect(record).toMatchObject({ owner: "fresh-branch" });
+    expect(record.offered).toHaveLength(5);
+    expect(record.ticked).toEqual([
+      { marker: "2026-12-20:merge:6970", login: "fresh-branch", time: "2026-12-20T02:42:00Z" },
+      { marker: "2026-12-20:own-merges", login: "fresh-branch", time: "2026-12-20T01:55:00Z" },
+      { marker: "2026-12-20:cap", login: "fresh-branch", time: "2026-12-20T02:42:00Z" },
+    ]);
+    expect(record.ignored).toHaveLength(3);
+    // No copy pull request is open, so the ticked merge is not taken.
+    expect(record.actions.map((a) => [a.action, a.taken])).toEqual([["merge", false], ["own-merges", true], ["cap", true]]);
     expect(readJson<RunInfo>(paths.info)).toMatchObject({ copy: "fresh-branch/copy", pin: "08e038d" });
     expect(io.errs.join("\n")).toContain("SONAR_TOKEN is not set");
   });
@@ -399,15 +454,42 @@ describe("the worker", () => {
 describe("run", () => {
   const args = ["run", "--date", DATE, "--end", "02:00", "--copy", "fresh-branch/copy", "--issue", "1", "--pin", "08e038d"];
 
-  it("starts the worker with every setting, starts it again after a kill and writes the report", async () => {
+  const HEAD = "a".repeat(40);
+  /** A copy whose decision issue holds `body` and whose ports are open at HEAD. Every body written is kept. */
+  function copyWorld(initial = "") {
+    const world = { body: initial, edits: [] as string[] };
+    const exec = (file: string, a: string[]) => {
+      if (file !== "gh") return ok();
+      if (a[0] === "issue" && a[1] === "view") return ok(JSON.stringify({ body: world.body }));
+      if (a[0] === "issue" && a[1] === "edit") {
+        world.body = a[a.indexOf("--body") + 1]!;
+        world.edits.push(world.body);
+        return ok();
+      }
+      if (a[0] === "pr" && a[1] === "list") return ok(JSON.stringify([{ number: 2, url: "", state: "OPEN", headRefOid: HEAD, body: "", isDraft: false }]));
+      return ok();
+    };
+    return { world, exec };
+  }
+
+  it("starts the worker with every setting, starts it again after a kill, writes the report and posts it", async () => {
     const paths = runPaths(root, DATE);
+    const { world, exec } = copyWorld();
     const io = fakeIo(root, {
+      exec,
       worker: (n) => {
         if (n === 2) copyFileSync(fixture("sample-night.ledger.jsonl"), paths.ledger);
         return n === 1 ? { code: null, signal: "SIGKILL" } : { code: 0, signal: null };
       },
     });
     expect(await runCli(args, io)).toBe(0);
+    expect(world.edits).toHaveLength(1);
+    expect(readFileSync(paths.report, "utf8")).toContain(world.body);
+    expect(io.outs).toContain(`Replaced the body of issue 1 with the report.`);
+    const saved = readLastReport(root)!;
+    expect(saved).toMatchObject({ runId: DATE, runDate: DATE });
+    expect(saved.offered.length).toBeGreaterThan(0);
+    expect(world.body).toContain(`<!-- fb:${DATE}:`);
     expect(io.started).toHaveLength(2);
     expect(io.started[0]!.args).toEqual(["worker", "--date", DATE, "--end", "02:00", "--copy", "fresh-branch/copy", "--upstream", "mermaid-js/mermaid", "--project", "fresh-branch_copy", "--issue", "1", "--pin", "08e038d"]);
     const deaths = readFileSync(paths.deaths, "utf8").trimEnd().split("\n");
@@ -415,6 +497,38 @@ describe("run", () => {
     expect(readFileSync(paths.supervisorLog, "utf8")).toMatch(/kill[\s\S]*resume/);
     expect(existsSync(paths.report)).toBe(true);
     expect(io.outs.at(-1)).toContain("after 1 restarts");
+  });
+
+  it("saves every box it offered with the head of each merge box, and posts nothing twice", async () => {
+    const paths = seedSampleNight();
+    const { world, exec } = copyWorld();
+    const io = fakeIo(root, { exec });
+    expect((await postReport(io, paths, INFO)).posted).toBe(true);
+    const saved = readLastReport(root)!;
+    const merges = saved.offered.filter((box) => box.kind === "merge");
+    expect(merges.length).toBeGreaterThan(0);
+    expect(merges.every((box) => box.headSha === HEAD && box.pr !== null && box.marker === `${DATE}:merge:${box.pr}`)).toBe(true);
+    expect(saved.offered.filter((box) => box.kind !== "merge").every((box) => box.headSha === null)).toBe(true);
+    expect((world.body.match(/<!-- fb:/g) ?? []).length).toBe(saved.offered.length);
+    // The body there is already the report, so the second look finds nothing to write.
+    expect(await postReport(io, paths, INFO)).toEqual({ posted: false, sentence: "The report is already the body of issue 1, so nothing was written." });
+    expect(world.edits).toHaveLength(1);
+  });
+
+  it("keeps the old record and exits 1 when the report cannot be posted", async () => {
+    const paths = runPaths(root, DATE);
+    writeLastReport(root, { runId: "2026-12-20", runDate: "2026-12-20", mergeCap: 5, mergeCapNext: 8, offered: [] });
+    const io = fakeIo(root, {
+      exec: (file, a) => (file === "gh" && a[0] === "issue" ? fail(1, "HTTP 502") : ok()),
+      worker: () => {
+        copyFileSync(fixture("sample-night.ledger.jsonl"), paths.ledger);
+        return { code: 0, signal: null };
+      },
+    });
+    expect(await runCli(args, io)).toBe(1);
+    expect(io.errs.join("\n")).toContain("could not be posted to issue 1");
+    expect(existsSync(paths.report)).toBe(true);
+    expect(readLastReport(root)!.runId).toBe("2026-12-20");
   });
 
   it("passes the one pull request on, and exits 1 when the worker keeps dying", async () => {

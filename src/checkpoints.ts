@@ -2,7 +2,7 @@
 // a leg finished on one night (a verdict, a pushed port, a gate try) is never run again on the next, and a gate wait
 // left open is picked up. Attempt counts live in the same records. The worker rebuilds its queue from these files at
 // every start, and a leg that was cut short resumes from the last checkpoint saved here. Product design: section 5 "Legs, resume and the ledger".
-import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** "parked": the leg failed too often for this item and is not run again this night. */
@@ -44,6 +44,8 @@ export interface CheckpointStore {
   load(legId: string): LegRecord | null;
   /** Every leg record, oldest write first. */
   list(): LegRecord[];
+  /** Forgets a leg record. Nothing happens when there is none. */
+  remove(legId: string): void;
 }
 
 /** The one folder every night shares for leg checkpoints, attempt counts and gate waits: `<root>/state`. */
@@ -112,6 +114,13 @@ export function fileCheckpointStore(dir: string): CheckpointStore {
         if (record) records.push(record);
       }
       return records.sort((a, b) => a.updatedAt.localeCompare(b.updatedAt) || a.legId.localeCompare(b.legId));
+    },
+    remove(legId) {
+      try {
+        unlinkSync(join(dir, legFileName(legId)));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      }
     },
   };
 }

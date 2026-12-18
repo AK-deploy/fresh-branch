@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ParkItem } from "../src/failures.js";
 import {
+  bodyHash,
   gitOps,
+  issueOps,
   itemMarker,
+  postReportOnce,
   mergeOnce,
   openDraftPrOnce,
   pushOnce,
@@ -315,5 +318,54 @@ describe("mergeOnce", () => {
     const { ops, done } = fakeOps({ prState: "CLOSED" });
     await expect(mergeOnce(ops, 2, SHA)).rejects.toThrow(/closed without a merge/);
     expect(done).toEqual([]);
+  });
+});
+
+describe("posting the report", () => {
+  const config = { repo: "fresh-branch/copy" };
+  /** An issue that keeps the body it is given, behind the real gh calls. */
+  function issue(body: string) {
+    const state = { body, edits: 0 };
+    const { run, calls } = fakeRunner((call) => {
+      if (call.args[1] === "view") return JSON.stringify({ body: state.body });
+      state.body = call.args[call.args.indexOf("--body") + 1]!;
+      state.edits += 1;
+      return "";
+    });
+    return { state, calls, ops: issueOps(run, config) };
+  }
+
+  it("hashes a body without its line ends or trailing blank lines", () => {
+    expect(bodyHash("a\r\nb\n\n")).toBe(bodyHash("a\nb"));
+    expect(bodyHash("a\nb")).not.toBe(bodyHash("a\nc"));
+    expect(bodyHash("")).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("reads and replaces the body of the issue through gh", async () => {
+    const { ops, calls, state } = issue("old");
+    expect(await ops.readBody(1)).toBe("old");
+    await ops.replaceBody(1, "new");
+    expect(state.body).toBe("new");
+    expect(calls.map((c) => c.args.slice(0, 5))).toEqual([["issue", "view", "1", "--repo", "fresh-branch/copy"], ["issue", "edit", "1", "--repo", "fresh-branch/copy"]]);
+  });
+
+  it("reads an issue with no body as empty", async () => {
+    const { run } = fakeRunner(() => "{}");
+    expect(await issueOps(run, config).readBody(1)).toBe("");
+  });
+
+  it("replaces the body, looking first, and writes nothing when the body already is the report", async () => {
+    const { ops, state } = issue("An earlier report, and a merged line added to it");
+    const first = await postReportOnce(ops, 1, "The report\n");
+    expect(first).toMatchObject({ posted: true, sentence: "Replaced the body of issue 1 with the report." });
+    expect(first.hash).toBe(bodyHash("The report"));
+    expect(state.body).toBe("The report\n");
+    const second = await postReportOnce(ops, 1, "The report\n");
+    expect(second).toMatchObject({ posted: false, hash: first.hash, sentence: "The report is already the body of issue 1, so nothing was written." });
+    expect(state.edits).toBe(1);
+    // GitHub may hand the same text back with Windows line ends; that is still the same report.
+    state.body = "The report\r\n";
+    expect((await postReportOnce(ops, 1, "The report\n")).posted).toBe(false);
+    expect(state.edits).toBe(1);
   });
 });

@@ -39,6 +39,11 @@ export interface NightDeps {
   clock: Clock;
   /** Where a log-only line goes (a gate read that failed, a leg tried again). Default: nowhere. */
   log?: (line: string) => void;
+  /**
+   * For the one-run box: the merge candidate for a port this run made, or null when its pull request is not open.
+   * Without it the box merges nothing.
+   */
+  ownMergeTick?: (item: Item) => Promise<MergeTick | null>;
 }
 
 export interface NightOptions {
@@ -47,6 +52,8 @@ export interface NightOptions {
   merges?: readonly MergeTick[];
   ticks?: Ticks;
   mergeCap?: number;
+  /** Pull requests to port although the verdict or the sweep said not to, as the owner ticked. */
+  portAnyway?: readonly number[];
   endAt: Date;
   /** No new port starts this many minutes before `endAt`. */
   stopNewPortsMin: number;
@@ -90,8 +97,11 @@ export function oldestFirst(items: readonly Item[]): Item[] {
   return [...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.pr - b.pr);
 }
 
-/** Where an item stands, from the checkpoint store alone. A leg that is still "running" counts as not finished. */
-export function phaseFromStore(store: CheckpointStore, item: Item, now: number, pollMs: number): ItemPhase {
+/**
+ * Where an item stands, from the checkpoint store alone. A leg that is still "running" counts as not finished.
+ * `forcePort` names the pull requests the owner asked to have ported despite the verdict.
+ */
+export function phaseFromStore(store: CheckpointStore, item: Item, now: number, pollMs: number, forcePort: ReadonlySet<number> = new Set()): ItemPhase {
   const finished = (leg: LegName): LegRecord | null => {
     const record = store.load(legId(item.id, leg));
     return record?.status === "finished" ? record : null;
@@ -101,7 +111,8 @@ export function phaseFromStore(store: CheckpointStore, item: Item, now: number, 
   if (parked("verdict")) return PARKED;
   const verdict = finished("verdict");
   if (!verdict) return { kind: "verdict" };
-  if (!(verdict.output as VerdictOutput).toPort) return { kind: "done", why: "verdict" };
+  // The owner's port-anyway and sweep-port boxes queue the port leg although the verdict said not to port.
+  if (!(verdict.output as VerdictOutput).toPort && !forcePort.has(item.pr)) return { kind: "done", why: "verdict" };
   if (parked("port")) return PARKED;
   const port = finished("port");
   if (!port) return { kind: "port" };
@@ -141,6 +152,9 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   let failsSeen = earlier.filter((l) => l.kind === "base.run" && l.data.test_said === "fails").length;
   let state: TimeState | null = null;
   const tickTimes = new Map((opts.merges ?? []).map((tick) => [tick.item.id, tick.tickTime]));
+  const forcePort: ReadonlySet<number> = new Set(opts.portAnyway ?? []);
+  /** Ports this night made, which the one-run box may merge. A port an earlier night made is not one of them. */
+  const ownPorts = new Set(earlier.filter((l) => l.kind === "port.ready" && l.item !== null).map((l) => l.item as string));
 
   const write = (line: {
     kind: EventKind;
@@ -165,6 +179,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       loud: line.loud ?? loudDefault(line.kind),
       data: line.data ?? {},
     });
+    if (line.kind === "port.ready" && line.item) ownPorts.add(line.item.id);
   };
   const setState = (next: TimeState, item: Item | null, leg?: string, superstep?: number): void => {
     if (state === next) return;
@@ -386,9 +401,14 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   let mergedSoFar = 0;
   let overCap = 0;
   let awaitMain = false;
+  /** Set when a merge cannot go on tonight: main was not analysed, or the night ran out. */
+  let mergesStopped = false;
+  /** Items whose merge leg has been counted or tried, so none is counted twice after a restart. */
+  const mergeSeen = new Set<string>();
   for (const tick of opts.merges ?? []) {
     const saved = store.load(legId(tick.item.id, "merge"));
     if (saved?.status === "finished") {
+      mergeSeen.add(tick.item.id);
       if ((saved.output as MergeOutput).merged) {
         mergedSoFar += 1;
         awaitMain = true;
@@ -400,15 +420,22 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       continue;
     }
     if (awaitMain) {
-      if (!(await mainAnalysed())) break;
+      if (!(await mainAnalysed())) {
+        mergesStopped = true;
+        break;
+      }
       awaitMain = false;
     }
+    mergeSeen.add(tick.item.id);
     const outcome = await runGuarded(tick.item, "merge", { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks ?? { prs: [], oneRunBox: false }, cap, mergedSoFar });
     if (outcome.kind === "done" && (outcome.output as MergeOutput).merged) {
       mergedSoFar += 1;
       awaitMain = true;
     }
-    if (outcome.kind === "out_of_time") break;
+    if (outcome.kind === "out_of_time") {
+      mergesStopped = true;
+      break;
+    }
   }
   summary.merged = mergedSoFar;
   if (overCap > 0) write({ kind: "cap.reached", role: "Gate", item: null, sentence: `Merge cap ${cap} reached. ${overCap} wait.`, data: { merge_cap: cap, over_cap: overCap } });
@@ -420,22 +447,80 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   for (const record of store.list()) {
     if (record.leg !== "port" || record.status !== "finished" || queued.has(record.item)) continue;
     const item = (record.input as { item?: Item }).item;
-    if (!item || phaseFromStore(store, item, startNow, pollMs).kind !== "wait") continue;
+    if (!item || phaseFromStore(store, item, startNow, pollMs, forcePort).kind !== "wait") continue;
     queued.add(item.id);
     items.unshift(item);
   }
   const phases = new Map<string, ItemPhase>(
     items.map((item) => {
-      const phase = phaseFromStore(store, item, startNow, pollMs);
+      const phase = phaseFromStore(store, item, startNow, pollMs, forcePort);
       return [item.id, phase.kind === "wait" ? { ...phase, nextPoll: startNow } : phase];
     }),
   );
   const refresh = (item: Item): void => {
-    phases.set(item.id, phaseFromStore(store, item, clock.now().getTime(), pollMs));
+    phases.set(item.id, phaseFromStore(store, item, clock.now().getTime(), pollMs, forcePort));
+  };
+
+  /**
+   * The one-run box: ports this night made whose gate passed are merged up to the cap, when the box was ticked and
+   * the Gate's own check allows it (proof carried, no fixture outside the diagram type, all three checks green).
+   * Ports an earlier night made are never covered; they wait for their own tick.
+   */
+  let ownOverCap = 0;
+  const ownMerges = async (): Promise<void> => {
+    if (!opts.ticks?.oneRunBox || !deps.ownMergeTick || mergesStopped) return;
+    for (const item of items) {
+      const phase = phases.get(item.id)!;
+      if (phase.kind !== "done" || phase.why !== "passed" || !ownPorts.has(item.id) || mergeSeen.has(item.id)) continue;
+      const saved = store.load(legId(item.id, "merge"));
+      if (saved) {
+        mergeSeen.add(item.id);
+        if (saved.status === "finished" && (saved.output as MergeOutput).merged) {
+          mergedSoFar += 1;
+          awaitMain = true;
+        }
+        continue;
+      }
+      if (mergedSoFar >= cap) {
+        mergeSeen.add(item.id);
+        ownOverCap += 1;
+        continue;
+      }
+      mergeSeen.add(item.id);
+      let tick: MergeTick | null;
+      try {
+        tick = await deps.ownMergeTick(item);
+      } catch (error) {
+        if (error instanceof NightStopped) throw error;
+        log("Gate", item, `${item.pr}: its copy pull request could not be read, so the one-run box does not cover it. ${firstSentence(error)}`);
+        continue;
+      }
+      if (!tick) continue;
+      if (awaitMain) {
+        if (!(await mainAnalysed())) {
+          mergesStopped = true;
+          return;
+        }
+        awaitMain = false;
+      }
+      tickTimes.set(item.id, tick.tickTime);
+      const outcome = await runGuarded(tick.item, "merge", { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks, cap, mergedSoFar });
+      if (outcome.kind === "done" && (outcome.output as MergeOutput).merged) {
+        mergedSoFar += 1;
+        awaitMain = true;
+      }
+      if (outcome.kind === "out_of_time") {
+        mergesStopped = true;
+        return;
+      }
+    }
   };
   const started = new Set(items.filter((item) => phases.get(item.id)!.kind !== "verdict").map((item) => item.id));
   /** Gate reads in a row that failed, per item: on the network, and for any other reason. */
   const pollFailures = new Map<string, { transient: number; other: number }>();
+
+  // A restart after a kill may find a port that passed its gate before the kill and was not merged yet.
+  await ownMerges();
 
   for (;;) {
     const now = clock.now().getTime();
@@ -493,7 +578,10 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       ranGate = true;
       break;
     }
-    if (ranGate) continue;
+    if (ranGate) {
+      await ownMerges();
+      continue;
+    }
 
     // Otherwise the oldest item with a verdict or port to run. No new port starts near the end.
     const next = items.find((item) => {
@@ -517,6 +605,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   }
 
   setState("idle", null);
+  summary.merged = mergedSoFar;
+  if (ownOverCap > 0 && overCap === 0) write({ kind: "cap.reached", role: "Gate", item: null, sentence: `Merge cap ${cap} reached. ${ownOverCap} wait.`, data: { merge_cap: cap, over_cap: ownOverCap } });
   summary.notReached = items.filter((item) => !started.has(item.id)).map((item) => item.id);
   for (const item of items) {
     const phase = phases.get(item.id)!;

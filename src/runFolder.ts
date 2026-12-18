@@ -21,6 +21,8 @@ export interface RunPaths {
   queue: string;
   /** The facts the report needs that the ledger lines do not carry. */
   context: string;
+  /** What the read-back at the start found: the boxes offered, the ticks that counted and those ignored, and what was done. */
+  readback: string;
   /** The supervisor's own record of deaths. */
   deaths: string;
   /** The kill timer's own witness file. */
@@ -45,6 +47,7 @@ export function runPathsIn(dir: string): RunPaths {
     info: join(dir, "run.json"),
     queue: join(dir, "queue.json"),
     context: join(dir, "context.json"),
+    readback: join(dir, "readback.json"),
     deaths: join(dir, "deaths.jsonl"),
     witness: join(dir, "witness.jsonl"),
     supervisorLog: join(dir, "supervisor.log"),

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ghReader, parseRepo } from "../src/github.js";
+import { ghIssueHistory, ghReader, parseRepo } from "../src/github.js";
 import { itemId, queueRule } from "../src/intake.js";
 
 function fixture(name: string): string {
@@ -23,6 +23,51 @@ function fakeRunner(respond: (args: string[]) => string) {
 function queryOf(args: string[]): string {
   return args.find((arg) => arg.startsWith("query=")) ?? "";
 }
+
+describe("ghIssueHistory", () => {
+  it("reads the edits of the issue as GitHub recorded them, newest first", async () => {
+    const { run, calls } = fakeRunner(() => fixture("github-issue-edits.json"));
+    const edits = await ghIssueHistory(run).issueEdits("fresh-branch/copy", 1);
+    expect(edits.map((e) => [e.login, e.editedAt])).toEqual([
+      ["fresh-branch", "2026-12-20T02:42:00Z"],
+      ["helper-bob", "2026-12-20T02:30:00Z"],
+      ["fresh-branch", "2026-12-20T02:20:00Z"],
+      ["fresh-branch", "2026-12-20T01:55:00Z"],
+      ["fresh-branch", "2026-12-20T00:30:00Z"],
+    ]);
+    expect(edits[1]!.diff).toContain("+- [x] Merge 7311");
+    expect(calls).toHaveLength(1);
+    expect(queryOf(calls[0]!.args)).toContain("userContentEdits");
+    expect(queryOf(calls[0]!.args)).toContain("editor { login }");
+    expect(calls[0]!.args).toEqual(expect.arrayContaining(["owner=fresh-branch", "name=copy", "number=1"]));
+  });
+
+  it("follows the pages, and keeps an edit whose editor GitHub no longer names", async () => {
+    const page = (cursor: string | null, login: string | null, next: boolean) =>
+      JSON.stringify({ data: { repository: { issue: { userContentEdits: { nodes: [{ editor: login ? { login } : null, editedAt: "2026-12-20T01:00:00Z", diff: null }], pageInfo: { hasNextPage: next, endCursor: cursor } } } } } });
+    const { run, calls } = fakeRunner((args) => (args.includes("after=c1") ? page(null, null, false) : page("c1", "fresh-branch", true)));
+    const edits = await ghIssueHistory(run).issueEdits("fresh-branch/copy", 1);
+    expect(edits).toEqual([
+      { login: "fresh-branch", editedAt: "2026-12-20T01:00:00Z", diff: "" },
+      { login: null, editedAt: "2026-12-20T01:00:00Z", diff: "" },
+    ]);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("says so when the issue is not there, or GitHub answers with an error", async () => {
+    const none = fakeRunner(() => JSON.stringify({ data: { repository: { issue: null } } }));
+    await expect(ghIssueHistory(none.run).issueEdits("a/b", 9)).rejects.toThrow("Issue 9 was not found in a/b.");
+    const bad = fakeRunner(() => JSON.stringify({ errors: [{ message: "Bad credentials" }] }));
+    await expect(ghIssueHistory(bad.run).issueEdits("a/b", 9)).rejects.toThrow("Bad credentials");
+  });
+
+  it("reads the owner from the repository", async () => {
+    const { run, calls } = fakeRunner(() => fixture("github-repo.json"));
+    expect(await ghIssueHistory(run).repoOwner("fresh-branch/copy")).toBe("fresh-branch");
+    expect(calls[0]!.args).toEqual(["api", "repos/fresh-branch/copy"]);
+    await expect(ghIssueHistory(fakeRunner(() => "{}").run).repoOwner("a/b")).rejects.toThrow("GitHub did not name the owner of a/b.");
+  });
+});
 
 describe("parseRepo", () => {
   it("splits owner and name", () => {

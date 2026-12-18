@@ -60,6 +60,15 @@ describe("fileCheckpointStore", () => {
     expect(() => store.load("pr:1@abc1234/verdict")).toThrow(/does not hold a leg record/);
   });
 
+  it("forgets a record, and does nothing for one that is not there", () => {
+    const store = fileCheckpointStore(root);
+    const record: LegRecord = { legId: "pr:1@abc1234/verdict", item: "pr:1@abc1234", leg: "verdict", status: "parked", input: {}, checkpoint: null, output: null, starts: {}, inflightStep: null, updatedAt: "2026-12-21T13:00:00.000Z" };
+    store.save(record);
+    store.remove(record.legId);
+    expect(store.load(record.legId)).toBeNull();
+    expect(() => store.remove(record.legId)).not.toThrow();
+  });
+
   it("names files so that ids with slashes and colons stay in one folder", () => {
     expect(legFileName("pr:7311@08e038d/gate-1")).toBe("pr%3A7311%4008e038d%2Fgate-1.leg.json");
   });

@@ -18,6 +18,7 @@ import { readFileSync } from "node:fs";
 import { renderIssue, summarise } from "../src/report.js";
 import type { RunContext } from "../src/report.js";
 import type { MergeTick } from "../src/worker.js";
+import type { Item } from "../src/legs.js";
 
 let root = "";
 let store: CheckpointStore;
@@ -478,5 +479,117 @@ describe("the merge path", () => {
     expect(summary.merged).toBe(0);
     expect(crew.count("merge")).toBe(0);
     expect(logs.filter((l) => l.includes(`port/${MERGE_ITEM.pr} changed after the report.`))).toHaveLength(1);
+  });
+});
+
+const byPr = (pr: number): Item => ITEMS.find((item) => item.pr === pr)!;
+const P6970 = byPr(6970);
+const P7311 = byPr(7311);
+
+describe("the one-run box", () => {
+  // The pull request the top of this file seeds for a ticked merge shares a number with the first port the fake opens.
+  beforeEach(() => {
+    crew.prs.length = 0;
+  });
+  const box = { prs: [] as number[], oneRunBox: true };
+  /** The merge candidate for a port this night made: its copy pull request as the fake copy has it now. */
+  const ownMergeTick = async (item: Item): Promise<MergeTick | null> => {
+    const copyPr = await crew.git.findPrByHead(`port/${item.pr}`);
+    if (!copyPr || copyPr.state !== "OPEN") return null;
+    return { item, prNumber: copyPr.number, headSha: copyPr.headSha, candidate: { pr: item.pr, gatePassed: true, proofCarried: true, fixturesOutsideType: 0, checksGreen: true }, tickTime: "07:25" };
+  };
+  const withBox = (more: Partial<NightOptions> = {}, tick: typeof ownMergeTick | null = ownMergeTick) =>
+    runNight({ crew, store, ledger, clock, ...(tick ? { ownMergeTick: tick } : {}) }, options({ merges: [], ticks: box, ...more }));
+  const mergedLines = () => readLedger(ledger.read()).filter((l) => l.kind === "merged");
+
+  it("merges the ports this night made, up to the cap, and says whose tick covered them", async () => {
+    const summary = await withBox({ items: [P6970, P7311] });
+    expect(summary.merged).toBe(2);
+    expect(crew.count("merge")).toBe(2);
+    expect(mergedLines().map((l) => l.sentence)).toEqual(["6970 merged here. You ticked the one-run box at 07:25.", "7311 merged here. You ticked the one-run box at 07:25."]);
+    expect(readLedger(ledger.read()).filter((l) => l.kind === "cap.reached")).toEqual([]);
+  });
+
+  it("stops at the cap and says how many wait", async () => {
+    const summary = await withBox({ items: [P6970, P7311], mergeCap: 1 });
+    expect(summary.merged).toBe(1);
+    expect(crew.count("merge")).toBe(1);
+    expect(readLedger(ledger.read()).filter((l) => l.kind === "cap.reached").map((l) => l.sentence)).toEqual(["Merge cap 1 reached. 1 wait."]);
+  });
+
+  it("merges nothing when the box was not ticked", async () => {
+    const summary = await withBox({ items: [P6970, P7311], ticks: { prs: [], oneRunBox: false } });
+    expect(summary.merged).toBe(0);
+    expect(crew.count("merge")).toBe(0);
+  });
+
+  it("merges nothing without a way to read the copy's pull request", async () => {
+    const summary = await withBox({ items: [P6970] }, null);
+    expect(summary.merged).toBe(0);
+    expect(crew.count("merge")).toBe(0);
+  });
+
+  it("does not cover a port an earlier night made", async () => {
+    await withBox({ items: [P6970, P7311], ticks: { prs: [], oneRunBox: false } });
+    expect(crew.count("merge")).toBe(0);
+    // The next night has its own ledger, and the same store holds the ports of the night before.
+    ledger = createMemoryStore();
+    const summary = await withBox({ items: [P6970, P7311] });
+    expect(summary.merged).toBe(0);
+    expect(crew.count("merge")).toBe(0);
+  });
+
+  it("counts what a restart finds already merged, and merges nothing twice", async () => {
+    await withBox({ items: [P6970, P7311] });
+    expect(crew.count("merge")).toBe(2);
+    const again = await withBox({ items: [P6970, P7311] });
+    expect(again.merged).toBe(2);
+    expect(crew.count("merge")).toBe(2);
+    expect(mergedLines()).toHaveLength(2);
+  });
+
+  it("leaves a port alone when its pull request is not open", async () => {
+    const summary = await withBox({ items: [P6970] }, async () => null);
+    expect(summary.merged).toBe(0);
+    expect(crew.count("merge")).toBe(0);
+  });
+
+  it("leaves a port alone when the Gate's own check says no", async () => {
+    const blocked = async (item: Item): Promise<MergeTick | null> => {
+      const tick = await ownMergeTick(item);
+      return tick && item.pr === 6970 ? { ...tick, candidate: { ...tick.candidate, proofCarried: false } } : tick;
+    };
+    const summary = await withBox({ items: [P6970, P7311] }, blocked);
+    expect(summary.merged).toBe(1);
+    expect(mergedLines().map((l) => l.item)).toEqual(["pr:7311@08e038d"]);
+  });
+
+  it("goes on when the copy's pull request cannot be read, and logs why", async () => {
+    const logs: string[] = [];
+    const failing = async (): Promise<MergeTick | null> => {
+      throw new Error("GitHub is down.");
+    };
+    const summary = await runNight({ crew, store, ledger, clock, ownMergeTick: failing, log: (l) => logs.push(l) }, options({ merges: [], ticks: box, items: [P6970] }));
+    expect(summary.merged).toBe(0);
+    expect(logs.filter((l) => l.includes("could not be read, so the one-run box does not cover it. GitHub is down."))).toHaveLength(1);
+  });
+});
+
+describe("port anyway", () => {
+  it("ports an item whose verdict said not to, when the owner ticked it", async () => {
+    const held = byPr(6100);
+    const plain = await night({ items: [held], merges: [] });
+    expect(plain.phases[held.id]).toBe("done:verdict");
+    expect(crew.count("open_pr")).toBe(0);
+    const forced = await night({ items: [held], merges: [], portAnyway: [held.pr] });
+    expect(forced.legsRun).toContain(`${held.id}/port`);
+    expect(forced.phases[held.id]).not.toBe("done:verdict");
+    expect(crew.count("open_pr")).toBe(1);
+  });
+
+  it("leaves the other items to their verdicts", async () => {
+    const summary = await night({ items: ITEMS, merges: [], portAnyway: [6100] });
+    expect(summary.legsRun).toContain(`${byPr(6100).id}/port`);
+    expect(summary.phases[P6970.id]).toBe("done:passed");
   });
 });
