@@ -128,6 +128,29 @@ export function parseReview(code: number, stdout: string): { outcome: "pass" | "
 /** Text that goes out to GitHub: `@name` becomes `name`, `#1234` and `owner/repo#1234` become `PR 1234`. */
 export { cleanOutgoing };
 
+/** The description file for Tirion: the title, the body and the changed files, from `gh pr view --json title,body,files`. */
+export function descriptionText(item: Pick<Item, "pr" | "title">, viewJson: string): string {
+  let title = item.title;
+  let body = "";
+  let files: string[] = [];
+  try {
+    const view = JSON.parse(viewJson) as { title?: unknown; body?: unknown; files?: unknown };
+    if (typeof view.title === "string" && view.title !== "") title = view.title;
+    if (typeof view.body === "string") body = view.body.trim();
+    if (Array.isArray(view.files)) {
+      files = view.files.flatMap((file: unknown) => {
+        const f = file as { path?: unknown; additions?: unknown; deletions?: unknown } | null;
+        if (!f || typeof f.path !== "string") return [];
+        const counts = typeof f.additions === "number" && typeof f.deletions === "number" ? ` (+${f.additions} -${f.deletions})` : "";
+        return [`- ${f.path}${counts}`];
+      });
+    }
+  } catch {
+    // GitHub's answer was not JSON, so the title the queue holds stands and the body is left out.
+  }
+  return [`# Pull request ${item.pr}: ${title}`, "", body === "" ? "The pull request has no description." : body, "", "## Files changed", "", ...(files.length > 0 ? files : ["None listed."]), ""].join("\n");
+}
+
 interface SavedProof {
   files: { path: string; text: string }[];
 }
@@ -311,7 +334,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
    * One Tirion step. A result adopted after a kill is taken as it stands, in the worktree the dead call left; no
    * worktree is made fresh and no Tirion starts. Otherwise the worktree is made fresh and Tirion runs in it.
    */
-  async function tirionStep(mode: "ask" | "build", call: TirionCall, existingDir: string, prepare: () => Promise<string>, prompt: string): Promise<{ dir: string; text: string }> {
+  async function tirionStep(mode: "ask" | "build", call: TirionCall, existingDir: string, prepare: () => Promise<string>, prompt: string | (() => Promise<string>)): Promise<{ dir: string; text: string }> {
     const key = adoptionKey(call);
     const adopted = deps.adopted?.get(key);
     if (adopted) {
@@ -319,7 +342,24 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       return { dir: existingDir, text: adopted.finalText };
     }
     const dir = await prepare();
-    return { dir, text: await ask(mode, call, dir, prompt) };
+    // A prompt that needs the pull request is built only now, so an adopted result fetches nothing.
+    const text = typeof prompt === "string" ? prompt : await prompt();
+    return { dir, text: await ask(mode, call, dir, text) };
+  }
+
+  /**
+   * Tirion has no network, so the pull request is given to it as files in the prompts folder: the description (title,
+   * body and the changed files) and the diff. Returns where they are.
+   */
+  async function pullRequestFiles(item: Item): Promise<{ descriptionFile: string; diffFile: string }> {
+    const view = await tools("gh", ["pr", "view", String(item.pr), "--repo", config.upstream, "--json", "title,body,files"]);
+    const diff = await tools("gh", ["pr", "diff", String(item.pr), "--repo", config.upstream]);
+    const descriptionFile = join(config.prompts, `pr-${item.pr}.description.md`);
+    const diffFile = join(config.prompts, `pr-${item.pr}.diff`);
+    deps.makeDir(config.prompts);
+    deps.writeFile(descriptionFile, descriptionText(item, view));
+    deps.writeFile(diffFile, diff);
+    return { descriptionFile, diffFile };
   }
 
   /** The file's text at a commit, or null when the commit does not have it. */
@@ -429,11 +469,15 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         call,
         verdictTreeOf(item.pr),
         () => freshVerdictTree(item, false),
-        [
-          `Read pull request ${item.pr} of ${config.upstream}: "${item.title}". You may read only. Say whether the change is still needed on this tree.`,
-          "Finish with two lines: `VERDICT: <ALREADY_FIXED|VALID_TO_PORT|NEEDS_DECISION|OBSOLETE_IN_V13>` and `REASON: <one sentence>`.",
-          "Public API, a default in v12 and HTML labels are always NEEDS_DECISION.",
-        ].join("\n"),
+        async () => {
+          const { descriptionFile, diffFile } = await pullRequestFiles(item);
+          return [
+            `Read pull request ${item.pr} of ${config.upstream}: "${item.title}". You have no network, so its description is in ${descriptionFile} and its diff is in ${diffFile}: read those two files first.`,
+            "You may read only. Say whether the change is still needed on this tree.",
+            "Finish with two lines: `VERDICT: <ALREADY_FIXED|VALID_TO_PORT|NEEDS_DECISION|OBSOLETE_IN_V13>` and `REASON: <one sentence>`.",
+            "Public API, a default in v12 and HTML labels are always NEEDS_DECISION.",
+          ].join("\n");
+        },
       );
       return parseVerdict(text);
     },
@@ -486,10 +530,13 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         call,
         worktreeOf(item.pr),
         prepare,
-        [
-          `Port pull request ${item.pr} ("${item.title}") onto this tree so that the proof spec passes. Do not edit the proof, generated files, CI or Sonar settings. Do not rebase, merge or cherry-pick.`,
-          repair,
-        ].join("\n"),
+        async () => {
+          const { descriptionFile, diffFile } = await pullRequestFiles(item);
+          return [
+            `Port pull request ${item.pr} ("${item.title}") onto this tree so that the proof spec passes. You have no network, so the pull request's description is in ${descriptionFile} and its diff is in ${diffFile}. Do not edit the proof, generated files, CI or Sonar settings. Do not rebase, merge or cherry-pick.`,
+            repair,
+          ].join("\n");
+        },
       );
     },
 

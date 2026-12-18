@@ -15,7 +15,7 @@ import { ledgerWithLog, readJson, runPaths, writeJson } from "../src/runFolder.j
 import type { RunInfo, SavedQueue } from "../src/runFolder.js";
 import type { ReadBack } from "../src/queue.js";
 import { readConsumed, markConsumed } from "../src/consumed.js";
-import { readLastReport, writeLastReport } from "../src/lastReport.js";
+import { lastReportPath, readLastReport, writeLastReport } from "../src/lastReport.js";
 import type { LastReport } from "../src/lastReport.js";
 import { fail, fakeIo, ok } from "./fakeIo.js";
 
@@ -435,6 +435,19 @@ describe("the worker", () => {
     expect(lines.filter((l) => l.kind === "readback")).toHaveLength(1);
   });
 
+  it("says there was no earlier report when none was recorded, in the ledger and in the log", async () => {
+    rmSync(lastReportPath(root), { force: true });
+    const io = fakeIo(root, { env: ENV, exec: quiet });
+    await workerCommand(cmd, io);
+    const paths = runPaths(root, DATE);
+    const line = readLedger(readFileSync(paths.ledger, "utf8")).find((l) => l.kind === "readback")!;
+    expect(line.sentence).toBe("Read back: no earlier report.");
+    expect(line.data).toMatchObject({ prev: null, ticked_read: 0, ticks_offered: 0 });
+    const log = readFileSync(paths.log, "utf8");
+    expect(log).toContain("Read back: no earlier report.");
+    expect(log).not.toContain("0 of 0");
+  });
+
   it("goes on with no ticks when the decision issue cannot be read", async () => {
     const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "gh" && args[0] === "issue" ? fail(1, "no such issue") : quiet(file, args)) });
     expect(await workerCommand(cmd, io)).toBe(0);
@@ -616,7 +629,10 @@ describe("run", () => {
     });
     expect(await runCli(args, io)).toBe(0);
     expect(world.edits).toHaveLength(1);
-    expect(readFileSync(paths.report, "utf8")).toContain(world.body);
+    // The posted picture is an absolute link to the pushed run folder; the report file in the run folder links to its own strip.png.
+    const stripUrl = `https://github.com/AkashKumar7902/fresh-branch/blob/runs/${DATE}/runs/${DATE}/strip.png?raw=true`;
+    expect(world.body).toContain(`](${stripUrl})`);
+    expect(readFileSync(paths.report, "utf8")).toContain(world.body.replace(stripUrl, "strip.png"));
     expect(io.outs).toContain(`Replaced the body of issue 1 with the report.`);
     const saved = readLastReport(root)!;
     expect(saved).toMatchObject({ runId: DATE, runDate: DATE });
@@ -758,7 +774,7 @@ describe("run", () => {
       return { code: 0, signal: null };
     };
 
-    it("commits it on runs/<date> and opens a pull request, after the report is posted, and never pushes to main", async () => {
+    it("pushes the run folder to runs/<date> and opens a pull request before the report is posted, and never pushes to main", async () => {
       const log: string[] = [];
       const { exec, copy } = selfWorld(log);
       const io = fakeIo(root, { exec, worker });
@@ -766,8 +782,10 @@ describe("run", () => {
       expect(copy.world.edits).toHaveLength(1);
       const post = log.findIndex((l) => l.startsWith("gh issue edit"));
       const commit = log.findIndex((l) => l.startsWith("git commit"));
-      expect(post).toBeGreaterThan(-1);
-      expect(commit).toBeGreaterThan(post);
+      const push = log.findIndex((l) => l.startsWith("git push"));
+      expect(commit).toBeGreaterThan(-1);
+      expect(push).toBeGreaterThan(commit);
+      expect(post).toBeGreaterThan(push);
       expect(log).toContain(`git push https://github.com/${SELF}.git HEAD:refs/heads/runs/${DATE}`);
       expect(log.some((l) => l.startsWith("git push") && /main/.test(l))).toBe(false);
       expect(log.some((l) => l.startsWith(`gh pr create --repo ${SELF} --head runs/${DATE} --base main`))).toBe(true);
@@ -801,6 +819,9 @@ describe("run", () => {
       expect(io.errs.join("\n")).toContain(`The run folder ${runPaths(root, DATE).dir} could not be committed and opened as a pull request:`);
       expect(io.errs.join("\n")).toContain("Permission denied");
       expect(log.some((l) => l.startsWith("gh pr create"))).toBe(false);
+      // The push failed, so the picture is left out of the posted report rather than linking to nothing.
+      expect(copy.world.body).not.toContain("![The night on one clock");
+      expect(copy.world.body).toContain("<details><summary>Timeline");
     });
   });
 

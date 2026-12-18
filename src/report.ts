@@ -162,6 +162,8 @@ export interface LedgerSummary {
     tickedRead: number;
     ticksOffered: number;
     tickTime: string;
+    /** True when there was no earlier report to read back. */
+    noEarlier?: boolean;
     mergedByTick: number[];
     mergedByBox: number[];
   };
@@ -459,6 +461,8 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
           tickedRead: num(data.ticked_read) ?? 0,
           ticksOffered: num(data.ticks_offered) ?? 0,
           tickTime: str(data.tick_time) ?? "",
+          // `prev: null` is how the worker says no earlier report exists. A ledger without the field names one in its sentence.
+          ...(data.prev === null ? { noEarlier: true } : {}),
           mergedByTick: [],
           mergedByBox: [],
         };
@@ -690,7 +694,7 @@ function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToD
 
 export interface ReportImages {
   /** The strip PNG for the timeline fold. */
-  stripUrl: string;
+  stripUrl: string | null;
   /** The two-panel picture of the pair item. Without it the pair lines are left out. */
   pairUrl?: string;
 }
@@ -910,7 +914,7 @@ function wentWrong(s: LedgerSummary): string[] {
       dropped = worst.label;
     }
   }
-  if (admission === undefined && all.every((b) => b.empty)) return ["Went wrong: nothing."];
+  if (admission === undefined && all.every((b) => b.empty)) return ["Nothing."];
   const lines: string[] = [];
   if (admission !== undefined) lines.push(admission, "");
   for (const b of all) {
@@ -943,6 +947,7 @@ function plugLine(k: KillFacts): string {
 function readBackLine(s: LedgerSummary): string {
   const r = s.readback;
   if (!r) return "**Read back:** first run, nothing to read.";
+  if (r.noEarlier) return "**Read back:** no earlier report.";
   const prev = s.prevDate ?? "previous";
   if (r.tickedRead === 0) return `**Read back:** no boxes ticked on the ${prev} report. Nothing merged.`;
   const head = `**Read back:** ${r.tickedRead} of ${r.ticksOffered} ticked on the ${prev} report, at ${r.tickTime}.`;
@@ -1204,7 +1209,7 @@ function timelineFold(s: LedgerSummary, images: ReportImages): string[] {
   const plug = s.kill ? `, with the plug pulled at ${s.kill.hms}` : "";
   const alt = `The night on one clock, ${s.startedHm} to ${s.endedHm} IST${plug}`;
   const rows = s.timeline.map((t) => `${t.hm}  ${esc(t.sentence)}`);
-  return fold(`Timeline, ${plural(s.timeline.length, "line", "lines")}, all times IST`, [`![${alt}](${images.stripUrl})`, "", ...(rows.length ? rows : ["No events."])]);
+  return fold(`Timeline, ${plural(s.timeline.length, "line", "lines")}, all times IST`, [...(images.stripUrl === null ? [] : [`![${alt}](${images.stripUrl})`, ""]), ...(rows.length ? rows : ["No events."])]);
 }
 
 /** The morning issue: a title and GitHub Markdown, built only from the summary and two image links. */

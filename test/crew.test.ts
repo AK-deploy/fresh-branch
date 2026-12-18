@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { INSTALL_TIMEOUT_MS, RUNNER_MISSING, buildCrew, cleanOutgoing, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
+import { INSTALL_TIMEOUT_MS, RUNNER_MISSING, buildCrew, cleanOutgoing, descriptionText, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
 import { commitMarker, commitOnce } from "../src/legs.js";
 import type { Item, TirionCall } from "../src/legs.js";
@@ -86,7 +86,22 @@ function crewFor(w: World, extra: Partial<CrewDeps> = {}, crewConfig: CrewConfig
   return buildCrew(crewConfig, deps);
 }
 
+/** The prompt file Tirion was given: the written file that ends with the shell rules. */
+const promptOf = (w: World): string => Object.values(w.written).find((text) => text.includes("Shell rules:")) ?? "";
+
 const ran = (w: World, pattern: RegExp): boolean => w.tools.some(([tool, args]) => pattern.test(`${tool} ${(args as string[]).join(" ")}`));
+
+describe("descriptionText", () => {
+  it("lists the title, the body and the files", () => {
+    const text = descriptionText(item, JSON.stringify({ title: "New title", body: " Body. \n", files: [{ path: "a.ts", additions: 1, deletions: 2 }, { path: "b.ts" }, null, { additions: 1 }] }));
+    expect(text).toBe("# Pull request 7311: New title\n\nBody.\n\n## Files changed\n\n- a.ts (+1 -2)\n- b.ts\n");
+  });
+
+  it("says so when there is no body or no file, and keeps the queue's title when the answer is not JSON", () => {
+    expect(descriptionText(item, JSON.stringify({ body: "", files: [] }))).toBe("# Pull request 7311: Fix flow arrows\n\nThe pull request has no description.\n\n## Files changed\n\nNone listed.\n");
+    expect(descriptionText(item, "not json")).toContain("# Pull request 7311: Fix flow arrows");
+  });
+});
 
 describe("the small readers", () => {
   it("reads a verdict and its reason from Tirion's text", () => {
@@ -134,9 +149,39 @@ describe("the Verdict and the worktree", () => {
     expect(ran(w, /pnpm install --frozen-lockfile --prefer-offline/)).toBe(true);
     expect(w.installs).toEqual([{ cwd: "/wt/pr-7311-verdict", timeoutMs: INSTALL_TIMEOUT_MS }]);
     expect(ran(w, /08e038d|reset --hard|port\/7311/)).toBe(false);
-    const prompt = Object.values(w.written)[0]!;
+    const prompt = promptOf(w);
     expect(prompt).toContain("Shell rules:");
     expect(prompt).toContain("7311");
+  });
+
+  it("gives Tirion the pull request as files in the prompts folder and tells it to read them", async () => {
+    const view = JSON.stringify({ title: "Fix flow arrows", body: "Arrows pointed the wrong way.", files: [{ path: "packages/mermaid/src/flowDb.ts", additions: 3, deletions: 1 }] });
+    const w = world({ answers: [[/pr view/, view], [/pr diff/, diff]] });
+    await crewFor(w).proposeVerdict(item, call("propose"));
+    expect(ran(w, /gh pr view 7311 --repo mermaid-js\/mermaid --json title,body,files/)).toBe(true);
+    expect(ran(w, /gh pr diff 7311 --repo mermaid-js\/mermaid/)).toBe(true);
+    expect(w.written["/prompts/pr-7311.diff"]).toBe(diff);
+    const description = w.written["/prompts/pr-7311.description.md"]!;
+    expect(description).toContain("Arrows pointed the wrong way.");
+    expect(description).toContain("- packages/mermaid/src/flowDb.ts (+3 -1)");
+    const prompt = promptOf(w);
+    expect(prompt).toContain("/prompts/pr-7311.description.md");
+    expect(prompt).toContain("/prompts/pr-7311.diff");
+    expect(prompt).toContain("no network");
+  });
+
+  it("gives the Porter the same files", async () => {
+    const w = world({ tirionOut: completed("done"), answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
+    await crewFor(w).port(item, call("port"), []);
+    expect(promptOf(w)).toContain("/prompts/pr-7311.diff");
+    expect(w.written["/prompts/pr-7311.diff"]).toBe(diff);
+  });
+
+  it("fetches nothing from GitHub when the verdict was adopted", async () => {
+    const w = world();
+    const adopted = new Map([[`${item.id}/verdict/propose`, { item: item.id, leg: "verdict", step: "propose", finalText: "VERDICT: ALREADY_FIXED\nREASON: r", minutesSaved: 1 }]]);
+    await crewFor(w, { adopted }).proposeVerdict(item, call("propose"));
+    expect(ran(w, /gh pr/)).toBe(false);
   });
 
   it("scrubs a worktree that is already there instead of reusing what an earlier attempt left", async () => {
@@ -304,12 +349,12 @@ describe("the Porter and the Examiner", () => {
   it("asks Tirion in build mode, and passes SonarQube's words on a repair", async () => {
     const w = world({ tirionOut: completed("done") });
     await crewFor(w).port(item, call("port"), ["new issues: 2, needs 0", "S1854 at flowDb.ts line 88"]);
-    const prompt = Object.values(w.written)[0]!;
+    const prompt = promptOf(w);
     expect(prompt).toContain("Fix exactly this");
     expect(prompt).toContain("S1854 at flowDb.ts line 88");
     const w2 = world({ tirionOut: completed("done") });
     await crewFor(w2).port(item, call("port"), []);
-    expect(Object.values(w2.written)[0]!).not.toContain("Fix exactly this");
+    expect(promptOf(w2)).not.toContain("Fix exactly this");
   });
 
   const REMOTE = "feedfacefeedfacefeedfacefeedfacefeedface";
@@ -399,7 +444,7 @@ describe("the Porter and the Examiner", () => {
     const w = world({ tirionOut: completed("done"), answers: [[/worktree list/, "worktree /wt/pr-7311\n"]] });
     await crewFor(w).port(item, call("send_back"), ["Too wide."], "reviewer", "same");
     expect(ran(w, /checkout|clean|reset|read-tree|pnpm install|ls-remote/)).toBe(false);
-    expect(Object.values(w.written)[0]!).toContain("- Too wide.");
+    expect(promptOf(w)).toContain("- Too wide.");
     // A worktree that is not there at all is made fresh, since there is nothing to keep.
     const gone = world({ tirionOut: completed("done") });
     await crewFor(gone).port(item, call("send_back"), ["Too wide."], "reviewer", "same");
@@ -435,7 +480,7 @@ describe("the Porter and the Examiner", () => {
   it("6. tells the Porter when the Reviewer sent the port back", async () => {
     const w = world({ tirionOut: completed("done") });
     await crewFor(w).port(item, call("send_back"), ["The change goes further than the proof."], "reviewer");
-    const prompt = Object.values(w.written)[0]!;
+    const prompt = promptOf(w);
     expect(prompt).toContain("The Reviewer sent the port back once. Fix exactly this");
     expect(prompt).toContain("- The change goes further than the proof.");
   });

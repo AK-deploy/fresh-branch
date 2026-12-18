@@ -19,7 +19,7 @@ import { formatJudge, judgeReplay } from "./judge.js";
 import { recordKills } from "./kills.js";
 import { appendLine, readLedger, toIstIso } from "./ledger.js";
 import type { LedgerLine } from "./ledger.js";
-import { publishRun, selfRepoOf } from "./publish.js";
+import { publishRun, selfRepoOf, stripUrlOf } from "./publish.js";
 import { BASE_MERGE_CAP, CAP_STEP, buildQueue, mergeableUnknownSentence, ownMergeTick, pinDateOf, readBack, refusalSentence, resetAttempts } from "./queue.js";
 import type { ReadBack } from "./queue.js";
 import { ghCommandRunner, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "./realDeps.js";
@@ -130,13 +130,13 @@ type SavedNight = SavedQueue & { readBack: ReadBack };
 
 // ---- report ----
 
-function buildReport(paths: RunPaths, date: string): { lines: LedgerLine[]; summary: LedgerSummary; issue: Issue } {
+function buildReport(paths: RunPaths, date: string, stripUrl: string | null = "strip.png"): { lines: LedgerLine[]; summary: LedgerSummary; issue: Issue } {
   const lines = readLedger(readText(paths.ledger));
   if (lines.length === 0) throw new UsageError(`There is no ledger for ${date} at ${paths.ledger}, so there is nothing to report.`);
   const saved = readJson<SavedNight>(paths.queue);
   const context = readJson<RunContext>(paths.context) ?? contextFor(date, saved, saved?.readBack ?? null);
   const summary = summarise(lines, context);
-  return { lines, summary, issue: renderIssue(summary, { stripUrl: "strip.png" }) };
+  return { lines, summary, issue: renderIssue(summary, { stripUrl }) };
 }
 
 export function writeReport(paths: RunPaths, date: string): { reportPath: string; stripPath: string; lines: number } {
@@ -151,8 +151,9 @@ export function writeReport(paths: RunPaths, date: string): { reportPath: string
  * saves `<root>/state/last-report.json` with every box the report offered and, for each merge box, the head of its
  * pull request, so the next run can tell which ticks are real.
  */
-export async function postReport(io: Io, paths: RunPaths, info: RunInfo): Promise<{ posted: boolean; sentence: string }> {
-  const { summary, issue } = buildReport(paths, info.date);
+export async function postReport(io: Io, paths: RunPaths, info: RunInfo, stripUrl: string | null = null): Promise<{ posted: boolean; sentence: string }> {
+  // The picture is an absolute link to the pushed run folder; without one the picture is left out.
+  const { summary, issue } = buildReport(paths, info.date, stripUrl);
   const tools = toolRunner(io.exec, workDirOf(io));
   const git = gitOps(tools, { repo: info.copy });
   const heads = new Map<number, string>();
@@ -272,9 +273,14 @@ function writeIntakeLines(ledger: ReturnType<typeof ledgerWithLog>, date: string
   const t = toIstIso(now);
   const back = saved.readBack;
   let step = Math.max(0, ...earlier.filter((l) => l.leg === "run").map((l) => l.superstep));
-  const readDate = back.record?.runDate ? dayLabel(back.record.runDate) : dayLabel(date, -1);
   const ignored = back.record?.ignored ?? [];
-  appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", `Read back: ${back.tickedRead} of ${back.ticksOffered} ticked on the ${readDate} report at ${back.tickTime}.`, { ticked_read: back.tickedRead, ticks_offered: back.ticksOffered, tick_time: back.tickTime, ignored: ignored.length }));
+  if (back.record?.runId) {
+    const readDate = back.record.runDate ? dayLabel(back.record.runDate) : dayLabel(date, -1);
+    appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", `Read back: ${back.tickedRead} of ${back.ticksOffered} ticked on the ${readDate} report at ${back.tickTime}.`, { prev: readDate, ticked_read: back.tickedRead, ticks_offered: back.ticksOffered, tick_time: back.tickTime, ignored: ignored.length }));
+  } else {
+    // No report was ever recorded, so there is none to name.
+    appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", "Read back: no earlier report.", { prev: null, ticked_read: 0, ticks_offered: 0, tick_time: null, ignored: ignored.length }));
+  }
   for (const tick of ignored) {
     appendLine(ledger, { ...ledgerLine(t, (step += 1), "readback.ignored", "Intake", `Ignored the tick on box ${tick.marker}. ${tick.reason}`, { marker: tick.marker, login: tick.login, time: tick.time, reason: tick.reason }), loud: false });
   }
@@ -543,22 +549,26 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
     io.err(`The secret scan found ${hits.length} ${hits.length === 1 ? "place" : "places"} in ${paths.dir} that look like a secret, so nothing was posted or committed. The files and lines are in ${paths.log}.`);
     return 1;
   }
-  let posted = true;
-  if (hasLedger) {
-    try {
-      io.out((await postReport(io, paths, info)).sentence);
-    } catch (error) {
-      posted = false;
-      io.err(`The report was written to ${paths.report} but could not be posted to issue ${info.issue}: ${message(error)}`);
-    }
-  }
+  // The run folder is pushed first, so the issue can link to the picture on the run branch.
   let published = true;
+  let selfRepo: string | null = null;
   if (hasLedger) {
     try {
-      for (const sentence of await publishRun(io.exec, { root: io.root, date: cmd.date, repo: selfRepoOf(io.env) })) io.out(sentence);
+      selfRepo = selfRepoOf(io.env);
+      for (const sentence of await publishRun(io.exec, { root: io.root, date: cmd.date, repo: selfRepo })) io.out(sentence);
     } catch (error) {
       published = false;
       io.err(`The run folder ${paths.dir} could not be committed and opened as a pull request: ${message(error)}`);
+    }
+  }
+  let posted = true;
+  if (hasLedger) {
+    try {
+      const stripUrl = published && selfRepo !== null ? stripUrlOf(selfRepo, cmd.date) : null;
+      io.out((await postReport(io, paths, info, stripUrl)).sentence);
+    } catch (error) {
+      posted = false;
+      io.err(`The report was written to ${paths.report} but could not be posted to issue ${info.issue}: ${message(error)}`);
     }
   }
   io.out(result.finished ? `The night ended after ${result.restarts.length} restarts. The report is in ${paths.report}.` : "The worker kept dying, so the night did not finish.");

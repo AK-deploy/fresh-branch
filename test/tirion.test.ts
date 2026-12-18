@@ -12,6 +12,7 @@ import {
   type TirionJob,
   type TirionResult,
 } from "../src/tirion.js";
+import { parseVerdict } from "../src/crew.js";
 import type { JournalEntry, JournalStore } from "../src/journal.js";
 
 const job: TirionJob = {
@@ -74,6 +75,23 @@ describe("buildArgs", () => {
     const { argv } = buildArgs({ ...job, mode: "ask", sandbox: "off" });
     expect(argv[argv.indexOf("--mode") + 1]).toBe("ask");
     expect(argv[argv.indexOf("--shell-sandbox") + 1]).toBe("off");
+  });
+});
+
+describe("parseJsonl on real Tirion output", () => {
+  it("reads text_delta events whose data is a plain string, so the verdict is not lost", () => {
+    const r = parseJsonl(fixture("tirion-verdict-real.jsonl"));
+    expect(r.outcome).toBe("completed");
+    expect(r.finalText).toMatch(/VERDICT: NEEDS_DECISION\s*$/m);
+    expect(r.finalText).toMatch(/^REASON: .+/m);
+    expect(parseVerdict(r.finalText)).toMatchObject({ verdict: "NEEDS_DECISION" });
+    expect(parseVerdict(r.finalText).reason).not.toBe("");
+    expect(classify(r)).toBe("ok");
+  });
+
+  it("still reads the older form with the text in data.text, and mixes the two", () => {
+    const text = [JSON.stringify({ type: "text_delta", data: "a " }), JSON.stringify({ type: "text_delta", data: { text: "b " } }), JSON.stringify({ type: "text_delta", data: 7 })].join("\n");
+    expect(parseJsonl(text).finalText).toBe("a b ");
   });
 });
 

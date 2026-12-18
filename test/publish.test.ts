@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SELF_REPO, nodePublishFiles, publishRun, selfRepoOf } from "../src/publish.js";
+import { DEFAULT_SELF_REPO, nodePublishFiles, publishRun, selfRepoOf, stripUrlOf } from "../src/publish.js";
 import type { PublishFiles } from "../src/publish.js";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -138,5 +138,11 @@ describe("the real files", () => {
       rmSync(from, { recursive: true, force: true });
       rmSync(base, { recursive: true, force: true });
     }
+  });
+});
+
+describe("stripUrlOf", () => {
+  it("links to the PNG on the run branch, in a form GitHub shows", () => {
+    expect(stripUrlOf(REPO, "2026-12-21")).toBe(`https://github.com/${REPO}/blob/runs/2026-12-21/runs/2026-12-21/strip.png?raw=true`);
   });
 });

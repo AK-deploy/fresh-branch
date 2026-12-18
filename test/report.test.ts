@@ -230,7 +230,8 @@ describe("states and empty states", () => {
     expect(out.body).toContain("**No decisions today.**");
     expect(out.body).toContain("No boxes to tick today.");
     expect(out.body).not.toContain("The next run reads these boxes");
-    expect(out.body).toContain("Went wrong: nothing.");
+    expect(out.body).toContain("### Went wrong\n\nNothing.\n");
+    expect(out.body).not.toContain("Went wrong: nothing.");
     expect(out.body).toContain("**Read back:** first run, nothing to read.");
     expect(out.body).toContain("<details><summary>OBSOLETE_IN_V13 (0)</summary>\n\nNone.\n\n</details>");
     expect(out.body).toContain("No scan raised a condition.");
@@ -281,6 +282,22 @@ describe("states and empty states", () => {
     expect(out.body).toContain("**Read back:** no boxes ticked on the 20 Dec report. Nothing merged.");
     expect(out.body).toContain("**Queue:** 4 new since 20 Dec (11 12 13), 1 left.");
     expect(out.body).toContain("Plug pulled at 19:02:11 as planned, during gate wait on 9. It did not come back before the run ended.");
+  });
+
+  it("says there was no earlier report, and not a report that never existed", () => {
+    const s = summarise([line("readback", { data: { prev: null, ticked_read: 0, ticks_offered: 0, tick_time: null }, sentence: "Read back: no earlier report." }), line("run.end", { data: {} })], plain());
+    expect(s.readback?.noEarlier).toBe(true);
+    const out = renderIssue(s, { stripUrl: "s.png" });
+    expect(out.body).toContain("**Read back:** no earlier report.\n");
+    expect(out.body).not.toContain("ticked on the");
+  });
+
+  it("leaves the picture out of the timeline when it has no link, and keeps the rows", () => {
+    const s = summarise([line("run.end", { data: {} })], plain());
+    const out = renderIssue(s, { stripUrl: null });
+    expect(out.body).not.toContain("![");
+    expect(out.body).toContain("<details><summary>Timeline");
+    expect(renderIssue(s, { stripUrl: "s.png" }).body).toContain("![The night on one clock");
   });
 
   it("moves the worst bucket up when nothing was misread", () => {

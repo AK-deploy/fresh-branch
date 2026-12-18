@@ -16,6 +16,11 @@ export function selfRepoOf(env: Record<string, string | undefined>): string {
   return repo;
 }
 
+/** Where GitHub shows the strip picture of a run once its folder is pushed to the branch `runs/<date>`. */
+export function stripUrlOf(repo: string, date: string): string {
+  return `https://github.com/${repo}/blob/runs/${date}/runs/${date}/strip.png?raw=true`;
+}
+
 /** The files this step touches outside git, so a test can replace them. */
 export interface PublishFiles {
   makeTempDir(): string;

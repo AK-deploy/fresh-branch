@@ -189,7 +189,9 @@ export function parseJsonl(text: string): TirionResult {
         result.toolCalls += 1;
         break;
       case "text_delta":
-        if (typeof data.text === "string") result.finalText += data.text;
+        // Real Tirion writes the text as a plain string in `data`; an older form wrote `data.text`.
+        if (typeof event.data === "string") result.finalText += event.data;
+        else if (typeof data.text === "string") result.finalText += data.text;
         break;
       case "failed": {
         result.failure = asString(data.message) ?? result.failure ?? "Tirion reported a failure.";
