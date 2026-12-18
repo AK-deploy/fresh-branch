@@ -1,0 +1,216 @@
+// The Tirion worker wrapper. It runs Tirion headless and reads what came back; it never decides anything itself.
+// Product design: section 5 (Verdict, Proof and Porter rows) and "Tirion is journaled".
+
+export interface TirionJob {
+  mode: "ask" | "build";
+  promptFile: string;
+  model: string;
+  timeoutSec: number;
+  sandbox: "best-effort" | "off";
+}
+
+export interface TirionCommand {
+  argv: string[];
+  env: Record<string, string>;
+}
+
+export type TirionOutcome = "completed" | "failed" | "incomplete" | "unknown";
+
+export interface TirionResult {
+  sessionId: string | null;
+  outcome: TirionOutcome;
+  failure: string | null;
+  toolCalls: number;
+  finalText: string;
+  usage: { inputTokens: number; outputTokens: number } | null;
+  /** Milliseconds since the epoch, from the first event that carried a time. */
+  startedAt: number | null;
+  /** Milliseconds since the epoch, from the last event that carried a time. */
+  endedAt: number | null;
+}
+
+export type TirionClass = "ok" | "provider_dropped" | "timed_out" | "window_limit" | "failed";
+
+export interface TirionRun {
+  result: TirionResult;
+  classification: TirionClass;
+  code: number;
+}
+
+export interface TirionSpawn {
+  (argv: string[], env: Record<string, string>, cwd: string): Promise<{ code: number; stdout: string }>;
+}
+
+export interface TirionDeps {
+  spawn: TirionSpawn;
+  cwd: string;
+}
+
+/** The command line and the environment additions for one headless Tirion call. */
+export function buildArgs(job: TirionJob): TirionCommand {
+  return {
+    argv: [
+      "tirion",
+      "--prompt",
+      `@${job.promptFile}`,
+      "--mode",
+      job.mode,
+      "--access",
+      "workspace",
+      "--shell-sandbox",
+      job.sandbox,
+      "--prompt-permission-mode",
+      "allow-and-record",
+      "--format",
+      "jsonl",
+      "--timeout",
+      String(job.timeoutSec),
+    ],
+    env: {
+      TIRION_BUILD_PROVIDER_PROFILE: "claude_code",
+      TIRION_BUILD_BASE_MODEL: job.model,
+    },
+  };
+}
+
+type Json = Record<string, unknown>;
+
+function isObject(value: unknown): value is Json {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function asString(value: unknown): string | null {
+  return typeof value === "string" && value !== "" ? value : null;
+}
+
+function asNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function outcomeOf(status: string): TirionOutcome {
+  switch (status.toLowerCase()) {
+    case "completed":
+    case "complete":
+    case "success":
+    case "succeeded":
+      return "completed";
+    case "failed":
+    case "failure":
+    case "error":
+      return "failed";
+    case "incomplete":
+    case "timed_out":
+    case "timeout":
+    case "cancelled":
+    case "canceled":
+    case "interrupted":
+      return "incomplete";
+    default:
+      return "unknown";
+  }
+}
+
+/** Reads Tirion's JSONL event stream. Lines that are not JSON and events of unknown types are skipped. */
+export function parseJsonl(text: string): TirionResult {
+  const result: TirionResult = {
+    sessionId: null,
+    outcome: "unknown",
+    failure: null,
+    toolCalls: 0,
+    finalText: "",
+    usage: null,
+    startedAt: null,
+    endedAt: null,
+  };
+  for (const raw of text.split(/\r?\n/)) {
+    const lineText = raw.trim();
+    if (lineText === "") continue;
+    let event: unknown;
+    try {
+      event = JSON.parse(lineText);
+    } catch {
+      continue;
+    }
+    if (!isObject(event)) continue;
+    const data = isObject(event.data) ? event.data : {};
+
+    const at = asNumber(event.ts_unix_ms);
+    if (at !== null) {
+      if (result.startedAt === null || at < result.startedAt) result.startedAt = at;
+      if (result.endedAt === null || at > result.endedAt) result.endedAt = at;
+    }
+    const session = asString(data.session_id) ?? asString(event.session_id);
+    if (result.sessionId === null && session !== null) result.sessionId = session;
+
+    switch (event.type) {
+      case "tool_call_started":
+        result.toolCalls += 1;
+        break;
+      case "text_delta":
+        if (typeof data.text === "string") result.finalText += data.text;
+        break;
+      case "failed":
+        result.failure = asString(data.message) ?? result.failure ?? "Tirion reported a failure.";
+        break;
+      case "run_outcome": {
+        const outcome = isObject(data.outcome) ? data.outcome : {};
+        const status = asString(outcome.status);
+        if (status !== null) {
+          result.outcome = outcomeOf(status);
+          if (/^time(d)?_?out/i.test(status) && result.failure === null) result.failure = "Tirion timed out.";
+        }
+        break;
+      }
+      case "session_usage": {
+        const cost = isObject(data.cost) ? data.cost : {};
+        const input = asNumber(cost.input_tokens);
+        const output = asNumber(cost.output_tokens);
+        if (input !== null || output !== null) result.usage = { inputTokens: input ?? 0, outputTokens: output ?? 0 };
+        break;
+      }
+      default:
+        break;
+    }
+  }
+  // A failure event with no outcome line still means the run failed.
+  if (result.outcome === "unknown" && result.failure !== null) result.outcome = "failed";
+  return result;
+}
+
+/** Sorts a parsed result into the cases the worker acts on. */
+export function classify(result: Pick<TirionResult, "outcome" | "failure">): TirionClass {
+  const failure = result.failure ?? "";
+  if (/Claude Code stopped before it answered/i.test(failure)) return "provider_dropped";
+  if (/timed?[ _-]?out|timeout/i.test(failure)) return "timed_out";
+  if (/usage limit|rate limit|rate-limit|limit reached|too many requests/i.test(failure)) return "window_limit";
+  if (result.outcome === "completed" && result.failure === null) return "ok";
+  return "failed";
+}
+
+/** The paragraph every prompt to Tirion ends with. */
+export function shellRules(): string {
+  return [
+    "Shell rules: no shell command may run longer than 8 seconds, except the project's test command, which you run in the foreground.",
+    "Never use run_in_background, and never use sleep.",
+    "Call ./node_modules/.bin/<tool> directly instead of pnpm exec.",
+    "No network commands, and never commit.",
+  ].join(" ");
+}
+
+/** The journal key for one Tirion call: `<item>/<leg>/<attempt>`. */
+export function journalKey(item: string, leg: string, attempt: number): string {
+  return `${item}/${leg}/${attempt}`;
+}
+
+/** After a kill, only a completed result whose worktree is still whole is taken as it stands. */
+export function adoptable(result: Pick<TirionResult, "outcome" | "failure">, worktreeIntact: boolean): boolean {
+  return worktreeIntact && result.outcome === "completed" && result.failure === null;
+}
+
+/** Runs Tirion through the injected spawn and reads the result. */
+export async function runTirion(job: TirionJob, deps: TirionDeps): Promise<TirionRun> {
+  const { argv, env } = buildArgs(job);
+  const { code, stdout } = await deps.spawn(argv, env, deps.cwd);
+  const result = parseJsonl(stdout);
+  return { result, classification: classify(result), code };
+}

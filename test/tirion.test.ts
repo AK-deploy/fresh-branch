@@ -1,0 +1,199 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  adoptable,
+  buildArgs,
+  classify,
+  journalKey,
+  parseJsonl,
+  runTirion,
+  shellRules,
+  type TirionJob,
+  type TirionResult,
+} from "../src/tirion.js";
+
+const job: TirionJob = {
+  mode: "build",
+  promptFile: "/tmp/prompt.md",
+  model: "claude-sonnet-5-5",
+  timeoutSec: 1800,
+  sandbox: "best-effort",
+};
+
+const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
+
+function result(overrides: Partial<TirionResult> = {}): TirionResult {
+  return {
+    sessionId: "ses_x",
+    outcome: "completed",
+    failure: null,
+    toolCalls: 0,
+    finalText: "",
+    usage: null,
+    startedAt: null,
+    endedAt: null,
+    ...overrides,
+  };
+}
+
+describe("buildArgs", () => {
+  it("builds the argv and the environment additions", () => {
+    const { argv, env } = buildArgs(job);
+    expect(argv).toEqual([
+      "tirion", "--prompt", "@/tmp/prompt.md", "--mode", "build", "--access", "workspace",
+      "--shell-sandbox", "best-effort", "--prompt-permission-mode", "allow-and-record",
+      "--format", "jsonl", "--timeout", "1800",
+    ]);
+    expect(env).toEqual({
+      TIRION_BUILD_PROVIDER_PROFILE: "claude_code",
+      TIRION_BUILD_BASE_MODEL: "claude-sonnet-5-5",
+    });
+  });
+
+  it("passes ask mode and sandbox off through", () => {
+    const { argv } = buildArgs({ ...job, mode: "ask", sandbox: "off" });
+    expect(argv[argv.indexOf("--mode") + 1]).toBe("ask");
+    expect(argv[argv.indexOf("--shell-sandbox") + 1]).toBe("off");
+  });
+});
+
+describe("parseJsonl", () => {
+  it("reads a provider failure", () => {
+    const r = parseJsonl(fixture("tirion-provider-dropped.jsonl"));
+    expect(r.sessionId).toBe("ses_drop01");
+    expect(r.outcome).toBe("failed");
+    expect(r.failure).toContain("Claude Code stopped before it answered");
+    expect(r.toolCalls).toBe(1);
+    expect(r.finalText).toBe("Reading the moved file");
+    expect(r.usage).toBeNull();
+    expect(r.startedAt).toBe(1766321363000);
+    expect(r.endedAt).toBe(1766321368000);
+  });
+
+  it("reads a successful run", () => {
+    const r = parseJsonl(fixture("tirion-completed.jsonl"));
+    expect(r.sessionId).toBe("ses_ok02");
+    expect(r.outcome).toBe("completed");
+    expect(r.failure).toBeNull();
+    expect(r.toolCalls).toBe(2);
+    expect(r.finalText).toBe("VALID_TO_PORT. The bug survives the rewrite.");
+    expect(r.usage).toEqual({ inputTokens: 1200, outputTokens: 340 });
+    expect(r.endedAt).toBe(1766321406000);
+  });
+
+  it("is tolerant of empty, odd and unknown input", () => {
+    const r = parseJsonl('\n[1,2]\n"text"\n{"type":"mystery","data":5}\n{"data":{}}\n');
+    expect(r.outcome).toBe("unknown");
+    expect(r.sessionId).toBeNull();
+    expect(r.toolCalls).toBe(0);
+    expect(parseJsonl("")).toEqual(result({ sessionId: null, outcome: "unknown", toolCalls: 0 }));
+  });
+
+  it("treats a failed event with no outcome as failed, and a bare failure as a sentence", () => {
+    expect(parseJsonl('{"type":"failed","data":{"message":"Boom."}}').outcome).toBe("failed");
+    const bare = parseJsonl('{"type":"failed","data":{}}');
+    expect(bare.failure).toBe("Tirion reported a failure.");
+  });
+
+  it("maps outcome statuses and keeps the earliest and latest times", () => {
+    const out = (status: string) => parseJsonl(`{"type":"run_outcome","data":{"outcome":{"status":"${status}"}}}`);
+    expect(out("success").outcome).toBe("completed");
+    expect(out("error").outcome).toBe("failed");
+    expect(out("cancelled").outcome).toBe("incomplete");
+    expect(out("weird").outcome).toBe("unknown");
+    const timed = out("timed_out");
+    expect(timed.outcome).toBe("incomplete");
+    expect(timed.failure).toBe("Tirion timed out.");
+    const times = parseJsonl('{"type":"x","ts_unix_ms":50}\n{"type":"x","ts_unix_ms":10}\n{"type":"x","ts_unix_ms":30}');
+    expect([times.startedAt, times.endedAt]).toEqual([10, 50]);
+  });
+
+  it("reads the session id from the event when the data lacks it, and half a usage record", () => {
+    const r = parseJsonl(
+      '{"type":"stream_header","session_id":"ses_top","data":{}}\n{"type":"session_usage","data":{"cost":{"output_tokens":7}}}',
+    );
+    expect(r.sessionId).toBe("ses_top");
+    expect(r.usage).toEqual({ inputTokens: 0, outputTokens: 7 });
+  });
+});
+
+describe("classify", () => {
+  it("calls a clean completed run ok", () => {
+    expect(classify(parseJsonl(fixture("tirion-completed.jsonl")))).toBe("ok");
+  });
+  it("recognises a dropped provider", () => {
+    expect(classify(parseJsonl(fixture("tirion-provider-dropped.jsonl")))).toBe("provider_dropped");
+  });
+  it("recognises a timeout", () => {
+    expect(classify(result({ outcome: "incomplete", failure: "The run timed out after 1800 seconds." }))).toBe("timed_out");
+    expect(classify(parseJsonl('{"type":"run_outcome","data":{"outcome":{"status":"timed_out"}}}'))).toBe("timed_out");
+  });
+  it("recognises a usage or rate limit", () => {
+    expect(classify(result({ outcome: "failed", failure: "You have hit your usage limit." }))).toBe("window_limit");
+    expect(classify(result({ outcome: "failed", failure: "Rate limit exceeded." }))).toBe("window_limit");
+  });
+  it("calls everything else failed", () => {
+    expect(classify(result({ outcome: "failed", failure: "Something else broke." }))).toBe("failed");
+    expect(classify(result({ outcome: "incomplete" }))).toBe("failed");
+    expect(classify(result({ outcome: "unknown" }))).toBe("failed");
+    expect(classify(result({ outcome: "completed", failure: "Late error." }))).toBe("failed");
+  });
+});
+
+describe("shellRules", () => {
+  it("states every rule", () => {
+    const text = shellRules();
+    expect(text).toContain("8 seconds");
+    expect(text).toContain("test command");
+    expect(text).toContain("foreground");
+    expect(text).toContain("Never use run_in_background");
+    expect(text).toContain("never use sleep");
+    expect(text).toContain("./node_modules/.bin/<tool>");
+    expect(text).toContain("instead of pnpm exec");
+    expect(text).toContain("No network");
+    expect(text).toContain("never commit");
+    expect(text).not.toContain("\n");
+  });
+});
+
+describe("journal", () => {
+  it("keys a call on item, leg and attempt", () => {
+    expect(journalKey("pr:6100@08e038d", "porter", 2)).toBe("pr:6100@08e038d/porter/2");
+  });
+  it("adopts only a completed result with an intact worktree", () => {
+    expect(adoptable(result(), true)).toBe(true);
+    expect(adoptable(result(), false)).toBe(false);
+    expect(adoptable(result({ outcome: "failed", failure: "x" }), true)).toBe(false);
+    expect(adoptable(result({ outcome: "incomplete" }), true)).toBe(false);
+    expect(adoptable(result({ failure: "late" }), true)).toBe(false);
+  });
+});
+
+describe("runTirion", () => {
+  it("spawns through the injected function and classifies the output", async () => {
+    const calls: Array<{ argv: string[]; env: Record<string, string>; cwd: string }> = [];
+    const run = await runTirion(job, {
+      cwd: "/work/tree",
+      spawn: async (argv, env, cwd) => {
+        calls.push({ argv, env, cwd });
+        return { code: 0, stdout: fixture("tirion-completed.jsonl") };
+      },
+    });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.cwd).toBe("/work/tree");
+    expect(calls[0]?.argv[0]).toBe("tirion");
+    expect(calls[0]?.env.TIRION_BUILD_BASE_MODEL).toBe("claude-sonnet-5-5");
+    expect(run.classification).toBe("ok");
+    expect(run.code).toBe(0);
+    expect(run.result.sessionId).toBe("ses_ok02");
+  });
+
+  it("reports a dropped provider", async () => {
+    const run = await runTirion(job, {
+      cwd: "/w",
+      spawn: async () => ({ code: 1, stdout: fixture("tirion-provider-dropped.jsonl") }),
+    });
+    expect(run.classification).toBe("provider_dropped");
+    expect(run.code).toBe(1);
+  });
+});

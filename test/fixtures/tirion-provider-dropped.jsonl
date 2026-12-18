@@ -1,0 +1,7 @@
+{"type":"stream_header","ts_unix_ms":1766321363000,"data":{"session_id":"ses_drop01","mode":"ask"}}
+{"type":"tool_call_started","ts_unix_ms":1766321364000,"data":{"name":"read_slice"}}
+{"type":"text_delta","ts_unix_ms":1766321365000,"data":{"text":"Reading the moved file"}}
+{"type":"heartbeat","ts_unix_ms":1766321366000,"data":{}}
+not json at all
+{"type":"failed","ts_unix_ms":1766321367000,"data":{"message":"Claude Code stopped before it answered (exit 1)."}}
+{"type":"run_outcome","ts_unix_ms":1766321368000,"data":{"outcome":{"status":"failed"}}}
