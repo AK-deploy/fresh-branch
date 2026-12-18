@@ -47,6 +47,7 @@ export const READ_ONLY_PATHS = [
   "api/qualitygates/project_status",
   "api/issues/search",
   "api/measures/component_tree",
+  "api/project_analyses/search",
 ] as const;
 
 const PAGE_SIZE = 500;
@@ -93,12 +94,20 @@ function measureValue(measure: Json): string | null {
   return text(measure["value"]);
 }
 
+/** The newest analysis of a branch: the commit SonarQube read, and when. */
+export interface BranchAnalysis {
+  sha: string | null;
+  date: string | null;
+}
+
 export interface SonarClient {
   /** The pull request's analysis for exactly this head, or null while SonarQube has not analysed that head yet. */
   prAnalysis(projectKey: string, prNumber: number, headSha: string): Promise<PrAnalysis | null>;
   gate(projectKey: string, prNumber: number): Promise<GateResult>;
   newIssues(projectKey: string, prNumber: number): Promise<NewIssue[]>;
   uncovered(projectKey: string, prNumber: number): Promise<UncoveredFile[]>;
+  /** The newest analysis of a branch (main unless named), or null when SonarQube has none. */
+  lastAnalysis(projectKey: string, branch?: string): Promise<BranchAnalysis | null>;
 }
 
 export function sonarClient(fetchJson: FetchJson): SonarClient {
@@ -204,6 +213,13 @@ export function sonarClient(fetchJson: FetchJson): SonarClient {
         },
       );
       return files;
+    },
+
+    async lastAnalysis(projectKey, branch = "main") {
+      const body = await get("api/project_analyses/search", { project: projectKey, branch, ps: "1" });
+      const first = asArray(body["analyses"])[0];
+      if (!first) return null;
+      return { sha: text(first["revision"]), date: text(first["date"]) };
     },
   };
 }

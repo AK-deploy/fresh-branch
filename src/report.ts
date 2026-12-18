@@ -65,6 +65,8 @@ export interface SummaryItem {
   blockedBy?: { check: string; reason: string };
   /** Why a leg was parked when the item failed outside SonarQube. */
   parkedReason?: string;
+  /** The ticked port conflicted with main after an earlier merge, so it is offered to be ported again. */
+  mergeConflict?: boolean;
   pathsGone?: number;
   pathsTouched?: number;
   /** True when the verdict came from reading alone because no test could run. */
@@ -274,6 +276,7 @@ const TIMELINE_RANK = [
   "cap.reached",
   "run.end",
   "merged",
+  "merge.conflict",
   "sweep.disagree",
   "gate.failed",
   "proof.rewritten",
@@ -428,6 +431,9 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
           w.item.mergedBy = by;
           mergedOrder.push({ pr: w.item.pr, by, at: Date.parse(line.t) });
         }
+        break;
+      case "merge.conflict":
+        if (w) w.item.mergeConflict = true;
         break;
       case "examiner.blocked":
         if (w) {
@@ -651,10 +657,10 @@ function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToD
   const add = (kind: BoxKind, pr: number | null): void => {
     offered.push({ kind, pr, shown: false });
   };
-  for (const i of items) if (i.state === "open" && i.copyPr !== undefined) add("merge", i.pr);
+  for (const i of items) if (i.state === "open" && i.copyPr !== undefined && i.mergeConflict !== true) add("merge", i.pr);
   for (const i of items) if (i.verdict === "NEEDS_DECISION" && i.copyPr === undefined) add("port-anyway", i.pr);
   for (const i of items) if (i.sweep?.result === "disagree" && i.copyPr === undefined) add("sweep-port", i.pr);
-  for (const i of items) if (i.state === "parked") add("retry", i.pr);
+  for (const i of items) if (i.state === "parked" || i.mergeConflict === true) add("retry", i.pr);
   const waiting = items.some((i) => i.verdict === "VALID_TO_PORT" && i.state !== "merged");
   if (context.mergeCap > 0 && (waiting || moreToDo)) add("own-merges", null);
   if (capReached || items.some((i) => i.state === "over_cap")) add("cap", null);
@@ -778,6 +784,7 @@ function boxText(s: LedgerSummary, box: Box): string {
       return `Port ${pr}${type ? ` (${type})` : ""}. ${sweep} The contributor's test still fails.`;
     }
     case "retry":
+      if (it?.mergeConflict === true) return `Port ${pr} again. It conflicts with main after an earlier merge.`;
       return `Try ${pr} again. Parked, below.`;
     case "own-merges":
       return `Let the next run merge up to ${s.mergeCap} of its own ports: every contributor's value kept, all three checks green.`;

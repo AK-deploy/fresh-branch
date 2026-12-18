@@ -7,7 +7,7 @@ import type { SpecFile } from "./evidence.js";
 import { foreignPushSentence, gitOps, isOurCommit } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
 import { portBranch } from "./legs.js";
-import type { Crew, GateReading, Item, TirionCall, Verdict } from "./legs.js";
+import type { Crew, GateReading, Item, TirionCall, TrialMerge, Verdict } from "./legs.js";
 import { gateForbidden, proofPathsOk } from "./paths.js";
 import type { SonarClient } from "./sonar.js";
 import { NightStopped, ParkItem, TirionStopped } from "./failures.js";
@@ -256,6 +256,21 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return { dir, text: await ask(mode, call, dir, prompt) };
   }
 
+  /** The file's text at a commit, or null when the commit does not have it. */
+  async function showAt(dir: string, commit: string, file: string): Promise<string | null> {
+    try {
+      return await tools("git", ["-C", dir, "show", `${commit}:${file}`]);
+    } catch {
+      return null;
+    }
+  }
+
+  /** The first commit the port branch made on the pin, or null before the port was committed. */
+  async function firstPortCommit(dir: string): Promise<string | null> {
+    const out = await tools("git", ["-C", dir, "rev-list", "--reverse", `${pin}..HEAD`]);
+    return out.split("\n").map((line) => line.trim()).find((line) => line !== "") ?? null;
+  }
+
   const crew: Crew = {
     git,
 
@@ -311,8 +326,9 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       return runTests(dir, (await changedFiles(dir)).filter(isSpec));
     },
 
-    async port(item, call, notes) {
-      const repair = notes.length > 0 ? `\nSonarQube handed the port back. Fix exactly this, in the same files:\n${notes.map((n) => `- ${n}`).join("\n")}` : "";
+    async port(item, call, notes, from = "sonar") {
+      const who = from === "reviewer" ? "The Reviewer sent the port back once." : "SonarQube handed the port back.";
+      const repair = notes.length > 0 ? `\n${who} Fix exactly this, in the same files:\n${notes.map((n) => `- ${n}`).join("\n")}` : "";
       await tirionStep(
         "build",
         call,
@@ -332,20 +348,32 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const forbidden = gateForbidden(files);
       if (forbidden.length > 0) problems.push({ check: "allowed files", reason: `The port changes files it may not: ${forbidden.join(", ")}.` });
 
-      const before: SpecFile[] = [];
-      const after: SpecFile[] = [];
+      // Specs are compared with the pin, and with the port's own first commit when there is one, so a later edit
+      // that weakens the proof spec the port added is caught too.
+      const first = await firstPortCommit(dir);
+      const atPin: SpecFile[] = [];
+      const atFirst: SpecFile[] = [];
+      const afterPin: SpecFile[] = [];
+      const afterFirst: SpecFile[] = [];
       for (const file of files.filter(isSpec)) {
-        let old: string;
-        try {
-          old = await tools("git", ["-C", dir, "show", `${pin}:${file}`]);
-        } catch {
-          continue; // a new spec file cannot have lost a test
+        const old = await showAt(dir, pin, file);
+        const own = first === null ? null : await showAt(dir, first, file);
+        if (old === null && own === null) continue; // a new spec file cannot have lost a test
+        const now = { path: file, text: (await shell("cat", [file], dir)).stdout };
+        if (old !== null) {
+          atPin.push({ path: file, text: old });
+          afterPin.push(now);
         }
-        before.push({ path: file, text: old });
-        after.push({ path: file, text: (await shell("cat", [file], dir)).stdout });
+        if (own !== null) {
+          atFirst.push({ path: file, text: own });
+          afterFirst.push(now);
+        }
       }
-      const findings = weakened(before, after);
-      if (findings.length > 0) problems.push({ check: "weakened spec", reason: `An existing spec was weakened (${findings.map((f) => f.kind).join(", ")}).` });
+      const findings = [...weakened(atPin, afterPin), ...weakened(atFirst, afterFirst)];
+      if (findings.length > 0) {
+        const kinds = [...new Set(findings.map((f) => f.kind))].join(", ");
+        problems.push({ check: "weakened spec", reason: `An existing spec was weakened (${kinds}).` });
+      }
 
       const result = await runTests(dir, files.filter(isSpec));
       if (result !== "pass") {
@@ -400,7 +428,37 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       if (!analysis || analysis.qualityGateStatus === "NONE") return null;
       const gate = await deps.sonar.gate(config.project, number);
       const issues = await deps.sonar.newIssues(config.project, number);
-      return { gate, issues };
+      if (gate.status !== "ERROR") return { gate, issues };
+      return { gate, issues, uncovered: await deps.sonar.uncovered(config.project, number) };
+    },
+
+    async trialMerge(item, headSha): Promise<TrialMerge> {
+      const branch = portBranch(item);
+      const dir = join(config.worktrees, `pr-${item.pr}-trial`);
+      await tools("git", ["-C", config.workDir, "fetch", "origin", "+refs/heads/main:refs/remotes/origin/main", `refs/heads/${branch}`]);
+      if (await hasWorktree(dir)) await tools("git", ["-C", config.workDir, "worktree", "remove", "--force", dir]);
+      deps.makeDir(config.worktrees);
+      await tools("git", ["-C", config.workDir, "worktree", "add", "--detach", dir, headSha]);
+      try {
+        // The proof is the port's own spec files: those it changed on the pin.
+        const specs = (await tools("git", ["-C", dir, "diff", "--name-only", pin, headSha])).split("\n").map((p) => p.trim()).filter(isSpec);
+        const merged = await shell("git", ["merge", "--no-commit", "--no-ff", "origin/main"], dir);
+        if (merged.code !== 0) {
+          const conflicted = (await tools("git", ["-C", dir, "diff", "--name-only", "--diff-filter=U"])).split("\n").map((p) => p.trim()).filter((p) => p !== "");
+          if (conflicted.length === 0) throw new Error(`The trial merge of ${branch} with main failed with exit code ${merged.code} and no conflict.`);
+          return { outcome: "conflict", proof: "not_run", sentence: `${branch} conflicts with main in ${conflicted.join(", ")}.` };
+        }
+        await install(dir);
+        const proof = await runTests(dir, specs);
+        const said = proof === "pass" ? "passes" : proof === "fail" ? "fails" : "could not run";
+        return { outcome: "clean", proof, sentence: `The proof ${said} on ${branch} merged with the current main.` };
+      } finally {
+        await tools("git", ["-C", config.workDir, "worktree", "remove", "--force", dir]).catch(() => undefined);
+      }
+    },
+
+    async mainAnalysis() {
+      return (await deps.sonar.lastAnalysis(config.project, "main"))?.sha ?? null;
     },
 
     async readIssue() {

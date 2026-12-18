@@ -124,6 +124,11 @@ describe("mergeAllowed", () => {
   const good: MergeCandidate = { pr: 6970, gatePassed: true, proofCarried: true, fixturesOutsideType: 0, checksGreen: true };
   const none: Ticks = { prs: [], oneRunBox: false };
 
+  it("6. never lets the one-run box cover a port the Reviewer downgraded; its own tick still does", () => {
+    expect(mergeAllowed({ ...good, downgraded: true }, { prs: [], oneRunBox: true }, 5, 0)).toMatchObject({ allowed: false, reason: "downgraded" });
+    expect(mergeAllowed({ ...good, downgraded: true }, { prs: [6970], oneRunBox: true }, 5, 0).allowed).toBe(true);
+  });
+
   it("allows a merge a tick names", () => {
     const answer = mergeAllowed(good, { prs: [6970], oneRunBox: false }, 5, 0);
     expect(answer).toMatchObject({ allowed: true, reason: "ticked" });

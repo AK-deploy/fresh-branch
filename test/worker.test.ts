@@ -14,6 +14,10 @@ import { ParkItem, TirionStopped } from "../src/failures.js";
 import { legId } from "../src/legs.js";
 import { FakeClock, FakeCrew, SimulatedKill } from "./fakeCrew.js";
 import { END, ITEMS, MERGE_ITEM, MERGE_TICK, START, scripts } from "./nightFixture.js";
+import { readFileSync } from "node:fs";
+import { renderIssue, summarise } from "../src/report.js";
+import type { RunContext } from "../src/report.js";
+import type { MergeTick } from "../src/worker.js";
 
 let root = "";
 let store: CheckpointStore;
@@ -26,6 +30,7 @@ beforeEach(() => {
   ledger = createMemoryStore();
   clock = new FakeClock(START);
   crew = new FakeCrew(clock, { ...scripts(), [MERGE_ITEM.pr]: { verdict: "VALID_TO_PORT", reason: "", base: "fail" } });
+  crew.seedPr(MERGE_TICK.prNumber, MERGE_TICK.headSha, `port/${MERGE_ITEM.pr}`);
 });
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
@@ -387,5 +392,91 @@ describe("Tirion classifications", () => {
     expect(summary.phases["pr:6100@08e038d"]).toBe("done:parked");
     expect(lines("tirion.wasted")).toHaveLength(3);
     expect(lines("item.parked")[0]!.data).toMatchObject({ reason: "Tirion ended 3 attempts at propose with nothing." });
+  });
+});
+
+describe("the merge path", () => {
+  const SECOND: MergeTick = {
+    item: { ...MERGE_ITEM, id: "pr:8001@08e038d", pr: 8001 },
+    prNumber: 50,
+    headSha: "b".repeat(40),
+    candidate: { ...MERGE_TICK.candidate, pr: 8001 },
+    tickTime: "08:12",
+  };
+  const twoMerges = (logs: string[]) => {
+    crew.scripts[8001] = { verdict: "VALID_TO_PORT", reason: "", base: "fail" };
+    crew.seedPr(SECOND.prNumber, SECOND.headSha, "port/8001");
+    return runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options({ items: [], merges: [MERGE_TICK, SECOND], ticks: { prs: [MERGE_ITEM.pr, 8001], oneRunBox: false } }));
+  };
+
+  it("2. writes merge.conflict when the trial merge conflicts, and the next report offers a Port N again box", async () => {
+    crew.scripts[MERGE_ITEM.pr]!.trial = "conflict";
+    const summary = await night({ items: [] });
+    expect(summary.merged).toBe(0);
+    expect(crew.count("merge")).toBe(0);
+    const conflict = lines("merge.conflict");
+    expect(conflict).toHaveLength(1);
+    expect(conflict[0]!.sentence).toBe(`${MERGE_ITEM.pr}: not merged. port/${MERGE_ITEM.pr} conflicts with main in flowDb.ts. Port it again from the report.`);
+    const context = JSON.parse(readFileSync(new URL("./fixtures/sample-night.context.json", import.meta.url), "utf8")) as RunContext;
+    const body = renderIssue(summarise(readLedger(ledger.read()), context), { stripUrl: "s", pairUrl: "p" }).body;
+    expect(body).toContain(`- [ ] Port ${MERGE_ITEM.pr} again. It conflicts with main after an earlier merge. <!-- fb:${context.runId}:retry:${MERGE_ITEM.pr} -->`);
+    expect(body).not.toContain(`fb:${context.runId}:merge:${MERGE_ITEM.pr}`);
+  });
+
+  it("2. logs a proof that fails on the trial merge and does not merge", async () => {
+    crew.scripts[MERGE_ITEM.pr]!.trial = "proof_fails";
+    const logs: string[] = [];
+    const summary = await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options({ items: [] }));
+    expect(summary.merged).toBe(0);
+    expect(crew.count("merge")).toBe(0);
+    expect(logs.filter((l) => l.includes(`The proof fails on port/${MERGE_ITEM.pr} merged with the current main.`))).toHaveLength(1);
+  });
+
+  it("3. waits for SonarQube's analysis of main at the new head before the next merge, reading once a minute", async () => {
+    crew.mainDelayMinutes = 3;
+    const summary = await twoMerges([]);
+    expect(summary.merged).toBe(2);
+    expect(crew.calls.filter((c) => c === "main analysis")).toHaveLength(4);
+    expect(clock.sleeps.slice(0, 3)).toEqual([60_000, 60_000, 60_000]);
+    expect(crew.effects.filter((e) => e.kind === "merge").map((e) => e.detail)).toEqual([String(MERGE_TICK.prNumber), "50"]);
+  });
+
+  it("3. stops merging for the night with one log line when main's analysis does not arrive in 15 minutes", async () => {
+    crew.mainDelayMinutes = 1000;
+    const logs: string[] = [];
+    const summary = await twoMerges(logs);
+    expect(summary.merged).toBe(1);
+    expect(crew.calls.filter((c) => c === "main analysis")).toHaveLength(16);
+    const stop = logs.filter((l) => l.includes("no more merges run tonight"));
+    expect(stop).toHaveLength(1);
+    expect(stop[0]).toContain("SonarQube did not analyse main at main001 within 15 minutes");
+  });
+
+  it("3. stops merging when main's analysis cannot be read", async () => {
+    crew.mainAnalysis = async () => {
+      throw new Error("SonarQube is down.");
+    };
+    const logs: string[] = [];
+    const summary = await twoMerges(logs);
+    expect(summary.merged).toBe(1);
+    expect(logs.filter((l) => l.includes("could not be read, so no more merges run tonight"))).toHaveLength(1);
+  });
+
+  it("6. writes reviewer.sent_back when the Reviewer sends a port back, and reviewer.downgraded when it still fails", async () => {
+    const item = ITEMS[2]!;
+    crew.scripts[item.pr] = { ...crew.scripts[item.pr]!, review: "downgraded" };
+    await night({ items: [item], merges: [] });
+    expect(lines("reviewer.sent_back").map((l) => l.sentence)).toEqual([`${item.pr}: sent back once. "The change goes further than the proof."`]);
+    expect(lines("reviewer.downgraded")).toHaveLength(1);
+    expect(crew.count("open_pr")).toBe(0);
+  });
+
+  it("7. logs port/N changed after the report and merges nothing when the head moved", async () => {
+    crew.prs.find((p) => p.number === MERGE_TICK.prNumber)!.headSha = "c".repeat(40);
+    const logs: string[] = [];
+    const summary = await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options({ items: [] }));
+    expect(summary.merged).toBe(0);
+    expect(crew.count("merge")).toBe(0);
+    expect(logs.filter((l) => l.includes(`port/${MERGE_ITEM.pr} changed after the report.`))).toHaveLength(1);
   });
 });

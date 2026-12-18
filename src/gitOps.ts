@@ -34,6 +34,8 @@ export interface PrInfo {
   /** The commit the pull request's branch points at. */
   headSha: string;
   body: string;
+  /** True while the pull request is a draft, which GitHub refuses to merge. */
+  isDraft?: boolean;
 }
 
 export interface DraftPrRequest {
@@ -50,6 +52,10 @@ export interface GitOps {
   findPrByHead(branch: string): Promise<PrInfo | null>;
   createDraftPr(request: DraftPrRequest): Promise<PrInfo>;
   prState(number: number): Promise<PrState>;
+  /** The pull request as GitHub reports it now. */
+  viewPr(number: number): Promise<PrInfo>;
+  /** Marks a draft pull request ready for review. */
+  markReady(number: number): Promise<void>;
   /** Squash-merges only if the pull request's head is still `headSha`. Never uses admin rights. */
   mergeSquash(number: number, headSha: string): Promise<void>;
   /** Pushes `sha` to the branch on the copy. Never forces. */
@@ -90,10 +96,11 @@ function parsePr(raw: unknown): PrInfo {
     state: parsePrState(o["state"]),
     headSha: typeof o["headRefOid"] === "string" ? o["headRefOid"] : "",
     body: typeof o["body"] === "string" ? o["body"] : "",
+    isDraft: o["isDraft"] === true,
   };
 }
 
-const PR_FIELDS = "number,url,state,headRefOid,body";
+const PR_FIELDS = "number,url,state,headRefOid,body,isDraft";
 
 export function gitOps(run: ToolRunner, config: GitOpsConfig): GitOps {
   const remote = config.remote ?? "origin";
@@ -137,6 +144,12 @@ export function gitOps(run: ToolRunner, config: GitOpsConfig): GitOps {
     async prState(number) {
       const out = await run("gh", ["pr", "view", String(number), "--repo", repo, "--json", "state"]);
       return parsePrState((JSON.parse(out) as Record<string, unknown>)["state"]);
+    },
+
+    viewPr,
+
+    async markReady(number) {
+      await run("gh", ["pr", "ready", String(number), "--repo", repo]);
     },
 
     async mergeSquash(number, headSha) {
@@ -226,6 +239,14 @@ export async function openDraftPrOnce(
   }
   const created = await ops.createDraftPr({ ...request, body });
   return { created: true, pr: created, sentence: `Opened draft pull request ${created.number} for item ${pr}.` };
+}
+
+/** Marks the pull request ready for review unless it already is. GitHub refuses to merge a draft. */
+export async function readyOnce(ops: GitOps, number: number): Promise<{ changed: boolean; sentence: string }> {
+  const pr = await ops.viewPr(number);
+  if (pr.isDraft !== true) return { changed: false, sentence: `Pull request ${number} is not a draft, so nothing was changed.` };
+  await ops.markReady(number);
+  return { changed: true, sentence: `Marked pull request ${number} ready for review.` };
 }
 
 export type MergeOutcome = "merged" | "already_merged";

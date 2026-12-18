@@ -6,6 +6,7 @@ import {
   mergeOnce,
   openDraftPrOnce,
   pushOnce,
+  readyOnce,
   isOurCommit,
   type CommitInfo,
   type DraftPrRequest,
@@ -81,7 +82,7 @@ describe("gitOps over a command runner", () => {
 
   it("findPrByHead fills in a missing body and url, and rejects an odd state", async () => {
     const sparse = fakeRunner(() => JSON.stringify([{ number: 3, state: "OPEN" }]));
-    expect(await gitOps(sparse.run, config).findPrByHead("b")).toEqual({ number: 3, url: "", state: "OPEN", headSha: "", body: "" });
+    expect(await gitOps(sparse.run, config).findPrByHead("b")).toEqual({ number: 3, url: "", state: "OPEN", headSha: "", body: "", isDraft: false });
     const odd = fakeRunner(() => JSON.stringify([prJson({ state: "DRAFT" })]));
     await expect(gitOps(odd.run, config).findPrByHead("b")).rejects.toThrow(/not open, closed or merged/);
     const noNumber = fakeRunner(() => JSON.stringify([null]));
@@ -151,6 +152,7 @@ function fakeOps(state: {
   ancestry?: string[];
   /** What commitsBetween answers. */
   between?: CommitInfo[];
+  draft?: boolean;
 }) {
   const done: string[] = [];
   const ops: GitOps = {
@@ -166,6 +168,12 @@ function fakeOps(state: {
     },
     async prState() {
       return state.prState ?? "OPEN";
+    },
+    async viewPr(number) {
+      return { number, url: "", state: state.prState ?? "OPEN", headSha: SHA, body: "", isDraft: state.draft ?? false };
+    },
+    async markReady(number) {
+      done.push(`ready:${number}`);
     },
     async mergeSquash(number, headSha) {
       done.push(`merge:${number}:${headSha}`);
@@ -267,6 +275,26 @@ describe("openDraftPrOnce", () => {
     await expect(openDraftPrOnce(ops, 6970, { ...request, body: "Fixes #8514 thanks @someone" })).rejects.toThrow(/notify someone upstream/);
     await expect(openDraftPrOnce(ops, 6970, { ...request, title: "Port #12" })).rejects.toThrow(/#12/);
     expect(done).toEqual([]);
+  });
+});
+
+describe("readyOnce (point 1)", () => {
+  it("marks a draft ready, and leaves a pull request that is not a draft alone", async () => {
+    const draft = fakeOps({ draft: true });
+    expect(await readyOnce(draft.ops, 2)).toMatchObject({ changed: true, sentence: "Marked pull request 2 ready for review." });
+    expect(draft.done).toEqual(["ready:2"]);
+    const open = fakeOps({});
+    expect((await readyOnce(open.ops, 2)).changed).toBe(false);
+    expect(open.done).toEqual([]);
+  });
+
+  it("looks with gh pr view and acts with gh pr ready on the copy", async () => {
+    const { run, calls } = fakeRunner(() => JSON.stringify(prJson({ isDraft: true })));
+    const ops = gitOps(run, { repo: "fresh-branch/copy" });
+    expect((await ops.viewPr(2)).isDraft).toBe(true);
+    expect(calls[0]!.args).toContain("number,url,state,headRefOid,body,isDraft");
+    await ops.markReady(2);
+    expect(calls[1]).toEqual({ tool: "gh", args: ["pr", "ready", "2", "--repo", "fresh-branch/copy"] });
   });
 });
 

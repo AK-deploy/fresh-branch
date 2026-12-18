@@ -367,6 +367,29 @@ describe("the Porter and the Examiner", () => {
     expect((await crewFor(noSpec).examine(item)).sentence).toContain("no spec file");
   });
 
+  it("4. catches a later edit that weakens the proof spec the port's own first commit added", async () => {
+    const w = world({
+      answers: [[/diff --name-only/, `${SPEC}\n`], [/rev-list --reverse 1234567\.\.HEAD/, "f1rst00\nsecond0\n"], [/show 1234567:/, new Error("no such path")], [/show f1rst00:/, twoTests]],
+      shellAnswer: (c) => ({ code: 0, stdout: c === "cat" ? oneTest : "" }),
+    });
+    const exam = await crewFor(w).examine(item);
+    expect(exam).toMatchObject({ green: false, check: "weakened spec" });
+    expect(exam.sentence).toContain("tests-dropped");
+    const kept = world({
+      answers: [[/diff --name-only/, `${SPEC}\n`], [/rev-list/, "f1rst00\n"], [/show 1234567:/, new Error("no such path")], [/show f1rst00:/, twoTests]],
+      shellAnswer: (c) => ({ code: 0, stdout: c === "cat" ? twoTests : "" }),
+    });
+    expect((await crewFor(kept).examine(item)).green).toBe(true);
+  });
+
+  it("6. tells the Porter when the Reviewer sent the port back", async () => {
+    const w = world({ tirionOut: completed("done") });
+    await crewFor(w).port(item, call("send_back"), ["The change goes further than the proof."], "reviewer");
+    const prompt = Object.values(w.written)[0]!;
+    expect(prompt).toContain("The Reviewer sent the port back once. Fix exactly this");
+    expect(prompt).toContain("- The change goes further than the proof.");
+  });
+
   it("does not count a new spec file as weakened", async () => {
     const w = world({ answers: [[/diff --name-only/, `${SPEC}\n`], [/show/, new Error("no such path")]], shellAnswer: () => ({ code: 0, stdout: oneTest }) });
     expect((await crewFor(w).examine(item)).green).toBe(true);
@@ -394,6 +417,38 @@ describe("the base copy at start-up", () => {
     expect(missing).toBeInstanceOf(NightStopped);
     expect((missing as Error).message).toBe("The test runner ./node_modules/.bin/vitest was not found in the base copy, so the night cannot run.");
     await expect(prepareBaseCopy(tools(true), "/work", () => true)).rejects.toThrow(/could not be installed/);
+  });
+});
+
+describe("the trial merge (point 2)", () => {
+  const HEAD = "8bd6ead";
+  const answers: [RegExp, string][] = [[/--diff-filter=U/, "packages/mermaid/src/diagrams/flowchart/flowDb.ts\n"], [/diff --name-only 1234567 8bd6ead/, `${SPEC}\npackages/mermaid/src/a.ts\n`]];
+
+  it("merges the port head with the copy's current main in a scratch worktree and runs the proof there", async () => {
+    const w = world({ answers, shellAnswer: () => ({ code: 0, stdout: "" }) });
+    const trial = await crewFor(w).trialMerge(item, HEAD);
+    expect(trial).toEqual({ outcome: "clean", proof: "pass", sentence: "The proof passes on port/7311 merged with the current main." });
+    expect(ran(w, /git -C \/work fetch origin \+refs\/heads\/main:refs\/remotes\/origin\/main refs\/heads\/port\/7311/)).toBe(true);
+    expect(ran(w, /worktree add --detach \/wt\/pr-7311-trial 8bd6ead/)).toBe(true);
+    expect(w.shells.map((s) => [s.command, ...s.args].join(" "))).toEqual(["git merge --no-commit --no-ff origin/main", `./node_modules/.bin/vitest run ${SPEC}`]);
+    expect(w.shells.every((s) => s.cwd === "/wt/pr-7311-trial")).toBe(true);
+    expect(ran(w, /worktree remove --force \/wt\/pr-7311-trial/)).toBe(true);
+    expect(ran(w, /push|merge --abort/)).toBe(false);
+  });
+
+  it("reports a conflict without running the proof, and a failing proof", async () => {
+    const conflict = world({ answers, shellAnswer: (c) => ({ code: c === "git" ? 1 : 0, stdout: "" }) });
+    expect(await crewFor(conflict).trialMerge(item, HEAD)).toMatchObject({ outcome: "conflict", proof: "not_run", sentence: "port/7311 conflicts with main in packages/mermaid/src/diagrams/flowchart/flowDb.ts." });
+    expect(conflict.shells).toHaveLength(1);
+    expect(ran(conflict, /worktree remove --force/)).toBe(true);
+    const failing = world({ answers, shellAnswer: (c) => ({ code: c === "git" ? 0 : 1, stdout: "" }) });
+    expect(await crewFor(failing).trialMerge(item, HEAD)).toMatchObject({ outcome: "clean", proof: "fail" });
+  });
+
+  it("throws when the merge fails without a conflict, and still removes the scratch worktree", async () => {
+    const w = world({ answers: [[/worktree list/, "worktree /wt/pr-7311-trial\n"]], shellAnswer: () => ({ code: 128, stdout: "" }) });
+    await expect(crewFor(w).trialMerge(item, HEAD)).rejects.toThrow("no conflict");
+    expect(w.tools.filter(([, args]) => (args as string[]).includes("remove"))).toHaveLength(2);
   });
 });
 
@@ -468,6 +523,8 @@ describe("reading SonarQube and the issue", () => {
     prAnalysis: async () => (status === null ? null : { key: "9", sha: "s", analysisDate: null, qualityGateStatus: status }),
     gate: async () => ({ status: "ERROR", failed: [] }),
     newIssues: async () => [{ rule: "r", file: "f", line: 1, message: "m" }],
+    uncovered: async () => [{ file: "src/flowDb.ts", uncoveredLines: 4, coverage: 50 }],
+    lastAnalysis: async () => ({ sha: "main1", date: null }),
   });
 
   it("gives the gate and the new issues once the head is analysed", async () => {
@@ -475,6 +532,18 @@ describe("reading SonarQube and the issue", () => {
     const reading = await crewFor(w).readGate("abc");
     expect(reading?.gate.status).toBe("ERROR");
     expect(reading?.issues).toHaveLength(1);
+  });
+
+  it("5. reads the uncovered new lines when the gate failed, and only then", async () => {
+    const w = world({ answers: [[/commits\/abc\/pulls/, "9\n"]], sonar: analysed("ERROR") });
+    expect((await crewFor(w).readGate("abc"))?.uncovered).toEqual([{ file: "src/flowDb.ts", uncoveredLines: 4, coverage: 50 }]);
+    const ok = world({ answers: [[/commits\/abc\/pulls/, "9\n"]], sonar: { ...analysed("OK"), gate: async () => ({ status: "OK", failed: [] }) } });
+    expect((await crewFor(ok).readGate("abc"))?.uncovered).toBeUndefined();
+  });
+
+  it("3. reads the commit of SonarQube's newest analysis of main", async () => {
+    expect(await crewFor(world({ sonar: analysed("OK") })).mainAnalysis()).toBe("main1");
+    expect(await crewFor(world({ sonar: { lastAnalysis: async () => null } })).mainAnalysis()).toBeNull();
   });
 
   it("gives null while there is no pull request, no analysis or no gate yet", async () => {

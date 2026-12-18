@@ -169,7 +169,7 @@ const RAISED_BY: Record<string, string[]> = {
   merge: ["proof.rewritten"],
   "port-anyway": ["reviewer.downgraded", "examiner.blocked", "verdict"],
   "sweep-port": ["sweep.disagree"],
-  retry: ["gate.parked"],
+  retry: ["gate.parked", "merge.conflict"],
   cap: ["cap.reached"],
   "own-merges": ["run.end"],
 };

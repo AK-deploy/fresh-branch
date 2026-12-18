@@ -5,8 +5,11 @@ import { itemId, orderQueue, queueRule, refusal } from "./intake.js";
 import type { PullRecord, QueueOptions } from "./intake.js";
 import type { GitHubReader } from "./github.js";
 import type { GitOps, ToolRunner } from "./gitOps.js";
-import type { Item } from "./legs.js";
+import { legId } from "./legs.js";
+import type { GateOutput, Item, LegName, PortOutput, VerdictOutput } from "./legs.js";
+import { MAX_ATTEMPTS } from "./gate.js";
 import type { Ticks } from "./gate.js";
+import type { CheckpointStore } from "./checkpoints.js";
 import { parseTicks, nextRunActions } from "./readback.js";
 import type { SonarClient } from "./sonar.js";
 import type { MergeTick } from "./worker.js";
@@ -71,6 +74,50 @@ export interface ReadBackDeps {
   reader: GitHubReader;
   git: GitOps;
   sonar: SonarClient;
+  /** The checkpoint store the nights share: what the Examiner and the Reviewer said is read from it. */
+  store: Pick<CheckpointStore, "load">;
+}
+
+/** What the checkpoint store records about a port's checks, at the last head this program pushed. */
+export interface RecordedChecks {
+  /** The last head the Examiner and the Reviewer checked and this program pushed; null when nothing was pushed. */
+  headSha: string | null;
+  examinerPassed: boolean;
+  reviewerPassed: boolean;
+  downgraded: boolean;
+  proofCarried: boolean;
+  fixturesOutsideType: number;
+}
+
+/** Reads an item's verdict, port and gate legs from the store. Pure apart from the reads. */
+export function recordedChecks(store: Pick<CheckpointStore, "load">, item: Item): RecordedChecks {
+  const finished = (leg: LegName): unknown => {
+    const record = store.load(legId(item.id, leg));
+    return record?.status === "finished" ? record.output : null;
+  };
+  const verdict = finished("verdict") as VerdictOutput | null;
+  const port = finished("port") as PortOutput | null;
+  const out: RecordedChecks = {
+    headSha: null,
+    examinerPassed: false,
+    reviewerPassed: false,
+    downgraded: port?.downgraded === true,
+    proofCarried: verdict?.carried === true,
+    fixturesOutsideType: port?.fixturesOutsideType ?? 0,
+  };
+  if (!port?.ready || port.headSha === null) return out;
+  // A port is opened only after the Examiner was green and the Reviewer passed it.
+  Object.assign(out, { headSha: port.headSha, examinerPassed: true, reviewerPassed: true });
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    const gate = finished(`gate-${attempt}`) as GateOutput | null;
+    if (!gate) break;
+    if (gate.examinerPassed !== undefined) out.examinerPassed = gate.examinerPassed;
+    if (gate.reviewerPassed !== undefined) out.reviewerPassed = gate.reviewerPassed;
+    if (gate.downgraded === true) out.downgraded = true;
+    out.headSha = gate.headSha;
+    if (gate.action !== "handback") break;
+  }
+  return out;
 }
 
 export interface ReadBackConfig {
@@ -84,6 +131,9 @@ export interface ReadBackConfig {
 /**
  * Reads the decision issue and finds the ports the owner ticked. A port is a candidate only while its copy pull
  * request is open, and its gate counts as passed only when SonarQube says so for the head GitHub reports now.
+ * Its checks count as green only when the store records the Examiner and the Reviewer passing that same head and
+ * SonarQube passed it. The tick is for the head the report offered (the last head recorded), so a branch that moved
+ * since is caught by the merge leg.
  */
 export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Promise<ReadBack> {
   const raw = await deps.tools("gh", ["issue", "view", String(config.issue), "--repo", config.copy, "--json", "body,updatedAt"]);
@@ -98,13 +148,22 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
     if (!copyPr || copyPr.state !== "OPEN") continue;
     const pull = await deps.reader.getPull(config.upstream, pr);
     const analysis = await deps.sonar.prAnalysis(config.project, copyPr.number, copyPr.headSha);
+    const item = toItem(pull, config.pin);
+    const recorded = recordedChecks(deps.store, item);
+    const gatePassed = analysis?.qualityGateStatus === "OK";
+    const sameHead = recorded.headSha === copyPr.headSha;
     merges.push({
-      item: toItem(pull, config.pin),
+      item,
       prNumber: copyPr.number,
-      headSha: copyPr.headSha,
-      // A port is only opened after the Examiner's checks were green. The one-run box needs a carried proof,
-      // which is not recorded across runs, so it never covers a port from an earlier run.
-      candidate: { pr, gatePassed: analysis?.qualityGateStatus === "OK", proofCarried: false, fixturesOutsideType: 0, checksGreen: true },
+      headSha: recorded.headSha ?? copyPr.headSha,
+      candidate: {
+        pr,
+        gatePassed,
+        proofCarried: recorded.proofCarried,
+        fixturesOutsideType: recorded.fixturesOutsideType,
+        checksGreen: sameHead && recorded.examinerPassed && recorded.reviewerPassed && gatePassed,
+        downgraded: recorded.downgraded,
+      },
       tickTime,
     });
   }

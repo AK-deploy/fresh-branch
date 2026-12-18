@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { GitHubReader } from "../src/github.js";
 import type { GitOps, PrInfo } from "../src/gitOps.js";
 import type { PullRecord } from "../src/intake.js";
-import { buildQueue, diagramTypeOf, istHm, readBack, refusalSentence, toItem } from "../src/queue.js";
+import { buildQueue, diagramTypeOf, istHm, readBack, recordedChecks, refusalSentence, toItem } from "../src/queue.js";
 import type { SonarClient } from "../src/sonar.js";
+import type { LegRecord } from "../src/checkpoints.js";
+import type { GateOutput, PortOutput } from "../src/legs.js";
 
 function pull(number: number, over: Partial<PullRecord> = {}): PullRecord {
   return {
@@ -84,6 +86,27 @@ describe("small helpers", () => {
   });
 });
 
+describe("recordedChecks", () => {
+  const item = toItem(pull(6970), "08e038d");
+  const store = (records: Record<string, unknown>) => ({
+    load: (id: string): LegRecord | null => {
+      const leg = id.split("/")[1]!;
+      return leg in records ? { legId: id, item: item.id, leg, status: "finished", input: {}, checkpoint: null, output: records[leg], starts: {}, inflightStep: null, updatedAt: "" } : null;
+    },
+  });
+  const port = { ready: true, headSha: "a1", fixturesOutsideType: 1 };
+
+  it("follows each repaired head through the gate legs", () => {
+    const out = recordedChecks(store({ port, "gate-1": { action: "handback", headSha: "a2", examinerPassed: true, reviewerPassed: true }, "gate-2": { action: "pass", headSha: "a2" } }), item);
+    expect(out).toEqual({ headSha: "a2", examinerPassed: true, reviewerPassed: true, downgraded: false, proofCarried: false, fixturesOutsideType: 1 });
+  });
+
+  it("records a repair the Reviewer downgraded, and a port that never opened", () => {
+    expect(recordedChecks(store({ port, "gate-1": { action: "park", headSha: "a1", examinerPassed: true, reviewerPassed: false, downgraded: true } }), item)).toMatchObject({ reviewerPassed: false, downgraded: true });
+    expect(recordedChecks(store({ port: { ready: false, headSha: null, downgraded: true } }), item)).toMatchObject({ headSha: null, examinerPassed: false, downgraded: true });
+  });
+});
+
 describe("readBack", () => {
   const body = [
     "- [x] Merge 6970 <!-- fb:2026-12-20:merge:6970 -->",
@@ -92,13 +115,30 @@ describe("readBack", () => {
     "- [x] Raise the cap <!-- fb:2026-12-20:cap -->",
   ].join("\n");
 
-  function deps(open: Record<number, PrInfo>, gate: "OK" | "ERROR", issue: unknown = { body, updatedAt: "2026-12-20T02:42:00Z" }) {
+  const config = { copy: "c/c", upstream: "u/u", project: "p", issue: 1, pin: "08e038d" };
+  const HEAD = "h".repeat(40);
+  const info = (number: number, state: PrInfo["state"] = "OPEN", headSha = HEAD): PrInfo => ({ number, url: "", state, headSha, body: "" });
+
+  /** A checkpoint store holding finished legs, by `<pr>/<leg>`. */
+  type Records = Record<string, unknown>;
+  const storeOf = (records: Records) => ({
+    load: (id: string): LegRecord | null => {
+      const m = /^pr:(\d+)@08e038d\/(.+)$/.exec(id);
+      const output = m ? records[`${m[1]}/${m[2]}`] : undefined;
+      if (output === undefined) return null;
+      return { legId: id, item: "", leg: m![2]!, status: "finished", input: {}, checkpoint: null, output, starts: {}, inflightStep: null, updatedAt: "" };
+    },
+  });
+  const ported = (headSha = HEAD, more: Partial<PortOutput> = {}): PortOutput => ({
+    ready: true, reason: "", branch: "port/6970", headSha, prNumber: 2, prUrl: "", carried: false, fixturesOutsideType: 0, checksGreen: true, ...more,
+  });
+  const portedBoth: Records = { "6970/port": ported(), "6970/verdict": { carried: true }, "7311/port": ported() };
+
+  function deps(open: Record<number, PrInfo>, gate: "OK" | "ERROR", issue: unknown = { body, updatedAt: "2026-12-20T02:42:00Z" }, records: Records = portedBoth) {
     const git = { findPrByHead: async (branch: string) => open[Number(branch.split("/")[1])] ?? null } as unknown as GitOps;
     const sonar = { prAnalysis: async () => ({ key: "1", sha: "s", analysisDate: null, qualityGateStatus: gate }) } as unknown as SonarClient;
-    return { tools: async () => JSON.stringify(issue), reader: reader([pull(6970), pull(7311), pull(7500)]), git, sonar };
+    return { tools: async () => JSON.stringify(issue), reader: reader([pull(6970), pull(7311), pull(7500)]), git, sonar, store: storeOf(records) };
   }
-  const config = { copy: "c/c", upstream: "u/u", project: "p", issue: 1, pin: "08e038d" };
-  const info = (number: number, state: PrInfo["state"] = "OPEN"): PrInfo => ({ number, url: "", state, headSha: "h".repeat(40), body: "" });
 
   it("finds ticked ports whose copy pull request is open and reads the gate", async () => {
     const back = await readBack(config, deps({ 6970: info(2), 7311: info(3) }, "OK"));
@@ -115,6 +155,24 @@ describe("readBack", () => {
   it("does not count a gate SonarQube has not passed", async () => {
     const back = await readBack(config, deps({ 6970: info(2) }, "ERROR"));
     expect(back.merges[0]!.candidate.gatePassed).toBe(false);
+  });
+
+  it("takes checksGreen from the recorded Examiner, Reviewer and SonarQube, never as a given", async () => {
+    const green = await readBack(config, deps({ 6970: info(2) }, "OK"));
+    expect(green.merges[0]!.candidate).toMatchObject({ checksGreen: true, gatePassed: true, proofCarried: true });
+    const noGate = await readBack(config, deps({ 6970: info(2) }, "ERROR"));
+    expect(noGate.merges[0]!.candidate.checksGreen).toBe(false);
+    const nothingRecorded = await readBack(config, deps({ 6970: info(2) }, "OK", undefined, {}));
+    expect(nothingRecorded.merges[0]!.candidate.checksGreen).toBe(false);
+    const repairBlocked: GateOutput = { action: "park", attempt: 1, sentences: [], headSha: HEAD, examinerPassed: false, reviewerPassed: false };
+    const blocked = await readBack(config, deps({ 6970: info(2) }, "OK", undefined, { "6970/port": ported(), "6970/gate-1": repairBlocked }));
+    expect(blocked.merges[0]!.candidate.checksGreen).toBe(false);
+  });
+
+  it("offers the head the report offered, so a branch that moved since is not what the tick covers", async () => {
+    const moved = await readBack(config, deps({ 6970: info(2, "OPEN", "m".repeat(40)) }, "OK"));
+    expect(moved.merges[0]!.headSha).toBe(HEAD);
+    expect(moved.merges[0]!.candidate.checksGreen).toBe(false);
   });
 
   it("copes with an issue that has no body or time", async () => {

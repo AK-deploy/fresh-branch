@@ -1,6 +1,6 @@
 // The Gate's decisions: pass, hand back to the Porter, or park; and whether a merge is allowed.
 // Pure functions. Product design: section 5, the Gate row and "Trust ramp and caps".
-import type { FailedCondition, GateResult, NewIssue } from "./sonar.js";
+import type { FailedCondition, GateResult, NewIssue, UncoveredFile } from "./sonar.js";
 
 /** The Porter gets at most this many tries. After the third failed gate the item is parked. */
 export const MAX_ATTEMPTS = 3;
@@ -52,6 +52,13 @@ export function describeCondition(condition: FailedCondition): string {
 export function describeIssue(issue: NewIssue): string {
   const place = issue.line === null ? issue.file : `${issue.file} line ${issue.line}`;
   return `SonarQube rule ${issue.rule} at ${place}: ${issue.message}`;
+}
+
+/** One sentence for the Porter about new lines SonarQube found no test for. */
+export function describeUncovered(file: UncoveredFile): string {
+  const lines = file.uncoveredLines === 1 ? "1 new line" : `${file.uncoveredLines} new lines`;
+  const coverage = file.coverage === null ? "" : ` (new-code coverage ${file.coverage}%)`;
+  return `SonarQube found ${lines} without a test in ${file.file}${coverage}. Add tests that run them.`;
 }
 
 /**
@@ -109,6 +116,8 @@ export interface MergeCandidate {
   fixturesOutsideType: number;
   /** The Examiner's three checks are all green. */
   checksGreen: boolean;
+  /** The Reviewer downgraded the port. The one-run box never covers it. */
+  downgraded?: boolean;
 }
 
 export type MergeReason =
@@ -120,7 +129,9 @@ export type MergeReason =
   | "checks_not_green"
   | "not_ticked"
   | "proof_rewritten"
-  | "fixtures_outside_type";
+  | "fixtures_outside_type"
+  | "downgraded"
+  | "head_changed";
 
 export interface MergeAnswer {
   allowed: boolean;
@@ -138,6 +149,8 @@ const SENTENCES: Record<MergeReason, string> = {
   not_ticked: "Nothing the owner ticked covers this port.",
   proof_rewritten: "The proof was rewritten, so only a tick on this port covers it.",
   fixtures_outside_type: "A fixture changed outside the diagram type, so only a tick on this port covers it.",
+  downgraded: "The Reviewer downgraded this port, so only a tick on this port covers it.",
+  head_changed: "The port branch changed after the report.",
 };
 
 function answer(allowed: boolean, reason: MergeReason): MergeAnswer {
@@ -156,6 +169,7 @@ export function mergeAllowed(item: MergeCandidate, ticks: Ticks, cap: number, me
   if (!item.checksGreen) return answer(false, "checks_not_green");
   if (ticks.prs.includes(item.pr)) return answer(true, "ticked");
   if (!ticks.oneRunBox) return answer(false, "not_ticked");
+  if (item.downgraded === true) return answer(false, "downgraded");
   if (!item.proofCarried) return answer(false, "proof_rewritten");
   if (item.fixturesOutsideType > 0) return answer(false, "fixtures_outside_type");
   return answer(true, "one_run_box");

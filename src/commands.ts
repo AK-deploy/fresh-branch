@@ -282,7 +282,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
       const queue = await buildQueue(reader, info.upstream, info.pin, rule, cmd.onlyPr);
       let back = EMPTY_BACK;
       try {
-        back = await readBack({ copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin }, { tools, reader, git, sonar });
+        back = await readBack({ copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin }, { tools, reader, git, sonar, store: fileCheckpointStore(stateDir(root)) });
       } catch (error) {
         io.err(`The decision issue could not be read, so no box counts as ticked: ${message(error)}`);
       }

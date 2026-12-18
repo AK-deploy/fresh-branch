@@ -16,12 +16,12 @@ import {
 } from "@future-agi/omega-core";
 import type { AgentWorkflow, AgentWorkflowCheckpoint, AgentWorkflowStreamEvent } from "@future-agi/omega-core";
 import type { CheckpointStore, LegRecord } from "./checkpoints.js";
-import { decide, mergeAllowed } from "./gate.js";
+import { decide, describeUncovered, mergeAllowed } from "./gate.js";
 import type { Decision, MergeAnswer, MergeCandidate, Ticks } from "./gate.js";
-import { mergeOnce, openDraftPrOnce, pushOnce } from "./gitOps.js";
+import { mergeOnce, openDraftPrOnce, pushOnce, readyOnce } from "./gitOps.js";
 import type { GitOps } from "./gitOps.js";
 import type { Role } from "./ledger.js";
-import type { GateResult, NewIssue } from "./sonar.js";
+import type { GateResult, NewIssue, UncoveredFile } from "./sonar.js";
 import type { TimeState } from "./timeStates.js";
 import { cleanOutgoing } from "./textLint.js";
 import { journalKey } from "./tirion.js";
@@ -54,6 +54,18 @@ export interface TirionCall {
 export interface GateReading {
   gate: GateResult;
   issues: NewIssue[];
+  /** New lines without a test, by file. Read only when the gate failed. */
+  uncovered?: UncoveredFile[];
+}
+
+/** Who sent the port back to the Porter: SonarQube's failed gate, or the Reviewer. */
+export type RepairSource = "sonar" | "reviewer";
+
+/** The trial merge of a port branch with the copy's current main, and the proof run on it. */
+export interface TrialMerge {
+  outcome: "clean" | "conflict";
+  proof: "pass" | "fail" | "not_run";
+  sentence: string;
 }
 
 /** Everything the legs do to the world. The program wires the real modules; tests pass fakes. */
@@ -66,8 +78,8 @@ export interface Crew {
   writeProof(item: Item, call: TirionCall): Promise<{ carried: boolean; kept: number; values: number }>;
   /** The Examiner runs the proof on the untouched pin. */
   baseRun(item: Item): Promise<"pass" | "fail" | "not_run">;
-  /** Tirion in build mode ports the change, or repairs it when `notes` carry what SonarQube said. */
-  port(item: Item, call: TirionCall, notes: readonly string[]): Promise<void>;
+  /** Tirion in build mode ports the change, or repairs it when `notes` carry what SonarQube or the Reviewer said. */
+  port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource): Promise<void>;
   /** The Examiner's checks on the port. */
   examine(item: Item): Promise<{ green: boolean; fixturesOutsideType: number; sentence: string; check?: string }>;
   /** The Reviewer passes the port or downgrades it to NEEDS_DECISION. */
@@ -78,6 +90,10 @@ export interface Crew {
   commit(branch: string, message: string): Promise<string>;
   /** The SonarQube result for this head, or null while CI or the scan has not finished. */
   readGate(headSha: string): Promise<GateReading | null>;
+  /** The Examiner merges `headSha` with the copy's current main in a scratch worktree and runs the proof there. */
+  trialMerge(item: Item, headSha: string): Promise<TrialMerge>;
+  /** The commit SonarQube's newest analysis of main read, or null when there is none. */
+  mainAnalysis(): Promise<string | null>;
   /** The decision issue's body. */
   readIssue(): Promise<string>;
   editIssue(body: string): Promise<void>;
@@ -92,6 +108,11 @@ export const STEP_INFO: Readonly<Record<string, { role: Role; state?: TimeState;
   port: { role: "Porter", state: "tirion" },
   examine: { role: "Examiner", state: "tests" },
   review: { role: "Reviewer", state: "review" },
+  send_back: { role: "Porter", state: "tirion" },
+  re_examine: { role: "Examiner", state: "tests" },
+  re_review: { role: "Reviewer", state: "review" },
+  trial: { role: "Examiner", state: "tests" },
+  ready: { role: "Gate", sideEffect: true },
   commit: { role: "Gate", sideEffect: true },
   push: { role: "Gate", sideEffect: true },
   open_pr: { role: "Gate", sideEffect: true },
@@ -168,6 +189,10 @@ export interface PortOutput {
   checksGreen: boolean;
   /** The Examiner's check that failed, when it blocked the port. */
   blockedCheck?: string | null;
+  /** The Reviewer sent the port back to the Porter once. */
+  sentBack?: boolean;
+  /** The Reviewer did not pass the port, even after the send-back. */
+  downgraded?: boolean;
 }
 
 export interface GateOutput {
@@ -176,11 +201,19 @@ export interface GateOutput {
   sentences: string[];
   /** The head the next gate reads: the repaired commit after a hand-back, else the head that was read. */
   headSha: string;
+  /** For a repair: whether the Examiner and the Reviewer passed it. Absent when nothing was repaired. */
+  examinerPassed?: boolean;
+  reviewerPassed?: boolean;
+  sentBack?: boolean;
+  /** The Reviewer did not pass the repair, so the item was parked. */
+  downgraded?: boolean;
+  reviewerNote?: string;
 }
 
 export interface MergeOutput {
   merged: boolean;
-  reason: MergeAnswer["reason"] | "already_merged";
+  /** `conflict`: the trial merge with main conflicted. `proof_failed`: the proof did not pass on the trial merge. */
+  reason: MergeAnswer["reason"] | "already_merged" | "conflict" | "proof_failed";
   sentence: string;
 }
 
@@ -214,6 +247,19 @@ function step(id: string, args: Record<string, string>) {
   return { id, step: toolStep(id, id, { arguments: args }) };
 }
 
+const node = (id: string): string => `{{nodes.${id}.content}}`;
+
+/** The Examiner, the Reviewer, one send-back to the Porter, and both checks again. Port legs and gate repairs share them. */
+function checkSteps(base: Record<string, string>) {
+  return [
+    step("examine", base),
+    step("review", { ...base, examine: node("examine") }),
+    step("send_back", { ...base, review: node("review") }),
+    step("re_examine", { ...base, examine: node("examine"), send_back: node("send_back") }),
+    step("re_review", { ...base, review: node("review"), send_back: node("send_back"), re_examine: node("re_examine") }),
+  ];
+}
+
 function workflowFor(leg: LegName): AgentWorkflow {
   const steps = (() => {
     if (leg === "verdict") {
@@ -227,25 +273,29 @@ function workflowFor(leg: LegName): AgentWorkflow {
     if (leg === "port") {
       return [
         step("port", ITEM),
-        step("examine", ITEM),
-        step("review", { ...ITEM, examine: "{{nodes.examine.content}}" }),
-        step("commit", { ...ITEM, review: "{{nodes.review.content}}" }),
-        step("push", { ...ITEM, commit: "{{nodes.commit.content}}" }),
-        step("open_pr", { ...ITEM, commit: "{{nodes.commit.content}}", examine: "{{nodes.examine.content}}", review: "{{nodes.review.content}}" }),
+        ...checkSteps(ITEM),
+        step("commit", { ...ITEM, review: node("re_review") }),
+        step("push", { ...ITEM, commit: node("commit") }),
+        step("open_pr", { ...ITEM, commit: node("commit"), examine: node("re_examine"), review: node("re_review"), send_back: node("send_back") }),
       ];
     }
     if (leg === "merge") {
+      const IN = { input: "{{input}}" };
       return [
-        step("check", { input: "{{input}}" }),
-        step("merge", { input: "{{input}}", answer: "{{nodes.check.content}}" }),
-        step("issue_edit", { input: "{{input}}", merge: "{{nodes.merge.content}}" }),
+        step("check", IN),
+        step("trial", { ...IN, answer: node("check") }),
+        step("ready", { ...IN, answer: node("check"), trial: node("trial") }),
+        step("merge", { ...IN, answer: node("check"), trial: node("trial") }),
+        step("issue_edit", { ...IN, merge: node("merge") }),
       ];
     }
+    const GATE = { input: "{{input}}", decision: node("gate_decide") };
     return [
       step("gate_decide", { input: "{{input}}" }),
-      step("repair", { input: "{{input}}", decision: "{{nodes.gate_decide.content}}" }),
-      step("commit", { input: "{{input}}", decision: "{{nodes.gate_decide.content}}" }),
-      step("push", { input: "{{input}}", decision: "{{nodes.gate_decide.content}}", commit: "{{nodes.commit.content}}" }),
+      step("repair", GATE),
+      ...checkSteps(GATE),
+      step("commit", { ...GATE, review: node("re_review") }),
+      step("push", { ...GATE, commit: node("commit"), examine: node("re_examine"), review: node("re_review"), send_back: node("send_back") }),
     ];
   })();
   const last = steps[steps.length - 1]!.id;
@@ -282,6 +332,42 @@ interface ToolSpec {
   run: (args: Args) => Promise<unknown> | unknown;
 }
 
+type Exam = { green: boolean; fixturesOutsideType: number; sentence: string; check?: string } | { skipped: true };
+type Review = { outcome: "pass" | "downgraded" | "blocked" | "skipped"; note: string };
+type SendBack = { sent: boolean; note: string };
+
+function isGreen(exam: Exam): exam is Exclude<Exam, { skipped: true }> & { green: true } {
+  return !("skipped" in exam) && exam.green;
+}
+
+/**
+ * The tools behind `checkSteps`. `active` says whether there is anything to check (a gate leg checks only a repair).
+ * The Reviewer's first "no" sends the work back to the Porter once with the Reviewer's note; then the Examiner and the
+ * Reviewer look again, and a second "no" stands as a downgrade.
+ */
+function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) => TirionCall, active: (a: Args) => boolean): ToolSpec[] {
+  const look = async (a: Args, exam: Exam): Promise<Review> => {
+    if ("skipped" in exam) return { outcome: "skipped", note: "" };
+    if (!exam.green) return { outcome: "blocked", note: exam.sentence };
+    return crew.review(item(a));
+  };
+  return [
+    { name: "examine", run: async (a): Promise<Exam> => (active(a) ? crew.examine(item(a)) : { skipped: true }) },
+    { name: "review", run: (a) => look(a, a.examine as Exam) },
+    {
+      name: "send_back",
+      run: async (a): Promise<SendBack> => {
+        const review = a.review as Review;
+        if (review.outcome !== "downgraded") return { sent: false, note: "" };
+        await crew.port(item(a), call("send_back"), [review.note], "reviewer");
+        return { sent: true, note: review.note };
+      },
+    },
+    { name: "re_examine", run: async (a) => ((a.send_back as SendBack).sent ? crew.examine(item(a)) : a.examine) },
+    { name: "re_review", run: (a) => ((a.send_back as SendBack).sent ? look(a, a.re_examine as Exam) : a.review) },
+  ];
+}
+
 function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => TirionCall): ToolSpec[] {
   const item = (args: Args): Item => (args.item ?? (args.input as Args).item) as Item;
   if (leg === "verdict") {
@@ -311,18 +397,9 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
     ];
   }
   if (leg === "port") {
-    type Review = { outcome: "pass" | "downgraded" | "blocked"; note: string };
     return [
       { name: "port", run: async (a) => (await crew.port(item(a), call("port"), []), { done: true }) },
-      { name: "examine", run: (a) => crew.examine(item(a)) },
-      {
-        name: "review",
-        run: async (a): Promise<Review> => {
-          const examine = a.examine as { green: boolean; sentence: string };
-          if (!examine.green) return { outcome: "blocked", note: examine.sentence };
-          return crew.review(item(a));
-        },
-      },
+      ...checkTools(crew, item, call, () => true),
       {
         name: "commit",
         run: async (a) => {
@@ -353,6 +430,8 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
             checksGreen: examine.green,
             blockedCheck: examine.green ? null : (examine.check ?? null),
             carried: false,
+            sentBack: (a.send_back as SendBack).sent,
+            downgraded: review.outcome === "downgraded",
           };
           if (!sha) return { ...base, ready: false, reason: review.note, headSha: null, prNumber: null, prUrl: null };
           // The title carries the upstream title, so it is cleaned as the body is: nothing in it may notify anyone.
@@ -371,9 +450,30 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
     return [
       {
         name: "check",
-        run: (a) => {
+        run: async (a): Promise<MergeAnswer> => {
           const input = a.input as MergeLegInput;
+          // The tick covers the head the report offered. A branch that moved since is not what the owner ticked.
+          const live = await crew.git.viewPr(input.prNumber);
+          if (live.state === "OPEN" && live.headSha !== input.headSha) {
+            return { allowed: false, reason: "head_changed", sentence: `port/${input.item.pr} changed after the report.` };
+          }
           return mergeAllowed(input.candidate, input.ticks, input.cap, input.mergedSoFar);
+        },
+      },
+      {
+        name: "trial",
+        run: async (a) => {
+          const input = a.input as MergeLegInput;
+          if (!(a.answer as MergeAnswer).allowed) return { skipped: true };
+          return crew.trialMerge(input.item, input.headSha);
+        },
+      },
+      {
+        name: "ready",
+        run: async (a) => {
+          const trial = a.trial as TrialMerge | { skipped: true };
+          if (!(a.answer as MergeAnswer).allowed || !trialPassed(trial)) return { skipped: true };
+          return readyOnce(crew.git, (a.input as MergeLegInput).prNumber);
         },
       },
       {
@@ -382,6 +482,9 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
           const input = a.input as MergeLegInput;
           const answer = a.answer as MergeAnswer;
           if (!answer.allowed) return { merged: false, reason: answer.reason, sentence: answer.sentence };
+          const trial = a.trial as TrialMerge;
+          if (trial.outcome === "conflict") return { merged: false, reason: "conflict", sentence: trial.sentence };
+          if (trial.proof !== "pass") return { merged: false, reason: "proof_failed", sentence: trial.sentence };
           const done = await mergeOnce(crew.git, input.prNumber, input.headSha);
           return { merged: true, reason: done.outcome === "merged" ? answer.reason : "already_merged", sentence: done.sentence };
         },
@@ -402,6 +505,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
   type GateDecision = Decision & { attempt: number };
   const notes = (d: GateDecision): string[] =>
     d.action === "handback" ? [...d.conditions, ...d.issues] : d.action === "park" ? d.sentences : [];
+  const handback = (a: Args): boolean => (a.decision as GateDecision).action === "handback";
   return [
     {
       name: "gate_decide",
@@ -415,15 +519,18 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       run: async (a) => {
         const decision = a.decision as GateDecision;
         if (decision.action !== "handback") return { skipped: true };
-        await crew.port((a.input as GateLegInput).item, call("repair"), notes(decision));
+        const input = a.input as GateLegInput;
+        await crew.port(input.item, call("repair"), repairNotes(notes(decision), input.reading), "sonar");
         return { done: true };
       },
     },
+    // A repair is checked as a port is, before anything is committed or pushed.
+    ...checkTools(crew, item, call, handback),
     {
       name: "commit",
       run: async (a) => {
         const input = a.input as GateLegInput;
-        if ((a.decision as GateDecision).action !== "handback") return { skipped: true, sha: null };
+        if (!handback(a) || (a.review as Review).outcome !== "pass") return { skipped: true, sha: null };
         return commitOnce(crew, input.branch, commitMarker(id), `Repair ${input.item.pr} after gate try ${input.attempt}`);
       },
     },
@@ -434,10 +541,38 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         const decision = a.decision as GateDecision;
         const sha = (a.commit as { sha: string | null }).sha;
         if (sha) await pushOnce(crew.git, input.branch, sha);
-        return { action: decision.action, attempt: input.attempt, sentences: notes(decision), headSha: sha ?? input.headSha };
+        const out = { action: decision.action, attempt: input.attempt, sentences: notes(decision), headSha: sha ?? input.headSha };
+        if (decision.action !== "handback") return out;
+        const exam = a.examine as Exam;
+        const review = a.review as Review;
+        const sentBack = (a.send_back as SendBack).sent;
+        if (review.outcome === "pass") return { ...out, examinerPassed: true, reviewerPassed: true, sentBack };
+        if (!isGreen(exam)) {
+          const check = "check" in exam && exam.check ? ` on its ${exam.check} check` : "";
+          return { ...out, action: "park", sentences: [`The Examiner blocked the repair${check}. ${review.note}`.trim()], examinerPassed: false, reviewerPassed: false, sentBack };
+        }
+        return {
+          ...out,
+          action: "park",
+          sentences: [`The Reviewer did not pass the repair. "${review.note}"`],
+          examinerPassed: true,
+          reviewerPassed: false,
+          sentBack,
+          downgraded: true,
+          reviewerNote: review.note,
+        };
       },
     },
   ];
+}
+
+function trialPassed(trial: TrialMerge | { skipped: true }): boolean {
+  return !("skipped" in trial) && trial.outcome === "clean" && trial.proof === "pass";
+}
+
+/** What the Porter is told after a failed gate: each failed condition, each new issue at its rule, file and line, and each file with new lines no test runs. */
+export function repairNotes(gateNotes: readonly string[], reading: GateReading): string[] {
+  return [...gateNotes, ...(reading.uncovered ?? []).map(describeUncovered)];
 }
 
 // ---- Running a leg ----

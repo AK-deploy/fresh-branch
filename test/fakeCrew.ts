@@ -1,7 +1,7 @@
 // A fake crew and a fake clock for the leg and worker tests. Every side effect is counted in `effects`.
 import { NightStopped } from "../src/failures.js";
 import type { DraftPrRequest, GitOps, PrInfo, PrState } from "../src/gitOps.js";
-import type { Crew, GateReading, Item, TirionCall, Verdict } from "../src/legs.js";
+import type { Crew, GateReading, Item, RepairSource, TirionCall, TrialMerge, Verdict } from "../src/legs.js";
 import type { Clock } from "../src/worker.js";
 
 export class FakeClock implements Clock {
@@ -23,7 +23,7 @@ export class FakeClock implements Clock {
 }
 
 export interface Effect {
-  kind: "commit" | "push" | "open_pr" | "merge" | "issue_edit" | "tirion";
+  kind: "commit" | "push" | "open_pr" | "ready" | "merge" | "issue_edit" | "tirion";
   detail: string;
 }
 
@@ -54,7 +54,13 @@ export interface ItemScript {
   /** One reading per gate try, in order. */
   gates?: GateReading[];
   review?: "pass" | "downgraded";
+  /** The Reviewer's answers in turn; the last one repeats. Overrides `review`. */
+  reviews?: ("pass" | "downgraded")[];
   green?: boolean;
+  /** The Examiner's answers in turn; the last one repeats. Overrides `green`. */
+  greens?: boolean[];
+  /** What the trial merge with main finds. Default clean, with the proof passing. */
+  trial?: "clean" | "conflict" | "proof_fails";
 }
 
 export const OK_GATE: GateReading = { gate: { status: "OK", failed: [] }, issues: [] };
@@ -76,6 +82,15 @@ export class FakeCrew implements Crew {
   tirionMinutes = 10;
   /** Minutes from a push until SonarQube has a result for it. */
   gateDelayMinutes = 8;
+  /** Minutes from a merge until SonarQube's analysis of main reaches the new head. */
+  mainDelayMinutes = 3;
+  /** The notes each Tirion port call was given, and who gave them. */
+  readonly portNotes: { name: string; notes: readonly string[]; from: RepairSource | undefined }[] = [];
+  /** When each commit on main was merged, and the newest head SonarQube analysed. */
+  private mainMergedAt = new Map<string, number>();
+  private mainAnalysed: string | null = null;
+  private mainCount = 0;
+  private turns = new Map<string, number>();
   readonly remote = new Map<string, string>();
   readonly prs: PrInfo[] = [];
   readonly commits = new Map<string, { sha: string; message: string }[]>();
@@ -106,7 +121,7 @@ export class FakeCrew implements Crew {
       },
       async createDraftPr(request: DraftPrRequest) {
         return self.act("open_pr", request.head, () => {
-          const pr: PrInfo = { number: self.prs.length + 2, url: `https://example.test/copy/pull#${request.head}`, state: "OPEN", headSha: self.remote.get(request.head) ?? "", body: request.body };
+          const pr: PrInfo = { number: self.prs.length + 2, url: `https://example.test/copy/pull#${request.head}`, state: "OPEN", headSha: self.remote.get(request.head) ?? "", body: request.body, isDraft: true };
           self.prs.push(pr);
           return pr;
         });
@@ -114,11 +129,27 @@ export class FakeCrew implements Crew {
       async prState(number): Promise<PrState> {
         return self.prs.find((p) => p.number === number)?.state ?? "OPEN";
       },
-      async mergeSquash(number) {
+      async viewPr(number) {
+        const pr = self.prs.find((p) => p.number === number);
+        if (!pr) throw new Error(`The fake copy has no pull request ${number}.`);
+        return { ...pr };
+      },
+      async markReady(number) {
+        self.act("ready", String(number), () => {
+          self.prs.find((p) => p.number === number)!.isDraft = false;
+        });
+      },
+      async mergeSquash(number, headSha) {
+        const pr = self.prs.find((p) => p.number === number);
+        if (pr?.isDraft) throw new Error(`GitHub refuses to merge pull request ${number} while it is a draft.`);
+        if (pr && pr.headSha !== headSha) throw new Error(`Pull request ${number} is no longer at ${headSha}.`);
         self.act("merge", String(number), () => {
-          const pr = self.prs.find((p) => p.number === number);
           if (pr) pr.state = "MERGED";
           else self.prs.push({ number, url: "", state: "MERGED", headSha: "", body: "" });
+          self.mainCount += 1;
+          const main = `main${String(self.mainCount).padStart(3, "0")}`;
+          self.remote.set("main", main);
+          self.mainMergedAt.set(main, self.clock.ms);
         });
       },
       async push(branch, sha) {
@@ -140,6 +171,19 @@ export class FakeCrew implements Crew {
         return out;
       },
     };
+  }
+
+  /** An open pull request on the copy, as a port from an earlier night left it. */
+  seedPr(number: number, headSha: string, branch: string, isDraft = true): void {
+    this.prs.push({ number, url: `https://example.test/copy/pull#${branch}`, state: "OPEN", headSha, body: "", isDraft });
+  }
+
+  /** The next answer from a scripted list, the last one repeating. */
+  private turn<T>(key: string, list: readonly T[] | undefined, fallback: T): T {
+    if (!list || list.length === 0) return fallback;
+    const at = this.turns.get(key) ?? 0;
+    this.turns.set(key, at + 1);
+    return list[Math.min(at, list.length - 1)]!;
   }
 
   /** Someone else pushes a commit without our trailer to the branch on the copy. */
@@ -206,9 +250,10 @@ export class FakeCrew implements Crew {
     this.clock.advance(2);
     return this.scripts[item.pr]!.base;
   }
-  async port(item: Item, call: TirionCall, notes: readonly string[]) {
-    const name = `${notes.length > 0 ? "repair" : "port"} ${item.pr}`;
+  async port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource) {
+    const name = `${notes.length === 0 ? "port" : from === "reviewer" ? "send_back" : "repair"} ${item.pr}`;
     this.calls.push(name);
+    this.portNotes.push({ name, notes, from });
     this.tirion(call, name);
   }
   async examine(item: Item) {
@@ -216,7 +261,8 @@ export class FakeCrew implements Crew {
     this.calls.push(`examine ${item.pr}`);
     this.clock.advance(3);
     this.maybeFail(`examine ${item.pr}`);
-    const green = this.scripts[item.pr]!.green ?? true;
+    const script = this.scripts[item.pr]!;
+    const green = this.turn(`examine ${item.pr}`, script.greens, script.green ?? true);
     return green
       ? { green, fixturesOutsideType: 0, sentence: "All checks are green." }
       : { green, fixturesOutsideType: 2, check: "render comparison", sentence: "Two fixtures changed outside the diagram type." };
@@ -225,7 +271,21 @@ export class FakeCrew implements Crew {
     this.check("review");
     this.calls.push(`review ${item.pr}`);
     this.clock.advance(1);
-    return { outcome: this.scripts[item.pr]!.review ?? "pass", note: "The diff matches the proof." };
+    const script = this.scripts[item.pr]!;
+    const outcome = this.turn(`review ${item.pr}`, script.reviews, script.review ?? "pass");
+    return { outcome, note: outcome === "pass" ? "" : "The change goes further than the proof." };
+  }
+  async trialMerge(item: Item, headSha: string): Promise<TrialMerge> {
+    this.calls.push(`trial ${item.pr} ${headSha.slice(0, 7)}`);
+    const trial = this.scripts[item.pr]?.trial ?? "clean";
+    if (trial === "conflict") return { outcome: "conflict", proof: "not_run", sentence: `port/${item.pr} conflicts with main in flowDb.ts.` };
+    const proof = trial === "proof_fails" ? "fail" : "pass";
+    return { outcome: "clean", proof, sentence: `The proof ${proof === "pass" ? "passes" : "fails"} on port/${item.pr} merged with the current main.` };
+  }
+  async mainAnalysis(): Promise<string | null> {
+    this.calls.push("main analysis");
+    for (const [sha, at] of this.mainMergedAt) if (this.clock.ms >= at + this.mainDelayMinutes * 60_000) this.mainAnalysed = sha;
+    return this.mainAnalysed;
   }
   async findCommit(branch: string, marker: string) {
     return this.commits.get(branch)?.find((c) => c.message.includes(marker))?.sha ?? null;

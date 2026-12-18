@@ -30,8 +30,9 @@ const fixture = readFileSync(new URL("./fixtures/sample-night.ledger.jsonl", imp
 
 describe("event kinds", () => {
   it("lists every kind from the design plus state and bar", () => {
-    expect(EVENT_KINDS).toHaveLength(26);
+    expect(EVENT_KINDS).toHaveLength(27);
     expect(EVENT_KINDS).toContain("item.parked");
+    expect(EVENT_KINDS).toContain("merge.conflict");
     expect(EVENT_KINDS).toContain("upstream.closed");
     expect(EVENT_KINDS).toContain("state");
     expect(EVENT_KINDS).toContain("bar");

@@ -12,6 +12,7 @@ import {
   legId,
   mergedMarker,
   portBranch,
+  repairNotes,
   runLeg,
   settleVerdict,
 } from "../src/legs.js";
@@ -171,6 +172,59 @@ describe("runLeg", () => {
     expect(c.count("push")).toBe(2);
   });
 
+  it("4. checks a repair as a port: an Examiner block parks the item with nothing committed or pushed", async () => {
+    const c = crew({ greens: [true, false] });
+    const port = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    const input = { attempt: 1, branch: port.branch, headSha: port.headSha, prNumber: port.prNumber, reading: NEW_ISSUES_GATE };
+    const out = (await runLeg(deps(c), ITEM, "gate-1", input)).output as GateOutput;
+    expect(out).toMatchObject({ action: "park", examinerPassed: false, reviewerPassed: false, headSha: port.headSha });
+    expect(out.sentences[0]).toContain("The Examiner blocked the repair on its render comparison check.");
+    expect(c.calls.filter((call) => call.startsWith("examine"))).toHaveLength(2);
+    expect(c.calls.filter((call) => call.startsWith("review"))).toHaveLength(1);
+    expect([c.count("commit"), c.count("push")]).toEqual([1, 1]);
+  });
+
+  it("4. runs the Examiner and then the Reviewer on a repair before it is committed", async () => {
+    const c = crew();
+    const port = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    const input = { attempt: 1, branch: port.branch, headSha: port.headSha, prNumber: port.prNumber, reading: NEW_ISSUES_GATE };
+    const out = (await runLeg(deps(c), ITEM, "gate-1", input)).output as GateOutput;
+    expect(out).toMatchObject({ action: "handback", examinerPassed: true, reviewerPassed: true, sentBack: false });
+    expect(c.calls.slice(-3)).toEqual(["repair 6970", "examine 6970", "review 6970"]);
+  });
+
+  it("5. gives the Porter SonarQube's new issues at their rule, file and line, and the uncovered new lines", async () => {
+    const c = crew();
+    const reading = { ...NEW_ISSUES_GATE, uncovered: [{ file: "packages/mermaid/src/diagrams/flowchart/flowDb.ts", uncoveredLines: 4, coverage: 50 }] };
+    await runLeg(deps(c), ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading });
+    const repair = c.portNotes.find((p) => p.name === "repair 6970")!;
+    expect(repair.from).toBe("sonar");
+    expect(repair.notes).toContain("SonarQube rule typescript:S1854 at packages/mermaid/src/diagrams/flowchart/flowDb.ts line 88: Remove this useless assignment to a local variable");
+    expect(repair.notes).toContain("SonarQube found 4 new lines without a test in packages/mermaid/src/diagrams/flowchart/flowDb.ts (new-code coverage 50%). Add tests that run them.");
+    expect(repairNotes(["x"], NEW_ISSUES_GATE)).toEqual(["x"]);
+  });
+
+  it("6. sends a port the Reviewer did not pass back to the Porter once, with the Reviewer's note", async () => {
+    const c = crew({ reviews: ["downgraded", "pass"] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: true, sentBack: true, downgraded: false });
+    expect(c.portNotes.map((p) => [p.name, p.from, p.notes])).toEqual([
+      ["port 6970", undefined, []],
+      ["send_back 6970", "reviewer", ["The change goes further than the proof."]],
+    ]);
+    expect(c.calls.filter((call) => call.startsWith("examine"))).toHaveLength(2);
+  });
+
+  it("6. downgrades a port that still does not pass after the send-back, and a repair likewise parks", async () => {
+    const c = crew({ review: "downgraded" });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: false, sentBack: true, downgraded: true, reason: "The change goes further than the proof." });
+    expect(c.calls.filter((call) => call.startsWith("send_back"))).toHaveLength(1);
+    const gate = (await runLeg(deps(c), ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading: NEW_ISSUES_GATE })).output as GateOutput;
+    expect(gate).toMatchObject({ action: "park", downgraded: true, reviewerPassed: false, sentBack: true, reviewerNote: "The change goes further than the proof." });
+    expect(c.count("commit") + c.count("push")).toBe(0);
+  });
+
   it("passes or parks a gate without touching the branch", async () => {
     const c = crew();
     const base = { branch: "port/6970", headSha: "abc", prNumber: 2 };
@@ -192,6 +246,7 @@ describe("runLeg", () => {
 
   it("merges a ticked port and records it on the issue, once, across a kill after the merge", async () => {
     const c = crew();
+    c.seedPr(3, "8bd6ead", "port/6970");
     c.kill = { at: "merge", when: "after" };
     await expect(runLeg(deps(c), ITEM, "merge", mergeInput)).rejects.toBeInstanceOf(LegStopped);
     const out = (await runLeg(deps(c), ITEM, "merge", mergeInput)).output as MergeOutput;
@@ -201,8 +256,46 @@ describe("runLeg", () => {
     expect(c.issueBody).toContain(mergedMarker(ITEM.id));
   });
 
+  it("1. marks a draft ready in its own step before merging with the head it was given", async () => {
+    const c = crew();
+    c.seedPr(3, "8bd6ead", "port/6970", true);
+    const out = (await runLeg(deps(c), ITEM, "merge", mergeInput)).output as MergeOutput;
+    expect(out.merged).toBe(true);
+    expect(c.effects.map((e) => e.kind)).toEqual(["ready", "merge", "issue_edit"]);
+    expect(store.load(legId(ITEM.id, "merge"))?.starts).toMatchObject({ check: 1, trial: 1, ready: 1, merge: 1 });
+    const notDraft = crew();
+    notDraft.seedPr(3, "8bd6ead", "port/6970", false);
+    await runLeg({ ...deps(notDraft), store: fileCheckpointStore(join(dir, "other")) }, ITEM, "merge", mergeInput);
+    expect(notDraft.effects.map((e) => e.kind)).toEqual(["merge", "issue_edit"]);
+  });
+
+  it("2. merges nothing when the trial merge with main conflicts or the proof fails there", async () => {
+    const conflict = crew({ trial: "conflict" });
+    conflict.seedPr(3, "8bd6ead", "port/6970");
+    const out = (await runLeg(deps(conflict), ITEM, "merge", mergeInput)).output as MergeOutput;
+    expect(out).toMatchObject({ merged: false, reason: "conflict", sentence: "port/6970 conflicts with main in flowDb.ts." });
+    expect(conflict.calls).toContain("trial 6970 8bd6ead");
+    expect(conflict.effects).toEqual([]);
+
+    const failing = crew({ trial: "proof_fails" });
+    failing.seedPr(3, "8bd6ead", "port/6970");
+    const second = (await runLeg({ ...deps(failing), store: fileCheckpointStore(join(dir, "other")) }, ITEM, "merge", mergeInput)).output as MergeOutput;
+    expect(second).toMatchObject({ merged: false, reason: "proof_failed" });
+    expect(failing.effects).toEqual([]);
+  });
+
+  it("7. does not merge a tick whose pull request head moved after the report", async () => {
+    const c = crew();
+    c.seedPr(3, "f00dfee", "port/6970");
+    const out = (await runLeg(deps(c), ITEM, "merge", mergeInput)).output as MergeOutput;
+    expect(out).toMatchObject({ merged: false, reason: "head_changed", sentence: "port/6970 changed after the report." });
+    expect(c.calls.some((call) => call.startsWith("trial"))).toBe(false);
+    expect(c.effects).toEqual([]);
+  });
+
   it("merges nothing that no tick covers", async () => {
     const c = crew();
+    c.seedPr(3, "8bd6ead", "port/6970");
     const out = (await runLeg(deps(c), ITEM, "merge", { ...mergeInput, ticks: { prs: [], oneRunBox: false } })).output as MergeOutput;
     expect(out).toMatchObject({ merged: false, reason: "not_ticked" });
     expect(c.effects).toEqual([]);

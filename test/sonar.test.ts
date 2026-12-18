@@ -170,8 +170,20 @@ describe("uncovered", () => {
   });
 });
 
+describe("lastAnalysis", () => {
+  it("reads the newest analysis of main and the commit it read", async () => {
+    const { client, calls } = fake(() => ({ analyses: [{ key: "A1", date: "2026-12-21T20:00:00+0000", revision: "abc123" }] }));
+    expect(await client.lastAnalysis(PROJECT)).toEqual({ sha: "abc123", date: "2026-12-21T20:00:00+0000" });
+    expect(calls[0]).toEqual({ path: "api/project_analyses/search", params: { project: PROJECT, branch: "main", ps: "1" } });
+  });
+
+  it("gives null when main was never analysed", async () => {
+    expect(await fake(() => ({ analyses: [] })).client.lastAnalysis(PROJECT, "main")).toBeNull();
+  });
+});
+
 describe("read-only guarantee", () => {
-  it("only ever calls the four read endpoints", async () => {
+  it("only ever calls the five read endpoints", async () => {
     const { client, calls } = fake((call) => {
       if (call.path === "api/project_pull_requests/list") return { pullRequests: [] };
       if (call.path === "api/qualitygates/project_status") return fixture("sonar-gate-ok.json");
@@ -181,6 +193,7 @@ describe("read-only guarantee", () => {
     await client.gate(PROJECT, 1);
     await client.newIssues(PROJECT, 1);
     await client.uncovered(PROJECT, 1);
+    await client.lastAnalysis(PROJECT);
     expect(new Set(calls.map((c) => c.path))).toEqual(new Set(READ_ONLY_PATHS));
   });
 

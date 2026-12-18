@@ -21,6 +21,7 @@ export const EVENT_KINDS = [
   "readback",
   "queue.changed",
   "merged",
+  "merge.conflict", // a ticked port conflicts with main after an earlier merge, so it waits to be ported again
   "verdict",
   "proof.rewritten",
   "base.run",

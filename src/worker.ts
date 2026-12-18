@@ -82,6 +82,8 @@ export const MAX_WASTED = 3;
 export const MAX_POLL_FAILURES = 10;
 /** How long to wait for the Claude window when Tirion gave no reset time. */
 export const WINDOW_WAIT_MS = 15 * MINUTE;
+/** How long the next merge waits for SonarQube's analysis of main at the new head, read once a minute. */
+export const MAIN_ANALYSIS_WAIT_MS = 15 * MINUTE;
 
 /** Oldest first; the pull request number breaks a tie. */
 export function oldestFirst(items: readonly Item[]): Item[] {
@@ -197,8 +199,24 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       } else {
         write({ ...at, kind: "reviewer.downgraded", role: "Reviewer", sentence: `${item.pr}: downgraded to NEEDS_DECISION. "${port.reason}"`, data: { reviewer_note: port.reason } });
       }
+    } else if (step === "send_back") {
+      const sent = output as { sent: boolean; note: string };
+      if (!sent.sent) return;
+      write({ ...at, kind: "reviewer.sent_back", role: "Reviewer", sentence: `${item.pr}: sent back once. "${sent.note}"`, data: { reviewer_note: sent.note } });
     } else if (step === "issue_edit") {
       const merge = output as MergeOutput;
+      if (merge.reason === "conflict") {
+        write({ ...at, kind: "merge.conflict", role: "Gate", sentence: `${item.pr}: not merged. ${merge.sentence} Port it again from the report.`, data: { pr: item.pr } });
+        return;
+      }
+      if (merge.reason === "proof_failed") {
+        log("Examiner", item, `${item.pr}: not merged. ${merge.sentence}`);
+        return;
+      }
+      if (merge.reason === "head_changed") {
+        log("Gate", item, `${item.pr}: not merged. ${merge.sentence}`);
+        return;
+      }
       if (!merge.merged) return;
       const by = merge.reason === "one_run_box" ? "the one-run box" : "it";
       const tickTime = tickTimes.get(item.id) ?? "";
@@ -210,6 +228,9 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       } else if (gate.action === "handback") {
         write({ ...at, kind: "gate.failed", role: "Gate", sentence: `${item.pr}: ${gate.sentences[0] ?? "SonarQube failed it."}`, data: { gate_try: gate.attempt, sentences: gate.sentences } });
       } else {
+        if (gate.downgraded) {
+          write({ ...at, kind: "reviewer.downgraded", role: "Reviewer", sentence: `${item.pr}: downgraded to NEEDS_DECISION. "${gate.reviewerNote ?? ""}"`, data: { reviewer_note: gate.reviewerNote ?? "" } });
+        }
         write({ ...at, kind: "gate.parked", role: "Gate", sentence: gate.attempt >= MAX_ATTEMPTS ? `${item.pr}: parked after ${MAX_ATTEMPTS} tries.` : `${item.pr}: parked. ${gate.sentences.join(" ")}`, data: { gate_try: gate.attempt } });
       }
     }
@@ -336,22 +357,57 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     await runGuarded(item, record.leg as LegName, {});
   }
 
-  // 2. Ticked merges, up to the cap.
+  /**
+   * After a merge, the next one waits until SonarQube's newest analysis of main is at main's new head, read once a
+   * minute for up to 15 minutes. False when it did not arrive: no more merges run this night.
+   */
+  const mainAnalysed = async (): Promise<boolean> => {
+    const deadline = clock.now().getTime() + MAIN_ANALYSIS_WAIT_MS;
+    let head: string | null = null;
+    try {
+      head = await crew.git.lsRemoteBranch("main");
+      for (;;) {
+        if (head !== null && (await crew.mainAnalysis()) === head) return true;
+        if (clock.now().getTime() + MINUTE > deadline) break;
+        await clock.sleep(MINUTE);
+      }
+    } catch (error) {
+      if (error instanceof NightStopped) throw error;
+      log("Gate", null, `SonarQube's analysis of main could not be read, so no more merges run tonight. ${firstSentence(error)}`);
+      return false;
+    }
+    const at = head === null ? "" : ` at ${head.slice(0, 7)}`;
+    log("Gate", null, `SonarQube did not analyse main${at} within ${MAIN_ANALYSIS_WAIT_MS / MINUTE} minutes, so no more merges run tonight.`);
+    return false;
+  };
+
+  // 2. Ticked merges, up to the cap. Each waits for main's own analysis after the merge before it.
   const cap = opts.mergeCap ?? 0;
   let mergedSoFar = 0;
   let overCap = 0;
+  let awaitMain = false;
   for (const tick of opts.merges ?? []) {
     const saved = store.load(legId(tick.item.id, "merge"));
     if (saved?.status === "finished") {
-      if ((saved.output as MergeOutput).merged) mergedSoFar += 1;
+      if ((saved.output as MergeOutput).merged) {
+        mergedSoFar += 1;
+        awaitMain = true;
+      }
       continue;
     }
     if (mergedSoFar >= cap) {
       overCap += 1;
       continue;
     }
+    if (awaitMain) {
+      if (!(await mainAnalysed())) break;
+      awaitMain = false;
+    }
     const outcome = await runGuarded(tick.item, "merge", { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks ?? { prs: [], oneRunBox: false }, cap, mergedSoFar });
-    if (outcome.kind === "done" && (outcome.output as MergeOutput).merged) mergedSoFar += 1;
+    if (outcome.kind === "done" && (outcome.output as MergeOutput).merged) {
+      mergedSoFar += 1;
+      awaitMain = true;
+    }
     if (outcome.kind === "out_of_time") break;
   }
   summary.merged = mergedSoFar;
