@@ -317,6 +317,26 @@ describe("runTirion", () => {
     expect(writes.at(-1)!.endedAt).toBeDefined();
   });
 
+  it("passes the night's stop time to the spawn and says a run it stopped ended with the night", async () => {
+    const seen: (number | undefined)[] = [];
+    const store: JournalStore = { write: () => undefined, list: () => [], logPath: () => "/l.jsonl" };
+    const journal = { store, call: { item: "i", leg: "verdict", step: "propose", attempt: 1, key: "k" }, now: () => new Date(0) };
+    const stopped = await runTirion(job, {
+      cwd: "/w",
+      journal,
+      stopAtMs: 42,
+      spawn: async (_argv, _env, _cwd, hooks) => {
+        seen.push(hooks?.stopAtMs);
+        return { code: 143, stdout: "", timedOut: true, nightEnded: true };
+      },
+    });
+    expect(seen).toEqual([42]);
+    expect(stopped).toMatchObject({ classification: "timed_out", nightEnded: true });
+    expect(stopped.result.failure).toBe("Tirion was stopped at the end of the night.");
+    const plain = await runTirion(job, { cwd: "/w", spawn: async () => ({ code: 143, stdout: "", timedOut: true }) });
+    expect(plain.nightEnded).toBeUndefined();
+  });
+
   it("calls a run the watchdog stopped timed out, whatever its log says", async () => {
     const stopped = await runTirion(job, { cwd: "/w", spawn: async () => ({ code: 143, stdout: "", timedOut: true }) });
     expect(stopped.classification).toBe("timed_out");

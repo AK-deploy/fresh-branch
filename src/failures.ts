@@ -25,6 +25,37 @@ export class TirionStopped extends Error {
 }
 
 /**
+ * The night's end came: a step was not started because it would have started at or after the end, or a Tirion call
+ * was stopped at the end plus ten minutes. The leg is left where it is, resumable next night. `stoppedTirion` is true
+ * when a running Tirion call was stopped.
+ */
+export class NightEnded extends Error {
+  constructor(
+    message: string,
+    readonly stoppedTirion = false,
+  ) {
+    super(message);
+    this.name = "NightEnded";
+  }
+}
+
+/**
+ * The Reviewer's run gave no answer. `failed`: it exited with an error or did not finish in time. `window_limit`: it said
+ * the usage limit was reached (`resetAt`, milliseconds since the epoch, when it said when). `no_answer`: it ended well
+ * with no PASS, FIX or DECISION line. The message is the first line of its error, or a sentence for `no_answer`.
+ */
+export class ReviewerStopped extends Error {
+  constructor(
+    readonly kind: "failed" | "window_limit" | "no_answer",
+    message: string,
+    readonly resetAt: number | null = null,
+  ) {
+    super(message);
+    this.name = "ReviewerStopped";
+  }
+}
+
+/**
  * The item cannot go on this night and is parked at once, without the two tries again: someone else pushed to its
  * port branch, or its worktree has no test runner. The message is the sentence the ledger shows.
  */
@@ -85,7 +116,7 @@ function errorText(error: unknown, depth = 0): string {
  */
 export function isTransient(error: unknown): boolean {
   if (error instanceof TransientError) return true;
-  if (error instanceof NightStopped || error instanceof TirionStopped || error instanceof ParkItem) return false;
+  if (error instanceof NightStopped || error instanceof TirionStopped || error instanceof ParkItem || error instanceof NightEnded || error instanceof ReviewerStopped) return false;
   const text = errorText(error);
   if (RATE_LIMIT.test(text)) return true;
   if (PERMANENT.test(text)) return false;

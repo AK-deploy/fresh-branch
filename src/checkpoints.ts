@@ -36,6 +36,10 @@ export interface LegRecord {
    * gate and merge legs run under new Omega run ids and commit markers.
    */
   round?: number;
+  /** When the leg's push step pushed, as an ISO time. SonarQube's 90 minutes for the pushed head count from here. */
+  pushedAt?: string;
+  /** Reviewer runs that gave no answer, across restarts: runs that failed, and runs that ended well with no answer line. */
+  reviewer?: { failed: number; noAnswer: number };
   /** Why the leg was parked: the step and the first sentence of the error. */
   parked?: { step: string | null; reason: string } | null;
   /** The ids Omega gave the leg's runs in its run store, oldest first. A start after a kill adds one. */

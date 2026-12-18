@@ -72,6 +72,20 @@ export function endTime(date: string, hm: string, now: Date): Date {
   return new Date(end);
 }
 
+/** How long after the night's end a Tirion call that still runs is stopped. */
+export const TIRION_GRACE_AFTER_END_MS = 10 * 60_000;
+
+/**
+ * The night's end: read from the queue the night saved when it started, so a restart after a same-day end keeps it. A
+ * queue saved before the end was kept gets it now, and it is saved. Returns the queue with its end.
+ */
+export function withNightEnd(saved: SavedQueue, paths: Pick<RunPaths, "queue">, date: string, hm: string, now: Date): SavedQueue & { endAt: string } {
+  if (saved.endAt !== undefined && !Number.isNaN(Date.parse(saved.endAt))) return { ...saved, endAt: saved.endAt };
+  const withEnd = { ...saved, endAt: endTime(date, hm, now).toISOString() };
+  writeJson(paths.queue, withEnd);
+  return withEnd;
+}
+
 /** The IST date and HH:MM of a moment. */
 export function istParts(date: Date): { date: string; hm: string } {
   const iso = toIstIso(date);
@@ -387,11 +401,14 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         io.err(`The decision issue could not be read, so no box counts as ticked: ${message(error)}`);
         back = EMPTY_BACK;
       }
-      saved = { ...queue, readBack: back };
+      // The end is worked out once, here, and saved with the queue: a restart reuses it.
+      saved = { ...queue, readBack: back, endAt: endTime(cmd.date, cmd.end, io.now()).toISOString() };
       writeJson(paths.queue, saved);
       // The report's ticks are used up once this run has read them and saved what it did, whether or not the next report is posted.
       if (readDone !== null) markConsumed(root, readDone);
     }
+    saved = { ...saved, ...withNightEnd(saved, paths, cmd.date, cmd.end, io.now()) };
+    const endAt = new Date(saved.endAt!);
     if (!existsSync(paths.context)) writeJson(paths.context, contextFor(cmd.date, saved, saved.readBack));
     writeIntakeLines(ledger, cmd.date, saved, io.now());
 
@@ -428,6 +445,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         fileMap,
         model: io.env["FRESH_BRANCH_MODEL"] ?? DEFAULT_MODEL,
         timeoutSec: 1800,
+        stopTirionAtMs: endAt.getTime() + TIRION_GRACE_AFTER_END_MS,
       },
       { tools, shell: shellFrom(io.exec), tirion: io.tirion ?? tirionSpawnFrom(io.exec), journal, adopted: orphans.adopted, now: () => io.now(), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), readFile: (path) => readText(path) || null, makeDir: mkdirp, platform: io.platform, log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8"), merged: (id) => itemMerged(checkpoints, id) },
     );
@@ -442,7 +460,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8"),
         ownMergeTick: (item) => ownMergeTick(mergeConfig, { git, sonar, store: checkpoints }, item, back.ownMergesTime ?? ""),
       },
-      { items: saved.items, merges: back.merges, ticks: back.ticks, mergeCap: capOf(back), portAnyway: back.portAnyway ?? [], answers: back.answers ?? [], endAt: endTime(cmd.date, cmd.end, io.now()), stopNewPortsMin: 30 },
+      { items: saved.items, merges: back.merges, ticks: back.ticks, mergeCap: capOf(back), portAnyway: back.portAnyway ?? [], answers: back.answers ?? [], endAt, stopNewPortsMin: 30 },
     );
     const context = readJson<RunContext>(paths.context) ?? contextFor(cmd.date, saved, saved.readBack);
     const notReached = summary.notReached.map((id) => saved.items.find((item) => item.id === id)?.pr).filter((pr): pr is number => pr !== undefined);

@@ -43,6 +43,8 @@ export interface TirionRun {
   code: number;
   /** What Tirion wrote to its error output, when the spawn kept it. */
   stderr: string;
+  /** True when the run was stopped because the night's end plus ten minutes came. */
+  nightEnded?: true;
 }
 
 /**
@@ -62,11 +64,13 @@ export interface TirionSpawnHooks {
   timeoutSec: number;
   /** Called once, as soon as the process exists. */
   started(pid: number): void;
+  /** The moment, in milliseconds since the epoch, when the night's end plus ten minutes stops the run. */
+  stopAtMs?: number;
 }
 
 export interface TirionSpawn {
   /** `timedOut` is true when the watchdog stopped the run. `stderr` is Tirion's error output, when it was kept. */
-  (argv: string[], env: Record<string, string>, cwd: string, hooks?: TirionSpawnHooks): Promise<{ code: number; stdout: string; stderr?: string; timedOut?: boolean }>;
+  (argv: string[], env: Record<string, string>, cwd: string, hooks?: TirionSpawnHooks): Promise<{ code: number; stdout: string; stderr?: string; timedOut?: boolean; nightEnded?: boolean }>;
 }
 
 /** The journal a Tirion call is written to: before it starts, when its process exists, and when it ends. */
@@ -80,6 +84,8 @@ export interface TirionDeps {
   spawn: TirionSpawn;
   cwd: string;
   journal?: TirionJournal;
+  /** The moment the night's end plus ten minutes stops the call. Only a journaled call can be stopped. */
+  stopAtMs?: number;
 }
 
 /** The command line and the environment additions for one headless Tirion call. */
@@ -315,6 +321,7 @@ export async function runTirion(job: TirionJob, deps: TirionDeps): Promise<Tirio
     hooks = {
       logPath,
       timeoutSec: job.timeoutSec,
+      ...(deps.stopAtMs === undefined ? {} : { stopAtMs: deps.stopAtMs }),
       started(pid) {
         entry = { ...entry!, pid };
         journal.store.write(entry);
@@ -336,8 +343,8 @@ export async function runTirion(job: TirionJob, deps: TirionDeps): Promise<Tirio
   if (spawned.timedOut) {
     // The watchdog stopped it, whatever the log says.
     classification = "timed_out";
-    result.failure ??= "Tirion timed out and was stopped.";
+    result.failure ??= spawned.nightEnded ? "Tirion was stopped at the end of the night." : "Tirion timed out and was stopped.";
   }
   end({ exitCode: spawned.code, classification });
-  return { result, classification, code: spawned.code, stderr: spawned.stderr ?? "" };
+  return { result, classification, code: spawned.code, stderr: spawned.stderr ?? "", ...(spawned.nightEnded ? { nightEnded: true as const } : {}) };
 }

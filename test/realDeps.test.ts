@@ -19,6 +19,20 @@ describe("nodeExec", () => {
     expect(result.stderr).toContain("bad");
   });
 
+  it("stops a program at its time limit and says it timed out", async () => {
+    const started = Date.now();
+    const result = await nodeExec(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { timeoutMs: 300 });
+    expect(result.timedOut).toBe(true);
+    expect(result.code).not.toBe(0);
+    expect(Date.now() - started).toBeLessThan(20_000);
+    const quick = await nodeExec(process.execPath, ["-e", "process.stdout.write('ok')"], { timeoutMs: 20_000 });
+    expect(quick).toMatchObject({ code: 0, stdout: "ok" });
+    expect(quick.timedOut).toBeUndefined();
+    const fails = await nodeExec(process.execPath, ["-e", "process.exit(3)"], { timeoutMs: 20_000 });
+    expect(fails.code).toBe(3);
+    expect(fails.timedOut).toBeUndefined();
+  });
+
   it("gives code 127 for a program that is not there, and passes the folder and extra environment", async () => {
     expect((await nodeExec("fresh-branch-no-such-program", [])).code).toBe(127);
     const out = await nodeExec(process.execPath, ["-e", "process.stdout.write(process.cwd()+'|'+process.env.FB_TEST)"], { cwd: process.cwd(), env: { FB_TEST: "yes" } });
@@ -64,6 +78,8 @@ describe("the wrappers around exec", () => {
     await shellFrom(exec)("tsx", ["a.ts"], "/w", { timeoutMs: 5 });
     expect(exec.calls[0]).toEqual(["vitest", ["run"], { cwd: "/w" }]);
     expect(exec.calls[1]).toEqual(["tsx", ["a.ts"], { cwd: "/w", timeoutMs: 5 }]);
+    const hung: Exec = async () => ({ code: 1, stdout: "", stderr: "", timedOut: true });
+    expect(await shellFrom(hung)("vitest", ["run"], "/w", { timeoutMs: 5 })).toMatchObject({ code: 1, timedOut: true });
   });
 
   it("tirionSpawnFrom splits the command line into program and arguments, and refuses an empty one", async () => {
@@ -199,6 +215,16 @@ describe("detachedTirionSpawn", () => {
     await flush();
     f.timers[0]!.fire();
     expect(await run).toMatchObject({ timedOut: true });
+    expect(f.signals).toEqual(["SIGTERM"]);
+  });
+
+  it("stops a run at the night's end plus ten minutes, which comes before its own limit, and says the night ended", async () => {
+    const f = fakes();
+    const run = detachedTirionSpawn({ ...f.deps, now: () => 1_000 })(["tirion"], {}, "/w", { logPath: "/l.jsonl", timeoutSec: 1800, stopAtMs: 1_000 + 600_000, started: () => undefined });
+    await flush();
+    expect(f.timers[0]!.ms).toBe(600_000);
+    f.timers[0]!.fire();
+    expect(await run).toMatchObject({ timedOut: true, nightEnded: true });
     expect(f.signals).toEqual(["SIGTERM"]);
   });
 

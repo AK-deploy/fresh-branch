@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseJsonl } from "../src/tirion.js";
-import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, PORT_LINE_RULE, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
+import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, NO_REVIEWER_LINE, PORT_LINE_RULE, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, firstLineOf, reviewerLimit, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
-import { commitMarker, commitOnce } from "../src/legs.js";
+import { TEST_TIMED_OUT, commitMarker, commitOnce } from "../src/legs.js";
 import type { Item, TirionCall } from "../src/legs.js";
 import type { JournalEntry, JournalStore } from "../src/journal.js";
 import type { Adoption } from "../src/orphans.js";
 import type { SonarClient } from "../src/sonar.js";
-import { NightStopped, ParkItem, TirionStopped } from "../src/failures.js";
+import { NightEnded, NightStopped, ParkItem, ReviewerStopped, TirionStopped } from "../src/failures.js";
 
 const diff = readFileSync(new URL("./fixtures/pr8514.diff", import.meta.url), "utf8");
 
@@ -46,7 +46,7 @@ interface World {
   written: Record<string, string>;
   /** What each tool call answers, by a regex on "tool args". First match wins; a thrown string rejects. */
   answers: [RegExp, string | Error][];
-  shellAnswer: (command: string, args: string[], cwd: string) => { code: number; stdout: string };
+  shellAnswer: (command: string, args: string[], cwd: string) => { code: number; stdout: string; stderr?: string; timedOut?: boolean };
   tirionOut: string;
   tirionCode: number;
   /** What Tirion wrote to its error output. */
@@ -501,6 +501,30 @@ describe("the Tirion journal in the crew", () => {
     expect(writes[0]!.promptFile).toMatch(/^\/prompts\/.*\.md$/);
     expect(writes[2]).toMatchObject({ classification: "ok", exitCode: 0 });
   });
+
+  it("gives the spawn the moment the night's end plus ten minutes stops the call, and leaves the leg resumable when it did", async () => {
+    const writes: JournalEntry[] = [];
+    const journal: JournalStore = { write: (e) => void writes.push(e), list: () => [], logPath: () => "/state/tirion/x.jsonl" };
+    const seen: (number | undefined)[] = [];
+    const w = world();
+    const crew = crewFor(
+      w,
+      {
+        journal,
+        tirion: async (_argv, _env, _cwd, hooks) => {
+          seen.push(hooks?.stopAtMs);
+          return { code: 143, stdout: "", timedOut: true, nightEnded: true };
+        },
+      },
+      { ...config, stopTirionAtMs: 1_900_000_000_000 },
+    );
+    const error = await crew.proposeVerdict(item, call("propose")).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(NightEnded);
+    expect((error as NightEnded).stoppedTirion).toBe(true);
+    expect((error as Error).message).toContain("at the end of the night");
+    expect(seen).toEqual([1_900_000_000_000]);
+    expect(writes.at(-1)).toMatchObject({ classification: "timed_out" });
+  });
 });
 
 describe("removing a worktree", () => {
@@ -647,6 +671,12 @@ describe("the base run", () => {
     const w = world();
     expect(await crewFor(w).baseRun(item)).toBe("not_run");
     expect(w.shells).toEqual([]);
+  });
+
+  it("gives the test run 10 minutes and says timed_out, never fail or pass, when it hit its limit", async () => {
+    const w = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code: 1, stdout: "", timedOut: true }) });
+    expect(await crewFor(w).baseRun(item)).toBe("timed_out");
+    expect(w.shells[0]).toMatchObject({ command: "./node_modules/.bin/vitest", timeoutMs: 600_000 });
   });
 });
 
@@ -863,6 +893,19 @@ describe("the trial merge (point 2)", () => {
     await expect(crewFor(w).trialMerge(item, HEAD)).rejects.toThrow("no conflict");
     expect(w.tools.filter(([, args]) => (args as string[]).includes("remove"))).toHaveLength(2);
   });
+
+  it("gives the merge and the proof 10 minutes each, and says timed_out when the proof hit its limit", async () => {
+    const w = world({ answers, shellAnswer: (c) => (c === "git" ? { code: 0, stdout: "" } : { code: 1, stdout: "", timedOut: true }) });
+    expect(await crewFor(w).trialMerge(item, HEAD)).toEqual({ outcome: "clean", proof: "timed_out", sentence: "The proof did not finish in 10 minutes on port/7311 merged with the current main." });
+    expect(w.shells.map((s) => s.timeoutMs)).toEqual([600_000, 600_000]);
+  });
+
+  it("does not run the proof when the merge itself hit its limit, and still removes the scratch worktree", async () => {
+    const w = world({ answers, shellAnswer: () => ({ code: 1, stdout: "", timedOut: true }) });
+    expect(await crewFor(w).trialMerge(item, HEAD)).toMatchObject({ outcome: "clean", proof: "timed_out", sentence: "The trial merge of port/7311 with main did not finish in 10 minutes, so the proof was not run." });
+    expect(w.shells).toHaveLength(1);
+    expect(ran(w, /worktree remove --force \/wt\/pr-7311-trial/)).toBe(true);
+  });
 });
 
 describe("the Reviewer", () => {
@@ -928,11 +971,52 @@ describe("the Reviewer", () => {
     expect(prompt).toContain("Decided in D953 (https://github.com/fresh-branch/copy/issues/1).");
   });
 
-  it("makes a run that failed or ended with no line a decision, and logs it", async () => {
+  it("gives the Reviewer's run 15 minutes", async () => {
+    const w = world({ shellAnswer: () => ({ code: 0, stdout: "PASS" }) });
+    await crewFor(w).review(item);
+    expect(w.shells.find((s) => s.command === "claude")!.timeoutMs).toBe(900_000);
+  });
+
+  /** What review throws for a claude run that answered like this. */
+  const stopped = async (answer: { code: number; stdout: string; stderr?: string; timedOut?: boolean }, logs: string[] = []): Promise<ReviewerStopped> => {
+    const w = world({ shellAnswer: (c) => (c === "claude" ? answer : { code: 0, stdout: "" }) });
+    const error = await crewFor(w, { log: (l) => logs.push(l) }).review(item).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ReviewerStopped);
+    return error as ReviewerStopped;
+  };
+
+  it("stops with the first line of the error when the run failed, and never answers with a decision", async () => {
+    expect(await stopped({ code: 1, stdout: "", stderr: "\n claude: login expired\nmore" })).toMatchObject({ kind: "failed", message: "claude: login expired" });
+    expect(await stopped({ code: 1, stdout: "It broke.\nlater" })).toMatchObject({ kind: "failed", message: "It broke." });
+    expect(await stopped({ code: 2, stdout: "" })).toMatchObject({ kind: "failed", message: "The Reviewer ended with exit code 2." });
+  });
+
+  it("stops when the run hit its 15-minute limit", async () => {
+    expect(await stopped({ code: 1, stdout: "PASS", timedOut: true })).toMatchObject({ kind: "failed", message: "The Reviewer did not finish in 15 minutes." });
+  });
+
+  it("stops with the window's reset time when the run says the usage limit was reached", async () => {
+    expect(await stopped({ code: 1, stdout: "Claude AI usage limit reached|1798000000" })).toMatchObject({ kind: "window_limit", resetAt: 1_798_000_000_000 });
+    expect(await stopped({ code: 0, stdout: "You have hit your usage limit." })).toMatchObject({ kind: "window_limit", resetAt: null });
+  });
+
+  it("stops, and logs it, when a run that ended well gave no PASS, FIX or DECISION line", async () => {
     const logs: string[] = [];
-    const w = world({ shellAnswer: (c) => ({ code: c === "claude" ? 1 : 0, stdout: "" }) });
-    expect(await crewFor(w, { log: (l) => logs.push(l) }).review(item)).toEqual({ outcome: "decision", note: "The reviewer gave no answer this program can read, so a person decides." });
-    expect(logs).toEqual(["7311: the Reviewer ended with exit code 1 and no PASS, FIX or DECISION line."]);
+    expect(await stopped({ code: 0, stdout: "I looked at it." }, logs)).toMatchObject({ kind: "no_answer", message: NO_REVIEWER_LINE });
+    expect(logs).toEqual(["7311: the Reviewer ended with exit code 0 and no PASS, FIX or DECISION line."]);
+  });
+
+  it("does not take a note that mentions a limit for the usage limit when the run gave its answer", async () => {
+    const w = world({ shellAnswer: () => ({ code: 0, stdout: "NOTE: The rate limit reached 5 is a magic number.\nPASS" }) });
+    expect(await crewFor(w).review(item)).toMatchObject({ outcome: "pass" });
+  });
+
+  it("reads the usage limit and the first line of a text", () => {
+    expect(reviewerLimit("All fine.")).toBeNull();
+    expect(reviewerLimit("Too many requests")).toEqual({ resetAt: null });
+    expect(reviewerLimit("usage limit reached | 1798000000123")).toEqual({ resetAt: 1_798_000_000_123 });
+    expect(firstLineOf("\n\n  a  \nb")).toBe("a");
+    expect(firstLineOf(" \n")).toBe("");
   });
 });
 
@@ -1317,7 +1401,9 @@ describe("the Examiner's code checks", () => {
         }
         if (command === "pnpm") return { code: pnpmRun.length > 1 ? pnpmRun.shift()! : pnpmRun[0]!, stdout: "" };
         if (command.endsWith("/eslint")) return { code: script.lint?.code ?? 0, stdout: script.lint?.stdout ?? "" };
-        return { code: vitest.length > 1 ? vitest.shift()! : vitest[0]!, stdout: "" };
+        // The exit code 999 stands for a run that hit its time limit.
+        const code = vitest.length > 1 ? vitest.shift()! : vitest[0]!;
+        return code === 999 ? { code: 1, stdout: "", timedOut: true } : { code, stdout: "" };
       },
     });
     return w;
@@ -1566,6 +1652,25 @@ describe("the Examiner's code checks", () => {
     expect(out).toMatchObject({ green: false, check: "flaky test" });
     expect(out.sentence).toContain(SPEC);
     expect(out.checks?.find((c) => c.check === "timer tests")).toMatchObject({ result: "blocked", data: { runs: 3, failed_run: 2 } });
+  });
+
+  it("6. blocks a timer spec whose re-run did not finish in 10 minutes as a timed-out run, not as flaky", async () => {
+    const w = exam({ specText: timerTest, vitest: [0, 0, 999] });
+    const out = await crewWith(w).examine(item);
+    expect(out).toMatchObject({ green: false, check: "timer tests" });
+    expect(out.sentence).toBe(`${SPEC} did not finish in 10 minutes on run 2 of 3, so it was not checked.`);
+    expect(out.checks?.find((c) => c.check === "timer tests")).toMatchObject({ result: "blocked", data: { failed_run: 2, timed_out: true } });
+    expect(w.shells.filter((s) => s.command.endsWith("vitest")).every((s) => s.timeoutMs === 600_000)).toBe(true);
+  });
+
+  it("7. blocks the port with the timed-out sentence when the proof run did not finish in 10 minutes", async () => {
+    const w = exam({ vitest: [999] });
+    const out = await crewWith(w).examine(item);
+    expect(out).toMatchObject({ green: false, check: "proof run", sentence: TEST_TIMED_OUT });
+    expect(out.checks?.find((c) => c.check === "proof run")).toMatchObject({ result: "blocked", sentence: TEST_TIMED_OUT });
+    expect(TEST_TIMED_OUT).toBe("The contributor's test did not finish in 10 minutes on v13, so it was not checked.");
+    expect(ranOnTests(w)).toBe(1);
+    expect(w.shells.find((s) => s.command.endsWith("vitest"))!.timeoutMs).toBe(600_000);
   });
 
   it("6. passes a timer spec that holds on every run, and runs other specs once", async () => {

@@ -2,7 +2,7 @@
 import { NightStopped } from "../src/failures.js";
 import type { DraftPrRequest, GitOps, PrInfo, PrState } from "../src/gitOps.js";
 import type { ExamCheck } from "../src/examiner.js";
-import type { Crew, GateReading, Item, PortSaid, PortTree, RepairSource, TirionCall, TrialMerge, Verdict } from "../src/legs.js";
+import type { BaseResult, Crew, GateReading, Item, PortSaid, PortTree, RepairSource, TirionCall, TrialMerge, Verdict } from "../src/legs.js";
 import type { Clock } from "../src/worker.js";
 
 export class FakeClock implements Clock {
@@ -55,9 +55,9 @@ export interface Failure {
 export interface ItemScript {
   verdict: Verdict;
   reason: string;
-  base: "pass" | "fail" | "not_run";
+  base: BaseResult;
   /** The base run's answers in turn: the contributor's test, then the rewritten one. The last repeats. Overrides `base`. */
-  bases?: ("pass" | "fail" | "not_run")[];
+  bases?: BaseResult[];
   carried?: boolean;
   /** One reading per gate try, in order. */
   gates?: GateReading[];
@@ -310,6 +310,7 @@ export class FakeCrew implements Crew {
     this.calls.push(`review ${item.pr}`);
     this.reviewed.push(item);
     this.clock.advance(1);
+    this.maybeFail(`review ${item.pr}`);
     const script = this.scripts[item.pr]!;
     const outcome = this.turn(`review ${item.pr}`, script.reviews, script.review ?? "pass");
     const note = outcome === "pass" ? "" : outcome === "fix" ? "Add the divergence entry for the new warning." : "The change goes further than the proof.";

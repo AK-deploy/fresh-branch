@@ -72,6 +72,39 @@ describe("the watchdog", () => {
   });
 });
 
+describe("the night's own limit on a run", () => {
+  it("stops a run at the night's limit when that comes before its own timeout, and says the night ended", async () => {
+    const p = fakeProcess(["SIGTERM"]);
+    const timers = new FakeTimers();
+    const done = watchRun(p.running, 1800, { table: p.table, timers }, 5000);
+    await flush();
+    expect(timers.pending[0]!.ms).toBe(5000);
+    timers.pending[0]!.fire();
+    expect(await done).toEqual({ code: 1, timedOut: true, nightEnded: true });
+    expect(p.signals).toEqual(["SIGTERM"]);
+  });
+
+  it("keeps the run's own timeout when the night's limit is later", async () => {
+    const p = fakeProcess(["SIGTERM"]);
+    const timers = new FakeTimers();
+    const done = watchRun(p.running, 60, { table: p.table, timers }, 10_000_000);
+    await flush();
+    expect(timers.pending[0]!.ms).toBe((60 + WATCHDOG_GRACE_SEC) * 1000);
+    timers.pending[0]!.fire();
+    expect(await done).toEqual({ code: 1, timedOut: true });
+  });
+
+  it("stops at once when the night's limit has already passed", async () => {
+    const p = fakeProcess(["SIGTERM"]);
+    const timers = new FakeTimers();
+    const done = watchRun(p.running, 1800, { table: p.table, timers }, -5);
+    await flush();
+    expect(timers.pending[0]!.ms).toBe(0);
+    timers.pending[0]!.fire();
+    expect(await done).toMatchObject({ timedOut: true, nightEnded: true });
+  });
+});
+
 describe("terminating groups", () => {
   it("sends SIGTERM to all, waits ten seconds and sends SIGKILL only to those still alive", async () => {
     const gone = new Set<number>();

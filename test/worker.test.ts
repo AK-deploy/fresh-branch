@@ -11,7 +11,7 @@ import { portAgainForAnswers, resetAttempts } from "../src/queue.js";
 import { accountTime } from "../src/timeStates.js";
 import { itemMerged, itemRound, oldestFirst, runNight } from "../src/worker.js";
 import type { NightOptions } from "../src/worker.js";
-import { ParkItem, TirionStopped } from "../src/failures.js";
+import { NightEnded, ParkItem, ReviewerStopped, TirionStopped } from "../src/failures.js";
 import { legId } from "../src/legs.js";
 import { killAtStep, stepStarts } from "../src/timer.js";
 import { FakeClock, FakeCrew, SimulatedKill } from "./fakeCrew.js";
@@ -22,7 +22,7 @@ import { readFileSync } from "node:fs";
 import { renderIssue, summarise } from "../src/report.js";
 import type { RunContext } from "../src/report.js";
 import type { MergeTick } from "../src/worker.js";
-import type { Item } from "../src/legs.js";
+import type { Item, PortOutput } from "../src/legs.js";
 
 let root = "";
 let store: CheckpointStore;
@@ -123,9 +123,11 @@ describe("runNight", () => {
 
   it("leaves an item waiting when the night ends before its gate result", async () => {
     crew.gateDelayMinutes = 600;
-    const summary = await night({ items: [ITEMS[2]!], merges: [] });
+    // The night ends less than 90 minutes after the push, so SonarQube's time is not used up.
+    const endAt = new Date(Date.parse(START) + 100 * 60_000);
+    const summary = await night({ items: [ITEMS[2]!], merges: [], endAt });
     expect(summary.phases["pr:6970@08e038d"]).toBe("wait");
-    expect(clock.ms).toBeGreaterThanOrEqual(Date.parse(END));
+    expect(clock.ms).toBeGreaterThanOrEqual(endAt.getTime());
   });
 
   it("holds back merges past the cap", async () => {
@@ -372,7 +374,7 @@ describe("nights that share one store", () => {
 
   it("picks up first a gate wait that night 1 left open, even when the queue no longer lists it", async () => {
     crew.gateDelayMinutes = 600;
-    const first = await night({ items: [ITEMS[2]!], merges: [] });
+    const first = await night({ items: [ITEMS[2]!], merges: [], endAt: new Date(Date.parse(START) + 100 * 60_000) });
     expect(first.phases["pr:6970@08e038d"]).toBe("wait");
     const pushes = crew.count("push");
 
@@ -954,5 +956,216 @@ describe("port anyway", () => {
     const summary = await night({ items: ITEMS, merges: [], portAnyway: [6100] });
     expect(summary.legsRun).toContain(`${byPr(6100).id}/port`);
     expect(summary.phases[P6970.id]).toBe("done:passed");
+  });
+});
+
+describe("every wait has a limit and the night ends at its end", () => {
+  const DAY = 24 * 60 * 60_000;
+  const only = (pr: number) => ({ items: [byPr(pr)], merges: [] as MergeTick[] });
+  const at = (minutes: number) => new Date(Date.parse(START) + minutes * 60_000);
+  const nextNight = (): void => {
+    ledger = createMemoryStore();
+    clock.ms = Date.parse(START) + DAY;
+  };
+  const night2 = (more: Partial<NightOptions> = {}) => night({ endAt: new Date(Date.parse(END) + DAY), ...more });
+  const PORT6970 = "pr:6970@08e038d/port";
+  const minutesSincePush = (): number => (Date.parse(lines("item.parked")[0]!.t) - Date.parse(store.load(PORT6970)!.pushedAt!)) / 60_000;
+
+  describe("the gate", () => {
+    it("parks an item when SonarQube has given no gate 90 minutes after the push", async () => {
+      crew.gateDelayMinutes = 100_000;
+      const summary = await night({ ...only(6970), endAt: at(400) });
+      expect(summary.phases[P6970.id]).toBe("done:parked");
+      const sha7 = (store.load(PORT6970)!.output as PortOutput).headSha!.slice(0, 7);
+      expect(lines("item.parked").map((l) => l.sentence)).toEqual([`6970: parked at gate-1. SonarQube had not analysed ${sha7} 90 minutes after the push.`]);
+      expect(minutesSincePush()).toBeGreaterThanOrEqual(90);
+      expect(minutesSincePush()).toBeLessThan(92);
+      expect(crew.released).toContain("port 6970");
+      expect(store.load("pr:6970@08e038d/gate-1")).toMatchObject({ status: "parked" });
+    });
+
+    it("counts the 90 minutes across a restart, from the push time in the leg's record", async () => {
+      crew.gateDelayMinutes = 100_000;
+      const first = await night({ ...only(6970), endAt: at(100) });
+      expect(first.phases[P6970.id]).toBe("wait");
+      expect(lines("item.parked")).toEqual([]);
+      ledger = createMemoryStore();
+      const second = await night({ ...only(6970), endAt: at(400) });
+      expect(second.phases[P6970.id]).toBe("done:parked");
+      expect(minutesSincePush()).toBeGreaterThanOrEqual(90);
+      expect(minutesSincePush()).toBeLessThan(92);
+    });
+
+    it("counts them across nights too: a later night parks at its first poll", async () => {
+      crew.gateDelayMinutes = 100_000;
+      await night({ ...only(6970), endAt: at(100) });
+      nextNight();
+      const second = await night2({ ...only(6970) });
+      expect(second.phases[P6970.id]).toBe("done:parked");
+      expect(lines("item.parked")[0]!.sentence).toContain("90 minutes after the push");
+    });
+
+    it("still uses a gate that SonarQube gives late, once it is there", async () => {
+      crew.gateDelayMinutes = 100_000;
+      await night({ ...only(6970), endAt: at(100) });
+      nextNight();
+      crew.gateDelayMinutes = 8;
+      const second = await night2({ ...only(6970) });
+      expect(second.phases[P6970.id]).toBe("done:passed");
+      expect(lines("item.parked")).toEqual([]);
+    });
+  });
+
+  describe("the end", () => {
+    /** Tirion calls take 25 minutes, so the port's examine ends exactly at the end and its review may not start. */
+    const cutPort = async () => {
+      crew.tirionMinutes = 25;
+      return night({ ...only(6970), endAt: at(80), stopNewPortsMin: 5 });
+    };
+
+    it("leaves a leg where it is when its next step would start after the end, and resumes it next night", async () => {
+      const first = await cutPort();
+      expect(first.phases[P6970.id]).toBe("port");
+      expect(first.parked).toEqual([]);
+      expect(store.load(PORT6970)).toMatchObject({ status: "running", inflightStep: "review" });
+      expect(store.load(PORT6970)!.failures).toBeUndefined();
+      expect(crew.count("push")).toBe(0);
+      expect(crew.calls.filter((c) => c === "review 6970")).toEqual([]);
+
+      nextNight();
+      const second = await night2({ ...only(6970) });
+      expect(second.resumed).toEqual([PORT6970]);
+      expect(second.phases[P6970.id]).toBe("done:passed");
+      expect(crew.calls.filter((c) => c === "port 6970")).toHaveLength(1);
+      expect(crew.count("push")).toBe(1);
+    });
+
+    it("neither resumes a leg nor starts a merge at or after the end", async () => {
+      await cutPort();
+      nextNight();
+      const none = await night({ ...only(6970), endAt: new Date(clock.ms) });
+      expect(none.resumed).toEqual([]);
+      expect(none.legsRun).toEqual([]);
+      expect(store.load(PORT6970)!.status).toBe("running");
+      const merges = await night({ endAt: new Date(clock.ms) });
+      expect(merges.legsRun).toEqual([]);
+      expect(crew.count("merge")).toBe(0);
+    });
+
+    it("starts no verdict leg in the last 5 minutes, and one before that", async () => {
+      const late = await night({ ...only(6100), endAt: at(4) });
+      expect(late.legsRun).toEqual([]);
+      expect(late.notReached).toEqual([byPr(6100).id]);
+      const early = await night({ ...only(6100), endAt: at(60) });
+      expect(early.legsRun).toEqual([`${byPr(6100).id}/verdict`]);
+    });
+
+    it("starts no gate repair in the last 30 minutes, and does the repair next night", async () => {
+      const first = await night({ ...only(7311), endAt: at(60) });
+      expect(first.phases[byPr(7311).id]).toBe("wait");
+      expect(first.parked).toEqual([]);
+      expect(crew.calls).not.toContain("repair 7311");
+      expect(store.load("pr:7311@08e038d/gate-1")).toMatchObject({ status: "running", inflightStep: "repair" });
+      expect(store.load("pr:7311@08e038d/gate-1")!.failures).toBeUndefined();
+      expect(lines("gate.failed")).toEqual([]);
+
+      nextNight();
+      const second = await night2({ ...only(7311) });
+      expect(second.resumed).toEqual(["pr:7311@08e038d/gate-1"]);
+      expect(crew.calls).toContain("repair 7311");
+      expect(second.phases[byPr(7311).id]).toBe("done:passed");
+    });
+
+    it("stops no new work after a Tirion call was stopped at the end, and says so in the ledger", async () => {
+      crew.failures = [{ call: "port 6970", error: () => new NightEnded("Stopped.", true), times: 1 }];
+      const summary = await night({ ...only(6970), endAt: at(300) });
+      expect(summary.phases[P6970.id]).toBe("port");
+      expect(summary.parked).toEqual([]);
+      expect(store.load(PORT6970)).toMatchObject({ status: "running", inflightStep: "port" });
+      expect(store.load(PORT6970)!.failures).toBeUndefined();
+      expect(store.load(PORT6970)!.wasted).toBeUndefined();
+      const stopped = lines("tirion.stopped");
+      expect(stopped).toHaveLength(1);
+      expect(stopped[0]).toMatchObject({ role: "Porter", item: P6970.id, leg: PORT6970, loud: true });
+      expect(stopped[0]!.sentence).toBe(`6970: Tirion was still working at port at the end of the night, so it was stopped and ${PORT6970} is left to resume next night.`);
+
+      nextNight();
+      const second = await night2({ ...only(6970) });
+      expect(second.resumed).toEqual([PORT6970]);
+      expect(second.phases[P6970.id]).toBe("done:passed");
+    });
+  });
+
+  describe("a Reviewer that could not run", () => {
+    const fail = (kind: "failed" | "window_limit" | "no_answer", message: string, times: number, resetInMin?: number) => {
+      crew.failures = [{ call: "review 6970", error: () => new ReviewerStopped(kind, message, resetInMin === undefined ? null : clock.ms + resetInMin * 60_000), times }];
+    };
+    const reviews = (): number => crew.calls.filter((c) => c === "review 6970").length;
+    const notDecisions = (): void => {
+      expect(lines("reviewer.downgraded")).toEqual([]);
+      expect(lines("port.needs_decision")).toEqual([]);
+    };
+
+    it("tries a failed run again after the window's 15 minutes, and goes on when it then answers", async () => {
+      fail("failed", "claude: boom", 1);
+      const summary = await night({ ...only(6970), endAt: at(300) });
+      expect(summary.phases[P6970.id]).toBe("done:passed");
+      expect(reviews()).toBe(2);
+      expect(clock.sleeps).toContain(15 * 60_000);
+      expect(store.load(PORT6970)!.reviewer).toEqual({ failed: 1, noAnswer: 0 });
+      expect(crew.count("push")).toBe(1);
+      notDecisions();
+    });
+
+    it("parks the item after the third failed run with the first line of the error, and offers a retry", async () => {
+      fail("failed", "claude: boom", 99);
+      const summary = await night({ ...only(6970), endAt: at(400) });
+      expect(summary.phases[P6970.id]).toBe("done:parked");
+      expect(reviews()).toBe(3);
+      expect(clock.sleeps.filter((ms) => ms === 15 * 60_000)).toHaveLength(2);
+      expect(lines("item.parked").map((l) => l.sentence)).toEqual(["6970: parked at port (review). The Reviewer could not run: claude: boom."]);
+      expect(crew.count("push")).toBe(0);
+      notDecisions();
+      const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
+      expect(report.boxes.map((b) => `${b.kind}:${b.pr}`)).toContain("retry:6970");
+    });
+
+    it("waits for the reset time when the usage limit was reached, and says so as a window wait", async () => {
+      fail("window_limit", "Claude AI usage limit reached", 1, 40);
+      const summary = await night({ ...only(6970), endAt: at(400) });
+      expect(summary.phases[P6970.id]).toBe("done:passed");
+      expect(lines("window.wait")[0]).toMatchObject({ role: "Reviewer", data: { window_wait_min: 40, step: "review" } });
+      expect(clock.sleeps).toContain(40 * 60_000);
+    });
+
+    it("tries a run with no answer line once more at once, without the wait", async () => {
+      fail("no_answer", "it gave no PASS, FIX or DECISION line.", 1);
+      const summary = await night({ ...only(6970), endAt: at(300) });
+      expect(summary.phases[P6970.id]).toBe("done:passed");
+      expect(reviews()).toBe(2);
+      expect(clock.sleeps.every((ms) => ms === 60_000)).toBe(true);
+      notDecisions();
+    });
+
+    it("parks the item when the second run gives no answer line either", async () => {
+      fail("no_answer", "it gave no PASS, FIX or DECISION line.", 99);
+      const summary = await night({ ...only(6970), endAt: at(300) });
+      expect(summary.phases[P6970.id]).toBe("done:parked");
+      expect(reviews()).toBe(2);
+      expect(lines("item.parked")[0]!.sentence).toBe("6970: parked at port (review). The Reviewer could not run: it gave no PASS, FIX or DECISION line.");
+      notDecisions();
+    });
+
+    it("counts the failed runs across nights", async () => {
+      fail("failed", "claude: boom", 99);
+      // The night ends during the first wait.
+      const first = await night({ ...only(6970), endAt: at(45), stopNewPortsMin: 5 });
+      expect(first.phases[P6970.id]).toBe("port");
+      expect(store.load(PORT6970)!.reviewer).toEqual({ failed: 1, noAnswer: 0 });
+      nextNight();
+      const second = await night2({ ...only(6970) });
+      expect(second.phases[P6970.id]).toBe("done:parked");
+      expect(reviews()).toBe(3);
+    });
   });
 });

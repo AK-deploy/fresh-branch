@@ -28,7 +28,7 @@ import type { Role } from "./ledger.js";
 import type { ExamCheck } from "./examiner.js";
 import type { GateResult, NewIssue, UncoveredFile } from "./sonar.js";
 import type { TimeState } from "./timeStates.js";
-import { ParkItem } from "./failures.js";
+import { NightEnded, ParkItem } from "./failures.js";
 import { cleanOutgoing } from "./textLint.js";
 import { journalKey } from "./tirion.js";
 import type { OwnerAnswer } from "./decisions.js";
@@ -69,6 +69,12 @@ function isMergeLeg(leg: string): boolean {
 
 /** The sentence an item is parked with when a port-anyway's Proof step cannot write a test that fails on the pin. */
 export const NO_FAILING_PROOF = "The Proof step could not write a test that fails on the pin and passes after the port.";
+
+/** How long one run of the project's tests may take, in milliseconds. A run that passes it is `timed_out`. */
+export const TEST_TIMEOUT_MS = 10 * 60_000;
+
+/** The sentence for a test run that did not finish in time: the verdict keeps its proposal, and a port is blocked. */
+export const TEST_TIMED_OUT = `The contributor's test did not finish in ${TEST_TIMEOUT_MS / 60_000} minutes on v13, so it was not checked.`;
 
 /** Which Tirion call this is: the journal key is `<item>/<leg>/<attempt>`. */
 export interface TirionCall {
@@ -113,7 +119,7 @@ export const PORT_NEEDS_DECISION = "The port needs a decision:";
 /** The trial merge of a port branch with the copy's current main, and the proof run on it. */
 export interface TrialMerge {
   outcome: "clean" | "conflict";
-  proof: "pass" | "fail" | "not_run";
+  proof: "pass" | "fail" | "not_run" | "timed_out";
   sentence: string;
 }
 
@@ -131,7 +137,7 @@ export interface Crew {
    */
   reproduceProof(item: Item, call: TirionCall): Promise<{ kept: number; values: number }>;
   /** The Examiner runs the proof on the untouched pin. */
-  baseRun(item: Item): Promise<"pass" | "fail" | "not_run">;
+  baseRun(item: Item): Promise<BaseResult>;
   /**
    * Tirion in build mode ports the change, or repairs it when `notes` carry what SonarQube or the Reviewer said.
    * `tree` says where it works; the default is a fresh worktree. It answers with the Porter's last line; nothing
@@ -446,7 +452,7 @@ function workflowFor(leg: LegName, options: LegOptions): AgentWorkflow {
 
 const PROVABLE: ReadonlySet<Verdict> = new Set(["ALREADY_FIXED", "VALID_TO_PORT"]);
 
-export type BaseResult = "pass" | "fail" | "not_run";
+export type BaseResult = "pass" | "fail" | "not_run" | "timed_out";
 
 /** The sentence a not-checked item's verdict line carries. */
 export const NOT_CHECKED = "No test could run, so the item is not checked.";
@@ -482,6 +488,10 @@ export function settleVerdict(
   const carried = proof.carried === true;
   if (!proof.ran || base === "not_run") {
     return { verdict: null, reason: NOT_CHECKED, checked: false, toPort: false, testSaid: null, carried, reading };
+  }
+  if (base === "timed_out") {
+    // The test never finished: nothing was shown, so Tirion's proposal stands, unchecked and not ported.
+    return { verdict: proposed.verdict, reason: TEST_TIMED_OUT, checked: false, toPort: false, testSaid: null, carried, reading };
   }
   if (base === "fail") {
     const reason = proposed.verdict === "VALID_TO_PORT" ? proposed.reason : overruled("The contributor's test fails on v13 untouched, so the bug is still there.", proposed);
@@ -726,7 +736,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
             a.proposed as { verdict: Verdict; reason: string },
             a.proof as { ran: boolean; carried?: boolean },
             (a.base as { result: BaseResult }).result,
-            { ran: reproduce.ran && rerun !== "not_run", result: rerun },
+            { ran: reproduce.ran && rerun !== "not_run" && rerun !== "timed_out", result: rerun },
           );
         },
       },
@@ -740,6 +750,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         name: "base_run",
         run: async (a) => {
           const result = await crew.baseRun(item(a));
+          if (result === "timed_out") throw new ParkItem(TEST_TIMED_OUT);
           if (result !== "fail") throw new ParkItem(NO_FAILING_PROOF);
           return { result };
         },
@@ -757,6 +768,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         skip: (a) => ((a.proof as { ran: boolean }).ran ? undefined : { result: "not_run" }),
         run: async (a) => {
           const result = await crew.baseRun(item(a));
+          if (result === "timed_out") throw new ParkItem(TEST_TIMED_OUT);
           if (result !== "fail") throw new ParkItem(NO_FAILING_PROOF);
           return { result };
         },
@@ -1022,6 +1034,11 @@ export interface LegDeps {
   store: CheckpointStore;
   now: () => Date;
   hooks?: LegHooks;
+  /**
+   * Asked before a step that has work to do starts. False when the step must not start (the night's end has come, or
+   * a gate repair would start too near it): the leg is left where it is, resumable, and throws `NightEnded`.
+   */
+  mayStart?: (step: string) => boolean;
 }
 
 export interface LegRun {
@@ -1127,6 +1144,12 @@ export async function runLeg(deps: LegDeps, item: Item, leg: LegName, input: Rec
               skipped.add(spec.name);
               return nothingToDo as Json;
             }
+            if (deps.mayStart && !deps.mayStart(spec.name)) {
+              // The step never started: it is not an attempt, and the next start runs it as if for the first time.
+              record.starts[spec.name] = Math.max(0, (record.starts[spec.name] ?? 1) - 1);
+              save();
+              throw new NightEnded(`The ${spec.name} step of ${id} would have started too near the end of the night, so the leg is left where it is.`);
+            }
             skipped.delete(spec.name);
             begun.add(spec.name);
             await deps.hooks?.stepStarted?.(spec.name, superstepOf.get(spec.name) ?? 0);
@@ -1155,7 +1178,14 @@ export async function runLeg(deps: LegDeps, item: Item, leg: LegName, input: Rec
       const wasSkipped = skipped.has(stepId);
       // A step whose result Omega took from its journal ran no tool here; it did run, so its bar still starts.
       if (!wasSkipped && !begun.has(stepId)) await deps.hooks?.stepStarted?.(stepId, superstep);
-      await deps.hooks?.stepFinished?.(stepId, superstep, contentOf(event.step?.output ?? event.output), { skipped: wasSkipped });
+      const content = contentOf(event.step?.output ?? event.output);
+      await deps.hooks?.stepFinished?.(stepId, superstep, content, { skipped: wasSkipped });
+      // The push time is kept in the leg's record, so SonarQube's 90 minutes count across restarts and nights.
+      const pushedNothing = typeof content === "object" && content !== null && (content as { skipped?: unknown }).skipped === true;
+      if (stepId === "push" && !wasSkipped && !pushedNothing && record.pushedAt === undefined) {
+        record.pushedAt = deps.now().toISOString();
+        save();
+      }
     } else if (event.kind === "workflow.checkpointed" && event.checkpoint && event.checkpoint.phase !== "failed") {
       // A failed run leaves the last good checkpoint in place, as a kill would.
       record.checkpoint = event.checkpoint;

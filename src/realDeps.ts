@@ -17,12 +17,14 @@ export interface ExecResult {
   code: number;
   stdout: string;
   stderr: string;
+  /** True when the program was stopped because it passed its time limit. */
+  timedOut?: boolean;
 }
 
 export interface ExecOptions {
   cwd?: string;
   env?: Record<string, string | undefined>;
-  /** The program is stopped after this long and the run fails. Default: no limit. */
+  /** The program and everything it started are stopped after this long, and the run says it timed out. Default: no limit. */
   timeoutMs?: number;
 }
 
@@ -33,12 +35,28 @@ const MAX_BUFFER = 256 * 1024 * 1024;
 
 export const nodeExec: Exec = (file, args, opts = {}) =>
   new Promise((resolve) => {
-    execFile(file, args, { cwd: opts.cwd, env: opts.env ? { ...process.env, ...opts.env } : process.env, maxBuffer: MAX_BUFFER, encoding: "utf8", timeout: opts.timeoutMs ?? 0 }, (error, stdout, stderr) => {
+    const limited = opts.timeoutMs !== undefined && opts.timeoutMs > 0;
+    let timedOut = false;
+    let timer: NodeJS.Timeout | undefined;
+    // A program with a time limit leads its own process group, so its helpers (a test runner's workers) stop with it.
+    const child = execFile(file, args, { cwd: opts.cwd, env: opts.env ? { ...process.env, ...opts.env } : process.env, maxBuffer: MAX_BUFFER, encoding: "utf8", ...(limited ? { detached: true } : {}) }, (error, stdout, stderr) => {
+      if (timer) clearTimeout(timer);
       if (!error) return resolve({ code: 0, stdout, stderr });
       const code = (error as NodeJS.ErrnoException).code;
       if (code === "ENOENT") return resolve({ code: 127, stdout, stderr: `${file} was not found.` });
-      resolve({ code: typeof code === "number" ? code : 1, stdout, stderr: stderr || error.message });
+      resolve({ code: typeof code === "number" ? code : 1, stdout, stderr: stderr || error.message, ...(timedOut ? { timedOut: true } : {}) });
     });
+    if (limited) {
+      timer = setTimeout(() => {
+        timedOut = true;
+        try {
+          if (child.pid === undefined) throw new Error("no pid");
+          process.kill(-child.pid, "SIGKILL");
+        } catch {
+          child.kill("SIGKILL");
+        }
+      }, opts.timeoutMs);
+    }
   });
 
 /** `git`, `gh` and `pnpm` as one function. A command that fails rejects, with the program's own words. */
@@ -64,7 +82,7 @@ export function ghCommandRunner(tools: ToolRunner): CommandRunner {
 export function shellFrom(exec: Exec): Shell {
   return async (command, args, cwd, opts = {}) => {
     const result = await exec(command, args, opts.timeoutMs === undefined ? { cwd } : { cwd, timeoutMs: opts.timeoutMs });
-    return { code: result.code, stdout: result.stdout, stderr: result.stderr };
+    return { code: result.code, stdout: result.stdout, stderr: result.stderr, ...(result.timedOut ? { timedOut: true } : {}) };
   };
 }
 
@@ -92,6 +110,8 @@ export interface DetachedDeps {
   makeDir(dir: string): void;
   table: ProcessTable;
   timers: Timers;
+  /** The clock, in milliseconds since the epoch. Default: `Date.now`. */
+  now?: () => number;
 }
 
 function realDetached(): DetachedDeps {
@@ -133,14 +153,15 @@ export function detachedTirionSpawn(over: Partial<DetachedDeps> = {}): TirionSpa
     });
     if (child.pid === undefined) return { code: (await exited).code ?? 127, stdout: "" };
     hooks.started(child.pid);
-    const done = await watchRun({ pid: child.pid, exited }, hooks.timeoutSec, { table: d.table, timers: d.timers });
+    const stopAfterMs = hooks.stopAtMs === undefined ? undefined : hooks.stopAtMs - (d.now ?? Date.now)();
+    const done = await watchRun({ pid: child.pid, exited }, hooks.timeoutSec, { table: d.table, timers: d.timers }, stopAfterMs);
     let stderr = "";
     try {
       stderr = d.readLog(`${hooks.logPath}.err`);
     } catch {
       // Without the error output the run is read from its standard output alone.
     }
-    return { code: done.code, stdout: d.readLog(hooks.logPath), stderr, timedOut: done.timedOut };
+    return { code: done.code, stdout: d.readLog(hooks.logPath), stderr, timedOut: done.timedOut, ...(done.nightEnded ? { nightEnded: true } : {}) };
   };
 }
 

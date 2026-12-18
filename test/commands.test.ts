@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { USAGE } from "../src/args.js";
 import { FILE_MAP_PATH } from "../src/fileMap.js";
-import { contextFor, dayLabel, endTime, istParts, judgeCommand, latestInfo, postReport, prepareDrillTarget, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, workerCommand, writeReport } from "../src/commands.js";
+import { contextFor, dayLabel, endTime, istParts, judgeCommand, latestInfo, postReport, prepareDrillTarget, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, withNightEnd, workerCommand, writeReport } from "../src/commands.js";
 import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import { fileJournal } from "../src/journal.js";
 import { recordKills } from "../src/kills.js";
@@ -470,6 +470,27 @@ describe("the worker", () => {
     expect(io.errs.join("\n")).not.toContain("SONAR_TOKEN");
     const lines = readLedger(readFileSync(runPaths(root, DATE).ledger, "utf8"));
     expect(lines.filter((l) => l.kind === "readback")).toHaveLength(1);
+  });
+
+  it("works out the night's end once, saves it with the queue and keeps it when a restart comes after it", async () => {
+    const paths = runPaths(root, DATE);
+    expect(await workerCommand(cmd, fakeIo(root, { env: ENV, exec: quiet }))).toBe(0);
+    const end = new Date("2026-12-22T02:00:00+05:30").toISOString();
+    expect(readJson<SavedQueue>(paths.queue)!.endAt).toBe(end);
+    // A restart at 03:00 on the same day, after the end: endTime alone would put the end a day later.
+    expect(await workerCommand(cmd, fakeIo(root, { env: ENV, exec: quiet, start: "2026-12-22T03:00:00+05:30" }))).toBe(0);
+    expect(readJson<SavedQueue>(paths.queue)!.endAt).toBe(end);
+  });
+
+  it("withNightEnd keeps a saved end, and works out and saves one for a queue that has none", () => {
+    const paths = { queue: join(root, "queue-end.json") };
+    const queue = { items: [], refused: [], total: 0 };
+    const made = withNightEnd(queue, paths, DATE, "02:00", new Date("2026-12-21T19:00:00+05:30"));
+    expect(made.endAt).toBe(new Date("2026-12-22T02:00:00+05:30").toISOString());
+    expect(readJson<SavedQueue>(paths.queue)).toEqual(made);
+    expect(withNightEnd(made, paths, DATE, "02:00", new Date("2026-12-22T03:00:00+05:30")).endAt).toBe(made.endAt);
+    const bad = withNightEnd({ ...queue, endAt: "nonsense" }, paths, DATE, "02:00", new Date("2026-12-21T19:00:00+05:30"));
+    expect(bad.endAt).toBe(made.endAt);
   });
 
   it("says there was no earlier report when none was recorded, in the ledger and in the log", async () => {

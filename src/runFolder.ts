@@ -91,6 +91,8 @@ export interface SavedQueue {
   items: Item[];
   refused: { pr: number; reason: string }[];
   total: number;
+  /** The night's end as an ISO time, worked out once when the night started and used by every restart. Absent in a queue saved before it was kept. */
+  endAt?: string;
 }
 
 export type SavedContext = RunContext;

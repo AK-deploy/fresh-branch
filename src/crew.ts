@@ -23,11 +23,11 @@ import {
 import type { ExamCheck } from "./examiner.js";
 import { foreignPushSentence, gitOps, isOurCommit, withoutHooks, withoutHooksFor } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
-import { portBranch } from "./legs.js";
-import type { Crew, GateReading, Item, PortSaid, PortTree, TirionCall, TrialMerge, Verdict } from "./legs.js";
+import { TEST_TIMED_OUT, TEST_TIMEOUT_MS, portBranch } from "./legs.js";
+import type { BaseResult, Crew, GateReading, Item, PortSaid, PortTree, TirionCall, TrialMerge, Verdict } from "./legs.js";
 import { gateForbidden, proofPathsOk } from "./paths.js";
 import type { SonarClient } from "./sonar.js";
-import { NightStopped, ParkItem, TirionStopped } from "./failures.js";
+import { NightEnded, NightStopped, ParkItem, ReviewerStopped, TirionStopped } from "./failures.js";
 import { cleanOutgoing } from "./textLint.js";
 import { adoptionKey } from "./journal.js";
 import type { JournalStore } from "./journal.js";
@@ -45,7 +45,7 @@ import type { CaptureRun } from "./capture.js";
  * Runs a program in a folder and reports its exit code and standard output, and its error output when it has some.
  * A program that cannot start gives code 127. `timeoutMs` stops a program that runs too long.
  */
-export type Shell = (command: string, args: string[], cwd: string, opts?: { timeoutMs?: number }) => Promise<{ code: number; stdout: string; stderr?: string }>;
+export type Shell = (command: string, args: string[], cwd: string, opts?: { timeoutMs?: number }) => Promise<{ code: number; stdout: string; stderr?: string; timedOut?: boolean }>;
 
 export interface CrewConfig {
   /** The copy, written owner/name. */
@@ -73,6 +73,8 @@ export interface CrewConfig {
   fileMap?: readonly FileMapRow[];
   model: string;
   timeoutSec: number;
+  /** The moment, in milliseconds since the epoch, when the night's end plus ten minutes stops a Tirion call that still runs. */
+  stopTirionAtMs?: number;
 }
 
 export interface CrewDeps {
@@ -101,6 +103,10 @@ export interface CrewDeps {
 export const TYPECHECK_TIMEOUT_MS = PACKAGE_TYPECHECK_TIMEOUT_MS;
 /** How long the generated-files check and the linter may take. */
 export const CHECK_TIMEOUT_MS = 300_000;
+/** How long the Reviewer's `claude -p` may run. */
+export const REVIEW_TIMEOUT_MS = 15 * 60_000;
+/** How long the trial merge with main may take, the proof run on it apart. */
+export const TRIAL_TIMEOUT_MS = 10 * 60_000;
 export const TSX = "./node_modules/.bin/tsx";
 export const GENERATED_CHECK = "tools/workspace/check-generated-cli.ts";
 /** The type checker, run once per changed package that has a `tsconfig.json`. */
@@ -114,6 +120,23 @@ export const DEFAULT_TEST_COMMAND: readonly string[] = ["./node_modules/.bin/vit
 export const TEST_RUNNER = "./node_modules/.bin/vitest";
 /** How long one `pnpm install` may take. */
 export const INSTALL_TIMEOUT_MS = 600_000;
+/** The sentence a Reviewer run that ended well with no PASS, FIX or DECISION line carries. */
+export const NO_REVIEWER_LINE = "it gave no PASS, FIX or DECISION line.";
+
+/** What the Reviewer's output says when its usage limit was reached, and when the window resets if it said. Null when it did not say so. */
+export function reviewerLimit(text: string): { resetAt: number | null } | null {
+  if (!/usage limit|rate limit|rate-limit|limit reached|too many requests/i.test(text)) return null;
+  const epoch = /limit reached\s*\|\s*(\d{9,13})/i.exec(text)?.[1];
+  if (epoch === undefined) return { resetAt: null };
+  const n = Number(epoch);
+  return { resetAt: n < 1e12 ? n * 1000 : n };
+}
+
+/** The first line of a text that says something, trimmed. Empty when there is none. */
+export function firstLineOf(text: string): string {
+  return text.split("\n").map((l) => l.trim()).find((l) => l !== "") ?? "";
+}
+
 /** The sentence an item is parked with when its test command exits 127. */
 export const RUNNER_MISSING = "The test runner was not found in the worktree.";
 
@@ -377,6 +400,14 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return [...new Set(all)];
   }
 
+  /** What a proof run's result says on the port. */
+  function proofSentence(result: "pass" | "fail" | "not_run" | "timed_out"): string {
+    if (result === "pass") return "The proof passes on the port.";
+    if (result === "fail") return "The proof still fails on the port.";
+    if (result === "timed_out") return TEST_TIMED_OUT;
+    return "The port has no spec file to run.";
+  }
+
   const platform = deps.platform ?? process.platform;
   const clock = deps.now ?? (() => new Date());
   const runDir = config.runDir ?? config.worktrees;
@@ -388,14 +419,16 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   }
 
   /** Every test run is wrapped so the network is off. A system that cannot do it says so once, in the log. */
-  async function runTests(dir: string, specs: string[]): Promise<"pass" | "fail" | "not_run"> {
+  async function runTests(dir: string, specs: string[]): Promise<"pass" | "fail" | "not_run" | "timed_out"> {
     if (specs.length === 0) return "not_run";
     const wrapped = networkOff(platform, testProgram, [...testFixed, ...specs]);
     if (!wrapped.wrapped && !saidNetworkOn) {
       saidNetworkOn = true;
       deps.log?.(NETWORK_NOT_CUT);
     }
-    const { code } = await shell(wrapped.command, wrapped.args, dir);
+    const { code, timedOut } = await shell(wrapped.command, wrapped.args, dir, { timeoutMs: TEST_TIMEOUT_MS });
+    // A run that hit its limit is its own result: it says nothing about the tests.
+    if (timedOut) return "timed_out";
     if (code === 0) return "pass";
     // Program not found: the worktree is not set up, which is not a result about the item.
     if (code === 127) throw new ParkItem(RUNNER_MISSING);
@@ -414,8 +447,10 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     deps.writeFile(promptFile, `${prompt}\n\n${shellRules()}\n`);
     const run = await runTirion(
       { mode, promptFile, model: config.model, timeoutSec: config.timeoutSec, sandbox: "off" },
-      { spawn: deps.tirion, cwd: dir, ...(deps.journal ? { journal: { store: deps.journal, call, now: deps.now ?? (() => new Date()) } } : {}) },
+      { spawn: deps.tirion, cwd: dir, ...(deps.journal ? { journal: { store: deps.journal, call, now: deps.now ?? (() => new Date()) } } : {}), ...(config.stopTirionAtMs === undefined ? {} : { stopAtMs: config.stopTirionAtMs }) },
     );
+    // The night ended under the call: the leg is left where it is, resumable, and no attempt counts against the item.
+    if (run.nightEnded) throw new NightEnded(`Tirion was still working on the ${call.step} step of ${call.item} at the end of the night, so it was stopped and the leg is left to resume next night.`, true);
     if (purpose === "proof" && run.classification === "failed" && stoppedByOwnCheck(run.stderr)) {
       return { text: run.result.finalText, checkStopped: true };
     }
@@ -857,7 +892,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       return { kept: kept.kept, values: kept.total };
     },
 
-    async baseRun(item) {
+    async baseRun(item): Promise<BaseResult> {
       const dir = await verdictTree(item);
       return runTests(dir, (await changedFiles(dir)).filter(isSpec));
     },
@@ -961,13 +996,11 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const result = await runTests(dir, specs);
       checks.push({
         check: "proof run",
-        result: result === "pass" ? "pass" : result === "fail" ? "blocked" : "not_run",
+        result: result === "pass" ? "pass" : result === "not_run" ? "not_run" : "blocked",
         seconds: secondsSince(proofStart),
-        sentence: result === "pass" ? "The proof passes on the port." : result === "fail" ? "The proof still fails on the port." : "The port has no spec file to run.",
+        sentence: proofSentence(result),
       });
-      if (result !== "pass") {
-        problems.push({ check: "proof run", reason: result === "fail" ? "The proof still fails on the port." : "The port has no spec file to run." });
-      }
+      if (result !== "pass") problems.push({ check: "proof run", reason: proofSentence(result) });
 
       // A spec that uses timers or the clock is run three times: one failure in them is a flaky test.
       if (result === "pass") {
@@ -979,17 +1012,23 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         }
         if (timed.length > 0) {
           let failedRun = 0;
+          let hung = false;
           for (let run = 1; run <= TIMER_RUNS && failedRun === 0; run += 1) {
-            if ((await runTests(dir, timed)) !== "pass") failedRun = run;
+            const again = await runTests(dir, timed);
+            if (again !== "pass") {
+              failedRun = run;
+              hung = again === "timed_out";
+            }
           }
+          const hungSentence = `${timed.join(", ")} did not finish in ${TEST_TIMEOUT_MS / 60_000} minutes on run ${failedRun} of ${TIMER_RUNS}, so it was not checked.`;
           checks.push({
             check: "timer tests",
             result: failedRun === 0 ? "pass" : "blocked",
             seconds: secondsSince(timerStart),
-            sentence: failedRun === 0 ? `${timed.join(", ")} passed ${TIMER_RUNS} runs in a row.` : `${timed.join(", ")} failed on run ${failedRun} of ${TIMER_RUNS}.`,
-            data: { specs: timed, runs: TIMER_RUNS, failed_run: failedRun },
+            sentence: failedRun === 0 ? `${timed.join(", ")} passed ${TIMER_RUNS} runs in a row.` : hung ? hungSentence : `${timed.join(", ")} failed on run ${failedRun} of ${TIMER_RUNS}.`,
+            data: { specs: timed, runs: TIMER_RUNS, failed_run: failedRun, ...(hung ? { timed_out: true } : {}) },
           });
-          if (failedRun > 0) problems.push({ check: "flaky test", reason: `A spec that uses timers failed on run ${failedRun} of ${TIMER_RUNS}, so it is flaky: ${timed.join(", ")}.` });
+          if (failedRun > 0) problems.push(hung ? { check: "timer tests", reason: hungSentence } : { check: "flaky test", reason: `A spec that uses timers failed on run ${failedRun} of ${TIMER_RUNS}, so it is flaky: ${timed.join(", ")}.` });
         }
       }
 
@@ -1095,10 +1134,17 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       });
       deps.makeDir(config.prompts);
       deps.writeFile(join(config.prompts, `pr-${item.pr}.review.md`), prompt);
-      const run = await shell("claude", ["-p", prompt, "--model", REVIEW_MODEL, "--allowedTools", REVIEW_TOOLS], dir);
+      const run = await shell("claude", ["-p", prompt, "--model", REVIEW_MODEL, "--allowedTools", REVIEW_TOOLS], dir, { timeoutMs: REVIEW_TIMEOUT_MS });
+      // A Reviewer that could not run says nothing about the port: it is tried again or the item is parked, never sent to a person as a decision.
+      if (run.timedOut) throw new ReviewerStopped("failed", `The Reviewer did not finish in ${REVIEW_TIMEOUT_MS / 60_000} minutes.`);
       const answer = parseReview(run.code, run.stdout);
-      if (answer.note === NO_REVIEW_ANSWER) deps.log?.(`${item.pr}: the Reviewer ended with exit code ${run.code} and no PASS, FIX or DECISION line.`);
-      return answer;
+      if (run.code === 0 && answer.note !== NO_REVIEW_ANSWER) return answer;
+      const heard = `${run.stderr ?? ""}\n${run.stdout}`;
+      const limit = reviewerLimit(heard);
+      if (limit !== null) throw new ReviewerStopped("window_limit", firstLineOf(heard) || "The usage limit was reached.", limit.resetAt);
+      if (run.code !== 0) throw new ReviewerStopped("failed", firstLineOf(run.stderr ?? "") || firstLineOf(run.stdout) || `The Reviewer ended with exit code ${run.code}.`);
+      deps.log?.(`${item.pr}: the Reviewer ended with exit code ${run.code} and no PASS, FIX or DECISION line.`);
+      throw new ReviewerStopped("no_answer", NO_REVIEWER_LINE);
     },
 
     async outgoingNotes(item) {
@@ -1161,7 +1207,10 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       try {
         // The proof is the port's own spec files: those it changed on the pin.
         const specs = (await tools("git", ["-C", dir, "diff", "--name-only", baseOf(item.pr), headSha])).split("\n").map((p) => p.trim()).filter(isSpec);
-        const merged = await shell("git", ["merge", "--no-commit", "--no-ff", "origin/main"], dir);
+        const merged = await shell("git", ["merge", "--no-commit", "--no-ff", "origin/main"], dir, { timeoutMs: TRIAL_TIMEOUT_MS });
+        if (merged.timedOut) {
+          return { outcome: "clean", proof: "timed_out", sentence: `The trial merge of ${branch} with main did not finish in ${TRIAL_TIMEOUT_MS / 60_000} minutes, so the proof was not run.` };
+        }
         if (merged.code !== 0) {
           const conflicted = (await tools("git", ["-C", dir, "diff", "--name-only", "--diff-filter=U"])).split("\n").map((p) => p.trim()).filter((p) => p !== "");
           if (conflicted.length === 0) throw new Error(`The trial merge of ${branch} with main failed with exit code ${merged.code} and no conflict.`);
@@ -1169,7 +1218,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         }
         await install(dir);
         const proof = await runTests(dir, specs);
-        const said = proof === "pass" ? "passes" : proof === "fail" ? "fails" : "could not run";
+        const said = proof === "pass" ? "passes" : proof === "fail" ? "fails" : proof === "timed_out" ? `did not finish in ${TEST_TIMEOUT_MS / 60_000} minutes` : "could not run";
         return { outcome: "clean", proof, sentence: `The proof ${said} on ${branch} merged with the current main.` };
       } finally {
         await tools("git", ["-C", config.workDir, "worktree", "remove", "--force", dir]).catch(() => undefined);

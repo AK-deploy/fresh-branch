@@ -8,6 +8,7 @@ import type { CheckpointStore } from "../src/checkpoints.js";
 import {
   LegStopped,
   NO_FAILING_PROOF,
+  TEST_TIMED_OUT,
   commitMarker,
   commitOnce,
   editIssueOnce,
@@ -21,7 +22,7 @@ import {
 } from "../src/legs.js";
 import type { GateOutput, Item, MergeOutput, PortOutput, VerdictOutput } from "../src/legs.js";
 import type { DraftPrRequest } from "../src/gitOps.js";
-import { ParkItem } from "../src/failures.js";
+import { NightEnded, ParkItem } from "../src/failures.js";
 import { FakeClock, FakeCrew, NEW_ISSUES_GATE, OK_GATE } from "./fakeCrew.js";
 import type { ItemScript } from "./fakeCrew.js";
 
@@ -82,6 +83,74 @@ describe("settleVerdict", () => {
   it("keeps Tirion's reading on every verdict", () => {
     expect(settleVerdict(proposed, { ran: false }, "not_run").reading).toEqual({ verdict: "VALID_TO_PORT", reason: "r" });
     expect(settleVerdict({ verdict: "ALREADY_FIXED", reason: "" }, { ran: true }, "fail").reason).toBe("The contributor's test fails on v13 untouched, so the bug is still there.");
+  });
+});
+
+describe("a base run that hit its time limit", () => {
+  it("keeps the proposed verdict with the sentence, unchecked and not ported", () => {
+    expect(settleVerdict({ verdict: "VALID_TO_PORT", reason: "r" }, { ran: true, carried: true }, "timed_out")).toMatchObject({ verdict: "VALID_TO_PORT", reason: TEST_TIMED_OUT, checked: false, toPort: false, testSaid: null, reading: { verdict: "VALID_TO_PORT", reason: "r" } });
+    expect(settleVerdict({ verdict: "ALREADY_FIXED", reason: "r" }, { ran: true }, "timed_out")).toMatchObject({ verdict: "ALREADY_FIXED", reason: TEST_TIMED_OUT, toPort: false });
+    expect(TEST_TIMED_OUT).toBe("The contributor's test did not finish in 10 minutes on v13, so it was not checked.");
+  });
+
+  it("ends the verdict leg with that sentence, with no Reproduce step", async () => {
+    const c = crew({ base: "timed_out" });
+    const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
+    expect(out).toMatchObject({ verdict: "VALID_TO_PORT", reason: TEST_TIMED_OUT, toPort: false, checked: false });
+    expect(c.calls.filter((call) => call.startsWith("reproduce"))).toEqual([]);
+  });
+
+  it("does not take a rewritten test that hit its limit for one that ran", () => {
+    const out = settleVerdict({ verdict: "VALID_TO_PORT", reason: "r" }, { ran: true }, "pass", { ran: false, result: "timed_out" });
+    expect(out).toMatchObject({ verdict: "NEEDS_DECISION", rewritten: false });
+  });
+
+  it("parks a port leg whose proof run did not finish, with the sentence", async () => {
+    const error = await runLeg(deps(crew({ says: [{ kind: "proof_wrong", sentence: "No label." }], bases: ["timed_out"] })), ITEM, "port", {}).catch((e: unknown) => e);
+    expect(((error as LegStopped).failure as Error).message).toBe(TEST_TIMED_OUT);
+    const first = await runLeg(deps(crew({ bases: ["timed_out"] })), { ...ITEM, id: "pr:6970@aaaaaaa" }, "port", { proofFirst: true }).catch((e: unknown) => e);
+    expect(((first as LegStopped).failure as Error).message).toBe(TEST_TIMED_OUT);
+  });
+});
+
+describe("the end of the night in a leg", () => {
+  it("leaves a leg where it is when its next step may not start, and resumes it from there", async () => {
+    const c = crew();
+    const refuse = (step: string): boolean => step !== "review";
+    const error = await runLeg({ ...deps(c), mayStart: refuse }, ITEM, "port", {}).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(LegStopped);
+    expect((error as LegStopped).failure).toBeInstanceOf(NightEnded);
+    expect((error as LegStopped).step).toBe("review");
+    const record = store.load(legId(ITEM.id, "port"))!;
+    expect(record.status).toBe("running");
+    expect(record.failures).toBeUndefined();
+    // The refused step never started, so it is no attempt.
+    expect(record.starts["review"] ?? 0).toBe(0);
+    expect(c.count("push")).toBe(0);
+    const portCalls = c.calls.filter((call) => call.startsWith("port ")).length;
+
+    const done = await runLeg(deps(c), ITEM, "port", {});
+    expect(done.resumed).toBe(true);
+    expect(c.calls.filter((call) => call.startsWith("port ")).length).toBe(portCalls);
+    expect([c.count("commit"), c.count("push"), c.count("open_pr")]).toEqual([1, 1, 1]);
+  });
+
+  it("does not ask about a step that has nothing to do", async () => {
+    const asked: string[] = [];
+    await runLeg({ ...deps(crew()), mayStart: (step: string) => (asked.push(step), true) }, ITEM, "verdict", {});
+    expect(asked).toEqual(["propose", "proof", "base_run", "compare", "decide"]);
+  });
+
+  it("keeps the time of the push in the leg's record, and not for a leg that pushed nothing", async () => {
+    clock = new FakeClock("2026-12-21T19:02:11+05:30");
+    const pushed = crew();
+    await runLeg(deps(pushed), ITEM, "port", {});
+    const at = store.load(legId(ITEM.id, "port"))!.pushedAt;
+    expect(at).toBeDefined();
+    expect(Date.parse(at!)).toBeGreaterThanOrEqual(Date.parse("2026-12-21T19:02:11+05:30"));
+    const blocked = { ...ITEM, id: "pr:6970@bbbbbbb" };
+    await runLeg(deps(crew({ green: false })), blocked, "port", {});
+    expect(store.load(legId(blocked.id, "port"))!.pushedAt).toBeUndefined();
   });
 });
 

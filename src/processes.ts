@@ -78,15 +78,19 @@ export async function watchRun(
   proc: RunningProcess,
   timeoutSec: number,
   deps: { table: ProcessTable; timers: Timers },
-): Promise<{ code: number; timedOut: boolean }> {
+  /** The night's own limit: the run is stopped after this many milliseconds when that comes before its own limit. */
+  stopAfterMs?: number,
+): Promise<{ code: number; timedOut: boolean; nightEnded?: boolean }> {
   let finished = false;
   const exit = proc.exited.then((value) => {
     finished = true;
     return value;
   });
   let cancelLimit: () => void = () => undefined;
+  const ownMs = (timeoutSec + WATCHDOG_GRACE_SEC) * 1000;
+  const nightFirst = stopAfterMs !== undefined && stopAfterMs < ownMs;
   const limit = new Promise<"limit">((resolve) => {
-    cancelLimit = deps.timers.after((timeoutSec + WATCHDOG_GRACE_SEC) * 1000, () => resolve("limit"));
+    cancelLimit = deps.timers.after(nightFirst ? Math.max(0, stopAfterMs) : ownMs, () => resolve("limit"));
   });
   const first = await Promise.race([exit.then(() => "exit" as const), limit]);
   cancelLimit();
@@ -100,5 +104,5 @@ export async function watchRun(
   await Promise.race([exit, grace]);
   cancelGrace();
   if (!finished) deps.table.killGroup(proc.pid, "SIGKILL");
-  return { code: (await exit).code ?? 1, timedOut: true };
+  return { code: (await exit).code ?? 1, timedOut: true, ...(nightFirst ? { nightEnded: true } : {}) };
 }
