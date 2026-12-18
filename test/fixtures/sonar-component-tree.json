@@ -1,0 +1,50 @@
+{
+  "paging": { "pageIndex": 1, "pageSize": 100, "total": 4 },
+  "baseComponent": {
+    "key": "AkashKumar7902_fresh-branch",
+    "qualifier": "TRK",
+    "name": "fresh-branch",
+    "measures": []
+  },
+  "components": [
+    {
+      "key": "AkashKumar7902_fresh-branch:packages/mermaid/src/diagrams/gantt/ganttRenderer.js",
+      "name": "ganttRenderer.js",
+      "qualifier": "FIL",
+      "path": "packages/mermaid/src/diagrams/gantt/ganttRenderer.js",
+      "language": "js",
+      "measures": [
+        { "metric": "new_uncovered_lines", "value": "12", "period": { "index": 1, "value": "12" }, "bestValue": false },
+        { "metric": "new_coverage", "value": "70.3", "period": { "index": 1, "value": "70.3" }, "bestValue": false }
+      ]
+    },
+    {
+      "key": "AkashKumar7902_fresh-branch:packages/mermaid/src/diagrams/class/classDb.ts",
+      "name": "classDb.ts",
+      "qualifier": "FIL",
+      "path": "packages/mermaid/src/diagrams/class/classDb.ts",
+      "language": "ts",
+      "measures": [
+        { "metric": "new_uncovered_lines", "period": { "index": 1, "value": "5" }, "bestValue": false },
+        { "metric": "new_coverage", "period": { "index": 1, "value": "58.0" }, "bestValue": false }
+      ]
+    },
+    {
+      "key": "AkashKumar7902_fresh-branch:packages/mermaid/src/diagrams/sankey/sankeyDb.ts",
+      "name": "sankeyDb.ts",
+      "qualifier": "FIL",
+      "path": "packages/mermaid/src/diagrams/sankey/sankeyDb.ts",
+      "language": "ts",
+      "measures": [
+        { "metric": "new_uncovered_lines", "period": { "index": 1, "value": "0" }, "bestValue": true },
+        { "metric": "new_coverage", "period": { "index": 1, "value": "100.0" }, "bestValue": true }
+      ]
+    },
+    {
+      "key": "AkashKumar7902_fresh-branch:README.md",
+      "name": "README.md",
+      "qualifier": "FIL",
+      "measures": []
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "projectStatus": {
+    "status": "OK",
+    "conditions": [
+      { "status": "OK", "metricKey": "new_violations", "comparator": "GT", "periodIndex": 1, "errorThreshold": "0", "actualValue": "0" },
+      { "status": "OK", "metricKey": "new_coverage", "comparator": "LT", "periodIndex": 1, "errorThreshold": "80", "actualValue": "93.5" }
+    ],
+    "periods": [],
+    "ignoredConditions": false
+  }
+}

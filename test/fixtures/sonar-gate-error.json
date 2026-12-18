@@ -1,0 +1,12 @@
+{
+  "projectStatus": {
+    "status": "ERROR",
+    "conditions": [
+      { "status": "ERROR", "metricKey": "new_violations", "comparator": "GT", "periodIndex": 1, "errorThreshold": "0", "actualValue": "2" },
+      { "status": "ERROR", "metricKey": "new_coverage", "comparator": "LT", "periodIndex": 1, "errorThreshold": "80", "actualValue": "70.3" },
+      { "status": "OK", "metricKey": "new_duplicated_lines_density", "comparator": "GT", "periodIndex": 1, "errorThreshold": "3", "actualValue": "0.0" }
+    ],
+    "periods": [{ "index": 1, "mode": "PREVIOUS_VERSION", "date": "2026-12-20T10:00:00+0000" }],
+    "ignoredConditions": false
+  }
+}
