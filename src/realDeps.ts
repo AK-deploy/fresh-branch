@@ -204,7 +204,8 @@ export function realIo(root: string, env: Record<string, string | undefined>, pr
     now: () => new Date(),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     exec: nodeExec,
-    getJson: httpGetJson((url, init) => fetch(url, init)),
+    // A request that hangs fails after a minute with a time-out, which the worker waits through like any network failure.
+    getJson: httpGetJson((url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(60_000) })),
     startWorker: (args, extra) => nodeWorker(process.execPath, [program, ...args], extra),
     kill: (pid, signal) => void process.kill(pid, signal),
     platform: process.platform,

@@ -13,6 +13,7 @@ import type { NightOptions } from "../src/worker.js";
 import { ParkItem, TirionStopped } from "../src/failures.js";
 import { legId } from "../src/legs.js";
 import { FakeClock, FakeCrew, SimulatedKill } from "./fakeCrew.js";
+import type { Failure } from "./fakeCrew.js";
 import { END, ITEMS, MERGE_ITEM, MERGE_TICK, START, scripts } from "./nightFixture.js";
 import { readFileSync } from "node:fs";
 import { renderIssue, summarise } from "../src/report.js";
@@ -313,22 +314,32 @@ describe("nights that share one store", () => {
 describe("gate reads that fail", () => {
   const one = () => ({ items: [ITEMS[2]!], merges: [] });
 
-  it("logs a network failure and reads again at the next poll", async () => {
+  it("waits through a network failure, 30 s doubling, and reads again with one network.wait line", async () => {
     crew.failures = [{ call: "gate 6970", error: () => new Error("gh: HTTP 502 Bad Gateway"), times: 3 }];
     const logs: string[] = [];
     const summary = await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options(one()));
     expect(summary.phases["pr:6970@08e038d"]).toBe("done:passed");
-    expect(logs.filter((l) => l.includes("read again at the next poll"))).toHaveLength(3);
+    expect(logs.filter((l) => l.includes("could not reach the network"))).toHaveLength(3);
+    expect(clock.sleeps).toEqual(expect.arrayContaining([30_000, 60_000, 120_000]));
     expect(lines("item.parked")).toEqual([]);
+    const waits = lines("network.wait");
+    expect(waits).toHaveLength(1);
+    expect(waits[0]!.data).toMatchObject({ network_wait_min: 3.5, step: "the gate read", stopped_new_work: false });
+    expect(waits[0]!.sentence).toBe("Network: waited 3.5 min, then the gate read ran again for 6970.");
   });
 
-  it("parks the item after 10 network failures in a row", async () => {
-    crew.failures = [{ call: "gate 6970", error: () => new Error("SonarQube timed out."), times: 99 }];
+  it("never parks the item on network failures, however long they last", async () => {
+    crew.failures = [{ call: "gate 6970", error: () => new Error("SonarQube timed out."), times: 999 }];
     const summary = await night(one());
-    expect(summary.phases["pr:6970@08e038d"]).toBe("done:parked");
-    expect(crew.failures[0]!.times).toBe(89);
-    expect(lines("item.parked")[0]!.sentence).toContain("could not be read 10 times in a row");
-    expect(store.load(legId("pr:6970@08e038d", "gate-1"))?.status).toBe("parked");
+    expect(summary.phases["pr:6970@08e038d"]).toBe("wait");
+    expect(lines("item.parked")).toEqual([]);
+    expect(store.load(legId("pr:6970@08e038d", "gate-1"))).toBeNull();
+    expect(Math.max(...clock.sleeps)).toBeLessThanOrEqual(5 * 60_000);
+    const waits = lines("network.wait");
+    expect(waits).toHaveLength(1);
+    expect(waits[0]!.data).toMatchObject({ stopped_new_work: true });
+    expect(waits[0]!.sentence).toContain("until the end of the night");
+    expect(clock.ms).toBe(Date.parse(END));
   });
 
   it("parks sooner when the read fails for a reason that is not the network", async () => {
@@ -336,6 +347,66 @@ describe("gate reads that fail", () => {
     const summary = await night(one());
     expect(summary.phases["pr:6970@08e038d"]).toBe("done:parked");
     expect(crew.failures[0]!.times).toBe(96);
+  });
+});
+
+describe("network outages during a leg", () => {
+  /** `gh pr create` for port/6970 fails on the network from its first call until `minutes` later. */
+  const outage = (minutes: number) => {
+    const failure: Failure = {
+      call: "pr create port/6970",
+      times: 0,
+      until: Number.POSITIVE_INFINITY,
+      error: () => {
+        if (failure.until === Number.POSITIVE_INFINITY) failure.until = clock.ms + minutes * 60_000;
+        return new Error('The command "gh pr create --draft" failed with code 1: error connecting to api.github.com');
+      },
+    };
+    crew.failures = [failure];
+  };
+
+  it("parks nothing in a 3-minute outage during gh pr create, and opens the pull request after it", async () => {
+    outage(3);
+    const summary = await night({ items: [ITEMS[2]!], merges: [] });
+    expect(summary.phases["pr:6970@08e038d"]).toBe("done:passed");
+    expect(summary.parked).toEqual([]);
+    expect(lines("item.parked")).toEqual([]);
+    expect(crew.count("open_pr")).toBe(1);
+    expect(crew.calls.filter((c) => c === "pr create port/6970")).toHaveLength(4);
+    expect(store.load("pr:6970@08e038d/port")?.failures).toBeUndefined();
+    const waits = lines("network.wait");
+    expect(waits).toHaveLength(1);
+    expect(waits[0]!.data).toMatchObject({ network_wait_min: 3.5, step: "open_pr", stopped_new_work: false });
+    expect(waits[0]!.sentence).toBe("Network: waited 3.5 min, then open_pr ran again for 6970.");
+    expect(lines("port.ready")).toHaveLength(1);
+    // The worker spent the outage in the waiting-only time state.
+    const states = lines("state").map((l) => l.data.state);
+    const at = states.indexOf("waiting");
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(readLedger(ledger.read()).findIndex((l) => l.kind === "state" && l.data.state === "waiting")).toBeLessThan(readLedger(ledger.read()).findIndex((l) => l.kind === "network.wait"));
+  });
+
+  it("stops starting new work after an outage longer than 45 minutes, and still finishes the step after it", async () => {
+    outage(50);
+    const logs: string[] = [];
+    const summary = await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options({ merges: [] }));
+    expect(summary.parked).toEqual([]);
+    expect(crew.count("open_pr")).toBe(1);
+    expect(summary.notReached).toEqual(["pr:7311@08e038d"]);
+    expect(lines("network.wait")).toHaveLength(1);
+    expect(lines("network.wait")[0]!.data).toMatchObject({ stopped_new_work: true });
+    expect(logs.filter((l) => l.includes("no new work starts tonight"))).toHaveLength(1);
+    expect(clock.sleeps.filter((ms) => ms === 5 * 60_000).length).toBeGreaterThan(5);
+  });
+
+  it("keeps trying until the run's end time when the outage outlasts the night", async () => {
+    outage(24 * 60);
+    const summary = await night({ items: [ITEMS[2]!], merges: [] });
+    expect(summary.parked).toEqual([]);
+    expect(crew.count("open_pr")).toBe(0);
+    expect(clock.ms).toBe(Date.parse(END));
+    expect(lines("network.wait")[0]!.sentence).toContain("until the end of the night, to run open_pr for 6970 again");
+    expect(store.load("pr:6970@08e038d/port")?.status).toBe("running");
   });
 });
 

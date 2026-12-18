@@ -37,6 +37,7 @@ export const EVENT_KINDS = [
   "resume",
   "tirion.adopted",
   "window.wait",
+  "network.wait", // one line per network outage the worker waited through, written when it ends
   "cap.reached",
   "run.end",
   ...LOG_ONLY_KINDS,

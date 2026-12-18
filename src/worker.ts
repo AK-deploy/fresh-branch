@@ -4,7 +4,9 @@
 // On start the queue is rebuilt from the checkpoint store, and unfinished legs continue from their last saved step.
 // A failure of one item never ends the night: the leg is tried again (at most twice, counted in the checkpoint
 // store), then the item is parked. A Claude window limit is waited out; a Tirion attempt that ended with nothing is
-// run again in a new session. Only a whole-night cause (`NightStopped`) leaves `runNight` as an error.
+// run again in a new session. A network failure (`isTransient`) is no fault of the item: the worker waits, 30 s
+// doubling to 5 min, and tries the same step again, with one `network.wait` line per outage; an outage longer than
+// 45 minutes stops new work for the night. Only a whole-night cause (`NightStopped`) leaves `runNight` as an error.
 // Product design: section 5 "Legs, resume and the ledger" and section 6 "Order".
 import type { CheckpointStore, LegRecord } from "./checkpoints.js";
 import { NightStopped, ParkItem, TirionStopped, firstSentence, isTransient } from "./failures.js";
@@ -13,6 +15,7 @@ import type { MergeCandidate, Ticks } from "./gate.js";
 import { appendLine, loudDefault, readLedger, toIstIso } from "./ledger.js";
 import type { EventKind, LedgerStore, Role } from "./ledger.js";
 import { LegStopped, STEP_INFO, legId, runLeg } from "./legs.js";
+import { LONG_OUTAGE_MS, nextNetworkWait, outageMinutes, waitSentence } from "./network.js";
 import { formatLogLine } from "./runLog.js";
 import type { Crew, GateOutput, Item, LegName, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
 import type { TimeState } from "./timeStates.js";
@@ -85,8 +88,6 @@ const MINUTE = 60_000;
 export const MAX_ITEM_RETRIES = 2;
 /** Tirion attempts on one step that may end with nothing before the item is parked. */
 export const MAX_WASTED = 3;
-/** Gate reads in a row that may fail on the network before the item is parked. */
-export const MAX_POLL_FAILURES = 10;
 /** How long to wait for the Claude window when Tirion gave no reset time. */
 export const WINDOW_WAIT_MS = 15 * MINUTE;
 /** How long the next merge waits for SonarQube's analysis of main at the new head, read once a minute. */
@@ -295,25 +296,94 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     write({ kind: "item.parked", role: "Gate", item, leg: record.legId, sentence: `${item.pr}: parked at ${where}. ${reason}`, data: { leg_id: record.legId, step, reason } });
   };
 
+  /** The network outage the worker is waiting through, if any. One outage is one `network.wait` line. */
+  let outage: { startedAt: number; waitedUntil: number; wait: number | null; item: Item | null; step: string | null; stateBefore: TimeState | null } | null = null;
+  /** Set when one outage passed 45 minutes: no new work starts for the rest of the night. */
+  let stopNewWork = false;
+
+  /** The outage, if any, has ended: its one ledger line is written with the minutes it was waited through. */
+  const outageOver = (): void => {
+    if (!outage) return;
+    const ended = outage;
+    outage = null;
+    const minutes = outageMinutes(ended.startedAt, ended.waitedUntil);
+    const outOfTime = ended.waitedUntil >= endAt;
+    const what = ended.step ?? "the step";
+    const forItem = ended.item ? ` for ${ended.item.pr}` : "";
+    const sentence = outOfTime ? `Network: waited ${minutes} min, until the end of the night, to run ${what}${forItem} again.` : `Network: waited ${minutes} min, then ${what} ran again${forItem}.`;
+    write({ kind: "network.wait", role: roleOf(ended.step), item: ended.item, sentence, data: { network_wait_min: minutes, step: ended.step, stopped_new_work: stopNewWork } });
+    if (state === "waiting" && ended.stateBefore !== null && ended.stateBefore !== "waiting") setState(ended.stateBefore, ended.item);
+  };
+
+  /**
+   * Waits once through a network failure, in the `waiting` time state. The first failure of an outage waits 30 s, and
+   * each wait after doubles, to at most 5 min. False when the night's end time came first.
+   */
+  const networkWait = async (item: Item | null, step: string | null, error: unknown): Promise<boolean> => {
+    const now = clock.now().getTime();
+    outage ??= { startedAt: now, waitedUntil: now, wait: null, item, step, stateBefore: state };
+    outage.wait = nextNetworkWait(outage.wait);
+    log(roleOf(step), item, waitSentence(`${item ? `${item.pr}: ` : ""}${step ?? "The step"}`, outage.wait, error));
+    setState("waiting", item);
+    const until = Math.min(now + outage.wait, endAt);
+    if (until > now) await clock.sleep(until - now);
+    outage.waitedUntil = clock.now().getTime();
+    if (!stopNewWork && outage.waitedUntil - outage.startedAt > LONG_OUTAGE_MS) {
+      stopNewWork = true;
+      log(roleOf(step), item, `The network has been out for more than ${LONG_OUTAGE_MS / MINUTE} minutes, so no new work starts tonight.`);
+    }
+    if (outage.waitedUntil >= endAt) {
+      outageOver();
+      return false;
+    }
+    return true;
+  };
+
+  /** Runs a read again through network failures. `ok: false` when the night ended first; other failures are thrown. */
+  const throughNetwork = async <T>(item: Item | null, step: string, fn: () => Promise<T>): Promise<{ ok: true; value: T } | { ok: false }> => {
+    for (;;) {
+      try {
+        const value = await fn();
+        outageOver();
+        return { ok: true, value };
+      } catch (error) {
+        if (error instanceof NightStopped || !isTransient(error)) {
+          outageOver();
+          throw error;
+        }
+        if (!(await networkWait(item, step, error))) return { ok: false };
+      }
+    }
+  };
+
   type Outcome = { kind: "done"; output: unknown } | { kind: "parked" } | { kind: "out_of_time" };
 
   /**
    * Runs a leg until it finishes, is parked, or the night ends during a window wait. An item failure runs the leg
    * again from its last saved step at most twice; a window limit waits for the reset; a Tirion attempt that ended
-   * with nothing runs the step again in a new session. A whole-night cause is thrown on.
+   * with nothing runs the step again in a new session. A network failure waits and runs the same step again, without
+   * counting toward the item's tries. A whole-night cause is thrown on.
    */
   const runGuarded = async (item: Item, name: LegName, input: Record<string, unknown>): Promise<Outcome> => {
     const id = legId(item.id, name);
     for (;;) {
       let error: unknown;
       try {
-        return { kind: "done", output: await leg(item, name, input) };
+        const output = await leg(item, name, input);
+        outageOver();
+        return { kind: "done", output };
       } catch (caught) {
         error = caught;
       }
       const failure = error instanceof LegStopped ? (error.failure ?? error) : error;
       if (failure instanceof NightStopped) throw error;
       retried.add(id);
+      if (isTransient(failure)) {
+        const at = error instanceof LegStopped ? error.step : (store.load(id)?.inflightStep ?? null);
+        if (!(await networkWait(item, at, failure))) return { kind: "out_of_time" };
+        continue;
+      }
+      outageOver();
       const record = store.load(id);
       if (!record) throw error;
       const step = error instanceof LegStopped ? error.step : record.inflightStep;
@@ -380,9 +450,15 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     const deadline = clock.now().getTime() + MAIN_ANALYSIS_WAIT_MS;
     let head: string | null = null;
     try {
-      head = await crew.git.lsRemoteBranch("main");
+      const read = await throughNetwork(null, "the read of main", () => crew.git.lsRemoteBranch("main"));
+      if (!read.ok) return false;
+      head = read.value;
       for (;;) {
-        if (head !== null && (await crew.mainAnalysis()) === head) return true;
+        if (head !== null) {
+          const analysis = await throughNetwork(null, "the read of SonarQube's analysis of main", () => crew.mainAnalysis());
+          if (!analysis.ok) return false;
+          if (analysis.value === head) return true;
+        }
         if (clock.now().getTime() + MINUTE > deadline) break;
         await clock.sleep(MINUTE);
       }
@@ -418,6 +494,10 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     if (mergedSoFar >= cap) {
       overCap += 1;
       continue;
+    }
+    if (stopNewWork) {
+      mergesStopped = true;
+      break;
     }
     if (awaitMain) {
       if (!(await mainAnalysed())) {
@@ -468,7 +548,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
    */
   let ownOverCap = 0;
   const ownMerges = async (): Promise<void> => {
-    if (!opts.ticks?.oneRunBox || !deps.ownMergeTick || mergesStopped) return;
+    if (!opts.ticks?.oneRunBox || !deps.ownMergeTick || mergesStopped || stopNewWork) return;
+    const tickOf = deps.ownMergeTick;
     for (const item of items) {
       const phase = phases.get(item.id)!;
       if (phase.kind !== "done" || phase.why !== "passed" || !ownPorts.has(item.id) || mergeSeen.has(item.id)) continue;
@@ -489,7 +570,12 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       mergeSeen.add(item.id);
       let tick: MergeTick | null;
       try {
-        tick = await deps.ownMergeTick(item);
+        const read = await throughNetwork(item, "the read of its copy pull request", () => tickOf(item));
+        if (!read.ok) {
+          mergesStopped = true;
+          return;
+        }
+        tick = read.value;
       } catch (error) {
         if (error instanceof NightStopped) throw error;
         log("Gate", item, `${item.pr}: its copy pull request could not be read, so the one-run box does not cover it. ${firstSentence(error)}`);
@@ -516,8 +602,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     }
   };
   const started = new Set(items.filter((item) => phases.get(item.id)!.kind !== "verdict").map((item) => item.id));
-  /** Gate reads in a row that failed, per item: on the network, and for any other reason. */
-  const pollFailures = new Map<string, { transient: number; other: number }>();
+  /** Gate reads in a row that failed for a reason that is not the network, per item. */
+  const pollFailures = new Map<string, number>();
 
   // A restart after a kill may find a port that passed its gate before the kill and was not merged yet.
   await ownMerges();
@@ -527,24 +613,27 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     if (now >= endAt) break;
 
     // Gate results due for a read: a result that has arrived starts that item's gate leg.
+    // A read that fails on the network waits through the outage and reads again; it never parks the item.
     let ranGate = false;
+    let outOfTime = false;
     for (const item of items) {
       const phase = phases.get(item.id)!;
       if (phase.kind !== "wait" || phase.nextPoll > now) continue;
       let reading: Awaited<ReturnType<Crew["readGate"]>>;
       try {
-        reading = await crew.readGate(phase.headSha);
+        const read = await throughNetwork(item, "the gate read", () => crew.readGate(phase.headSha));
+        if (!read.ok) {
+          outOfTime = true;
+          break;
+        }
+        reading = read.value;
         pollFailures.delete(item.id);
       } catch (error) {
         if (error instanceof NightStopped) throw error;
-        const count = pollFailures.get(item.id) ?? { transient: 0, other: 0 };
-        const transient = isTransient(error);
-        if (transient) count.transient += 1;
-        else count.other += 1;
+        const count = (pollFailures.get(item.id) ?? 0) + 1;
         pollFailures.set(item.id, count);
         const reason = firstSentence(error);
-        const tooMany = transient ? count.transient >= MAX_POLL_FAILURES : count.other > MAX_ITEM_RETRIES;
-        if (tooMany) {
+        if (count > MAX_ITEM_RETRIES) {
           const name: LegName = `gate-${phase.attempt}`;
           const id = legId(item.id, name);
           const record: LegRecord = store.load(id) ?? {
@@ -559,18 +648,17 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
             inflightStep: null,
             updatedAt: clock.now().toISOString(),
           };
-          const times = transient ? count.transient : count.other;
-          park(record, item, null, `The gate result could not be read ${times} times in a row. ${reason}`);
+          park(record, item, null, `The gate result could not be read ${count} times in a row. ${reason}`);
           pollFailures.delete(item.id);
           refresh(item);
           continue;
         }
         log("Gate", item, `${item.pr}: the gate result could not be read, so it is read again at the next poll. ${reason}`);
-        phases.set(item.id, { ...phase, nextPoll: now + pollMs });
+        phases.set(item.id, { ...phase, nextPoll: clock.now().getTime() + pollMs });
         continue;
       }
       if (!reading) {
-        phases.set(item.id, { ...phase, nextPoll: now + pollMs });
+        phases.set(item.id, { ...phase, nextPoll: clock.now().getTime() + pollMs });
         continue;
       }
       await runGuarded(item, `gate-${phase.attempt}`, { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, reading });
@@ -578,13 +666,15 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       ranGate = true;
       break;
     }
+    if (outOfTime) break;
     if (ranGate) {
       await ownMerges();
       continue;
     }
 
-    // Otherwise the oldest item with a verdict or port to run. No new port starts near the end.
-    const next = items.find((item) => {
+    // Otherwise the oldest item with a verdict or port to run. No new port starts near the end, and no new work
+    // starts at all after an outage longer than 45 minutes.
+    const next = stopNewWork ? undefined : items.find((item) => {
       const kind = phases.get(item.id)!.kind;
       return kind === "verdict" || (kind === "port" && now < stopPortsAt);
     });

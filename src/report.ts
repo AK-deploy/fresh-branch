@@ -273,6 +273,7 @@ const TIMELINE_RANK = [
   "gate.parked",
   "examiner.blocked",
   "window.wait",
+  "network.wait",
   "cap.reached",
   "run.end",
   "merged",

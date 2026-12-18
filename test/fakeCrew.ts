@@ -39,11 +39,16 @@ export interface Kill {
 /** A kill of the worker process: like a whole-night cause, nothing inside the worker catches it. */
 export class SimulatedKill extends NightStopped {}
 
-/** A scripted failure: the named crew call ("propose 6970", "port 6970", "gate 6970", ...) throws `times` times. */
+/**
+ * A scripted failure: the named crew call ("propose 6970", "port 6970", "gate 6970", "pr create port/6970", ...)
+ * throws `times` times, or, when `until` is given, every time until the fake clock reaches it.
+ */
 export interface Failure {
   call: string;
   error: () => Error;
   times: number;
+  /** A moment in milliseconds: the call fails every time before it, as an outage would. */
+  until?: number;
 }
 
 export interface ItemScript {
@@ -120,6 +125,8 @@ export class FakeCrew implements Crew {
         return [...self.prs].reverse().find((p) => p.url.endsWith(`#${branch}`)) ?? null;
       },
       async createDraftPr(request: DraftPrRequest) {
+        self.calls.push(`pr create ${request.head}`);
+        self.maybeFail(`pr create ${request.head}`);
         return self.act("open_pr", request.head, () => {
           const pr: PrInfo = { number: self.prs.length + 2, url: `https://example.test/copy/pull#${request.head}`, state: "OPEN", headSha: self.remote.get(request.head) ?? "", body: request.body, isDraft: true };
           self.prs.push(pr);
@@ -202,7 +209,7 @@ export class FakeCrew implements Crew {
   }
 
   private maybeFail(call: string): void {
-    const failure = this.failures.find((f) => f.call === call && f.times > 0);
+    const failure = this.failures.find((f) => f.call === call && (f.until === undefined ? f.times > 0 : this.clock.ms < f.until));
     if (!failure) return;
     failure.times -= 1;
     throw failure.error();

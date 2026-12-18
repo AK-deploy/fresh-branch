@@ -9,6 +9,7 @@ import { DEFAULT_MODEL, DEFAULT_TEST_COMMAND, buildCrew, prepareBaseCopy } from 
 import { fileCheckpointStore, stateDir } from "./checkpoints.js";
 import { fileJournal } from "./journal.js";
 import { orphanWaitMin, resolveOrphans } from "./orphans.js";
+import { STARTUP_NETWORK_LIMIT_MS, retryTransient, waitSentence } from "./network.js";
 import { nodeProcessTable } from "./processes.js";
 import { gitOps, issueOps, postReportOnce, remoteUrlOf } from "./gitOps.js";
 import { ghIssueHistory, ghReader } from "./github.js";
@@ -310,10 +311,18 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
   if (!token) io.err("SONAR_TOKEN is not set, so SonarQube is read without a token.");
   const sonar = sonarClient(sonarFetchJson(io.getJson, token));
 
-  // Whole-night causes are found first: GitHub or git refusing the credentials ends the night here, with code 1.
+  // Whole-night causes are found first, at every start, a restart after a kill included. A network failure (or an
+  // expired gh token) is tried again, 30 s doubling to 5 min, for up to 10 minutes; anything else, such as the
+  // repository not being found or permission denied, ends the night here at once, with code 1.
   try {
-    await tools("gh", ["auth", "status"]);
-    await tools("git", ["ls-remote", remote, "HEAD"]);
+    const startClock = { now: () => io.now(), sleep: (ms: number) => io.sleep(ms) };
+    const onWait = (what: string) => (waitMs: number, error: unknown) => {
+      const line = waitSentence(what, waitMs, error);
+      io.err(line);
+      appendFileSync(paths.log, `${line}\n`, "utf8");
+    };
+    await retryTransient(() => tools("gh", ["auth", "status"]), startClock, STARTUP_NETWORK_LIMIT_MS, onWait("The start-up check of GitHub"));
+    await retryTransient(() => tools("git", ["ls-remote", remote, "HEAD"]), startClock, STARTUP_NETWORK_LIMIT_MS, onWait("The start-up check of git"));
   } catch (error) {
     io.err(`GitHub or git could not be used at start-up, so the night cannot run: ${message(error)}`);
     return 1;

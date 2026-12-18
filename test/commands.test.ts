@@ -501,12 +501,46 @@ describe("the worker", () => {
     expect(readFileSync(paths.log, "utf8")).toContain("so it runs again");
   });
 
-  it("stops with exit code 1 when GitHub or git refuses the credentials at start-up", async () => {
-    const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "gh" && args[0] === "auth" ? fail(1, "You are not logged into any GitHub hosts.") : quiet(file, args)) });
-    expect(await workerCommand(cmd, io)).toBe(1);
-    expect(io.errs.join("\n")).toContain("could not be used at start-up");
+  it("stops with exit code 1 when git refuses the credentials at start-up", async () => {
     const io2 = fakeIo(root, { env: ENV, exec: (file, args) => (file === "git" && args[0] === "ls-remote" ? fail(128, "Authentication failed") : quiet(file, args)) });
     expect(await workerCommand(cmd, io2)).toBe(1);
+    expect(io2.errs.join("\n")).toContain("could not be used at start-up");
+  });
+
+  it("exits at once when start-up finds permission denied, without waiting", async () => {
+    const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "git" && args[0] === "ls-remote" ? fail(128, "git@github.com: Permission denied (publickey).") : quiet(file, args)) });
+    const startedAt = io.now().getTime();
+    expect(await workerCommand(cmd, io)).toBe(1);
+    expect(io.now().getTime()).toBe(startedAt);
+    expect(io.execCalls.filter((c) => c.file === "git" && c.args[0] === "ls-remote")).toHaveLength(1);
+    expect(io.errs.join("\n")).toContain("so the night cannot run: The command \"git ls-remote origin HEAD\" failed with code 128: git@github.com: Permission denied (publickey).");
+  });
+
+  it("starts the night when a start-up ls-remote failure clears after 2 minutes", async () => {
+    let clearsAt = 0;
+    const io = fakeIo(root, {
+      env: ENV,
+      exec: (file, args) => {
+        if (file === "git" && args[0] === "ls-remote" && io.now().getTime() < clearsAt) return fail(128, "fatal: unable to access 'https://github.com/fresh-branch/copy/': Could not resolve host: github.com");
+        return quiet(file, args);
+      },
+    });
+    clearsAt = io.now().getTime() + 2 * 60_000;
+    expect(await workerCommand(cmd, io)).toBe(0);
+    expect(io.execCalls.filter((c) => c.file === "git" && c.args[0] === "ls-remote" && c.args[2] === "HEAD")).toHaveLength(4);
+    expect(io.errs.filter((l) => l.startsWith("The start-up check of git could not reach the network"))).toHaveLength(3);
+    expect(io.errs.join("\n")).toContain("tried again in 30 seconds");
+    expect(io.errs.join("\n")).not.toContain("could not be used at start-up");
+    expect(readFileSync(runPaths(root, DATE).log, "utf8")).toContain("The start-up check of git could not reach the network");
+  });
+
+  it("tries an expired gh token again for 10 minutes, then exits with code 1", async () => {
+    const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "gh" && args[0] === "auth" ? fail(1, "You are not logged into any GitHub hosts.") : quiet(file, args)) });
+    const startedAt = io.now().getTime();
+    expect(await workerCommand(cmd, io)).toBe(1);
+    expect(io.now().getTime() - startedAt).toBe(10 * 60_000);
+    expect(io.errs.join("\n")).toContain("could not be used at start-up");
+    expect(io.execCalls.some((c) => c.file === "git" && c.args[0] === "ls-remote")).toBe(false);
   });
 
   it("raises the merge cap the owner ticked", async () => {
