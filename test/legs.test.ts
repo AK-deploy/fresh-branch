@@ -268,7 +268,7 @@ describe("runLeg", () => {
     };
     await runLeg({ ...deps(crew({ green: false })), hooks }, ITEM, "port", {});
     expect(started).toEqual(["port", "examine", "send_back", "re_examine"]);
-    expect(skipped).toEqual(["review", "re_review", "commit", "push", "open_pr"]);
+    expect(skipped).toEqual(["proof_again", "base_again", "port_again", "review", "re_review", "commit", "push", "open_pr"]);
 
     started.length = 0;
     skipped.length = 0;
@@ -288,6 +288,62 @@ describe("runLeg", () => {
     const out = (await runLeg(deps(down), { ...ITEM, id: "pr:6970@08e038d" }, "port", {})).output as PortOutput;
     expect(out).toMatchObject({ ready: false, checksGreen: true });
     expect(down.count("commit")).toBe(0);
+  });
+
+  it("rewrites the proof once when the Porter says it is wrong, runs the base run again, then ports again", async () => {
+    const c = crew({ says: [{ kind: "proof_wrong", sentence: "The cases leave out the label." }, { kind: "done" }] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(c.calls.filter((n) => /^(port|proof|base)\b/.test(n))).toEqual(["port 6970", "proof 6970", "base 6970", "port 6970"]);
+    expect(c.proofWrong).toEqual(["The cases leave out the label."]);
+    expect(c.tirionCalls.map((t) => t.step)).toEqual(["port", "proof_again", "port_again"]);
+    expect(out).toMatchObject({ ready: true, proofRedone: true });
+    expect(out.decision).toBeUndefined();
+  });
+
+  it("makes the item NEEDS_DECISION with both sentences when the Porter says the proof is wrong twice", async () => {
+    const c = crew({ says: [{ kind: "proof_wrong", sentence: "No label." }, { kind: "proof_wrong", sentence: "Still no label." }] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: false, proofRedone: true, decision: "The port needs a decision: the proof was found wrong twice. First: No label. Second: Still no label." });
+    expect(out.reason).toBe(out.decision);
+    expect(c.calls.filter((n) => n.startsWith("examine"))).toEqual([]);
+    expect(c.count("commit")).toBe(0);
+    expect(c.count("push")).toBe(0);
+  });
+
+  it("uses the second Porter's NEEDS_DECISION after a rewritten proof", async () => {
+    const c = crew({ says: [{ kind: "proof_wrong", sentence: "No label." }, { kind: "needs_decision", sentence: "It needs a v12 syntax change." }] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out.decision).toBe("The port needs a decision: It needs a v12 syntax change.");
+  });
+
+  it("ends the port leg at once, with no retry and no check, when the Porter needs a decision", async () => {
+    const c = crew({ says: [{ kind: "needs_decision", sentence: "Optional labels change v12 syntax." }] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: false, decision: "The port needs a decision: Optional labels change v12 syntax." });
+    expect(c.calls.filter((n) => /^(port|proof|base|examine|review)\b/.test(n))).toEqual(["port 6970"]);
+    expect(c.count("commit")).toBe(0);
+  });
+
+  it("ends the leg with a decision when a send-back's Porter needs one", async () => {
+    const c = crew({ green: false, says: [{ kind: "done" }, { kind: "needs_decision", sentence: "The block needs a public API change." }] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out.decision).toBe("The port needs a decision: The block needs a public API change.");
+    expect(c.calls.filter((n) => n.startsWith("examine"))).toHaveLength(1);
+    expect(out.parkReason).toBeUndefined();
+  });
+
+  it("parks a leg whose rewritten proof does not fail on the pin", async () => {
+    const c = crew({ says: [{ kind: "proof_wrong", sentence: "No label." }], bases: ["pass"] });
+    const error = await runLeg(deps(c), ITEM, "port", {}).catch((e: unknown) => e);
+    expect(((error as LegStopped).failure as Error).message).toBe(NO_FAILING_PROOF);
+  });
+
+  it("stops a gate repair the Porter says needs a decision, without checking or committing it", async () => {
+    const c = crew({ says: [{ kind: "needs_decision", sentence: "It needs a default change." }] });
+    const out = (await runLeg(deps(c), ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading: NEW_ISSUES_GATE })).output as GateOutput;
+    expect(out).toMatchObject({ action: "park", sentences: ["The port needs a decision: It needs a default change."] });
+    expect(c.calls.filter((n) => n.startsWith("examine"))).toEqual([]);
+    expect(c.count("commit")).toBe(0);
   });
 
   it("resumes a port leg killed just after the push without pushing, committing or porting again", async () => {

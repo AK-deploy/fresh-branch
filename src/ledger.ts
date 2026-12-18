@@ -25,6 +25,8 @@ export const EVENT_KINDS = [
   "verdict",
   "proof.rewritten",
   "proof.disagree", // the contributor's test passes on the pin, but the code reading says the bug is still there
+  "proof.rejected", // the Porter found the proof wrong: it tests something other than the bug
+  "port.needs_decision", // the Porter stopped because the port needs a decision, so the item's verdict is NEEDS_DECISION
   "base.run",
   "sweep.disagree",
   "examiner.blocked",

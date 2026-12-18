@@ -2,7 +2,7 @@
 import { NightStopped } from "../src/failures.js";
 import type { DraftPrRequest, GitOps, PrInfo, PrState } from "../src/gitOps.js";
 import type { ExamCheck } from "../src/examiner.js";
-import type { Crew, GateReading, Item, PortTree, RepairSource, TirionCall, TrialMerge, Verdict } from "../src/legs.js";
+import type { Crew, GateReading, Item, PortSaid, PortTree, RepairSource, TirionCall, TrialMerge, Verdict } from "../src/legs.js";
 import type { Clock } from "../src/worker.js";
 
 export class FakeClock implements Clock {
@@ -69,6 +69,8 @@ export interface ItemScript {
   greens?: boolean[];
   /** The check lines the Examiner reports with its answer. */
   checks?: ExamCheck[];
+  /** What the Porter says at the end of each port or repair call in turn, as its PORT line. The last repeats. Default: done. */
+  says?: PortSaid[];
   /** What the trial merge with main finds. Default clean, with the proof passing. */
   trial?: "clean" | "conflict" | "proof_fails";
 }
@@ -251,8 +253,11 @@ export class FakeCrew implements Crew {
     const script = this.scripts[item.pr]!;
     return { verdict: script.verdict, reason: script.reason };
   }
-  async writeProof(item: Item, call: TirionCall) {
+  /** The sentence each proof step was given about a proof a Porter found wrong, or undefined. */
+  readonly proofWrong: (string | undefined)[] = [];
+  async writeProof(item: Item, call: TirionCall, wrong?: string) {
     this.calls.push(`proof ${item.pr}`);
+    this.proofWrong.push(wrong);
     this.tirion(call, `proof ${item.pr}`);
     return { carried: this.scripts[item.pr]!.carried ?? true, kept: 5, values: 5 };
   }
@@ -273,6 +278,7 @@ export class FakeCrew implements Crew {
     this.calls.push(name);
     this.portNotes.push({ name, notes, from, tree });
     this.tirion(call, name);
+    return this.turn<PortSaid>(`says ${item.pr}`, this.scripts[item.pr]!.says, { kind: "done" });
   }
   /** Worktrees removed, as "verdict 6970" or "port 6970", in order. */
   readonly released: string[] = [];

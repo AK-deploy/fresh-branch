@@ -16,7 +16,7 @@ export const MAX_SHOWN_BOXES = 7;
 const MAX_TIMELINE_LINES = 12;
 
 export type ItemState = "merged" | "open" | "parked" | "over_cap" | "held" | "not_ported";
-export type QuoteRole = "Verdict" | "Reviewer";
+export type QuoteRole = "Verdict" | "Reviewer" | "Porter";
 
 export interface GateScan {
   try: number;
@@ -43,7 +43,7 @@ export interface SummaryItem {
   /** What the Verdict role first said, and what the item ended as. */
   verdictRead?: Verdict;
   verdict?: Verdict;
-  /** Words a role recorded about the verdict. Only Verdict and Reviewer words are ever quoted. */
+  /** Words a role recorded about the verdict. Only Verdict, Reviewer and Porter words are ever quoted. */
   quote?: { text: string; role: QuoteRole };
   testSaid?: "fails" | "passes";
   baseError?: string;
@@ -291,6 +291,8 @@ const TIMELINE_RANK = [
   "examiner.sent_back",
   "reviewer.sent_back",
   "reviewer.downgraded",
+  "port.needs_decision",
+  "proof.rejected",
   "gate.passed",
   "queue.changed",
   "verdict",
@@ -387,6 +389,14 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
         if (isVerdict(to)) w.downgradedTo = to;
         const said = str(data.reviewer_note) ?? quotedIn(line.sentence);
         if (said) w.item.quote = { text: said, role: "Reviewer" };
+        break;
+      }
+      case "port.needs_decision": {
+        // The Porter stopped: the item's verdict is NEEDS_DECISION whatever the Verdict read, and the Porter's reason is the quote.
+        if (!w) break;
+        w.downgradedTo = "NEEDS_DECISION";
+        const said = str(data.reason) ?? line.sentence.replace(/^\d+: /, "");
+        if (said) w.item.quote = { text: said, role: "Porter" };
         break;
       }
       case "base.run": {

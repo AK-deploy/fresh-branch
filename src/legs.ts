@@ -88,6 +88,19 @@ export type RepairSource = "sonar" | "examiner" | "reviewer";
  */
 export type PortTree = "fresh" | "same" | "main";
 
+/**
+ * What the Porter said on its last line, `PORT: DONE`, `PORT: PROOF_WRONG <sentence>` or `PORT: NEEDS_DECISION <sentence>`.
+ * `proof_wrong`: the proof spec tests something other than the bug. `needs_decision`: making the proof pass needs a v12
+ * syntax or default change, public API, or loosening an existing test.
+ */
+export type PortSaid = { kind: "done" } | { kind: "proof_wrong"; sentence: string } | { kind: "needs_decision"; sentence: string };
+
+/** A Porter's last line that stops the work: everything but `done`. */
+export type PortStop = Exclude<PortSaid, { kind: "done" }>;
+
+/** The start of the reason an item carries when the Porter stopped for a decision. */
+export const PORT_NEEDS_DECISION = "The port needs a decision:";
+
 /** The trial merge of a port branch with the copy's current main, and the proof run on it. */
 export interface TrialMerge {
   outcome: "clean" | "conflict";
@@ -102,7 +115,7 @@ export interface Crew {
   /** Tirion in ask mode proposes a verdict. */
   proposeVerdict(item: Item, call: TirionCall): Promise<{ verdict: Verdict; reason: string }>;
   /** Tirion in build mode writes the contributor's test in the v13 layout. */
-  writeProof(item: Item, call: TirionCall): Promise<{ carried: boolean; kept: number; values: number }>;
+  writeProof(item: Item, call: TirionCall, wrong?: string): Promise<{ carried: boolean; kept: number; values: number }>;
   /**
    * Tirion in build mode writes a spec that fails on the untouched pin because of the bug, when the contributor's test
    * passes there but the code reading says the bug is still there. The spec it writes becomes the item's proof.
@@ -112,9 +125,10 @@ export interface Crew {
   baseRun(item: Item): Promise<"pass" | "fail" | "not_run">;
   /**
    * Tirion in build mode ports the change, or repairs it when `notes` carry what SonarQube or the Reviewer said.
-   * `tree` says where it works; the default is a fresh worktree.
+   * `tree` says where it works; the default is a fresh worktree. It answers with the Porter's last line; nothing
+   * (or `done`) means the work is finished as before.
    */
-  port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource, tree?: PortTree): Promise<void>;
+  port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource, tree?: PortTree): Promise<PortSaid | void>;
   /**
    * Removes one of the item's worktrees (`git worktree remove --force`, then `git worktree prune`) to free disk, and logs
    * it. A failure is logged, never thrown. The proof file stays, so a later leg can make the worktree again.
@@ -149,6 +163,9 @@ export const STEP_INFO: Readonly<Record<string, { role: Role; state?: TimeState;
   reproduce_run: { role: "Examiner", state: "tests" },
   decide: { role: "Verdict" },
   port: { role: "Porter", state: "tirion" },
+  proof_again: { role: "Proof", state: "tirion" },
+  base_again: { role: "Examiner", state: "tests" },
+  port_again: { role: "Porter", state: "tirion" },
   examine: { role: "Examiner", state: "tests" },
   review: { role: "Reviewer", state: "review" },
   send_back: { role: "Porter", state: "tirion" },
@@ -251,6 +268,10 @@ export interface PortOutput {
   downgraded?: boolean;
   /** The Examiner still blocked the port after it went back to the Porter once: the item is parked with this reason. */
   parkReason?: string;
+  /** The Porter stopped and the item needs a decision: this is the reason, "The port needs a decision: ...". */
+  decision?: string;
+  /** The proof was written again after the Porter found it wrong, so the verdict worktree was made again. */
+  proofRedone?: boolean;
 }
 
 export interface GateOutput {
@@ -348,13 +369,18 @@ function workflowFor(leg: LegName, options: LegOptions): AgentWorkflow {
       const first = options.proofFirst
         ? [step("proof", ITEM), step("base_run", { ...ITEM, proof: node("proof") })]
         : [];
+      // A Porter that finds the proof wrong has it written once more, run on the pin, and ports again in a fresh worktree.
+      const PORTED = { ...ITEM, port: node("port"), proof_again: node("proof_again"), port_again: node("port_again") };
       return [
         ...first,
         step("port", options.proofFirst ? { ...ITEM, base: node("base_run") } : ITEM),
-        ...checkSteps(ITEM),
+        step("proof_again", { ...ITEM, port: node("port") }),
+        step("base_again", { ...ITEM, proof: node("proof_again") }),
+        step("port_again", { ...ITEM, port: node("port"), base: node("base_again") }),
+        ...checkSteps(PORTED),
         step("commit", { ...ITEM, review: node("re_review") }),
         step("push", { ...ITEM, commit: node("commit") }),
-        step("open_pr", { ...ITEM, commit: node("commit"), examine: node("re_examine"), review: node("re_review"), send_back: node("send_back") }),
+        step("open_pr", { ...PORTED, commit: node("commit"), examine: node("re_examine"), review: node("re_review"), send_back: node("send_back") }),
       ];
     }
     if (isMergeLeg(leg)) {
@@ -368,12 +394,13 @@ function workflowFor(leg: LegName, options: LegOptions): AgentWorkflow {
       ];
     }
     const GATE = { input: "{{input}}", decision: node("gate_decide") };
+    const REPAIRED = { ...GATE, repair: node("repair") };
     return [
       step("gate_decide", { input: "{{input}}" }),
       step("repair", GATE),
-      ...checkSteps(GATE),
+      ...checkSteps(REPAIRED),
       step("commit", { ...GATE, review: node("re_review") }),
-      step("push", { ...GATE, commit: node("commit"), examine: node("re_examine"), review: node("re_review"), send_back: node("send_back") }),
+      step("push", { ...REPAIRED, commit: node("commit"), examine: node("re_examine"), review: node("re_review"), send_back: node("send_back") }),
     ];
   })();
   const last = steps[steps.length - 1]!.id;
@@ -464,7 +491,34 @@ interface ToolSpec {
 
 type Exam = { green: boolean; fixturesOutsideType: number; sentence: string; check?: string; checks?: ExamCheck[]; output?: string } | { skipped: true };
 type Review = { outcome: "pass" | "downgraded" | "blocked" | "skipped"; note: string };
-type SendBack = { sent: boolean; note: string; by?: "examiner" | "reviewer" };
+type SendBack = { sent: boolean; note: string; by?: "examiner" | "reviewer"; said?: PortStop };
+
+/** What a Porter step adds to its output: its last line, only when it stopped the work. */
+function saidField(said: PortSaid | void): { said?: PortStop } {
+  return !said || said.kind === "done" ? {} : { said };
+}
+
+/** The Porter's stopping line in a step's output, or null when the step finished its work (or did not run). */
+function saidIn(output: unknown): PortStop | null {
+  const said = typeof output === "object" && output !== null ? (output as { said?: PortStop }).said : undefined;
+  return said ?? null;
+}
+
+/**
+ * The reason the item needs a decision, when the Porter stopped the work: it said so on its first attempt or on the one
+ * made after a rewritten proof, said the proof was wrong twice, or stopped a send-back or a gate repair. Null otherwise. Pure.
+ */
+export function stopOf(a: Args): string | null {
+  const first = saidIn(a.port);
+  const again = saidIn(a.port_again);
+  if (first?.kind === "needs_decision") return `${PORT_NEEDS_DECISION} ${first.sentence}`;
+  if (first?.kind === "proof_wrong") {
+    if (again?.kind === "proof_wrong") return `${PORT_NEEDS_DECISION} the proof was found wrong twice. First: ${first.sentence} Second: ${again.sentence}`;
+    if (again?.kind === "needs_decision") return `${PORT_NEEDS_DECISION} ${again.sentence}`;
+  }
+  const later = saidIn(a.send_back) ?? saidIn(a.repair);
+  return later === null ? null : `${PORT_NEEDS_DECISION} ${later.sentence}`;
+}
 
 /** The longest piece of a check's output the Porter is shown, in characters. */
 const OUTPUT_FOR_PORTER = 4000;
@@ -498,7 +552,8 @@ function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) =>
     if (!exam.green) return { outcome: "blocked", note: exam.sentence };
     return undefined;
   };
-  const notSent = (a: Args): boolean => !(a.send_back as SendBack).sent;
+  // A send-back the Porter stopped is not looked at again: the block stands, and the item needs a decision.
+  const notSent = (a: Args): boolean => !(a.send_back as SendBack).sent || stopOf(a) !== null;
   return [
     { name: "examine", skip: (a) => (active(a) ? undefined : { skipped: true }), run: (a): Promise<Exam> => crew.examine(item(a)) },
     { name: "review", skip: (a) => noReview(a.examine as Exam), run: (a) => crew.review(item(a)) },
@@ -512,11 +567,11 @@ function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) =>
         const review = a.review as Review;
         if (review.outcome === "blocked") {
           const exam = a.examine as Exclude<Exam, { skipped: true }>;
-          await crew.port(item(a), call("send_back"), examinerNotes(exam), "examiner", "same");
-          return { sent: true, note: exam.sentence, by: "examiner" };
+          const said = await crew.port(item(a), call("send_back"), examinerNotes(exam), "examiner", "same");
+          return { sent: true, note: exam.sentence, by: "examiner", ...saidField(said) };
         }
-        await crew.port(item(a), call("send_back"), [review.note], "reviewer", "same");
-        return { sent: true, note: review.note, by: "reviewer" };
+        const said = await crew.port(item(a), call("send_back"), [review.note], "reviewer", "same");
+        return { sent: true, note: review.note, by: "reviewer", ...saidField(said) };
       },
     },
     // Without a send-back the first examination stands; its check lines were written once already.
@@ -590,8 +645,28 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         },
       },
       // A later round starts from the copy's current main, on top of the port branch.
-      { name: "port", run: async (a) => (await crew.port(item(a), call("port"), [], undefined, round > 1 ? "main" : "fresh"), { done: true }) },
-      ...checkTools(crew, item, call, () => true),
+      { name: "port", run: async (a) => ({ done: true, ...saidField(await crew.port(item(a), call("port"), [], undefined, round > 1 ? "main" : "fresh")) }) },
+      // The Porter said the proof tests something other than the bug: the proof is written once more with its sentence.
+      {
+        name: "proof_again",
+        skip: (a) => (saidIn(a.port)?.kind === "proof_wrong" ? undefined : { ran: false }),
+        run: async (a) => ({ ran: true, ...(await crew.writeProof(item(a), call("proof_again"), (saidIn(a.port) as PortStop).sentence)) }),
+      },
+      {
+        name: "base_again",
+        skip: (a) => ((a.proof as { ran: boolean }).ran ? undefined : { result: "not_run" }),
+        run: async (a) => {
+          const result = await crew.baseRun(item(a));
+          if (result !== "fail") throw new ParkItem(NO_FAILING_PROOF);
+          return { result };
+        },
+      },
+      {
+        name: "port_again",
+        skip: (a) => ((a.base as { result: BaseResult }).result === "fail" ? undefined : { ran: false }),
+        run: async (a) => ({ ran: true, ...saidField(await crew.port(item(a), call("port_again"), [], undefined, round > 1 ? "main" : "fresh")) }),
+      },
+      ...checkTools(crew, item, call, (a) => stopOf(a) === null),
       {
         name: "commit",
         skip: (a) => ((a.review as Review).outcome === "pass" ? undefined : { skipped: true, sha: null }),
@@ -693,6 +768,9 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
     const exam = a.examine as Exam;
     const review = a.review as Review;
     const sentBack = (a.send_back as SendBack).sent;
+    // The Porter stopped the repair: nothing was checked or committed, and the item waits for a decision.
+    const stopped = stopOf(a);
+    if (stopped !== null) return { ...out, action: "park", sentences: [stopped], examinerPassed: false, reviewerPassed: false, sentBack };
     if (review.outcome === "pass") return { ...out, examinerPassed: true, reviewerPassed: true, sentBack };
     if (!isGreen(exam)) {
       const check = "check" in exam && exam.check ? ` on its ${exam.check} check` : "";
@@ -724,12 +802,12 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       run: async (a) => {
         const decision = a.decision as GateDecision;
         const input = a.input as GateLegInput;
-        await crew.port(input.item, call("repair"), repairNotes(notes(decision), input.reading), "sonar", "fresh");
-        return { done: true };
+        const said = await crew.port(input.item, call("repair"), repairNotes(notes(decision), input.reading), "sonar", "fresh");
+        return { done: true, ...saidField(said) };
       },
     },
     // A repair is checked as a port is, before anything is committed or pushed.
-    ...checkTools(crew, item, call, handback),
+    ...checkTools(crew, item, call, (a) => handback(a) && stopOf(a) === null),
     {
       name: "commit",
       skip: (a) => (handback(a) && (a.review as Review).outcome === "pass" ? undefined : { skipped: true, sha: null }),
@@ -755,6 +833,27 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
 /** What a port leg reports, apart from the pull request it opened: the Examiner's and the Reviewer's last word. Pure. */
 function portOutcome(a: Args): PortOutput {
   const it = (a.item ?? (a.input as Args).item) as Item;
+  const proofRedone = (a.proof_again as { ran?: boolean } | undefined)?.ran === true ? { proofRedone: true } : {};
+  // The Porter stopped the work: nothing was examined, and the item needs a decision.
+  const decision = stopOf(a);
+  if (decision !== null) {
+    return {
+      branch: portBranch(it),
+      fixturesOutsideType: 0,
+      checksGreen: false,
+      blockedCheck: null,
+      carried: false,
+      sentBack: (a.send_back as SendBack).sent,
+      downgraded: false,
+      ready: false,
+      reason: decision,
+      headSha: null,
+      prNumber: null,
+      prUrl: null,
+      decision,
+      ...proofRedone,
+    };
+  }
   const examine = a.examine as { green: boolean; fixturesOutsideType: number; check?: string; sentence: string };
   const review = a.review as Review;
   const sentBack = (a.send_back as SendBack).sent;
@@ -774,6 +873,7 @@ function portOutcome(a: Args): PortOutput {
     prNumber: null,
     prUrl: null,
     ...parked,
+    ...proofRedone,
   };
 }
 

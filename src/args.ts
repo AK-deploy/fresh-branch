@@ -11,7 +11,7 @@ export class UsageError extends Error {
 
 /** The steps a drill can stop the worker at: a name from the design, or a step name from the legs. */
 export const KILL_STEPS: Readonly<Record<string, readonly string[]>> = {
-  tirion: ["propose", "proof", "port", "repair"],
+  tirion: ["propose", "proof", "port", "repair", "proof_again", "port_again"],
   push: ["push"],
   "open-pr": ["open_pr"],
   commit: ["commit"],

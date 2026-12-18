@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
+import { parseJsonl } from "../src/tirion.js";
+import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, PORT_LINE_RULE, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
 import { commitMarker, commitOnce } from "../src/legs.js";
 import type { Item, TirionCall } from "../src/legs.js";
@@ -280,6 +281,87 @@ describe("the Verdict and the worktree", () => {
     await crewFor(w).port(item, call("port"), []);
     expect(promptOf(w)).toContain("/prompts/pr-7311.diff");
     expect(w.written["/prompts/pr-7311.diff"]).toBe(diff);
+  });
+
+  describe("the Porter's PORT line", () => {
+    const stoppedErr = "warning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since.";
+    const incomplete = JSON.stringify({ type: "run_outcome", data: { outcome: { status: "incomplete", reason: "recovery_exhausted" } }, ts_unix_ms: 1 });
+    const failedWith = (text: string): string => [JSON.stringify({ type: "text_delta", ts_unix_ms: 2, data: { text } }), incomplete].join("\n");
+    const portWorld = (text: string, over: Partial<World> = {}): World => world({ tirionOut: completed(text), answers: [[/pr view/, "{}"], [/pr diff/, diff]], ...over });
+
+    it("ends the port and repair prompts with the PORT line rule", async () => {
+      const w = portWorld("PORT: DONE");
+      await crewFor(w).port(item, call("port"), []);
+      expect(promptOf(w)).toContain(PORT_LINE_RULE);
+      expect(PORT_LINE_RULE).toBe(
+        "Finish with one line: `PORT: DONE`, or `PORT: PROOF_WRONG <one sentence>` if the proof spec tests something other than the bug (for example syntax that v12 and v13 both reject), or `PORT: NEEDS_DECISION <one sentence>` if making the proof pass needs a v12 syntax or default change, public API, or loosening an existing test.",
+      );
+      const repair = portWorld("PORT: DONE");
+      await crewFor(repair).port(item, call("repair"), ["new issues: 1"]);
+      expect(promptOf(repair)).toContain(PORT_LINE_RULE);
+      expect(promptOf(repair).indexOf("new issues: 1")).toBeLessThan(promptOf(repair).indexOf(PORT_LINE_RULE));
+    });
+
+    it("reads each PORT line, the last one winning, and nothing else", () => {
+      expect(parsePortLine("Work.\nPORT: DONE")).toEqual({ kind: "done" });
+      expect(parsePortLine("PORT: PROOF_WRONG The cases leave out the label.")).toEqual({ kind: "proof_wrong", sentence: "The cases leave out the label." });
+      expect(parsePortLine("Notes.\n\n`PORT: NEEDS_DECISION Optional labels change v12 syntax.`")).toEqual({ kind: "needs_decision", sentence: "Optional labels change v12 syntax." });
+      expect(parsePortLine("**PORT: NEEDS_DECISION: it needs a default change.**")).toEqual({ kind: "needs_decision", sentence: "it needs a default change." });
+      expect(parsePortLine("PORT: PROOF_WRONG First.\nPORT: DONE")).toEqual({ kind: "done" });
+      expect(parsePortLine("PORT: PROOF_WRONG")).toEqual({ kind: "proof_wrong", sentence: "The Porter gave no reason." });
+      expect(parsePortLine("PORT: NEEDS_DECISION")).toEqual({ kind: "needs_decision", sentence: "The Porter gave no reason." });
+      expect(parsePortLine("I think this needs a maintainer's decision.")).toBeNull();
+      expect(parsePortLine("The line PORT: DONE is not at a line start.")).toBeNull();
+      expect(parsePortLine("PORT: MAYBE")).toBeNull();
+    });
+
+    it("gives the Porter's line back from an ok run, and nothing on DONE or no line", async () => {
+      const stop = portWorld("Work.\nPORT: PROOF_WRONG The cases leave out the label.");
+      expect(await crewFor(stop).port(item, call("port"), [])).toEqual({ kind: "proof_wrong", sentence: "The cases leave out the label." });
+      // A stop leaves the tree as it is: nothing is regenerated.
+      expect(ran(stop, /gen|regen/)).toBe(false);
+      const decide = portWorld("PORT: NEEDS_DECISION Public API changes.");
+      expect(await crewFor(decide).port(item, call("port"), [])).toEqual({ kind: "needs_decision", sentence: "Public API changes." });
+      expect(await crewFor(portWorld("PORT: DONE")).port(item, call("port"), [])).toEqual({ kind: "done" });
+      expect(await crewFor(portWorld("All done.")).port(item, call("port"), [])).toEqual({ kind: "done" });
+    });
+
+    it("reads the line from a run that Tirion's own check stopped", async () => {
+      for (const [text, kind] of [["PORT: PROOF_WRONG No label.", "proof_wrong"], ["PORT: NEEDS_DECISION Needs a v12 change.", "needs_decision"]] as const) {
+        const w = world({ answers: [[/pr view/, "{}"], [/pr diff/, diff]], tirionOut: failedWith(`Explained.\n${text}`), tirionCode: 1, tirionErr: stoppedErr });
+        expect(await crewFor(w).port(item, call("port"), [])).toMatchObject({ kind });
+      }
+    });
+
+    it("retries a failed run with no PORT line, or with DONE, as it does today", async () => {
+      for (const text of ["The fix needs a maintainer's decision.", "PORT: DONE"]) {
+        const w = world({ answers: [[/pr view/, "{}"], [/pr diff/, diff]], tirionOut: failedWith(text), tirionCode: 1, tirionErr: stoppedErr });
+        await expect(crewFor(w).port(item, call("port"), [])).rejects.toBeInstanceOf(TirionStopped);
+      }
+      const other = world({ answers: [[/pr view/, "{}"], [/pr diff/, diff]], tirionOut: failedWith("PORT: NEEDS_DECISION x"), tirionCode: 1, tirionErr: "warning: something else" });
+      await expect(crewFor(other).port(item, call("port"), [])).rejects.toBeInstanceOf(TirionStopped);
+    });
+
+    it("7513's fourth port: the real final text has no PORT line, so it is retried, not read as a decision", async () => {
+      const log = readFileSync(new URL("./fixtures/pr_7513_6ce8daa_port_port-4.jsonl", import.meta.url), "utf8");
+      const text = parseJsonl(log).finalText;
+      expect(text).toContain("What a maintainer must decide");
+      expect(text).toMatch(/maintainer/);
+      expect(parsePortLine(text)).toBeNull();
+      const w = world({ answers: [[/pr view/, "{}"], [/pr diff/, diff]], tirionOut: log, tirionCode: 1, tirionErr: stoppedErr });
+      await expect(crewFor(w).port(item, call("port"), [])).rejects.toBeInstanceOf(TirionStopped);
+    });
+
+    it("adds the Porter's sentence to the proof prompt of a rewrite, keeping the contributor's values", async () => {
+      const w = world({ answers: [[/pr diff/, diff], [/diff --name-only/, `${SPEC}\n`]], tirionOut: completed("done") });
+      await crewFor(w).writeProof(item, call("proof_again"), "The cases leave out the label.");
+      const prompt = promptOf(w);
+      expect(prompt).toContain("A porter found this proof wrong: The cases leave out the label.");
+      expect(prompt).toContain("Keep every string and number the contributor added.");
+      const plain = world({ answers: [[/pr diff/, diff], [/diff --name-only/, `${SPEC}\n`]], tirionOut: completed("done") });
+      await crewFor(plain).writeProof(item, call("proof"));
+      expect(promptOf(plain)).not.toContain("A porter found");
+    });
   });
 
   it("fetches nothing from GitHub when the verdict was adopted", async () => {

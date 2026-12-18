@@ -24,7 +24,7 @@ import type { ExamCheck } from "./examiner.js";
 import { foreignPushSentence, gitOps, isOurCommit } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
 import { portBranch } from "./legs.js";
-import type { Crew, GateReading, Item, PortTree, TirionCall, TrialMerge, Verdict } from "./legs.js";
+import type { Crew, GateReading, Item, PortSaid, PortTree, TirionCall, TrialMerge, Verdict } from "./legs.js";
 import { gateForbidden, proofPathsOk } from "./paths.js";
 import type { SonarClient } from "./sonar.js";
 import { NightStopped, ParkItem, TirionStopped } from "./failures.js";
@@ -159,6 +159,28 @@ export function parseVerdict(text: string): { verdict: Verdict; reason: string }
     return { verdict: "NEEDS_DECISION", reason: "Tirion gave no verdict in a form this program can read, so a person decides." };
   }
   return { verdict: verdict as Verdict, reason };
+}
+
+/** What the port and repair prompts end with: the one line the Porter finishes with. */
+export const PORT_LINE_RULE =
+  "Finish with one line: `PORT: DONE`, or `PORT: PROOF_WRONG <one sentence>` if the proof spec tests something other than the bug (for example syntax that v12 and v13 both reject), or `PORT: NEEDS_DECISION <one sentence>` if making the proof pass needs a v12 syntax or default change, public API, or loosening an existing test.";
+
+/** The sentence a stopping PORT line carries when the Porter wrote none. */
+const NO_PORT_REASON = "The Porter gave no reason.";
+
+const PORT_LINES = /^[\s`*_>-]*PORT:[ \t]*(DONE|PROOF_WRONG|NEEDS_DECISION)\b([^\n]*)$/gm;
+
+/**
+ * Reads the last `PORT: DONE`, `PORT: PROOF_WRONG <sentence>` or `PORT: NEEDS_DECISION <sentence>` line of the Porter's
+ * final text, or null when there is none. Only that line counts: the words around it are never read.
+ */
+export function parsePortLine(text: string): PortSaid | null {
+  const last = [...text.matchAll(PORT_LINES)].at(-1);
+  if (!last) return null;
+  const sentence = (last[2] ?? "").replace(/^[\s:\u2013\u2014-]+/, "").replace(/[\s`*_]+$/, "");
+  if (last[1] === "PROOF_WRONG") return { kind: "proof_wrong", sentence: sentence === "" ? NO_PORT_REASON : sentence };
+  if (last[1] === "NEEDS_DECISION") return { kind: "needs_decision", sentence: sentence === "" ? NO_PORT_REASON : sentence };
+  return { kind: "done" };
 }
 
 /** The reviewer's answer: `PASS`, or `DOWNGRADE: <reason>`. Anything unclear is a downgrade. */
@@ -366,8 +388,10 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   /**
    * One Tirion call. `proof`: the call writes a proof, so Tirion's own completion check stopping it because the spec
    * still fails is not a failure; `checkStopped` says it happened, and the caller decides from the files written.
+   * `port`: the call is a Porter's. Its own check stopping it is not a failure when the final text ends with a PORT line
+   * that stops the work (`PROOF_WRONG` or `NEEDS_DECISION`); with no such line it is the failure it looked like.
    */
-  async function ask(mode: "ask" | "build", call: TirionCall, dir: string, prompt: string, proof = false): Promise<{ text: string; checkStopped: boolean }> {
+  async function ask(mode: "ask" | "build", call: TirionCall, dir: string, prompt: string, purpose: "proof" | "port" | "other" = "other"): Promise<{ text: string; checkStopped: boolean }> {
     deps.makeDir(config.prompts);
     const promptFile = join(config.prompts, `${call.key.replace(/[^\w.-]+/g, "_")}.md`);
     deps.writeFile(promptFile, `${prompt}\n\n${shellRules()}\n`);
@@ -375,8 +399,12 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       { mode, promptFile, model: config.model, timeoutSec: config.timeoutSec, sandbox: "off" },
       { spawn: deps.tirion, cwd: dir, ...(deps.journal ? { journal: { store: deps.journal, call, now: deps.now ?? (() => new Date()) } } : {}) },
     );
-    if (proof && run.classification === "failed" && stoppedByOwnCheck(run.stderr)) {
+    if (purpose === "proof" && run.classification === "failed" && stoppedByOwnCheck(run.stderr)) {
       return { text: run.result.finalText, checkStopped: true };
+    }
+    if (purpose === "port" && run.classification === "failed" && stoppedByOwnCheck(run.stderr)) {
+      const said = parsePortLine(run.result.finalText);
+      if (said !== null && said.kind !== "done") return { text: run.result.finalText, checkStopped: true };
     }
     if (run.classification !== "ok") {
       throw new TirionStopped(
@@ -398,7 +426,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     existingDir: string,
     prepare: () => Promise<string>,
     prompt: string | (() => Promise<string>),
-    proof = false,
+    purpose: "proof" | "port" | "other" = "other",
   ): Promise<{ dir: string; text: string; checkStopped: boolean }> {
     const key = adoptionKey(call);
     const adopted = deps.adopted?.get(key);
@@ -409,7 +437,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     const dir = await prepare();
     // A prompt that needs the pull request is built only now, so an adopted result fetches nothing.
     const text = typeof prompt === "string" ? prompt : await prompt();
-    return { dir, ...(await ask(mode, call, dir, text, proof)) };
+    return { dir, ...(await ask(mode, call, dir, text, purpose)) };
   }
 
   /** Where a proof may be written, as the Proof and Reproduce prompts say it. */
@@ -669,7 +697,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       return parseVerdict(text);
     },
 
-    async writeProof(item, call) {
+    async writeProof(item, call, wrong) {
       const diff = await tools("gh", ["pr", "diff", String(item.pr), "--repo", config.upstream]);
       const diffFile = join(config.prompts, `pr-${item.pr}.diff`);
       deps.makeDir(config.prompts);
@@ -683,10 +711,12 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         [
           `Write the contributor's test from pull request ${item.pr} in this tree's layout. Their diff is in ${diffFile}.`,
           proofPlaces(item),
+          // A porter that found this proof wrong says why, so the new proof does not repeat the mistake.
+          ...(wrong === undefined ? [] : [`A porter found this proof wrong: ${wrong}`]),
           "Keep every string and number the contributor added. Do not change the product code.",
           DO_NOT_RUN_PROOF,
         ].join("\n"),
-        true,
+        "proof",
       );
       if (checkStopped) await acceptCheckStop(item, call, dir);
       const specText = await saveProof(item, dir);
@@ -714,7 +744,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           proofPlaces(item),
           DO_NOT_RUN_PROOF,
         ].join("\n"),
-        true,
+        "proof",
       );
       if (checkStopped) await acceptCheckStop(item, call, dir);
       const specText = await saveProof(item, dir);
@@ -735,7 +765,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       // A send-back repairs the work in place: no checkout and no clean, so nothing it sends back is lost. Only a
       // new attempt of a whole leg gets a fresh worktree.
       const prepare = tree === "same" ? () => portTree(item) : () => freshPortTree(item, tree === "main");
-      const { dir } = await tirionStep(
+      const { dir, text } = await tirionStep(
         "build",
         call,
         worktreeOf(item.pr),
@@ -746,10 +776,17 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
             `Port pull request ${item.pr} ("${item.title}") onto this tree so that the proof spec passes. You have no network, so the pull request's description is in ${descriptionFile} and its diff is in ${diffFile}. Do not edit the proof, generated files, CI or Sonar settings. Do not rebase, merge or cherry-pick.`,
             ...PORTING_STEPS,
             repair,
+            PORT_LINE_RULE,
           ].join("\n");
         },
+        "port",
       );
+      // The Porter's last line. No line on a run that ended ok is as good as DONE. A stop leaves the tree as it is: the
+      // work is not finished, so nothing is regenerated.
+      const said = parsePortLine(text) ?? { kind: "done" as const };
+      if (said.kind !== "done") return said;
       await regenerate(item, dir);
+      return said;
     },
 
     async releaseWorktree(item, which) {

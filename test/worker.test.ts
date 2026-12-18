@@ -845,6 +845,47 @@ describe("port anyway", () => {
     expect(crew.count("open_pr")).toBe(1);
   });
 
+  it("writes proof.rejected for each PROOF_WRONG, rewrites the proof once, and ports again", async () => {
+    crew.scripts[P6970.pr] = { ...crew.scripts[P6970.pr]!, says: [{ kind: "proof_wrong", sentence: "The cases leave out the label." }, { kind: "done" }] };
+    const summary = await night({ items: [P6970], merges: [] });
+    expect(lines("proof.rejected").map((l) => [l.role, l.sentence, l.data])).toEqual([
+      ["Porter", "6970: the Porter found the proof wrong. The cases leave out the label.", { reason: "The cases leave out the label.", attempt: 1 }],
+    ]);
+    expect(crew.calls.filter((c) => c.endsWith(" 6970") && /^(port|proof|base) /.test(c)).slice(-4)).toEqual(["port 6970", "proof 6970", "base 6970", "port 6970"]);
+    expect(crew.proofWrong.filter((w) => w !== undefined)).toEqual(["The cases leave out the label."]);
+    expect(summary.phases[P6970.id]).toBe("done:passed");
+    // The verdict worktree the rewritten proof made is freed with the port's.
+    expect(crew.released.filter((r) => r === "verdict 6970").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("makes a second PROOF_WRONG a decision with both sentences, with no retry of the leg", async () => {
+    crew.scripts[P6970.pr] = { ...crew.scripts[P6970.pr]!, says: [{ kind: "proof_wrong", sentence: "No label." }, { kind: "proof_wrong", sentence: "Still no label." }] };
+    const summary = await night({ items: [P6970], merges: [] });
+    expect(lines("proof.rejected").map((l) => l.data.attempt)).toEqual([1, 2]);
+    const decision = lines("port.needs_decision");
+    expect(decision.map((l) => l.sentence)).toEqual(["6970: The port needs a decision: the proof was found wrong twice. First: No label. Second: Still no label."]);
+    expect(decision[0]!.data).toMatchObject({ verdict: "NEEDS_DECISION" });
+    expect(summary.phases[P6970.id]).toBe("done:not_ready");
+    expect(summary.parked).toEqual([]);
+    expect(crew.calls.filter((c) => c === "port 6970")).toHaveLength(2);
+    expect(crew.count("push")).toBe(0);
+  });
+
+  it("ends the port leg with no retry when the Porter says NEEDS_DECISION, and the report offers port-anyway", async () => {
+    crew.scripts[P6970.pr] = { ...crew.scripts[P6970.pr]!, says: [{ kind: "needs_decision", sentence: "Optional labels change v12 syntax." }] };
+    const summary = await night({ items: [P6970], merges: [] });
+    expect(summary.legsRun.filter((id) => id.endsWith("/port"))).toEqual([`${P6970.id}/port`]);
+    expect(crew.calls.filter((c) => c === "port 6970")).toHaveLength(1);
+    expect(summary.phases[P6970.id]).toBe("done:not_ready");
+    expect(lines("port.needs_decision").map((l) => l.sentence)).toEqual(["6970: The port needs a decision: Optional labels change v12 syntax."]);
+    expect(lines("item.parked")).toEqual([]);
+    const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
+    const row = report.items.find((i) => i.pr === 6970)!;
+    expect(row.verdict).toBe("NEEDS_DECISION");
+    expect(row.quote).toEqual({ text: "The port needs a decision: Optional labels change v12 syntax.", role: "Porter" });
+    expect(report.boxes.map((b) => `${b.kind}:${b.pr}`)).toContain("port-anyway:6970");
+  });
+
   it("writes a verdict line and a log line for an item no test could check", async () => {
     const held = byPr(6100);
     crew.scripts[held.pr] = { verdict: "VALID_TO_PORT", reason: "The parser still drops the label.", base: "not_run" };

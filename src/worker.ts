@@ -240,6 +240,12 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       const compare = output as CompareOutput;
       if (!compare.disagree) return;
       write({ ...at, kind: "proof.disagree", role: "Verdict", sentence: `${item.pr}: ${DISAGREE_SENTENCE}.`, data: { test_said: "passes", proposed: "VALID_TO_PORT", reason: compare.reason } });
+    } else if (step === "port" || step === "port_again") {
+      // A Porter that found the proof wrong says why; the proof is written again once, so the ledger keeps each sentence.
+      const said = (output as { said?: { kind: string; sentence?: string } } | null)?.said;
+      if (said?.kind !== "proof_wrong") return;
+      const reason = said.sentence ?? "";
+      write({ ...at, kind: "proof.rejected", role: "Porter", sentence: `${item.pr}: the Porter found the proof wrong. ${reason}`, data: { reason, attempt: step === "port" ? 1 : 2 } });
     } else if (step === "base_run" || step === "reproduce_run") {
       const result = (output as { result: string }).result;
       if (result !== "pass" && result !== "fail") return;
@@ -252,7 +258,9 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       write({ ...at, kind: "base.run", role: "Examiner", sentence: `${item.pr}: ${whose} ${testSaid} on v13 untouched.`, data: { test_said: testSaid, ...rewritten }, loud });
     } else if (step === "open_pr") {
       const port = output as PortOutput;
-      if (port.ready) {
+      if (port.decision !== undefined) {
+        write({ ...at, kind: "port.needs_decision", role: "Porter", sentence: `${item.pr}: ${port.decision}`, data: { verdict: "NEEDS_DECISION", reason: port.decision } });
+      } else if (port.ready) {
         write({ ...at, kind: "port.ready", role: "Gate", sentence: `${item.pr}: pushed ${port.branch}, opened #${port.prNumber} as a draft.`, data: { pr_number: port.prNumber, head_sha: port.headSha } });
       } else if (!port.checksGreen) {
         const check = port.blockedCheck ?? null;
@@ -509,8 +517,10 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     else if (name === "port") {
       // Only a port-anyway of an item with no proof wrote a proof in the verdict worktree during this leg.
       const proofFirst = (store.load(legId(item.id, name))?.input as { proofFirst?: boolean } | undefined)?.proofFirst === true;
-      if (proofFirst) await release(item, "verdict");
-      if (!(outcome.output as PortOutput).ready) await release(item, "port");
+      const out = outcome.output as PortOutput;
+      // A proof written again after the Porter found it wrong made the verdict worktree too.
+      if (proofFirst || out.proofRedone === true) await release(item, "verdict");
+      if (!out.ready) await release(item, "port");
     } else if (name.startsWith("gate-")) {
       const action = (outcome.output as GateOutput).action;
       if (action === "pass" || action === "park") await release(item, "port");
