@@ -522,7 +522,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
    * one blocks the port there with the last lines of its output. What a capture rewrote is committed with the port.
    */
   async function runCaptures(item: Item, dir: string, text: string): Promise<void> {
-    const { types, bad } = parseCaptures(text);
+    const { types, bad, reasons } = parseCaptures(text);
     for (const word of bad) {
       const sentence = `The Porter asked for a v12 capture of "${word}", which is not a diagram type name, so it did not run.`;
       deps.log?.(`${item.pr}: ${sentence}`);
@@ -534,7 +534,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const startedAt = clock();
       const { command, args } = captureCommand(type);
       const run = await shell(command, args, dir, { timeoutMs: CAPTURE_TIMEOUT_MS });
-      const done: CaptureRun = { type, seconds: secondsSince(startedAt), code: run.code, ...(run.code === 0 ? {} : { tail: lastLines(`${run.stdout}\n${run.stderr ?? ""}`) }) };
+      const done: CaptureRun = { type, seconds: secondsSince(startedAt), code: run.code, ...(run.code === 0 ? {} : { tail: lastLines(`${run.stdout}\n${run.stderr ?? ""}`) }), ...(reasons[type] === undefined ? {} : { reason: reasons[type] }) };
       runs = withCapture(runs, done);
       const sentence = captureSentence(done);
       deps.log?.(`${item.pr}: ${sentence}`);
@@ -1104,6 +1104,15 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     async outgoingNotes(item) {
       const decision = givenFor(item.pr);
       return { ...(decision ? { decided: decidedSentence(decision) } : {}), body: captureBody(capturesOf(item.pr)) };
+    },
+
+    async portFacts(item) {
+      // The committed port is the branch; the worktree, when it is still there, shows the same change against the base.
+      const dir = worktreeOf(item.pr);
+      const stat = (await hasWorktree(dir))
+        ? await tools("git", ["-C", dir, "diff", "--stat", baseOf(item.pr)])
+        : await tools("git", ["-C", config.workDir, "diff", "--stat", baseOf(item.pr), `port/${item.pr}`]);
+      return { upstream: config.upstream, stat: stat.trim() };
     },
 
     async findCommit(branch, marker) {

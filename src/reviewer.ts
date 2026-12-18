@@ -14,24 +14,44 @@ export const REVIEW_DIFF_LIMIT = 80_000;
 /** The note a review carries when no answer could be read. */
 export const NO_REVIEW_ANSWER = "The reviewer gave no answer this program can read, so a person decides.";
 
-/** What the Reviewer said. `fix`: something the Porter can change. `decision`: a maintainer must answer. */
-export type ReviewAnswer = { outcome: "pass" | "fix" | "decision"; note: string };
-
-const REVIEW_LINE = /^[\s`*_>-]*(PASS|FIX|DECISION)\b[ \t]*(:?)([^\n]*)$/gm;
+/** The most `NOTE:` lines of a review that are kept. */
+export const MAX_REVIEW_NOTES = 5;
 
 /**
- * Reads the last `PASS`, `FIX: <sentence>` or `DECISION: <sentence>` line of the Reviewer's answer. `DOWNGRADE:` is not
- * read. No such line, or a run that failed, is a decision with `NO_REVIEW_ANSWER`.
+ * What the Reviewer said. `fix`: something the Porter can change. `decision`: a maintainer must answer. `notes`: its small
+ * points (placement, naming, wording, style), one sentence each, at most `MAX_REVIEW_NOTES`; they never send the port back.
+ */
+export type ReviewAnswer = { outcome: "pass" | "fix" | "decision"; note: string; notes?: string[] };
+
+const REVIEW_LINE = /^[\s`*_>-]*(PASS|FIX|DECISION)\b[ \t]*(:?)([^\n]*)$/gm;
+const NOTE_LINE = /^[\s`*_>-]*NOTE[ \t]*:([^\n]*)$/gm;
+
+/** The `NOTE: <sentence>` lines of the Reviewer's answer, in order, the first `MAX_REVIEW_NOTES` of them. */
+export function parseNotes(stdout: string): string[] {
+  const notes: string[] = [];
+  for (const m of stdout.matchAll(NOTE_LINE)) {
+    const text = m[1]!.replace(/^[\s`*_]+/, "").replace(/[\s`*_]+$/, "");
+    if (text !== "") notes.push(text);
+  }
+  return notes.slice(0, MAX_REVIEW_NOTES);
+}
+
+/**
+ * Reads the last `PASS`, `FIX: <sentence>` or `DECISION: <sentence>` line of the Reviewer's answer, and every `NOTE: <sentence>`
+ * line (five at most). `DOWNGRADE:` is not read. No such line, or a run that failed, is a decision with `NO_REVIEW_ANSWER`
+ * and no notes.
  */
 export function parseReview(code: number, stdout: string): ReviewAnswer {
   if (code !== 0) return { outcome: "decision", note: NO_REVIEW_ANSWER };
+  const kept = parseNotes(stdout);
+  const notes = kept.length > 0 ? { notes: kept } : {};
   const lines = [...stdout.matchAll(REVIEW_LINE)].filter((m) => m[1] === "PASS" ? m[2] === "" && m[3]!.trim().replace(/[`*_.]+$/, "") === "" : m[2] === ":");
   const last = lines.at(-1);
-  if (!last) return { outcome: "decision", note: NO_REVIEW_ANSWER };
-  if (last[1] === "PASS") return { outcome: "pass", note: "" };
+  if (!last) return { outcome: "decision", note: NO_REVIEW_ANSWER, ...notes };
+  if (last[1] === "PASS") return { outcome: "pass", note: "", ...notes };
   const note = last[3]!.replace(/^[\s`*_]+/, "").replace(/[\s`*_]+$/, "");
-  if (note === "") return { outcome: "decision", note: NO_REVIEW_ANSWER };
-  return { outcome: last[1] === "FIX" ? "fix" : "decision", note };
+  if (note === "") return { outcome: "decision", note: NO_REVIEW_ANSWER, ...notes };
+  return { outcome: last[1] === "FIX" ? "fix" : "decision", note, ...notes };
 }
 
 export interface ReviewInput {
@@ -84,9 +104,10 @@ export function reviewPrompt(input: ReviewInput): string {
     ...(input.checks.length > 0 ? input.checks.map((s) => `- ${s}`) : ["- No check sentence was recorded."]),
     "The checks above ran on this exact tree. Do not claim the opposite of what they measured: when the generated files check passed, the generated files match their sources.",
     ...diff,
+    "Answer FIX only for a change a maintainer would require before merging: Mermaid's rules, correctness, missing tests, docs or comments that now say something untrue, missing divergence entries, migration notes, fixtures or decision files, changes beyond the pull request. Smaller points (placement, naming, wording, style) are never FIX: write each as a line `NOTE: <one sentence>`, at most five, before your last line.",
     "End with one line:",
     "- `PASS` when the port is right;",
-    "- `FIX: <one sentence>` for something the Porter can change: a missing divergence entry, migration note, nightly-check fixture or decision file; docs or a README that now say something untrue; changes beyond the pull request; a generated file edited by hand;",
+    "- `FIX: <one sentence>` for such a change that the Porter can make, or a generated file edited by hand;",
     "- `DECISION: <one sentence naming the rule or D-id>` for a case of Mermaid's rules above that no named decision answers.",
   ].join("\n");
 }

@@ -237,7 +237,7 @@ describe("the Verdict and the worktree", () => {
     expect(prompt).toContain("./node_modules/.bin/<tool>");
     expect(prompt).toContain(MERMAID_RULES);
     expect(prompt).toContain("Do not run `capture:v12` yourself: it takes minutes.");
-    expect(prompt).toContain("write a line `CAPTURE: <type>` before your PORT line");
+    expect(prompt).toContain("write a line `CAPTURE: <type>: <one sentence saying why>` before your PORT line");
     // A repair is told the same rules.
     const repairWorld = world({ tirionOut: completed("done"), answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
     await crewFor(repairWorld).port(item, call("repair"), ["new issues: 1"], "sonar");
@@ -876,6 +876,7 @@ describe("the Reviewer", () => {
   it("runs claude on opus in the worktree with read tools and three git commands, and reads its answer", async () => {
     const w = world({ shellAnswer: () => ({ code: 0, stdout: "FIX: Add the migration note." }), answers: [[/ -C \/wt\/pr-7311 diff 1234567$/, PORT_DIFF]] });
     expect(await crewFor(w).review(reviewed, { checks })).toEqual({ outcome: "fix", note: "Add the migration note." });
+    expect(await crewFor(world({ shellAnswer: () => ({ code: 0, stdout: "NOTE: Rename it.\nPASS" }) })).review(reviewed, { checks })).toEqual({ outcome: "pass", note: "", notes: ["Rename it."] });
     const run = w.shells.find((s) => s.command === "claude")!;
     expect(run.cwd).toBe("/wt/pr-7311");
     expect(run.args.slice(2)).toEqual(["--model", "opus", "--allowedTools", "Read,Grep,Glob,Bash(git diff:*),Bash(git show:*),Bash(git log:*)"]);
@@ -1032,6 +1033,13 @@ describe("the owner's decision (point 2)", () => {
     expect(ids.map((g) => g.id)).toEqual([953, 954]);
     expect(new Set(ids.map((g) => g.id)).size).toBe(ids.length);
     expect(logs.some((l) => l.includes("moved from D953 to D954: D953 is held by the port of pull request 8010."))).toBe(true);
+  });
+
+  it("reads the diff stat of the port against its base, from the worktree or else from the branch, with the upstream", async () => {
+    const inTree = world({ answers: [[/worktree list/, "worktree /wt/pr-7311\n"], [/-C \/wt\/pr-7311 diff --stat 1234567$/, " a.ts | 2 +-\n"]] });
+    expect(await crewFor(inTree).portFacts!(item)).toEqual({ upstream: "mermaid-js/mermaid", stat: "a.ts | 2 +-" });
+    const onBranch = world({ answers: [[/-C \/work diff --stat 1234567 port\/7311$/, " b.ts | 4 ++--\n"]] });
+    expect(await crewFor(onBranch).portFacts!(item)).toEqual({ upstream: "mermaid-js/mermaid", stat: "b.ts | 4 ++--" });
   });
 
   it("names the decision for the commit message and the copy pull request body", async () => {

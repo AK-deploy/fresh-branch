@@ -30,7 +30,8 @@ const fixture = readFileSync(new URL("./fixtures/sample-night.ledger.jsonl", imp
 
 describe("event kinds", () => {
   it("lists every kind from the design plus state and bar", () => {
-    expect(EVENT_KINDS).toHaveLength(34);
+    expect(EVENT_KINDS).toHaveLength(35);
+    expect(EVENT_KINDS).toContain("reviewer.notes");
     expect(EVENT_KINDS).toContain("proof.rejected");
     expect(EVENT_KINDS).toContain("port.needs_decision");
     expect(EVENT_KINDS).toContain("examiner.sent_back");
@@ -212,7 +213,7 @@ describe("loudDefault", () => {
   });
 
   it("never makes the log-only kinds loud", () => {
-    for (const kind of ["intake.refused", "port.ready", "tirion.wasted", "upstream.closed", "readback.ignored", "examiner.check"] as const) {
+    for (const kind of ["intake.refused", "port.ready", "tirion.wasted", "upstream.closed", "readback.ignored", "examiner.check", "reviewer.notes"] as const) {
       expect(loudDefault(kind)).toBe(false);
     }
   });
@@ -233,6 +234,7 @@ describe("loudDefault", () => {
       "upstream.closed",
       "readback.ignored",
       "examiner.check",
+      "reviewer.notes",
       "state",
       "bar",
     ]);

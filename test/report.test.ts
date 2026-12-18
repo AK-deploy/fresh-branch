@@ -197,7 +197,7 @@ describe("renderIssue on the sample night", () => {
   });
 
   it("writes the bucket, SonarQube and time folds", () => {
-    expect(bodyLines).toContain("Parked: 7610 (#8), 3 tries, new-code coverage");
+    expect(bodyLines).toContain("Parked: 7610 (#8), parked at gate-3, 3 tries, new-code coverage");
     expect(bodyLines).toContain("Over the cap: 7838 (#11)");
     expect(bodyLines).toContain("Refused: 8306 and 8511, both change generated files");
     expect(bodyLines).toContain("After the pin: none");
@@ -421,5 +421,44 @@ describe("states and empty states", () => {
     const out = renderIssue(s, { stripUrl: "s.png" });
     expect(out.body.split("\n")[0]).toBe("**1 decision is yours.** Overnight 1 of the 1 pull request stranded by v13 got a verdict, 1 was ported and 1 merged.");
     expect(out.body).not.toContain("more decision");
+  });
+});
+
+describe("the report of the tenth real run", () => {
+  const real = summarise(readLedger(read("run10-ledger.jsonl")), JSON.parse(read("run10-context.json")) as RunContext);
+  const rows = renderIssue(real, { stripUrl: "strip.png" }).body.split("\n");
+
+  it("counts a pass only when the ledger read the gate, and counts the ported item under its heading", () => {
+    expect(rows).toContain("<details><summary>VALID_TO_PORT (1): 1 ported, 0 passed SonarQube, 0 merged</summary>");
+    expect(real.counts.gateGreen).toBe(0);
+    expect(real.items.find((i) => i.pr === 7035)?.gateStatus).toBe("none");
+    const ported = rows.find((l) => l.startsWith("7035 → #8"));
+    expect(ported).toBe("7035 → #8 parked · Fix for Gantt end date");
+  });
+
+  it("names the leg and the step where each parked item stopped", () => {
+    expect(rows).toContain("Parked: 7035 (#8), parked at gate-1 and 8010, parked at port (re_review)");
+    expect(real.items.find((i) => i.pr === 8010)?.parkedAt).toEqual({ leg: "port", step: "re_review" });
+    expect(real.items.find((i) => i.pr === 7035)?.parkedAt).toEqual({ leg: "gate-1", step: null });
+  });
+
+  it("reads a gate pass for the pushed head only, and a later failure takes it back", () => {
+    const at = (kind: LedgerLine["kind"], data: LedgerLine["data"], t: string, extra: Partial<LedgerLine> = {}): LedgerLine =>
+      line(kind, { item: "pr:9@abc1234", role: "Gate", loud: false, t, data, sentence: "9: x", ...extra });
+    const ready = at("port.ready", { pr_number: 2, head_sha: "aaa" }, "2026-12-21T19:03:00+05:30");
+    const sum = (ls: LedgerLine[]) => summarise([...ls, line("run.end", { t: "2026-12-21T19:09:00+05:30" })], plain());
+    const passed = (h: Record<string, unknown>) => at("gate.passed", { gate_tries: 1, ...h }, "2026-12-21T19:04:00+05:30", { leg: "pr:9@abc1234/gate-1" });
+    expect(sum([ready]).items[0]!.gateStatus).toBe("none");
+    expect(sum([ready, passed({ head_sha: "aaa" })]).items[0]).toMatchObject({ gateStatus: "passed", gateTries: 1 });
+    expect(sum([ready, passed({})]).items[0]!.gateStatus).toBe("passed");
+    expect(sum([ready, passed({ head_sha: "bbb" })]).items[0]!.gateStatus).toBe("none");
+    // The head on a failed line is the repair pushed for the next try.
+    const failed = at("gate.failed", { condition: "new issues", head_sha: "ccc" }, "2026-12-21T19:05:00+05:30");
+    const repaired = at("gate.passed", { gate_tries: 2, head_sha: "ccc" }, "2026-12-21T19:06:00+05:30");
+    expect(sum([ready, passed({ head_sha: "aaa" }), failed]).items[0]!.gateStatus).toBe("none");
+    expect(sum([ready, failed, at("gate.passed", { gate_tries: 2, head_sha: "zzz" }, "2026-12-21T19:06:00+05:30")]).items[0]!.gateStatus).toBe("none");
+    expect(sum([ready, failed, repaired]).items[0]!.gateStatus).toBe("passed");
+    const noTries = at("gate.passed", {}, "2026-12-21T19:04:00+05:30", { sentence: "9: SonarQube passed it on try 3." });
+    expect(sum([ready, noTries]).items[0]!.gate).toEqual([{ try: 3, status: "passed" }]);
   });
 });

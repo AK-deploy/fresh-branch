@@ -66,6 +66,10 @@ export interface ItemScript {
   reviews?: ("pass" | "fix" | "decision")[];
   /** What `outgoingNotes` answers: the decision sentence and the body lines. */
   notes?: { decided?: string; body: string[] };
+  /** The Reviewer's small points, given with every answer. */
+  reviewNotes?: string[];
+  /** What `portFacts` answers: the upstream and the diff stat. */
+  facts?: { upstream: string; stat: string };
   green?: boolean;
   /** The Examiner's answers in turn; the last one repeats. Overrides `green`. */
   greens?: boolean[];
@@ -309,10 +313,14 @@ export class FakeCrew implements Crew {
     const script = this.scripts[item.pr]!;
     const outcome = this.turn(`review ${item.pr}`, script.reviews, script.review ?? "pass");
     const note = outcome === "pass" ? "" : outcome === "fix" ? "Add the divergence entry for the new warning." : "The change goes further than the proof.";
-    return { outcome, note };
+    const notes = script.reviewNotes ?? [];
+    return { outcome, note, ...(notes.length > 0 ? { notes } : {}) };
   }
   async outgoingNotes(item: Item) {
     return this.scripts[item.pr]?.notes ?? { body: [] };
+  }
+  async portFacts(item: Item) {
+    return this.scripts[item.pr]?.facts ?? { upstream: "mermaid-js/mermaid", stat: "" };
   }
   async trialMerge(item: Item, headSha: string): Promise<TrialMerge> {
     this.calls.push(`trial ${item.pr} ${headSha.slice(0, 7)}`);

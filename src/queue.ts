@@ -58,7 +58,7 @@ export function diagramTypeOf(files: readonly string[]): string {
 }
 
 export function toItem(pull: PullRecord, pin: string): Item {
-  const item: Item = { id: itemId(pull, pin), pr: pull.number, title: pull.title, createdAt: pull.createdAt, diagramType: diagramTypeOf(pull.files) };
+  const item: Item = { id: itemId(pull, pin), pr: pull.number, title: pull.title, createdAt: pull.createdAt, diagramType: diagramTypeOf(pull.files), author: pull.author };
   if (pull.mergeable === "UNKNOWN") item.mergeableUnknown = true;
   return item;
 }

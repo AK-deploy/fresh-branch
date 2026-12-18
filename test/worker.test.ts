@@ -643,6 +643,16 @@ describe("the merge path", () => {
     expect(crew.count("open_pr")).toBe(0);
   });
 
+  it("writes the Reviewer's notes once, and a note never sends the port back", async () => {
+    const item = ITEMS[2]!;
+    crew.scripts[item.pr] = { ...crew.scripts[item.pr]!, review: "pass", reviewNotes: ["Move the helper above the doc comment.", "Rename it."] };
+    await night({ items: [item], merges: [] });
+    expect(lines("reviewer.notes").map((l) => l.sentence)).toEqual([`${item.pr}: the Reviewer made 2 notes: Move the helper above the doc comment. Rename it.`]);
+    expect(lines("reviewer.notes")[0]!.data).toEqual({ notes: ["Move the helper above the doc comment.", "Rename it."] });
+    expect(lines("reviewer.sent_back")).toHaveLength(0);
+    expect(crew.count("open_pr")).toBe(1);
+  });
+
   it("4. writes who sent the port back each time, and parks the item when the Reviewer still asks for a change", async () => {
     const item = ITEMS[2]!;
     crew.scripts[item.pr] = { ...crew.scripts[item.pr]!, greens: [false, true, true], review: "fix" };

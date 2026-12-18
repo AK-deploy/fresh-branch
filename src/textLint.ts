@@ -39,7 +39,8 @@ function isRedirectLink(link: string): boolean {
 
 const MENTION = /(?<![\w.+@-])@(?=[A-Za-z0-9])/g;
 const ISSUE_REF = /(?:\b[\w.-]+\/[\w.-]+)?#(\d+)\b/g;
-const UPSTREAM_URL = /(?:https?:\/\/)?(?:www\.)?github\.com\/mermaid-js(?![\w-])[^\s)>\]"'`]*/gi;
+// Not after a dot or a word character: `redirect.github.com/mermaid-js/...` is the one allowed form and stays as written.
+const UPSTREAM_URL = /(?<![\w.-])(?:https?:\/\/)?(?:www\.)?github\.com\/mermaid-js(?![\w-])[^\s)>\]"'`]*/gi;
 
 /**
  * Text that goes out to GitHub (a pull request title or body, a commit message) made so it notifies no one:

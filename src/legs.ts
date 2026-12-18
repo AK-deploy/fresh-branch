@@ -33,6 +33,7 @@ import { cleanOutgoing } from "./textLint.js";
 import { journalKey } from "./tirion.js";
 import type { OwnerAnswer } from "./decisions.js";
 import type { ReviewAnswer } from "./reviewer.js";
+import { portBody } from "./prBody.js";
 
 export type Verdict = "ALREADY_FIXED" | "VALID_TO_PORT" | "NEEDS_DECISION" | "OBSOLETE_IN_V13";
 
@@ -45,6 +46,8 @@ export interface Item {
   /** When the pull request was opened upstream; the queue runs oldest first. */
   createdAt: string;
   diagramType: string;
+  /** The login of the pull request's author upstream. Absent from a queue saved before it was kept. */
+  author?: string;
   /** True when GitHub still did not say whether the pull request conflicts, after it was asked again. */
   mergeableUnknown?: true;
   /** On port and gate legs: the verdict the item's verdict leg ended with, for the Reviewer. */
@@ -152,6 +155,8 @@ export interface Crew {
    * (<issue URL>).") and the v12 captures the program rewrote. Nothing when there is neither.
    */
   outgoingNotes?(item: Item): Promise<{ decided?: string; body: string[] }>;
+  /** What the copy pull request body says about the change: the upstream repository, and `git diff --stat <base>` of the port. */
+  portFacts?(item: Item): Promise<{ upstream: string; stat: string }>;
   /** The commit on the local branch whose message carries `marker`, or null. */
   findCommit(branch: string, marker: string): Promise<string | null>;
   /** Commits the worktree's changes on the branch and returns the new commit. */
@@ -518,7 +523,7 @@ interface ToolSpec {
 }
 
 type Exam = { green: boolean; fixturesOutsideType: number; sentence: string; check?: string; checks?: ExamCheck[]; output?: string } | { skipped: true };
-type Review = { outcome: "pass" | "fix" | "decision" | "blocked" | "skipped"; note: string };
+type Review = { outcome: "pass" | "fix" | "decision" | "blocked" | "skipped"; note: string; notes?: string[] };
 type SendBack = { sent: boolean; note: string; by?: "examiner" | "reviewer"; said?: PortStop };
 
 /** What a Porter step adds to its output: its last line, only when it stopped the work. */
@@ -576,6 +581,12 @@ function sentBackBy(a: Args): ("examiner" | "reviewer")[] {
 /** The examination the Reviewer reads first: the second look after the Examiner's send-back, else the first. */
 function examined(a: Args): Exam {
   return (wasSent(a.send_back) ? a.re_examine : a.examine) as Exam;
+}
+
+/** The check sentences of the last examination, each with its seconds. Pure. */
+export function lastChecks(a: Args): string[] {
+  const last = (wasSent(a.review_send_back) ? a.review_examine : examined(a)) as Exam | undefined;
+  return last === undefined || "skipped" in last ? [] : (last.checks ?? []).map((c) => `${c.sentence} It took ${c.seconds} seconds.`);
 }
 
 /** How the checks ended, from every check step's output. Pure. */
@@ -778,7 +789,19 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
           const sha = (a.commit as { sha: string }).sha;
           const base = portOutcome(a);
           const notes = await crew.outgoingNotes?.(it);
-          const body = [`The port of item ${it.id}, made by Tirion and checked by the Examiner.`, ...(notes?.decided ? [notes.decided] : []), ...(notes?.body ?? [])].join("\n\n");
+          const facts = await crew.portFacts?.(it);
+          const body = portBody({
+            pr: it.pr,
+            upstream: facts?.upstream ?? "",
+            title: it.title,
+            ...(it.author === undefined ? {} : { author: it.author }),
+            verdict: it.verdictSaid ?? null,
+            ...(notes?.decided ? { decided: notes.decided } : {}),
+            stat: facts?.stat ?? "",
+            checks: lastChecks(a),
+            captures: notes?.body ?? [],
+            notes: (a.re_review as Review).notes ?? [],
+          });
           // The title carries the upstream title, so it is cleaned as the body is: nothing in it may notify anyone.
           const opened = await openDraftPrOnce(crew.git, it.pr, {
             head: portBranch(it),

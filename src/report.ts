@@ -65,6 +65,8 @@ export interface SummaryItem {
   blockedBy?: { check: string; reason: string };
   /** Why a leg was parked when the item failed outside SonarQube. */
   parkedReason?: string;
+  /** The leg and the step where the item stopped, from its park line: `gate-1`, and `re_review` or null. */
+  parkedAt?: { leg: string; step: string | null };
   /** The ticked port conflicted with main after an earlier merge, so it is offered to be ported again. */
   mergeConflict?: boolean;
   pathsGone?: number;
@@ -238,6 +240,11 @@ function quotedIn(sentence: string): string | undefined {
   return /"([^"]+)"/.exec(sentence)?.[1];
 }
 
+/** `gate-1` from the leg id `pr:7035@6f071ef/gate-1`. */
+function legName(leg: string): string {
+  return leg.slice(leg.lastIndexOf("/") + 1);
+}
+
 function sum(values: readonly number[]): number {
   return values.reduce((a, b) => a + b, 0);
 }
@@ -263,6 +270,10 @@ interface Work {
   downgradedTo?: Verdict;
   held: boolean;
   parked: boolean;
+  /** The ledger read the gate as passed for the head that was pushed last, and no later line says otherwise. */
+  gatePassed?: { try: number };
+  /** The head the copy pull request has now: the one it was opened with, or the last repair pushed. */
+  pushedHead?: string;
   /** A leg was parked after failing too often (not a SonarQube park). */
   stopped: boolean;
   merged: boolean;
@@ -329,8 +340,8 @@ function pickTimeline(lines: readonly LedgerLine[]): { hm: string; sentence: str
  *
  * Assumptions, stated so they can be changed in one place:
  * - A `kill` line is the timer's planned plug pull unless its data says `planned: false`.
- * - A port that has a copy pull request and was not parked passed SonarQube on the try after its
- *   last failure, because a first-time pass leaves no ledger line.
+ * - A port passed SonarQube only when the ledger has a `gate.passed` line for the head it last pushed. A copy
+ *   pull request that was not parked, or whose gate was never read, passed nothing.
  * - A merge by "the one-run box" is told from a merge by a tick by the merged line's sentence.
  */
 export function summarise(lines: readonly LedgerLine[], context: RunContext): LedgerSummary {
@@ -423,10 +434,22 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
         if (w) {
           const copy = num(data.copy_pr) ?? Number(/#(\d+)/.exec(line.sentence)?.[1] ?? "NaN");
           if (Number.isFinite(copy)) w.item.copyPr = copy;
+          w.pushedHead = str(data.head_sha);
+        }
+        break;
+      case "gate.passed":
+        if (w) {
+          // A pass is for the head the gate read. When the line names it and it is not the head last pushed, it counts for nothing.
+          const read = str(data.head_sha);
+          if (read === undefined || w.pushedHead === undefined || read === w.pushedHead) {
+            w.gatePassed = { try: num(data.gate_tries) ?? Number(/try (\d+)/.exec(line.sentence)?.[1] ?? w.failed.length + 1) };
+          }
         }
         break;
       case "gate.failed":
         if (w) {
+          w.gatePassed = undefined;
+          w.pushedHead = str(data.head_sha) ?? w.pushedHead;
           w.failed.push({
             try: w.failed.length + 1,
             status: "failed",
@@ -440,12 +463,17 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
         }
         break;
       case "gate.parked":
-        if (w) w.parked = true;
+        if (w) {
+          w.parked = true;
+          const gateLeg = legName(line.leg);
+          if (gateLeg !== "" && w.item.parkedAt === undefined) w.item.parkedAt = { leg: gateLeg, step: null };
+        }
         break;
       case "item.parked":
         if (w) {
           w.stopped = true;
           w.item.parkedReason = line.sentence.replace(/^\d+: /, "");
+          w.item.parkedAt = { leg: legName(str(data.leg_id) ?? line.leg), step: str(data.step) ?? null };
         }
         break;
       case "merged":
@@ -580,8 +608,8 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
     if (!given.has("gate")) {
       item.gate = [...w.failed];
       if (w.parked) item.gateStatus = "parked";
-      else if (item.copyPr !== undefined) {
-        item.gate.push({ try: w.failed.length + 1, status: "passed" });
+      else if (w.gatePassed !== undefined) {
+        item.gate.push({ try: w.gatePassed.try, status: "passed" });
         item.gateStatus = "passed";
       }
       item.gateTries = item.gate.length;
@@ -1084,7 +1112,7 @@ function portedRow(i: SummaryItem): string {
   return joinParts([
     `${i.pr} → #${i.copyPr} ${STATE_WORDS[i.state]}`,
     titleOf(i),
-    "test fails on v13, passes on the port",
+    i.testSaid === "fails" ? "test fails on v13, passes on the port" : undefined,
     readAs(i),
     keptText(i),
     gate,
@@ -1159,10 +1187,13 @@ function obsoleteRow(i: SummaryItem): string {
 }
 
 function verdictFold(s: LedgerSummary, verdict: Verdict): string[] {
-  const rows = s.items.filter((i) => i.verdict === verdict);
-  const c = s.counts;
+  // An item ported on the owner's answer, with no verdict line this night, is listed under the heading it was ported under.
+  const rows = s.items.filter((i) => i.verdict === verdict || (verdict === "VALID_TO_PORT" && i.verdict === undefined && i.copyPr !== undefined));
   let suffix = "";
-  if (verdict === "VALID_TO_PORT") suffix = `: ${c.ported} ported, ${c.gateGreen} passed SonarQube, ${c.merged} merged`;
+  // The counts are of the rows under the heading, and a pass is a gate the ledger read as passed.
+  if (verdict === "VALID_TO_PORT") {
+    suffix = `: ${rows.filter((i) => i.copyPr !== undefined).length} ported, ${rows.filter((i) => i.gateStatus === "passed").length} passed SonarQube, ${rows.filter((i) => i.state === "merged").length} merged`;
+  }
   if (verdict === "ALREADY_FIXED" && rows.length > 0) {
     const checked = rows.filter((i) => !i.readingOnly).length;
     if (checked === rows.length) suffix = rows.length === 2 ? ": both checked by the contributor's test" : rows.length === 1 ? ": checked by the contributor's test" : `: all ${rows.length} checked by the contributor's test`;
@@ -1182,6 +1213,12 @@ function bucketFold(s: LedgerSummary): string[] {
   const over = s.items.filter((i) => i.state === "over_cap");
   const heads = `Parked (${parked.length}) · Over the cap (${over.length}) · Refused (${s.refused.length}) · After the pin (${s.counts.afterPin}) · Not reached (${s.counts.notReached})`;
   const lastCondition = (i: SummaryItem): string => i.gate.filter((g) => g.status === "failed").pop()?.condition ?? "gate";
+  // Each parked item names the leg and the step where it stopped, from its park line, and its SonarQube tries when it had any.
+  const parkedWhere = (i: SummaryItem): string => {
+    const at = i.parkedAt ? `, parked at ${i.parkedAt.leg}${i.parkedAt.step ? ` (${i.parkedAt.step})` : ""}` : "";
+    const tries = i.gateTries > 0 ? `, ${plural(i.gateTries, "try", "tries")}, ${lastCondition(i)}` : "";
+    return `${copyLabel(i)}${at}${tries}`;
+  };
   const generated = s.refused.length > 0 && s.refused.every((r) => r.reason === "generated_file");
   const generatedClause = generated ? (s.refused.length === 1 ? ", it changes generated files" : s.refused.length === 2 ? ", both change generated files" : ", each changes generated files") : "";
   const notChecked = s.items.filter((i) => i.notChecked !== undefined && i.verdict === undefined);
@@ -1189,7 +1226,7 @@ function bucketFold(s: LedgerSummary): string[] {
   const notCheckedRows = notChecked.map((i) => `Not checked: ${i.pr}. ${esc(i.notChecked ?? "")}`);
   return fold(`${heads}${notCheckedHead}`, [
     ...notCheckedRows,
-    `Parked: ${parked.length ? list(parked.map((i) => `${copyLabel(i)}, ${i.gateTries} tries, ${lastCondition(i)}`)) : "none"}`,
+    `Parked: ${parked.length ? list(parked.map(parkedWhere)) : "none"}`,
     `Over the cap: ${over.length ? list(over.map(copyLabel)) : "none"}`,
     `Refused: ${s.refused.length ? `${list(s.refused.map((r) => String(r.pr)))}${generatedClause}` : "none"}`,
     `After the pin: ${word(s.counts.afterPin)}`,

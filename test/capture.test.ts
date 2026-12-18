@@ -3,9 +3,21 @@ import { CAPTURE_RULE, captureBody, captureCommand, captureSentence, lastLines, 
 
 describe("the CAPTURE lines", () => {
   it("reads each valid type once, in order, and keeps the words that are not a type", () => {
-    expect(parseCaptures("Done.\nCAPTURE: class\n- CAPTURE: `er`\nCAPTURE: class\nCAPTURE: c4-context.\nPORT: DONE")).toEqual({ types: ["class", "er", "c4-context"], bad: [] });
-    expect(parseCaptures("CAPTURE: ../etc\nCAPTURE: 1abc\nCAPTURE: a b")).toEqual({ types: [], bad: ["../etc", "1abc", "a b"] });
-    expect(parseCaptures("No capture here.")).toEqual({ types: [], bad: [] });
+    expect(parseCaptures("Done.\nCAPTURE: class\n- CAPTURE: `er`\nCAPTURE: class\nCAPTURE: c4-context.\nPORT: DONE")).toEqual({ types: ["class", "er", "c4-context"], bad: [], reasons: {} });
+    expect(parseCaptures("CAPTURE: ../etc\nCAPTURE: 1abc\nCAPTURE: a b")).toEqual({ types: [], bad: ["../etc", "1abc", "a b"], reasons: {} });
+    expect(parseCaptures("No capture here.")).toEqual({ types: [], bad: [], reasons: {} });
+  });
+
+  it("keeps the reason the Porter gave for a type, the first one, and reads a type without one", () => {
+    const text = "CAPTURE: class: The new fixture is read by the class capture.\nCAPTURE: er\nCAPTURE: class: Another reason.\n- CAPTURE: `gantt: Dates changed`";
+    expect(parseCaptures(text)).toEqual({ types: ["class", "er", "gantt"], bad: [], reasons: { class: "The new fixture is read by the class capture", gantt: "Dates changed" } });
+  });
+
+  it("says the Porter's reason in the body line, and the standard one without it", () => {
+    const line = captureBody([{ type: "class", seconds: 1, code: 0, reason: "The fixture changed." }, { type: "er", seconds: 1, code: 0 }, { type: "gantt", seconds: 1, code: 1 }]);
+    expect(line).toHaveLength(2);
+    expect(line[0]).toContain("because the Porter said: The fixture changed.");
+    expect(line[1]).toContain("because the port adds or changes a fixture");
   });
 
   it("asks the Porter not to run the capture itself", () => {

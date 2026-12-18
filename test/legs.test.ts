@@ -211,8 +211,42 @@ describe("runLeg", () => {
     const out = (await runLeg(deps(c), noisy, "port", {})).output as PortOutput;
     expect(out.ready).toBe(true);
     expect(sent[0]!.title).toBe("Port 6970: fix(sankey): thanks knsv, closes PR 6969 and PR 7000");
-    expect(sent[0]!.body).toContain("pr:6970@08e038d");
+    expect(sent[0]!.body).toContain("Ported from https://redirect.github.com/mermaid-js/mermaid/pull/6970: fix(sankey): thanks knsv, closes PR 6969 and PR 7000.");
+    expect(sent[0]!.body).toContain("<!-- item:6970 -->");
     expect(c.commits.get("port/6970")![0]!.message).toContain("Fresh-Branch-Leg: 6970-08e038d-port");
+  });
+
+  it("writes the copy pull request body from the port's own facts, in order, with the notes of the review that stands", async () => {
+    const c = crew({
+      reviews: ["fix", "pass"],
+      reviewNotes: ["Rename the variable."],
+      notes: { decided: "Decided in D954 (https://github.com/fresh-branch/copy/issues/1).", body: ["Rewrote the v12 capture of sankey, because the Porter said: Fixture changed."] },
+      facts: { upstream: "mermaid-js/mermaid", stat: " ganttDb.ts | 2 +-" },
+      checks: [{ check: "lint", result: "pass", seconds: 7.2, sentence: "Lint found no error in 5 changed files." }],
+    });
+    const item = { ...ITEM, author: "EHel00", verdictSaid: { verdict: "VALID_TO_PORT" as const, reason: "The bug survives." } };
+    await runLeg(deps(c), item, "port", {});
+    const body = c.prs[0]!.body;
+    const order = [
+      "Ported from https://redirect.github.com/mermaid-js/mermaid/pull/6970: fix(sankey): prevent link thickness changes, by EHel00.",
+      "The verdict: VALID_TO_PORT. The bug survives.",
+      "Decided in D954",
+      "ganttDb.ts | 2 +-",
+      "- Lint found no error in 5 changed files. It took 7.2 seconds.",
+      "- Rewrote the v12 capture of sankey",
+      "### Reviewer's notes\n\n- Rename the variable.",
+      "<!-- item:6970 -->",
+    ].map((t) => body.indexOf(t));
+    expect(order.every((n) => n >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("opens a body with no empty headings for a port with no decision, capture or note", async () => {
+    const c = crew();
+    await runLeg(deps(c), ITEM, "port", {});
+    expect(c.prs[0]!.body).not.toMatch(/### (v12 captures|Reviewer's notes|Files changed)/);
+    expect(c.prs[0]!.body).toContain("Ported from https://redirect.github.com/mermaid-js/mermaid/pull/6970");
+    expect(c.prs[0]!.body).not.toContain("Decided in");
   });
 
   it("writes the commit marker in letters, digits and dashes only", () => {

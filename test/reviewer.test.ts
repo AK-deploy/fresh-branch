@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, parseReview, reviewPrompt } from "../src/reviewer.js";
+import { MAX_REVIEW_NOTES, NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, parseNotes, parseReview, reviewPrompt } from "../src/reviewer.js";
 
 const BASE = { pr: 7513, title: "fix(er): keep the label", url: "https://github.com/mermaid-js/mermaid/pull/7513", rules: "Mermaid's rules.", checks: ["The generated files check found nothing the pin did not have."], base: "1234567", diff: "+a\n" };
 
@@ -9,6 +9,27 @@ describe("parseReview", () => {
     expect(parseReview(0, "FIX: Add the migration note.")).toEqual({ outcome: "fix", note: "Add the migration note." });
     expect(parseReview(0, "DECISION: Changes a v12 default (D401).")).toEqual({ outcome: "decision", note: "Changes a v12 default (D401)." });
     expect(parseReview(0, "FIX: a\nDECISION: b").outcome).toBe("decision");
+  });
+
+  it("keeps the NOTE lines with PASS, and with FIX, and they are not a send-back by themselves", () => {
+    const passed = parseReview(0, "NOTE: Move the helper above the doc comment.\n- **NOTE:** Rename `x`.\nPASS");
+    expect(passed).toEqual({ outcome: "pass", note: "", notes: ["Move the helper above the doc comment.", "Rename `x`."] });
+    expect(parseReview(0, "NOTE: Wording.\nFIX: Add the migration note.")).toEqual({ outcome: "fix", note: "Add the migration note.", notes: ["Wording."] });
+    expect(parseReview(0, "NOTE: Style.\nDECISION: Changes a default (D1).")).toEqual({ outcome: "decision", note: "Changes a default (D1).", notes: ["Style."] });
+    expect(parseReview(0, "NOTE: Only a note.")).toEqual({ outcome: "decision", note: NO_REVIEW_ANSWER, notes: ["Only a note."] });
+    expect(parseReview(0, "NOTE: Style.\nFIX:")).toEqual({ outcome: "decision", note: NO_REVIEW_ANSWER, notes: ["Style."] });
+  });
+
+  it("keeps five notes of six, in order, and skips an empty one", () => {
+    const six = Array.from({ length: 6 }, (_, i) => `NOTE: Point ${i + 1}.`).join("\n");
+    const out = parseReview(0, `${six}\nNOTE:\nPASS`);
+    expect(MAX_REVIEW_NOTES).toBe(5);
+    expect(out.notes).toEqual(["Point 1.", "Point 2.", "Point 3.", "Point 4.", "Point 5."]);
+    expect(parseNotes("no notes")).toEqual([]);
+  });
+
+  it("reads no notes from a failed run", () => {
+    expect(parseReview(1, "NOTE: Style.\nPASS")).toEqual({ outcome: "decision", note: NO_REVIEW_ANSWER });
   });
 
   it("reads no DOWNGRADE line, and no line is a decision", () => {
@@ -25,6 +46,12 @@ describe("reviewPrompt", () => {
     expect(prompt).toContain("No owner's decision is named for this pull request.");
     expect(prompt).toContain("- No check sentence was recorded.");
     expect(reviewPrompt({ ...BASE, verdict: { verdict: null, reason: "" } })).toContain("The verdict: not checked.");
+  });
+
+  it("tells the Reviewer what a FIX is and that small points are notes", () => {
+    const prompt = reviewPrompt(BASE);
+    expect(prompt).toContain("Answer FIX only for a change a maintainer would require before merging: Mermaid's rules, correctness, missing tests, docs or comments that now say something untrue, missing divergence entries, migration notes, fixtures or decision files, changes beyond the pull request.");
+    expect(prompt).toContain("Smaller points (placement, naming, wording, style) are never FIX: write each as a line `NOTE: <one sentence>`, at most five, before your last line.");
   });
 
   it("keeps a diff of exactly the limit whole, and cuts one character more", () => {

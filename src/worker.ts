@@ -282,6 +282,10 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       for (const c of (output as { checks?: ExamCheck[] }).checks ?? []) {
         write({ ...at, kind: "examiner.check", role: "Examiner", sentence: `${item.pr}: ${c.sentence} It took ${c.seconds} seconds.`, data: { ...c.data, check: c.check, result: c.result, seconds: c.seconds } });
       }
+    } else if (step === "re_review") {
+      // The Reviewer's small points: written once, from the review that stands, and they never send the port back.
+      const notes = (output as { notes?: string[] } | null)?.notes ?? [];
+      if (notes.length > 0) write({ ...at, kind: "reviewer.notes", role: "Reviewer", sentence: `${item.pr}: the Reviewer made ${notes.length === 1 ? "1 note" : `${notes.length} notes`}: ${notes.join(" ")}`, data: { notes } });
     } else if (step === "send_back" || step === "review_send_back") {
       const sent = output as { sent: boolean; note: string; by?: "examiner" | "reviewer" };
       if (!sent.sent) return;
@@ -311,9 +315,9 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     } else if (step === "push" && leg.includes("/gate-")) {
       const gate = output as GateOutput;
       if (gate.action === "pass") {
-        write({ ...at, kind: "gate.passed", role: "Gate", sentence: `${item.pr}: SonarQube passed it on try ${gate.attempt}.`, data: { gate_tries: gate.attempt }, loud: loudDefault("gate.passed", { try: gate.attempt }) });
+        write({ ...at, kind: "gate.passed", role: "Gate", sentence: `${item.pr}: SonarQube passed it on try ${gate.attempt}.`, data: { gate_tries: gate.attempt, head_sha: gate.headSha }, loud: loudDefault("gate.passed", { try: gate.attempt }) });
       } else if (gate.action === "handback") {
-        write({ ...at, kind: "gate.failed", role: "Gate", sentence: `${item.pr}: ${gate.sentences[0] ?? "SonarQube failed it."}`, data: { gate_try: gate.attempt, sentences: gate.sentences } });
+        write({ ...at, kind: "gate.failed", role: "Gate", sentence: `${item.pr}: ${gate.sentences[0] ?? "SonarQube failed it."}`, data: { gate_try: gate.attempt, sentences: gate.sentences, head_sha: gate.headSha } });
       } else {
         if (gate.downgraded) {
           write({ ...at, kind: "reviewer.downgraded", role: "Reviewer", sentence: `${item.pr}: downgraded to NEEDS_DECISION. "${gate.reviewerNote ?? ""}"`, data: { reviewer_note: gate.reviewerNote ?? "" } });
