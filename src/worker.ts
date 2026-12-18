@@ -2,13 +2,18 @@
 // because legs run one after another; while a port waits on CI or SonarQube the next item's verdict runs, and gate
 // results are polled once a minute through the injected clock. Every event and state change is a ledger line.
 // On start the queue is rebuilt from the checkpoint store, and unfinished legs continue from their last saved step.
+// A failure of one item never ends the night: the leg is tried again (at most twice, counted in the checkpoint
+// store), then the item is parked. A Claude window limit is waited out; a Tirion attempt that ended with nothing is
+// run again in a new session. Only a whole-night cause (`NightStopped`) leaves `runNight` as an error.
 // Product design: section 5 "Legs, resume and the ledger" and section 6 "Order".
 import type { CheckpointStore, LegRecord } from "./checkpoints.js";
+import { NightStopped, TirionStopped, firstSentence, isTransient } from "./failures.js";
 import { MAX_ATTEMPTS } from "./gate.js";
 import type { MergeCandidate, Ticks } from "./gate.js";
 import { appendLine, loudDefault, readLedger, toIstIso } from "./ledger.js";
 import type { EventKind, LedgerStore, Role } from "./ledger.js";
-import { STEP_INFO, legId, runLeg } from "./legs.js";
+import { LegStopped, STEP_INFO, legId, runLeg } from "./legs.js";
+import { formatLogLine } from "./runLog.js";
 import type { Crew, GateOutput, Item, LegName, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
 import type { TimeState } from "./timeStates.js";
 
@@ -32,6 +37,8 @@ export interface NightDeps {
   store: CheckpointStore;
   ledger: LedgerStore;
   clock: Clock;
+  /** Where a log-only line goes (a gate read that failed, a leg tried again). Default: nowhere. */
+  log?: (line: string) => void;
 }
 
 export interface NightOptions {
@@ -62,9 +69,19 @@ export interface NightSummary {
   /** Items whose verdict leg never started. */
   notReached: string[];
   phases: Record<string, ItemPhase["kind"] | `done:${string}`>;
+  /** Legs this call parked. */
+  parked: string[];
 }
 
 const MINUTE = 60_000;
+/** A leg that fails for the item's own reason is tried again at most this often, across restarts. */
+export const MAX_ITEM_RETRIES = 2;
+/** Tirion attempts on one step that may end with nothing before the item is parked. */
+export const MAX_WASTED = 3;
+/** Gate reads in a row that may fail on the network before the item is parked. */
+export const MAX_POLL_FAILURES = 10;
+/** How long to wait for the Claude window when Tirion gave no reset time. */
+export const WINDOW_WAIT_MS = 15 * MINUTE;
 
 /** Oldest first; the pull request number breaks a tie. */
 export function oldestFirst(items: readonly Item[]): Item[] {
@@ -77,15 +94,20 @@ export function phaseFromStore(store: CheckpointStore, item: Item, now: number, 
     const record = store.load(legId(item.id, leg));
     return record?.status === "finished" ? record : null;
   };
+  const parked = (leg: LegName): boolean => store.load(legId(item.id, leg))?.status === "parked";
+  const PARKED: ItemPhase = { kind: "done", why: "parked" };
+  if (parked("verdict")) return PARKED;
   const verdict = finished("verdict");
   if (!verdict) return { kind: "verdict" };
   if (!(verdict.output as VerdictOutput).toPort) return { kind: "done", why: "verdict" };
+  if (parked("port")) return PARKED;
   const port = finished("port");
   if (!port) return { kind: "port" };
   const out = port.output as PortOutput;
   if (!out.ready || out.headSha === null || out.prNumber === null) return { kind: "done", why: "not_ready" };
   let headSha = out.headSha;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    if (parked(`gate-${attempt}`)) return PARKED;
     const gate = finished(`gate-${attempt}`);
     if (!gate) return { kind: "wait", attempt, branch: out.branch, headSha, prNumber: out.prNumber, nextPoll: now + pollMs };
     const result = gate.output as GateOutput;
@@ -107,7 +129,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   const endAt = opts.endAt.getTime();
   const stopPortsAt = endAt - opts.stopNewPortsMin * MINUTE;
   const items = oldestFirst(opts.items);
-  const summary: NightSummary = { legsRun: [], resumed: [], merged: 0, notReached: [], phases: {} };
+  const summary: NightSummary = { legsRun: [], resumed: [], merged: 0, notReached: [], phases: {}, parked: [] };
 
   // What earlier lines already said, so a restart neither repeats a run superstep nor re-marks a first verdict as loud.
   const earlier = readLedger(ledger.read());
@@ -169,7 +191,9 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       if (port.ready) {
         write({ ...at, kind: "port.ready", role: "Gate", sentence: `${item.pr}: pushed ${port.branch}, opened #${port.prNumber} as a draft.`, data: { pr_number: port.prNumber, head_sha: port.headSha } });
       } else if (!port.checksGreen) {
-        write({ ...at, kind: "examiner.blocked", role: "Examiner", sentence: `${item.pr}: ${port.fixturesOutsideType} fixtures changed outside ${item.diagramType}.`, data: { render_outside: port.fixturesOutsideType } });
+        const check = port.blockedCheck ?? null;
+        const by = check ? `the Examiner's ${check} check` : "the Examiner";
+        write({ ...at, kind: "examiner.blocked", role: "Examiner", sentence: `${item.pr}: blocked by ${by}. ${port.reason}`, data: { check, reason: port.reason, render_outside: port.fixturesOutsideType } });
       } else {
         write({ ...at, kind: "reviewer.downgraded", role: "Reviewer", sentence: `${item.pr}: downgraded to NEEDS_DECISION. "${port.reason}"`, data: { reviewer_note: port.reason } });
       }
@@ -191,12 +215,20 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     }
   };
 
+  const stepStartedAt = new Map<string, number>();
+  // A leg run again after a failure repeats its step supersteps; its state lines take a run superstep instead, so
+  // the reader does not drop them as repeats and the time accounting stays right.
+  const retried = new Set<string>();
   const leg = async (item: Item, name: LegName, input: Record<string, unknown>): Promise<unknown> => {
     const id = legId(item.id, name);
     const run = await runLeg({ crew, store, now: () => clock.now(), hooks: {
       stepStarted(step, superstep) {
+        stepStartedAt.set(id, clock.now().getTime());
         const info = STEP_INFO[step]!;
-        if (info.state) setState(info.state, item, id, superstep);
+        if (info.state) {
+          if (retried.has(id)) setState(info.state, item);
+          else setState(info.state, item, id, superstep);
+        }
         write({ kind: "bar", role: info.role, item, leg: id, superstep, sentence: `${info.role} started ${step}.`, data: { action: "start", step } });
       },
       stepFinished(step, superstep, output) {
@@ -210,13 +242,93 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     return run.output;
   };
 
+  const log = (role: Role, item: Item | null, sentence: string): void => {
+    deps.log?.(formatLogLine({ t: toIstIso(clock.now()), leg: "run", superstep: 0, kind: "state", role, item: item?.id ?? null, sentence, loud: false, data: {} }));
+  };
+  const roleOf = (step: string | null): Role => (step ? STEP_INFO[step]?.role : undefined) ?? "Gate";
+
+  /** Parks a leg: it is not run again this night, and the item waits for a person. */
+  const park = (record: LegRecord, item: Item, step: string | null, reason: string): void => {
+    record.status = "parked";
+    record.parked = { step, reason };
+    record.inflightStep = null;
+    record.updatedAt = clock.now().toISOString();
+    store.save(record);
+    summary.parked.push(record.legId);
+    const where = step ? `${record.leg} (${step})` : record.leg;
+    write({ kind: "item.parked", role: "Gate", item, leg: record.legId, sentence: `${item.pr}: parked at ${where}. ${reason}`, data: { leg_id: record.legId, step, reason } });
+  };
+
+  type Outcome = { kind: "done"; output: unknown } | { kind: "parked" } | { kind: "out_of_time" };
+
+  /**
+   * Runs a leg until it finishes, is parked, or the night ends during a window wait. An item failure runs the leg
+   * again from its last saved step at most twice; a window limit waits for the reset; a Tirion attempt that ended
+   * with nothing runs the step again in a new session. A whole-night cause is thrown on.
+   */
+  const runGuarded = async (item: Item, name: LegName, input: Record<string, unknown>): Promise<Outcome> => {
+    const id = legId(item.id, name);
+    for (;;) {
+      let error: unknown;
+      try {
+        return { kind: "done", output: await leg(item, name, input) };
+      } catch (caught) {
+        error = caught;
+      }
+      const failure = error instanceof LegStopped ? (error.failure ?? error) : error;
+      if (failure instanceof NightStopped) throw error;
+      retried.add(id);
+      const record = store.load(id);
+      if (!record) throw error;
+      const step = error instanceof LegStopped ? error.step : record.inflightStep;
+      const now = clock.now().getTime();
+
+      if (failure instanceof TirionStopped && failure.classification === "window_limit") {
+        const resetAt = failure.resetAt !== null && failure.resetAt > now ? failure.resetAt : now + WINDOW_WAIT_MS;
+        const until = Math.min(resetAt, endAt);
+        const minutes = Math.round((until - now) / MINUTE);
+        const resetHm = hms(new Date(resetAt), false);
+        write({ kind: "window.wait", role: roleOf(step), item, sentence: `Claude window: waited ${minutes} min, until ${resetHm}, then ${step ?? "the step"} ran again for ${item.pr}.`, data: { window_wait_min: minutes, reset_hm: resetHm, leg_id: id, step } });
+        setState("window", item);
+        if (until > now) await clock.sleep(until - now);
+        if (clock.now().getTime() >= endAt) return { kind: "out_of_time" };
+        continue;
+      }
+
+      if (failure instanceof TirionStopped && (failure.classification === "provider_dropped" || failure.classification === "timed_out")) {
+        const key = step ?? "tirion";
+        const wasted = { ...(record.wasted ?? {}) };
+        wasted[key] = (wasted[key] ?? 0) + 1;
+        record.wasted = wasted;
+        store.save(record);
+        const minutes = Math.round(((now - (stepStartedAt.get(id) ?? now)) / MINUTE) * 10) / 10;
+        const what = failure.classification === "provider_dropped" ? "Claude Code stopped before it answered" : "Tirion timed out";
+        write({ kind: "tirion.wasted", role: roleOf(step), item, sentence: `${item.pr}: ${what} at ${key} after ${minutes} min, so it runs again in a new session.`, data: { minutes, classification: failure.classification, leg_id: id, step: key, wasted: wasted[key] } });
+        if (wasted[key]! >= MAX_WASTED) {
+          park(record, item, step, `Tirion ended ${MAX_WASTED} attempts at ${key} with nothing.`);
+          return { kind: "parked" };
+        }
+        continue;
+      }
+
+      record.failures = (record.failures ?? 0) + 1;
+      const reason = firstSentence(failure);
+      if (record.failures > MAX_ITEM_RETRIES) {
+        park(record, item, step, reason);
+        return { kind: "parked" };
+      }
+      store.save(record);
+      log(roleOf(step), item, `${item.pr}: ${id} failed at ${step ?? "its start"} on try ${record.failures}, so it runs again. ${reason}`);
+    }
+  };
+
   // 1. Legs a kill cut short continue first, from their last saved step.
   for (const record of store.list().filter((r) => r.status === "running")) {
     const item = (record.input as { item: Item }).item;
     const step = record.inflightStep ?? "the start of the leg";
     const savedStep = (record.checkpoint as { superstep?: number } | null)?.superstep ?? -1;
     write({ kind: "resume", role: "Supervisor", item, leg: record.legId, superstep: savedStep + 1, sentence: `Resumed ${item.pr} at ${step}, attempt ${(record.starts[step] ?? 0) + 1}.`, data: { resume_hms: hms(clock.now(), true), inflight_step: step } });
-    await leg(item, record.leg as LegName, {});
+    await runGuarded(item, record.leg as LegName, {});
   }
 
   // 2. Ticked merges, up to the cap.
@@ -233,8 +345,9 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       overCap += 1;
       continue;
     }
-    const output = (await leg(tick.item, "merge", { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks ?? { prs: [], oneRunBox: false }, cap, mergedSoFar })) as MergeOutput;
-    if (output.merged) mergedSoFar += 1;
+    const outcome = await runGuarded(tick.item, "merge", { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks ?? { prs: [], oneRunBox: false }, cap, mergedSoFar });
+    if (outcome.kind === "done" && (outcome.output as MergeOutput).merged) mergedSoFar += 1;
+    if (outcome.kind === "out_of_time") break;
   }
   summary.merged = mergedSoFar;
   if (overCap > 0) write({ kind: "cap.reached", role: "Gate", item: null, sentence: `Merge cap ${cap} reached. ${overCap} wait.`, data: { merge_cap: cap, over_cap: overCap } });
@@ -245,6 +358,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     phases.set(item.id, phaseFromStore(store, item, clock.now().getTime(), pollMs));
   };
   const started = new Set(items.filter((item) => phases.get(item.id)!.kind !== "verdict").map((item) => item.id));
+  /** Gate reads in a row that failed, per item: on the network, and for any other reason. */
+  const pollFailures = new Map<string, { transient: number; other: number }>();
 
   for (;;) {
     const now = clock.now().getTime();
@@ -255,12 +370,49 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     for (const item of items) {
       const phase = phases.get(item.id)!;
       if (phase.kind !== "wait" || phase.nextPoll > now) continue;
-      const reading = await crew.readGate(phase.headSha);
+      let reading: Awaited<ReturnType<Crew["readGate"]>>;
+      try {
+        reading = await crew.readGate(phase.headSha);
+        pollFailures.delete(item.id);
+      } catch (error) {
+        if (error instanceof NightStopped) throw error;
+        const count = pollFailures.get(item.id) ?? { transient: 0, other: 0 };
+        const transient = isTransient(error);
+        if (transient) count.transient += 1;
+        else count.other += 1;
+        pollFailures.set(item.id, count);
+        const reason = firstSentence(error);
+        const tooMany = transient ? count.transient >= MAX_POLL_FAILURES : count.other > MAX_ITEM_RETRIES;
+        if (tooMany) {
+          const name: LegName = `gate-${phase.attempt}`;
+          const id = legId(item.id, name);
+          const record: LegRecord = store.load(id) ?? {
+            legId: id,
+            item: item.id,
+            leg: name,
+            status: "running",
+            input: { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, item },
+            checkpoint: null,
+            output: null,
+            starts: {},
+            inflightStep: null,
+            updatedAt: clock.now().toISOString(),
+          };
+          const times = transient ? count.transient : count.other;
+          park(record, item, null, `The gate result could not be read ${times} times in a row. ${reason}`);
+          pollFailures.delete(item.id);
+          refresh(item);
+          continue;
+        }
+        log("Gate", item, `${item.pr}: the gate result could not be read, so it is read again at the next poll. ${reason}`);
+        phases.set(item.id, { ...phase, nextPoll: now + pollMs });
+        continue;
+      }
       if (!reading) {
         phases.set(item.id, { ...phase, nextPoll: now + pollMs });
         continue;
       }
-      await leg(item, `gate-${phase.attempt}`, { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, reading });
+      await runGuarded(item, `gate-${phase.attempt}`, { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, reading });
       refresh(item);
       ranGate = true;
       break;
@@ -275,7 +427,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     if (next) {
       const kind = phases.get(next.id)!.kind as "verdict" | "port";
       started.add(next.id);
-      await leg(next, kind, {});
+      await runGuarded(next, kind, {});
       refresh(next);
       continue;
     }

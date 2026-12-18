@@ -61,6 +61,10 @@ export interface SummaryItem {
   mergedBy?: "tick" | "one-run box";
   fixturesOutside: number;
   fixturesOutsideTypes?: Record<string, number>;
+  /** The Examiner's check that blocked the port, and its reason. */
+  blockedBy?: { check: string; reason: string };
+  /** Why a leg was parked when the item failed outside SonarQube. */
+  parkedReason?: string;
   pathsGone?: number;
   pathsTouched?: number;
   /** True when the verdict came from reading alone because no test could run. */
@@ -251,6 +255,8 @@ interface Work {
   downgradedTo?: Verdict;
   held: boolean;
   parked: boolean;
+  /** A leg was parked after failing too often (not a SonarQube park). */
+  stopped: boolean;
   merged: boolean;
   failed: GateScan[];
 }
@@ -322,6 +328,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
         item: newItem(pr, id ?? `pr:${pr}`),
         held: false,
         parked: false,
+        stopped: false,
         merged: false,
         failed: [],
       };
@@ -408,6 +415,12 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
       case "gate.parked":
         if (w) w.parked = true;
         break;
+      case "item.parked":
+        if (w) {
+          w.stopped = true;
+          w.item.parkedReason = line.sentence.replace(/^\d+: /, "");
+        }
+        break;
       case "merged":
         if (w) {
           w.merged = true;
@@ -420,8 +433,13 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
         if (w) {
           w.held = true;
           w.item.fixturesOutside = num(data.render_outside) ?? w.item.fixturesOutside;
-          const type = /outside (.+?)\.$/.exec(line.sentence)?.[1];
-          if (type) w.item.diagramType = type;
+          const check = str(data.check);
+          if (check !== undefined || data.reason !== undefined) {
+            w.item.blockedBy = { check: check ?? "Examiner", reason: str(data.reason) ?? "" };
+          } else {
+            const type = /outside (.+?)\.$/.exec(line.sentence)?.[1];
+            if (type) w.item.diagramType = type;
+          }
         }
         break;
       case "intake.refused": {
@@ -537,7 +555,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
       item.gateTries = item.gate.length;
     }
     if (!given.has("state")) {
-      item.state = w.merged ? "merged" : w.parked ? "parked" : w.held ? "held" : item.copyPr !== undefined ? "open" : "not_ported";
+      item.state = w.merged ? "merged" : w.parked || w.stopped ? "parked" : w.held ? "held" : item.copyPr !== undefined ? "open" : "not_ported";
     }
     if (item.fixturesOutside > 0 && !w.held && !given.has("state") && item.state === "not_ported") item.state = "held";
     if (account && !given.has("minutes")) {
@@ -797,6 +815,7 @@ function parkedText(parked: readonly SummaryItem[]): string {
     .map((i) => {
       const scans = failed(i);
       const last = scans[scans.length - 1];
+      if (scans.length === 0 && i.parkedReason) return `${copyLabel(i)}. ${i.parkedReason}`;
       if (isCoverage(i)) {
         return (
           `${copyLabel(i)}. Its new-code coverage went ${scans.map((g) => g.value ?? "").join(", ")} ` +
@@ -813,7 +832,7 @@ function parkedText(parked: readonly SummaryItem[]): string {
 
 function buckets(s: LedgerSummary): Bucket[] {
   const parked = s.items.filter((i) => i.state === "parked");
-  const held = s.items.filter((i) => i.fixturesOutside > 0);
+  const held = s.items.filter((i) => i.fixturesOutside > 0 || i.blockedBy !== undefined);
   const rewritten = s.items.filter((i) => i.proofRewritten && !i.carriedFrom);
   const boxed = new Set(s.boxes.filter((b) => b.kind === "merge").map((b) => b.pr));
   const lost: string[] = [];
@@ -828,7 +847,13 @@ function buckets(s: LedgerSummary): Bucket[] {
     { label: "Parked", text: parkedText(parked), empty: parked.length === 0 },
     {
       label: "Held",
-      text: held.map((i) => `${i.pr}. Its port changed ${i.fixturesOutside} fixtures outside ${i.diagramType ?? "its diagram type"}.`).join(" "),
+      text: held
+        .map((i) =>
+          i.blockedBy && i.fixturesOutside === 0
+            ? `${i.pr}. The Examiner's ${i.blockedBy.check} check failed. ${i.blockedBy.reason}`.trim()
+            : `${i.pr}. Its port changed ${i.fixturesOutside} fixtures outside ${i.diagramType ?? "its diagram type"}.`,
+        )
+        .join(" "),
       empty: held.length === 0,
     },
     {

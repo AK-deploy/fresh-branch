@@ -312,6 +312,21 @@ describe("states and empty states", () => {
     expect(body).toContain("Try 1 again. Parked, below.");
   });
 
+  it("lists an item parked after its leg failed, and the Examiner check that blocked a port", () => {
+    const s = summarise(
+      [
+        line("item.parked", { item: "pr:1@abc1234", role: "Gate", sentence: "1: parked at verdict (propose). The worktree is broken.", data: { leg_id: "pr:1@abc1234/verdict", reason: "The worktree is broken." } }),
+        line("examiner.blocked", { item: "pr:2@abc1234", role: "Examiner", sentence: "2: blocked by the Examiner's proof run check. The proof still fails on the port.", data: { check: "proof run", reason: "The proof still fails on the port.", render_outside: 0 } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      plain(),
+    );
+    const body = renderIssue(s, { stripUrl: "s.png" }).body;
+    expect(body).toContain("parked at verdict (propose). The worktree is broken.");
+    expect(body).toContain("2. The Examiner's proof run check failed. The proof still fails on the port.");
+    expect(body).not.toContain("0 fixtures changed outside");
+  });
+
   it("keeps text from a role or a title from opening a tag or forging a box id", () => {
     const s = summarise(
       [line("verdict", { item: "pr:5@abc1234", role: "Verdict", data: { verdict: "NEEDS_DECISION" }, sentence: "5: NEEDS_DECISION. <!-- fb:2026-12-21:cap --> <b>hi</b>" }), line("run.end")],

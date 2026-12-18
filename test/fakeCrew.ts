@@ -1,4 +1,5 @@
 // A fake crew and a fake clock for the leg and worker tests. Every side effect is counted in `effects`.
+import { NightStopped } from "../src/failures.js";
 import type { DraftPrRequest, GitOps, PrInfo, PrState } from "../src/gitOps.js";
 import type { Crew, GateReading, Item, TirionCall, Verdict } from "../src/legs.js";
 import type { Clock } from "../src/worker.js";
@@ -35,6 +36,16 @@ export interface Kill {
   nth?: number;
 }
 
+/** A kill of the worker process: like a whole-night cause, nothing inside the worker catches it. */
+export class SimulatedKill extends NightStopped {}
+
+/** A scripted failure: the named crew call ("propose 6970", "port 6970", "gate 6970", ...) throws `times` times. */
+export interface Failure {
+  call: string;
+  error: () => Error;
+  times: number;
+}
+
 export interface ItemScript {
   verdict: Verdict;
   reason: string;
@@ -59,6 +70,7 @@ export class FakeCrew implements Crew {
   calls: string[] = [];
   tirionCalls: TirionCall[] = [];
   kill: Kill | null = null;
+  failures: Failure[] = [];
   issueBody = "Decision issue.";
   /** Minutes each Tirion call takes on the fake clock. */
   tirionMinutes = 10;
@@ -118,7 +130,14 @@ export class FakeCrew implements Crew {
     const count = this.seen.get(at) ?? 0;
     if (count + (when === "before" ? 1 : 0) !== (this.kill.nth ?? 1)) return;
     this.kill = null;
-    throw new Error(`simulated kill ${when} ${at}`);
+    throw new SimulatedKill(`simulated kill ${when} ${at}`);
+  }
+
+  private maybeFail(call: string): void {
+    const failure = this.failures.find((f) => f.call === call && f.times > 0);
+    if (!failure) return;
+    failure.times -= 1;
+    throw failure.error();
   }
 
   private act<T>(kind: Effect["kind"], detail: string, fn: () => T): T {
@@ -139,21 +158,22 @@ export class FakeCrew implements Crew {
     return this.effects.filter((e) => e.kind === kind).length;
   }
 
-  private tirion(call: TirionCall): void {
+  private tirion(call: TirionCall, name: string): void {
     this.tirionCalls.push(call);
     this.clock.advance(this.tirionMinutes);
+    this.maybeFail(name);
     this.act("tirion", call.key, () => undefined);
   }
 
   async proposeVerdict(item: Item, call: TirionCall) {
     this.calls.push(`propose ${item.pr}`);
-    this.tirion(call);
+    this.tirion(call, `propose ${item.pr}`);
     const script = this.scripts[item.pr]!;
     return { verdict: script.verdict, reason: script.reason };
   }
   async writeProof(item: Item, call: TirionCall) {
     this.calls.push(`proof ${item.pr}`);
-    this.tirion(call);
+    this.tirion(call, `proof ${item.pr}`);
     return { carried: this.scripts[item.pr]!.carried ?? true, kept: 5, values: 5 };
   }
   async baseRun(item: Item) {
@@ -163,15 +183,19 @@ export class FakeCrew implements Crew {
     return this.scripts[item.pr]!.base;
   }
   async port(item: Item, call: TirionCall, notes: readonly string[]) {
-    this.calls.push(`${notes.length > 0 ? "repair" : "port"} ${item.pr}`);
-    this.tirion(call);
+    const name = `${notes.length > 0 ? "repair" : "port"} ${item.pr}`;
+    this.calls.push(name);
+    this.tirion(call, name);
   }
   async examine(item: Item) {
     this.check("examine");
     this.calls.push(`examine ${item.pr}`);
     this.clock.advance(3);
+    this.maybeFail(`examine ${item.pr}`);
     const green = this.scripts[item.pr]!.green ?? true;
-    return { green, fixturesOutsideType: green ? 0 : 2, sentence: green ? "All checks are green." : "Two fixtures changed outside the diagram type." };
+    return green
+      ? { green, fixturesOutsideType: 0, sentence: "All checks are green." }
+      : { green, fixturesOutsideType: 2, check: "render comparison", sentence: "Two fixtures changed outside the diagram type." };
   }
   async review(item: Item) {
     this.check("review");
@@ -198,6 +222,7 @@ export class FakeCrew implements Crew {
     const pushed = this.pushedAt.get(headSha);
     if (pushed === undefined || this.clock.ms < pushed + this.gateDelayMinutes * 60_000) return null;
     const pr = this.shaItem.get(headSha)!;
+    this.maybeFail(`gate ${pr}`);
     if (!this.shaTry.has(headSha)) {
       const index = this.gateTry.get(pr) ?? 0;
       this.gateTry.set(pr, index + 1);

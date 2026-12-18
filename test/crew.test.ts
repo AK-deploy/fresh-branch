@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildCrew, cleanOutgoing, parseReview, parseVerdict } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
+import { commitMarker, commitOnce } from "../src/legs.js";
 import type { Item, TirionCall } from "../src/legs.js";
 import type { SonarClient } from "../src/sonar.js";
+import { TirionStopped } from "../src/failures.js";
 
 const diff = readFileSync(new URL("./fixtures/pr8514.diff", import.meta.url), "utf8");
 
@@ -100,7 +102,13 @@ describe("the small readers", () => {
     expect(text).not.toContain("@");
     expect(text).not.toContain("#123");
     expect(text).not.toContain("github.com/mermaid-js");
-    expect(text).toContain("number 123");
+    expect(text).toBe("Port of PR 123 by alice, see the upstream project");
+  });
+
+  it("turns owner/repo#1234 into PR 1234 and leaves the commit marker and email addresses alone", () => {
+    expect(cleanOutgoing("Fixes mermaid-js/mermaid#1234 and #55 for @bob-x.")).toBe("Fixes PR 1234 and PR 55 for bob-x.");
+    expect(cleanOutgoing("Port 7311\n\nFresh-Branch-Leg: 7311-08e038d-port")).toBe("Port 7311\n\nFresh-Branch-Leg: 7311-08e038d-port");
+    expect(cleanOutgoing("Mail a@b.test about pr:7311@08e038d")).toBe("Mail a@b.test about pr:7311@08e038d");
   });
 });
 
@@ -127,6 +135,26 @@ describe("the Verdict and the worktree", () => {
   it("throws when Tirion does not finish", async () => {
     const w = world({ tirionOut: JSON.stringify({ type: "failed", data: { message: "Tirion timed out." } }) });
     await expect(crewFor(w).proposeVerdict(item, call("propose"))).rejects.toThrow("did not finish the propose step");
+  });
+
+  it("runs Tirion with the shell sandbox off and says how it stopped, with the window's reset time", async () => {
+    let argv: string[] = [];
+    const w = world({ tirionOut: JSON.stringify({ type: "failed", data: { message: "Usage limit reached.", reset_at: "2026-12-21T17:30:00Z" } }) });
+    const deps = crewFor(w);
+    const error = await deps.proposeVerdict(item, call("propose")).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(TirionStopped);
+    expect((error as TirionStopped).classification).toBe("window_limit");
+    expect((error as TirionStopped).resetAt).toBe(Date.parse("2026-12-21T17:30:00Z"));
+    const spy: CrewDeps = {
+      tools: async () => "",
+      shell: async () => ({ code: 0, stdout: "" }),
+      tirion: async (a) => ((argv = a), { code: 0, stdout: completed("VERDICT: VALID_TO_PORT\nREASON: r") }),
+      sonar: {} as SonarClient,
+      writeFile: () => undefined,
+      makeDir: () => undefined,
+    };
+    await buildCrew(config, spy).proposeVerdict(item, call("propose"));
+    expect(argv[argv.indexOf("--shell-sandbox") + 1]).toBe("off");
   });
 
   it("falls back to the item's own pin when the id has none", async () => {
@@ -202,11 +230,14 @@ describe("the Porter and the Examiner", () => {
 
   it("is not green when a forbidden file changed, a spec lost a test or the proof fails", async () => {
     const forbidden = world({ answers: [[/diff --name-only/, `${SPEC}\n.github/workflows/ci.yml\n`], [/show/, twoTests]], shellAnswer: (c) => ({ code: 0, stdout: c === "cat" ? twoTests : "" }) });
+    expect(await crewFor(forbidden).examine(item)).toMatchObject({ green: false, check: "allowed files" });
     expect((await crewFor(forbidden).examine(item)).sentence).toContain(".github/workflows/ci.yml");
     const weak = world({ answers: [[/diff --name-only/, `${SPEC}\n`], [/show/, twoTests]], shellAnswer: (c) => ({ code: 0, stdout: c === "cat" ? oneTest : "" }) });
     expect((await crewFor(weak).examine(item)).sentence).toContain("weakened");
     const failing = world({ answers: [[/diff --name-only/, `${SPEC}\n`], [/show/, twoTests]], shellAnswer: (c) => ({ code: c === "cat" ? 0 : 1, stdout: twoTests }) });
     expect((await crewFor(failing).examine(item)).sentence).toContain("still fails");
+    expect((await crewFor(failing).examine(item)).check).toBe("proof run");
+    expect((await crewFor(weak).examine(item)).check).toBe("weakened spec");
     const noRun = world({ answers: [[/diff --name-only/, `${SPEC}\n`], [/show/, twoTests]], shellAnswer: (c) => ({ code: c === "cat" ? 0 : 127, stdout: twoTests }) });
     expect((await crewFor(noRun).examine(item)).sentence).toContain("could not run");
   });
@@ -228,7 +259,12 @@ describe("the Reviewer", () => {
 
 describe("commits", () => {
   it("finds the commit that carries a marker, or null", async () => {
-    expect(await crewFor(world({ answers: [[/log refs/, "abc123\n"]] })).findCommit("port/7311", "Fresh-Branch-Leg: x")).toBe("abc123");
+    const marker = "Fresh-Branch-Leg: 7311-08e038d-port";
+    const log = `abc123\x1fPort 7311: x\n\n${marker}\n\x1e\n`;
+    expect(await crewFor(world({ answers: [[/log refs/, log]] })).findCommit("port/7311", marker)).toBe("abc123");
+    // A longer marker that merely starts the same is not a match.
+    const other = `def456\x1fPort\n\n${marker}-gate-1\n\x1e\n`;
+    expect(await crewFor(world({ answers: [[/log refs/, other]] })).findCommit("port/7311", marker)).toBeNull();
     expect(await crewFor(world()).findCommit("port/7311", "m")).toBeNull();
     expect(await crewFor(world({ answers: [[/log refs/, new Error("no branch")]] })).findCommit("port/7311", "m")).toBeNull();
   });
@@ -239,6 +275,37 @@ describe("commits", () => {
     const commit = w.tools.find(([, args]) => (args as string[]).includes("commit"))![1] as string[];
     expect(commit.join(" ")).not.toContain("@bob");
     expect(commit.slice(0, 2)).toEqual(["-C", "/wt/pr-7311"]);
+  });
+
+  it("commits through the real commit path with the marker and then finds that commit", async () => {
+    const messages: string[] = [];
+    const deps: CrewDeps = {
+      tools: async (_tool, args) => {
+        if (args.includes("commit")) messages.push(args[args.indexOf("-m") + 1]!);
+        if (args.includes("rev-parse")) return "c0ffee1\n";
+        if (args.includes("log")) {
+          const pattern = args[args.indexOf("--grep") + 1]!;
+          const re = new RegExp(pattern, "m");
+          return messages.filter((m) => re.test(m)).map((m) => `c0ffee1\x1f${m}\n\x1e\n`).join("");
+        }
+        return "";
+      },
+      shell: async () => ({ code: 0, stdout: "" }),
+      tirion: async () => ({ code: 0, stdout: "" }),
+      sonar: {} as SonarClient,
+      writeFile: () => undefined,
+      makeDir: () => undefined,
+    };
+    const crew = buildCrew(config, deps);
+    const marker = commitMarker("pr:7311@08e038d/port");
+    expect(marker).toBe("Fresh-Branch-Leg: 7311-08e038d-port");
+    const first = await commitOnce(crew, "port/7311", marker, "Port 7311: fixes #12 by @bob");
+    expect(first).toEqual({ created: true, sha: "c0ffee1" });
+    expect(messages[0]).toContain(marker);
+    expect(messages[0]).toContain("PR 12 by bob");
+    const again = await commitOnce(crew, "port/7311", marker, "Port 7311: fixes #12 by @bob");
+    expect(again).toEqual({ created: false, sha: "c0ffee1" });
+    expect(messages).toHaveLength(1);
   });
 
   it("will not commit on a branch that is not a port branch", async () => {

@@ -27,6 +27,8 @@ export interface TirionResult {
   startedAt: number | null;
   /** Milliseconds since the epoch, from the last event that carried a time. */
   endedAt: number | null;
+  /** When the Claude window resets, if Tirion said so on a failure: milliseconds since the epoch. */
+  resetAt?: number | null;
 }
 
 export type TirionClass = "ok" | "provider_dropped" | "timed_out" | "window_limit" | "failed";
@@ -85,6 +87,27 @@ function asString(value: unknown): string | null {
 
 function asNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/** A time given as an ISO string, or as seconds or milliseconds since the epoch. */
+function asTime(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value) && value > 0) return value < 1e12 ? value * 1000 : value;
+  if (typeof value === "string" && value !== "") {
+    const ms = Date.parse(value);
+    return Number.isNaN(ms) ? null : ms;
+  }
+  return null;
+}
+
+/** The reset time from a failure event: a field Tirion sets, or an ISO time after "reset" in its message. */
+export function resetTimeOf(data: Record<string, unknown>): number | null {
+  for (const key of ["reset_at", "resets_at", "reset_unix_ms", "window_reset_at"]) {
+    const at = asTime(data[key]);
+    if (at !== null) return at;
+  }
+  const message = typeof data.message === "string" ? data.message : "";
+  const iso = /resets?\D{0,20}(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))/i.exec(message)?.[1];
+  return iso ? asTime(iso) : null;
 }
 
 function outcomeOf(status: string): TirionOutcome {
@@ -149,9 +172,12 @@ export function parseJsonl(text: string): TirionResult {
       case "text_delta":
         if (typeof data.text === "string") result.finalText += data.text;
         break;
-      case "failed":
+      case "failed": {
         result.failure = asString(data.message) ?? result.failure ?? "Tirion reported a failure.";
+        const reset = resetTimeOf(data);
+        if (reset !== null) result.resetAt = reset;
         break;
+      }
       case "run_outcome": {
         const outcome = isObject(data.outcome) ? data.outcome : {};
         const status = asString(outcome.status);

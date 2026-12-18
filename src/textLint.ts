@@ -37,6 +37,26 @@ function isRedirectLink(link: string): boolean {
   return /^(?:https?:\/\/)?redirect\.github\.com\//i.test(link);
 }
 
+const MENTION = /(?<![\w.+@-])@(?=[A-Za-z0-9])/g;
+const ISSUE_REF = /(?:\b[\w.-]+\/[\w.-]+)?#(\d+)\b/g;
+const UPSTREAM_URL = /(?:https?:\/\/)?(?:www\.)?github\.com\/mermaid-js(?![\w-])[^\s)>\]"'`]*/gi;
+
+/**
+ * Text that goes out to GitHub (a pull request title or body, a commit message) made so it notifies no one:
+ * `@name` becomes `name`, `#1234` and `owner/repo#1234` become `PR 1234`, and an upstream link becomes words.
+ * An `@` inside a word (an email address, `pr:7311@08e038d`) is left alone. Throws if anything is still found.
+ */
+export function cleanOutgoing(text: string): string {
+  const cleaned = text
+    .replace(UPSTREAM_URL, "the upstream project")
+    .replace(MENTION, "")
+    .replace(ISSUE_REF, "PR $1");
+  if (lintOutgoing(cleaned).length > 0) {
+    throw new Error("Outgoing text still carries a handle, a bare upstream number or an upstream link after cleaning.");
+  }
+  return cleaned;
+}
+
 /**
  * Everything in the text that would reach the upstream project: a bare `#123` (only `copy#123`
  * is allowed), a `github.com/mermaid-js` link (`redirect.github.com/mermaid-js` is allowed) and an

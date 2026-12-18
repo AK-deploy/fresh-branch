@@ -6,6 +6,7 @@ import {
   classify,
   journalKey,
   parseJsonl,
+  resetTimeOf,
   runTirion,
   shellRules,
   type TirionJob,
@@ -35,6 +36,24 @@ function result(overrides: Partial<TirionResult> = {}): TirionResult {
     ...overrides,
   };
 }
+
+describe("the Claude window reset time", () => {
+  it("reads a reset field or an ISO time in the message, else none", () => {
+    expect(resetTimeOf({ reset_at: "2026-12-21T23:00:00+05:30" })).toBe(Date.parse("2026-12-21T23:00:00+05:30"));
+    expect(resetTimeOf({ resets_at: 1_766_336_400 })).toBe(1_766_336_400_000);
+    expect(resetTimeOf({ reset_unix_ms: 1_766_336_400_000 })).toBe(1_766_336_400_000);
+    expect(resetTimeOf({ message: "Usage limit reached; resets at 2026-12-21T17:30:00Z." })).toBe(Date.parse("2026-12-21T17:30:00Z"));
+    expect(resetTimeOf({ message: "Usage limit reached.", reset_at: "soon" })).toBeNull();
+  });
+
+  it("is carried on the parsed result of a window-limit failure", () => {
+    const text = JSON.stringify({ type: "failed", ts_unix_ms: 1, data: { message: "Usage limit reached.", reset_at: "2026-12-21T17:30:00Z" } });
+    const parsed = parseJsonl(text);
+    expect(classify(parsed)).toBe("window_limit");
+    expect(parsed.resetAt).toBe(Date.parse("2026-12-21T17:30:00Z"));
+    expect(parseJsonl(JSON.stringify({ type: "failed", data: { message: "x" } })).resetAt).toBeUndefined();
+  });
+});
 
 describe("buildArgs", () => {
   it("builds the argv and the environment additions", () => {

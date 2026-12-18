@@ -16,6 +16,7 @@ import {
   settleVerdict,
 } from "../src/legs.js";
 import type { GateOutput, Item, MergeOutput, PortOutput, VerdictOutput } from "../src/legs.js";
+import type { DraftPrRequest } from "../src/gitOps.js";
 import { FakeClock, FakeCrew, NEW_ISSUES_GATE, OK_GATE } from "./fakeCrew.js";
 import type { ItemScript } from "./fakeCrew.js";
 
@@ -100,10 +101,28 @@ describe("runLeg", () => {
     expect(c.remote.get("port/6970")).toBe(out.headSha);
   });
 
+  it("cleans the draft pull request's title and body so the upstream title notifies no one", async () => {
+    const c = crew();
+    const sent: DraftPrRequest[] = [];
+    const create = c.git.createDraftPr.bind(c.git);
+    c.git.createDraftPr = async (request) => (sent.push(request), create(request));
+    const noisy = { ...ITEM, title: "fix(sankey): thanks @knsv, closes #6969 and mermaid-js/mermaid#7000" };
+    const out = (await runLeg(deps(c), noisy, "port", {})).output as PortOutput;
+    expect(out.ready).toBe(true);
+    expect(sent[0]!.title).toBe("Port 6970: fix(sankey): thanks knsv, closes PR 6969 and PR 7000");
+    expect(sent[0]!.body).toContain("pr:6970@08e038d");
+    expect(c.commits.get("port/6970")![0]!.message).toContain("Fresh-Branch-Leg: 6970-08e038d-port");
+  });
+
+  it("writes the commit marker in letters, digits and dashes only", () => {
+    expect(commitMarker("pr:7311@08e038d/port")).toBe("Fresh-Branch-Leg: 7311-08e038d-port");
+    expect(commitMarker("pr:7311@08e038d/gate-2")).toBe("Fresh-Branch-Leg: 7311-08e038d-gate-2");
+  });
+
   it("makes no side effect when the Examiner blocks the port or the Reviewer downgrades it", async () => {
     const blocked = crew({ green: false });
     const out = (await runLeg(deps(blocked), ITEM, "port", {})).output as PortOutput;
-    expect(out).toMatchObject({ ready: false, checksGreen: false, fixturesOutsideType: 2, headSha: null });
+    expect(out).toMatchObject({ ready: false, checksGreen: false, fixturesOutsideType: 2, headSha: null, blockedCheck: "render comparison" });
     expect(blocked.count("push") + blocked.count("commit") + blocked.count("open_pr")).toBe(0);
   });
 

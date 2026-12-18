@@ -10,7 +10,8 @@ import { portBranch } from "./legs.js";
 import type { Crew, GateReading, Item, TirionCall, Verdict } from "./legs.js";
 import { gateForbidden, proofPathsOk } from "./paths.js";
 import type { SonarClient } from "./sonar.js";
-import { lintOutgoing } from "./textLint.js";
+import { TirionStopped } from "./failures.js";
+import { cleanOutgoing } from "./textLint.js";
 import { runTirion, shellRules } from "./tirion.js";
 import type { TirionSpawn } from "./tirion.js";
 
@@ -70,15 +71,8 @@ export function parseReview(code: number, stdout: string): { outcome: "pass" | "
   return { outcome: "downgraded", note: reason ?? "The reviewer did not pass it." };
 }
 
-/** Text that goes out to GitHub: no @handle, no bare number that would notify someone upstream, no link to the upstream project. */
-export function cleanOutgoing(text: string): string {
-  const cleaned = text
-    .replace(/@(?=[\w-])/g, "")
-    .replace(/#(\d+)/g, "number $1")
-    .replace(/https?:\/\/github\.com\/mermaid-js\S*/gi, "the upstream project");
-  if (lintOutgoing(cleaned).length > 0) throw new Error("Outgoing text still carries a handle, a bare upstream number or an upstream link after cleaning.");
-  return cleaned;
-}
+/** Text that goes out to GitHub: `@name` becomes `name`, `#1234` and `owner/repo#1234` become `PR 1234`. */
+export { cleanOutgoing };
 
 function pinOf(item: Item, fallback: string): string {
   return /@([0-9a-f]{7})$/.exec(item.id)?.[1] ?? fallback;
@@ -136,11 +130,15 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     const promptFile = join(config.prompts, `${call.key.replace(/[^\w.-]+/g, "_")}.md`);
     deps.writeFile(promptFile, `${prompt}\n\n${shellRules()}\n`);
     const run = await runTirion(
-      { mode, promptFile, model: config.model, timeoutSec: config.timeoutSec, sandbox: "best-effort" },
+      { mode, promptFile, model: config.model, timeoutSec: config.timeoutSec, sandbox: "off" },
       { spawn: deps.tirion, cwd: dir },
     );
     if (run.classification !== "ok") {
-      throw new Error(`Tirion did not finish the ${call.step} step of ${call.item} (${run.classification}).`);
+      throw new TirionStopped(
+        run.classification,
+        `Tirion did not finish the ${call.step} step of ${call.item} (${run.classification}). ${run.result.failure ?? ""}`.trim(),
+        run.result.resetAt ?? null,
+      );
     }
     return run.result.finalText;
   }
@@ -214,9 +212,9 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const dir = await ensureWorktree(item);
       const pin = pinOf(item, config.pin);
       const files = await changedFiles(item, dir);
-      const problems: string[] = [];
+      const problems: { check: string; reason: string }[] = [];
       const forbidden = gateForbidden(files);
-      if (forbidden.length > 0) problems.push(`The port changes files it may not: ${forbidden.join(", ")}.`);
+      if (forbidden.length > 0) problems.push({ check: "allowed files", reason: `The port changes files it may not: ${forbidden.join(", ")}.` });
 
       const before: SpecFile[] = [];
       const after: SpecFile[] = [];
@@ -231,15 +229,17 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         after.push({ path: file, text: (await shell("cat", [file], dir)).stdout });
       }
       const findings = weakened(before, after);
-      if (findings.length > 0) problems.push(`An existing spec was weakened (${findings.map((f) => f.kind).join(", ")}).`);
+      if (findings.length > 0) problems.push({ check: "weakened spec", reason: `An existing spec was weakened (${findings.map((f) => f.kind).join(", ")}).` });
 
       const result = await runTests(dir, files.filter(isSpec));
-      if (result !== "pass") problems.push(result === "fail" ? "The proof still fails on the port." : "The proof could not run on the port.");
+      if (result !== "pass") {
+        problems.push({ check: "proof run", reason: result === "fail" ? "The proof still fails on the port." : "The proof could not run on the port." });
+      }
 
       // The render-comparison report is not read here, so no fixture is counted as changed outside the type.
       return problems.length === 0
         ? { green: true, fixturesOutsideType: 0, sentence: "The proof passes and nothing was weakened." }
-        : { green: false, fixturesOutsideType: 0, sentence: problems.join(" ") };
+        : { green: false, fixturesOutsideType: 0, check: problems.map((p) => p.check).join(" and "), sentence: problems.map((p) => p.reason).join(" ") };
     },
 
     async review(item) {
@@ -253,12 +253,18 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     },
 
     async findCommit(branch, marker) {
+      // The marker is letters, digits, dashes, a colon and a space, so it is safe as an anchored pattern.
+      let out: string;
       try {
-        const out = await tools("git", ["-C", config.workDir, "log", `refs/heads/${branch}`, "--fixed-strings", "--grep", marker, "-n", "1", "--format=%H"]);
-        return out.trim() === "" ? null : out.trim();
+        out = await tools("git", ["-C", config.workDir, "log", `refs/heads/${branch}`, "--grep", `^${marker}$`, "--format=%H%x1f%B%x1e"]);
       } catch {
         return null;
       }
+      for (const entry of out.split("\x1e")) {
+        const [sha = "", body = ""] = entry.split("\x1f");
+        if (sha.trim() !== "" && body.split("\n").some((line) => line.trim() === marker)) return sha.trim();
+      }
+      return null;
     },
 
     async commit(branch, message) {

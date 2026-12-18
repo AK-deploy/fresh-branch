@@ -23,6 +23,7 @@ import type { GitOps } from "./gitOps.js";
 import type { Role } from "./ledger.js";
 import type { GateResult, NewIssue } from "./sonar.js";
 import type { TimeState } from "./timeStates.js";
+import { cleanOutgoing } from "./textLint.js";
 import { journalKey } from "./tirion.js";
 
 export type Verdict = "ALREADY_FIXED" | "VALID_TO_PORT" | "NEEDS_DECISION" | "OBSOLETE_IN_V13";
@@ -68,7 +69,7 @@ export interface Crew {
   /** Tirion in build mode ports the change, or repairs it when `notes` carry what SonarQube said. */
   port(item: Item, call: TirionCall, notes: readonly string[]): Promise<void>;
   /** The Examiner's checks on the port. */
-  examine(item: Item): Promise<{ green: boolean; fixturesOutsideType: number; sentence: string }>;
+  examine(item: Item): Promise<{ green: boolean; fixturesOutsideType: number; sentence: string; check?: string }>;
   /** The Reviewer passes the port or downgrades it to NEEDS_DECISION. */
   review(item: Item): Promise<{ outcome: "pass" | "downgraded"; note: string }>;
   /** The commit on the local branch whose message carries `marker`, or null. */
@@ -109,9 +110,13 @@ export function portBranch(item: Item): string {
   return `port/${item.pr}`;
 }
 
-/** The trailer that ties a commit to the leg that made it. */
+/**
+ * The trailer that ties a commit to the leg that made it, in letters, digits and dashes only so that no outgoing
+ * text cleaning changes it: the leg `pr:7311@08e038d/port` gives `Fresh-Branch-Leg: 7311-08e038d-port`.
+ */
 export function commitMarker(id: string): string {
-  return `Fresh-Branch-Leg: ${id}`;
+  const tag = id.replace(/^pr:/, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return `Fresh-Branch-Leg: ${tag}`;
 }
 
 /** The hidden line that says the issue already records this merge. */
@@ -161,6 +166,8 @@ export interface PortOutput {
   carried: boolean;
   fixturesOutsideType: number;
   checksGreen: boolean;
+  /** The Examiner's check that failed, when it blocked the port. */
+  blockedCheck?: string | null;
 }
 
 export interface GateOutput {
@@ -338,15 +345,22 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         run: async (a): Promise<PortOutput> => {
           const it = item(a);
           const sha = (a.commit as { sha: string | null }).sha;
-          const examine = a.examine as { green: boolean; fixturesOutsideType: number };
+          const examine = a.examine as { green: boolean; fixturesOutsideType: number; check?: string };
           const review = a.review as Review;
-          const base = { branch: portBranch(it), fixturesOutsideType: examine.fixturesOutsideType, checksGreen: examine.green, carried: false };
+          const base = {
+            branch: portBranch(it),
+            fixturesOutsideType: examine.fixturesOutsideType,
+            checksGreen: examine.green,
+            blockedCheck: examine.green ? null : (examine.check ?? null),
+            carried: false,
+          };
           if (!sha) return { ...base, ready: false, reason: review.note, headSha: null, prNumber: null, prUrl: null };
+          // The title carries the upstream title, so it is cleaned as the body is: nothing in it may notify anyone.
           const opened = await openDraftPrOnce(crew.git, it.pr, {
             head: portBranch(it),
             base: "main",
-            title: `Port ${it.pr}: ${it.title}`,
-            body: `The port of item ${it.id}, made by Tirion and checked by the Examiner.`,
+            title: cleanOutgoing(`Port ${it.pr}: ${it.title}`),
+            body: cleanOutgoing(`The port of item ${it.id}, made by Tirion and checked by the Examiner.`),
           });
           return { ...base, ready: true, reason: opened.sentence, headSha: sha, prNumber: opened.pr.number, prUrl: opened.pr.url };
         },
@@ -455,6 +469,8 @@ export class LegStopped extends Error {
     readonly legId: string,
     readonly step: string | null,
     reason: string,
+    /** The error the step itself threw, when there was one. */
+    readonly failure: unknown = null,
   ) {
     super(`The leg ${legId} stopped${step ? ` during ${step}` : ""}: ${reason}`);
     this.name = "LegStopped";
@@ -507,6 +523,7 @@ export async function runLeg(deps: LegDeps, item: Item, leg: LegName, input: Rec
     const attempt = record.starts[stepId] ?? 1;
     return { item: item.id, leg, step: stepId, attempt, key: journalKey(item.id, `${leg}/${stepId}`, attempt) };
   };
+  let lastError: unknown = null;
   const tools = new ToolRegistry();
   for (const spec of toolsFor(leg, id, deps.crew, call)) {
     tools.register(
@@ -515,7 +532,14 @@ export async function runLeg(deps: LegDeps, item: Item, leg: LegName, input: Rec
         description: `The ${spec.name} step of the ${leg} leg.`,
         inputSchema: {},
         annotations: { idempotent: true },
-        execute: async (args: Record<string, Json>) => (await spec.run(args)) as Json,
+        execute: async (args: Record<string, Json>) => {
+          try {
+            return (await spec.run(args)) as Json;
+          } catch (error) {
+            lastError = error;
+            throw error;
+          }
+        },
       }),
     );
   }
@@ -552,12 +576,12 @@ export async function runLeg(deps: LegDeps, item: Item, leg: LegName, input: Rec
       ? await runner.resume(workflow, runInput, { checkpoint: record.checkpoint as AgentWorkflowCheckpoint })
       : await runner.run(workflow, runInput);
   } catch (error) {
-    throw new LegStopped(id, record.inflightStep, error instanceof Error ? error.message : String(error));
+    throw new LegStopped(id, record.inflightStep, error instanceof Error ? error.message : String(error), lastError ?? error);
   }
   if (result.status !== "succeeded") {
     const failed = result.steps.find((s) => s.status === "failed");
     const reason = typeof result.output === "object" && result.output !== null && "error" in result.output ? String(result.output.error) : result.status;
-    throw new LegStopped(id, failed?.nodeId ?? record.inflightStep, reason);
+    throw new LegStopped(id, failed?.nodeId ?? record.inflightStep, reason, lastError);
   }
   record.status = "finished";
   record.output = result.output;

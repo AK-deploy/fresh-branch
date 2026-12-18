@@ -31,6 +31,7 @@ export const EVENT_KINDS = [
   "gate.failed",
   "gate.passed",
   "gate.parked",
+  "item.parked", // a leg failed too often for the item, which waits for a person
   "kill",
   "resume",
   "tirion.adopted",

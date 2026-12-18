@@ -293,14 +293,26 @@ describe("the worker", () => {
     expect(io.outs.at(-1)).toContain("1 legs run");
   });
 
-  it("stops with exit code 1 and the reason when a leg cannot finish", async () => {
+  it("parks an item whose leg cannot finish and still ends the night with exit code 0", async () => {
     const paths = runPaths(root, DATE);
     mkdirSync(paths.dir, { recursive: true });
     const item = { id: "pr:7311@08e038d", pr: 7311, title: "Fix", createdAt: "2025-01-01T00:00:00Z", diagramType: "flowchart" };
     writeJson(paths.queue, { items: [item], refused: [], total: 1, readBack: { tickedRead: 0, ticksOffered: 0, tickTime: "00:00", merges: [], ticks: { prs: [], oneRunBox: false }, raiseCap: false } });
     const io = fakeIo(root, { env: ENV });
+    expect(await workerCommand(cmd, io)).toBe(0);
+    const parked = readLedger(readFileSync(paths.ledger, "utf8")).filter((l) => l.kind === "item.parked");
+    expect(parked).toHaveLength(1);
+    expect(parked[0]!.data).toMatchObject({ leg_id: "pr:7311@08e038d/verdict" });
+    expect(io.outs.at(-1)).toContain("1 parked");
+    expect(readFileSync(paths.log, "utf8")).toContain("so it runs again");
+  });
+
+  it("stops with exit code 1 when GitHub or git refuses the credentials at start-up", async () => {
+    const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "gh" && args[0] === "auth" ? fail(1, "You are not logged into any GitHub hosts.") : quiet(file, args)) });
     expect(await workerCommand(cmd, io)).toBe(1);
-    expect(io.errs.join("\n")).toContain("The worker stopped:");
+    expect(io.errs.join("\n")).toContain("could not be used at start-up");
+    const io2 = fakeIo(root, { env: ENV, exec: (file, args) => (file === "git" && args[0] === "ls-remote" ? fail(128, "Authentication failed") : quiet(file, args)) });
+    expect(await workerCommand(cmd, io2)).toBe(1);
   });
 
   it("raises the merge cap the owner ticked", async () => {

@@ -4,7 +4,8 @@
 import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-export type LegStatus = "running" | "finished";
+/** "parked": the leg failed too often for this item and is not run again this night. */
+export type LegStatus = "running" | "finished" | "parked";
 
 /** What the store keeps about one leg. */
 export interface LegRecord {
@@ -25,6 +26,12 @@ export interface LegRecord {
   inflightStep: string | null;
   /** ISO time of the last write. */
   updatedAt: string;
+  /** How often the leg has failed for a reason of the item's own, across restarts. */
+  failures?: number;
+  /** Tirion attempts per step that ended with nothing (Claude Code stopped, or a time-out), across restarts. */
+  wasted?: Record<string, number>;
+  /** Why the leg was parked: the step and the first sentence of the error. */
+  parked?: { step: string | null; reason: string } | null;
 }
 
 export interface CheckpointStore {
@@ -65,7 +72,7 @@ function isLegRecord(value: unknown): value is LegRecord {
     typeof o.legId === "string" &&
     typeof o.item === "string" &&
     typeof o.leg === "string" &&
-    (o.status === "running" || o.status === "finished") &&
+    (o.status === "running" || o.status === "finished" || o.status === "parked") &&
     typeof o.starts === "object" &&
     o.starts !== null &&
     typeof o.updatedAt === "string"

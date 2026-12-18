@@ -256,6 +256,15 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
   if (!token) io.err("SONAR_TOKEN is not set, so SonarQube is read without a token.");
   const sonar = sonarClient(sonarFetchJson(io.getJson, token));
 
+  // Whole-night causes are found first: GitHub or git refusing the credentials ends the night here, with code 1.
+  try {
+    await tools("gh", ["auth", "status"]);
+    await tools("git", ["ls-remote", "origin", "HEAD"]);
+  } catch (error) {
+    io.err(`GitHub or git could not be used at start-up, so the night cannot run: ${message(error)}`);
+    return 1;
+  }
+
   try {
     let saved = readJson<SavedNight>(paths.queue);
     if (!saved) {
@@ -291,13 +300,19 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
     );
     const cap = saved.readBack.raiseCap ? BASE_MERGE_CAP + CAP_STEP : BASE_MERGE_CAP;
     const summary = await runNight(
-      { crew, store: fileCheckpointStore(paths.checkpoints), ledger, clock: { now: () => io.now(), sleep: (ms) => io.sleep(ms) } },
+      {
+        crew,
+        store: fileCheckpointStore(paths.checkpoints),
+        ledger,
+        clock: { now: () => io.now(), sleep: (ms) => io.sleep(ms) },
+        log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8"),
+      },
       { items: saved.items, merges: saved.readBack.merges, ticks: saved.readBack.ticks, mergeCap: cap, endAt: endTime(cmd.date, cmd.end, io.now()), stopNewPortsMin: 30 },
     );
     const context = readJson<RunContext>(paths.context) ?? contextFor(cmd.date, saved, saved.readBack);
     const notReached = summary.notReached.map((id) => saved.items.find((item) => item.id === id)?.pr).filter((pr): pr is number => pr !== undefined);
     writeJson(paths.context, { ...context, notReached });
-    io.out(`The night ended: ${summary.legsRun.length} legs run, ${summary.merged} merged, ${notReached.length} not reached.`);
+    io.out(`The night ended: ${summary.legsRun.length} legs run, ${summary.merged} merged, ${summary.parked.length} parked, ${notReached.length} not reached.`);
     return 0;
   } catch (error) {
     io.err(`The worker stopped: ${message(error)}`);

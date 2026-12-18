@@ -10,7 +10,9 @@ import { LegStopped } from "../src/legs.js";
 import { accountTime } from "../src/timeStates.js";
 import { oldestFirst, runNight } from "../src/worker.js";
 import type { NightOptions } from "../src/worker.js";
-import { FakeClock, FakeCrew } from "./fakeCrew.js";
+import { TirionStopped } from "../src/failures.js";
+import { legId } from "../src/legs.js";
+import { FakeClock, FakeCrew, SimulatedKill } from "./fakeCrew.js";
 import { END, ITEMS, MERGE_ITEM, MERGE_TICK, START, scripts } from "./nightFixture.js";
 
 let root = "";
@@ -154,6 +156,15 @@ describe("runNight", () => {
     expect(crew.count("open_pr")).toBe(2);
   });
 
+  it("names the Examiner's failed check and its reason when it blocks a port", async () => {
+    crew.scripts[7311] = { ...crew.scripts[7311]!, green: false };
+    await night({ merges: [] });
+    const blocked = readLedger(ledger.read()).find((l) => l.kind === "examiner.blocked")!;
+    expect(blocked.sentence).toBe("7311: blocked by the Examiner's render comparison check. Two fixtures changed outside the diagram type.");
+    expect(blocked.sentence).not.toMatch(/0 fixtures changed outside/);
+    expect(blocked.data).toMatchObject({ check: "render comparison", reason: "Two fixtures changed outside the diagram type." });
+  });
+
   it("resumes a merge leg killed after the merge without merging again", async () => {
     crew.kill = { at: "merge", when: "after" };
     await expect(night({ items: [] })).rejects.toBeInstanceOf(LegStopped);
@@ -162,5 +173,140 @@ describe("runNight", () => {
     expect(summary.merged).toBe(1);
     expect(crew.count("merge")).toBe(1);
     expect(crew.count("issue_edit")).toBe(1);
+  });
+});
+
+const lines = (kind: string) => readLedger(ledger.read()).filter((l) => l.kind === kind);
+
+describe("item failures", () => {
+  it("tries a failing leg again twice, then parks the item and goes on with the night", async () => {
+    crew.failures = [{ call: "propose 6100", error: () => new Error("The worktree is broken. Nothing else."), times: 99 }];
+    const logs: string[] = [];
+    const summary = await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options({ merges: [] }));
+    expect(crew.calls.filter((c) => c === "propose 6100")).toHaveLength(3);
+    expect(summary.parked).toEqual(["pr:6100@08e038d/verdict"]);
+    expect(summary.phases["pr:6100@08e038d"]).toBe("done:parked");
+    expect(summary.phases["pr:7311@08e038d"]).toBe("done:passed");
+    const parked = lines("item.parked");
+    expect(parked).toHaveLength(1);
+    expect(parked[0]!.data).toMatchObject({ leg_id: "pr:6100@08e038d/verdict", reason: "The worktree is broken." });
+    expect(parked[0]!.sentence).toBe("6100: parked at verdict (propose). The worktree is broken.");
+    expect(logs.filter((l) => l.includes("so it runs again"))).toHaveLength(2);
+    expect(store.load("pr:6100@08e038d/verdict")).toMatchObject({ status: "parked", failures: 3 });
+  });
+
+  it("never runs a parked leg again on the next start", async () => {
+    crew.failures = [{ call: "propose 6100", error: () => new Error("Broken."), times: 99 }];
+    await night({ merges: [] });
+    const calls = crew.calls.filter((c) => c === "propose 6100").length;
+    const summary = await night({ merges: [] });
+    expect(crew.calls.filter((c) => c === "propose 6100")).toHaveLength(calls);
+    expect(summary.phases["pr:6100@08e038d"]).toBe("done:parked");
+  });
+
+  it("counts the tries across restarts", async () => {
+    crew.failures = [{ call: "port 6970", error: () => new Error("Tirion wrote nothing."), times: 1 }];
+    crew.kill = { at: "examine", when: "before", nth: 1 };
+    const error = await night({ merges: [] }).catch((e: unknown) => e);
+    expect((error as LegStopped).failure).toBeInstanceOf(SimulatedKill);
+    expect(store.load("pr:6970@08e038d/port")?.failures).toBe(1);
+
+    crew.failures = [{ call: "examine 6970", error: () => new Error("The test runner crashed."), times: 99 }];
+    const summary = await night({ merges: [] });
+    expect(crew.calls.filter((c) => c === "examine 6970")).toHaveLength(2);
+    expect(summary.parked).toEqual(["pr:6970@08e038d/port"]);
+    expect(lines("item.parked")[0]!.data).toMatchObject({ reason: "The test runner crashed." });
+  });
+
+  it("ends the night with an error only for a whole-night cause", async () => {
+    crew.kill = { at: "baseRun", when: "before" };
+    await expect(night({ merges: [] })).rejects.toBeInstanceOf(LegStopped);
+    expect(lines("item.parked")).toEqual([]);
+  });
+});
+
+describe("gate reads that fail", () => {
+  const one = () => ({ items: [ITEMS[2]!], merges: [] });
+
+  it("logs a network failure and reads again at the next poll", async () => {
+    crew.failures = [{ call: "gate 6970", error: () => new Error("gh: HTTP 502 Bad Gateway"), times: 3 }];
+    const logs: string[] = [];
+    const summary = await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options(one()));
+    expect(summary.phases["pr:6970@08e038d"]).toBe("done:passed");
+    expect(logs.filter((l) => l.includes("read again at the next poll"))).toHaveLength(3);
+    expect(lines("item.parked")).toEqual([]);
+  });
+
+  it("parks the item after 10 network failures in a row", async () => {
+    crew.failures = [{ call: "gate 6970", error: () => new Error("SonarQube timed out."), times: 99 }];
+    const summary = await night(one());
+    expect(summary.phases["pr:6970@08e038d"]).toBe("done:parked");
+    expect(crew.failures[0]!.times).toBe(89);
+    expect(lines("item.parked")[0]!.sentence).toContain("could not be read 10 times in a row");
+    expect(store.load(legId("pr:6970@08e038d", "gate-1"))?.status).toBe("parked");
+  });
+
+  it("parks sooner when the read fails for a reason that is not the network", async () => {
+    crew.failures = [{ call: "gate 6970", error: () => new Error("The answer was not JSON."), times: 99 }];
+    const summary = await night(one());
+    expect(summary.phases["pr:6970@08e038d"]).toBe("done:parked");
+    expect(crew.failures[0]!.times).toBe(96);
+  });
+});
+
+describe("Tirion classifications", () => {
+  const verdictOnly = () => ({ items: ITEMS.filter((i) => i.pr === 6100), merges: [] });
+
+  it("waits for the window until the reset time Tirion gave, then runs the step again", async () => {
+    crew.failures = [{ call: "propose 6100", error: () => new TirionStopped("window_limit", "Usage limit reached.", clock.ms + 40 * 60_000), times: 1 }];
+    const summary = await night(verdictOnly());
+    expect(summary.phases["pr:6100@08e038d"]).toBe("done:verdict");
+    expect(clock.sleeps).toContain(40 * 60_000);
+    const wait = lines("window.wait");
+    expect(wait).toHaveLength(1);
+    expect(wait[0]!.data).toMatchObject({ window_wait_min: 40 });
+    expect(crew.calls.filter((c) => c === "propose 6100")).toHaveLength(2);
+    expect(store.load("pr:6100@08e038d/verdict")?.failures).toBeUndefined();
+    const account = accountTime(readLedger(ledger.read()), START, clock.now());
+    expect(account.total.window).toBeCloseTo(40);
+  });
+
+  it("waits 15 minutes when Tirion gave no reset time", async () => {
+    crew.failures = [{ call: "propose 6100", error: () => new TirionStopped("window_limit", "Rate limit."), times: 1 }];
+    await night(verdictOnly());
+    expect(clock.sleeps).toContain(15 * 60_000);
+    expect(lines("window.wait")[0]!.data).toMatchObject({ window_wait_min: 15 });
+  });
+
+  it("stops waiting when the night ends during the wait", async () => {
+    crew.failures = [{ call: "propose 6100", error: () => new TirionStopped("window_limit", "Limit.", clock.ms + 600 * 60_000), times: 1 }];
+    const summary = await night({ ...verdictOnly(), endAt: new Date(Date.parse(START) + 60 * 60_000) });
+    expect(summary.phases["pr:6100@08e038d"]).toBe("verdict");
+    expect(clock.ms).toBe(Date.parse(START) + 60 * 60_000);
+  });
+
+  it("runs a dropped or timed-out attempt again in a new session without using up the item's retries", async () => {
+    crew.failures = [
+      { call: "propose 6100", error: () => new TirionStopped("provider_dropped", "Claude Code stopped before it answered."), times: 1 },
+      { call: "propose 6100", error: () => new TirionStopped("timed_out", "Tirion timed out."), times: 1 },
+      { call: "propose 6100", error: () => new Error("Broken once."), times: 2 },
+    ];
+    const summary = await night(verdictOnly());
+    expect(summary.phases["pr:6100@08e038d"]).toBe("done:verdict");
+    const wasted = lines("tirion.wasted");
+    expect(wasted.map((l) => l.data.classification)).toEqual(["provider_dropped", "timed_out"]);
+    expect(wasted[0]!.data.minutes).toBe(10);
+    const keys = crew.tirionCalls.filter((c) => c.step === "propose").map((c) => c.key);
+    expect(keys).toHaveLength(5);
+    expect(new Set(keys).size).toBe(5); // every attempt is a new session, never the old one resumed
+    expect(store.load("pr:6100@08e038d/verdict")).toMatchObject({ failures: 2, wasted: { propose: 2 } });
+  });
+
+  it("parks the item after 3 wasted attempts on one step", async () => {
+    crew.failures = [{ call: "propose 6100", error: () => new TirionStopped("provider_dropped", "Dropped."), times: 99 }];
+    const summary = await night(verdictOnly());
+    expect(summary.phases["pr:6100@08e038d"]).toBe("done:parked");
+    expect(lines("tirion.wasted")).toHaveLength(3);
+    expect(lines("item.parked")[0]!.data).toMatchObject({ reason: "Tirion ended 3 attempts at propose with nothing." });
   });
 });
