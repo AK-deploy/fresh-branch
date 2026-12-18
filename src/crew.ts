@@ -17,7 +17,7 @@ import { cleanOutgoing } from "./textLint.js";
 import { adoptionKey } from "./journal.js";
 import type { JournalStore } from "./journal.js";
 import type { Adoption } from "./orphans.js";
-import { runTirion, shellRules } from "./tirion.js";
+import { cleanTirionStorage, runTirion, shellRules } from "./tirion.js";
 import type { TirionSpawn } from "./tirion.js";
 
 /**
@@ -564,6 +564,8 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const dir = which === "verdict" ? verdictTreeOf(item.pr) : worktreeOf(item.pr);
       try {
         if (await hasWorktree(dir)) {
+          // Tirion worked in this worktree, so its code index (hundreds of megabytes) goes first. A failed clean never stops the removal.
+          await cleanTirionStorage(shell, dir, "workspace", deps.log);
           await tools("git", ["-C", config.workDir, "worktree", "remove", "--force", dir]);
           deps.log?.(`Removed the ${which} worktree of pull request ${item.pr} to free disk.`);
         }

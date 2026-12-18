@@ -303,6 +303,21 @@ describe("the worker", () => {
     expect(io.execCalls.some((c) => c.file === "tirion")).toBe(false);
   });
 
+  it("cleans the idle code indexes of every workspace once at the start of the night, after the base copy is ready", async () => {
+    const io = fakeIo(root, { env: ENV, exec: quiet });
+    expect(await workerCommand(cmd, io)).toBe(0);
+    const cleans = io.execCalls.filter((c) => c.file === "tirion" && c.args[0] === "storage");
+    expect(cleans).toHaveLength(1);
+    expect(cleans[0]).toMatchObject({ args: ["storage", "clean", "--class", "derived", "--all-workspaces", "--yes"], cwd: join(root, "copy") });
+    expect(io.execCalls.indexOf(cleans[0]!)).toBeGreaterThan(io.execCalls.findIndex((c) => c.file === "gh"));
+  });
+
+  it("writes a failed night-start clean to the log and still runs the night", async () => {
+    const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "tirion" && args[0] === "storage" ? fail(2, "No such workspace.") : quiet(file, args)) });
+    expect(await workerCommand(cmd, io)).toBe(0);
+    expect(readFileSync(runPaths(root, DATE).log, "utf8")).toContain("Tirion's idle code indexes could not be cleared: the clean command failed with exit code 2. No such workspace.");
+  });
+
   it("reads the queue and the ticks, writes the first lines and ends the night with a run.end line", async () => {
     const io = fakeIo(root, { env: ENV, exec: quiet });
     expect(await workerCommand(cmd, io)).toBe(0);
@@ -502,7 +517,7 @@ describe("the worker", () => {
       const io = fakeIo(root, { env: { ...ENV, FRESH_BRANCH_WORKTREES: wt }, exec: (file) => (file === "tirion" ? fail(1, "Tirion must not run.") : ok()) });
       io.processes = { alive: () => false, killGroup: () => undefined };
       expect(await workerCommand(cmd, io)).toBe(0);
-      expect(io.execCalls.some((c) => c.file === "tirion")).toBe(false);
+      expect(io.execCalls.some((c) => c.file === "tirion" && c.args[0] !== "storage")).toBe(false);
       const lines = readLedger(readFileSync(paths.ledger, "utf8"));
       expect(lines.filter((l) => l.kind === "tirion.adopted")).toHaveLength(1);
       expect(lines.find((l) => l.kind === "verdict")!.sentence).toBe("7311: NEEDS_DECISION. Public API.");
@@ -520,7 +535,7 @@ describe("the worker", () => {
       expect(lines.filter((l) => l.kind === "state").slice(0, 2).map((l) => l.data.state)).toEqual(["down", "idle"]);
       expect(lines.filter((l) => l.kind === "tirion.wasted")).toHaveLength(1);
       expect(lines.find((l) => l.kind === "verdict")).toBeDefined();
-      expect(io.execCalls.filter((c) => c.file === "tirion")).toHaveLength(1);
+      expect(io.execCalls.filter((c) => c.file === "tirion" && c.args[0] !== "storage")).toHaveLength(1);
       expect(readFileSync(paths.log, "utf8")).toContain("still running, so no new call starts");
     });
   });

@@ -4,16 +4,57 @@ import {
   adoptable,
   buildArgs,
   classify,
+  cleanTirionStorage,
   journalKey,
   parseJsonl,
   resetTimeOf,
   runTirion,
   shellRules,
+  storageCleanArgs,
+  TIRION_PROGRAM,
   type TirionJob,
   type TirionResult,
 } from "../src/tirion.js";
 import { parseVerdict } from "../src/crew.js";
 import type { JournalEntry, JournalStore } from "../src/journal.js";
+
+describe("clearing Tirion's code index", () => {
+  it("names the same program as the runs do", () => {
+    expect(buildArgs(job).argv[0]).toBe(TIRION_PROGRAM);
+  });
+
+  it("builds the one-workspace and the all-workspaces command", () => {
+    expect(storageCleanArgs("workspace")).toEqual(["storage", "clean", "--class", "derived", "--yes"]);
+    expect(storageCleanArgs("all-workspaces")).toEqual(["storage", "clean", "--class", "derived", "--all-workspaces", "--yes"]);
+  });
+
+  it("runs it in the given directory and says nothing when it succeeds", async () => {
+    const calls: unknown[][] = [];
+    const logs: string[] = [];
+    const ok = await cleanTirionStorage(async (...args) => (calls.push(args), { code: 0, stdout: "" }), "/wt/pr-1", "workspace", (l) => logs.push(l));
+    expect(ok).toBe(true);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.slice(0, 3)).toEqual(["tirion", ["storage", "clean", "--class", "derived", "--yes"], "/wt/pr-1"]);
+    expect(logs).toEqual([]);
+  });
+
+  it("logs one sentence for a failed exit, with or without a reason", async () => {
+    const logs: string[] = [];
+    expect(await cleanTirionStorage(async () => ({ code: 3, stdout: "", stderr: "Locked.\nMore." }), "/wt/a", "workspace", (l) => logs.push(l))).toBe(false);
+    expect(await cleanTirionStorage(async () => ({ code: 127, stdout: "" }), "/work", "all-workspaces", (l) => logs.push(l))).toBe(false);
+    expect(logs).toEqual([
+      "Tirion's code index for /wt/a could not be cleared: the clean command failed with exit code 3. Locked.",
+      "Tirion's idle code indexes could not be cleared: the clean command failed with exit code 127.",
+    ]);
+  });
+
+  it("logs a runner that throws, and stays silent without a log", async () => {
+    const logs: string[] = [];
+    expect(await cleanTirionStorage(async () => Promise.reject(new Error("Spawn failed.")), "/wt/a", "workspace", (l) => logs.push(l))).toBe(false);
+    expect(await cleanTirionStorage(async () => Promise.reject("odd"), "/wt/a", "workspace")).toBe(false);
+    expect(logs).toEqual(["Tirion's code index for /wt/a could not be cleared. Spawn failed."]);
+  });
+});
 
 const job: TirionJob = {
   mode: "build",

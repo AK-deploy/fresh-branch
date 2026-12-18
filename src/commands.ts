@@ -24,6 +24,7 @@ import { BASE_MERGE_CAP, CAP_STEP, buildQueue, mergeableUnknownSentence, ownMerg
 import type { ReadBack } from "./queue.js";
 import { ghCommandRunner, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "./realDeps.js";
 import type { Io } from "./realDeps.js";
+import { cleanTirionStorage } from "./tirion.js";
 import { renderIssue, summarise } from "./report.js";
 import type { Issue, ItemFacts, LedgerSummary, RunContext } from "./report.js";
 import { ledgerWithLog, mkdirp, readJson, runPaths, runPathsIn, writeJson } from "./runFolder.js";
@@ -346,6 +347,8 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
     io.err(message(error));
     return 1;
   }
+  // Tirion keeps a code index for every worktree path it has worked in. The ones idle for seven days go once, at the start of the night.
+  await cleanTirionStorage(shellFrom(io.exec), workDir, "all-workspaces", (line) => appendFileSync(paths.log, `${line}\n`, "utf8"));
 
   const checkpoints = fileCheckpointStore(stateDir(root));
   try {

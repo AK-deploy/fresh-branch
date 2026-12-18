@@ -2,6 +2,9 @@
 // Product design: section 5 (Verdict, Proof and Porter rows) and "Tirion is journaled".
 import type { JournalCall, JournalEntry, JournalStore } from "./journal.js";
 
+/** The Tirion program, as every call of it names it. */
+export const TIRION_PROGRAM = "tirion";
+
 export interface TirionJob {
   mode: "ask" | "build";
   promptFile: string;
@@ -70,7 +73,7 @@ export interface TirionDeps {
 export function buildArgs(job: TirionJob): TirionCommand {
   return {
     argv: [
-      "tirion",
+      TIRION_PROGRAM,
       "--prompt",
       `@${job.promptFile}`,
       "--mode",
@@ -242,6 +245,34 @@ export function shellRules(): string {
     "Call ./node_modules/.bin/<tool> directly instead of pnpm exec.",
     "No network commands, and never commit.",
   ].join(" ");
+}
+
+/** A program runner that never rejects on a failed program: the exit code comes back. */
+export type CleanShell = (command: string, args: string[], cwd: string, opts?: { timeoutMs?: number }) => Promise<{ code: number; stdout: string; stderr?: string }>;
+
+/** How long one clean of Tirion's code index may take before it is given up. */
+export const STORAGE_CLEAN_TIMEOUT_MS = 5 * 60 * 1000;
+
+/** The arguments that clear Tirion's derived storage (the code index): one workspace, or the idle ones of every workspace. */
+export function storageCleanArgs(scope: "workspace" | "all-workspaces"): string[] {
+  return ["storage", "clean", "--class", "derived", ...(scope === "all-workspaces" ? ["--all-workspaces"] : []), "--yes"];
+}
+
+/**
+ * Clears Tirion's code index. With the scope "workspace", Tirion resolves the workspace from `cwd`, so `cwd` is the
+ * worktree. A failure is written to the log as one sentence and never thrown. Returns whether the clean succeeded.
+ */
+export async function cleanTirionStorage(run: CleanShell, cwd: string, scope: "workspace" | "all-workspaces", log?: (line: string) => void): Promise<boolean> {
+  const what = scope === "workspace" ? `Tirion's code index for ${cwd}` : "Tirion's idle code indexes";
+  try {
+    const result = await run(TIRION_PROGRAM, storageCleanArgs(scope), cwd, { timeoutMs: STORAGE_CLEAN_TIMEOUT_MS });
+    if (result.code === 0) return true;
+    const said = (result.stderr ?? "").trim().split("\n")[0] ?? "";
+    log?.(`${what} could not be cleared: the clean command failed with exit code ${result.code}${said === "" ? "." : `. ${said}`}`);
+  } catch (error) {
+    log?.(`${what} could not be cleared. ${error instanceof Error ? error.message : String(error)}`);
+  }
+  return false;
 }
 
 /** The journal key for one Tirion call: `<item>/<leg>/<attempt>`. */

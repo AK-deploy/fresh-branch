@@ -347,6 +347,45 @@ describe("removing a worktree", () => {
     await crewFor(w).releaseWorktree(item, "port");
   });
 
+  it("clears Tirion's code index in the worktree before it removes it", async () => {
+    const order: string[] = [];
+    const w = world({ answers: [[/worktree list/, "worktree /wt/pr-7311-verdict\n"]] });
+    await crewFor(w, {
+      tools: async (tool, args) => {
+        order.push(`${tool} ${args.join(" ")}`);
+        return tool === "git" && args.includes("list") ? "worktree /wt/pr-7311-verdict\n" : "";
+      },
+      shell: async (command, args, cwd) => {
+        order.push(`shell ${command} ${args.join(" ")} in ${cwd}`);
+        return { code: 0, stdout: "" };
+      },
+    }).releaseWorktree(item, "verdict");
+    const clean = order.indexOf("shell tirion storage clean --class derived --yes in /wt/pr-7311-verdict");
+    expect(clean).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf("git -C /work worktree remove --force /wt/pr-7311-verdict")).toBeGreaterThan(clean);
+  });
+
+  it("writes a failed clean to the log as one sentence and still removes the worktree", async () => {
+    const logs: string[] = [];
+    const w = world({ answers: [[/worktree list/, "worktree /wt/pr-7311\n"]], shellAnswer: () => ({ code: 1, stdout: "" }) });
+    await crewFor(w, { log: (l) => logs.push(l) }).releaseWorktree(item, "port");
+    expect(w.shells.find((s) => s.command === "tirion")).toMatchObject({ cwd: "/wt/pr-7311" });
+    expect(ran(w, /worktree remove --force \/wt\/pr-7311$/)).toBe(true);
+    expect(logs).toEqual(["Tirion's code index for /wt/pr-7311 could not be cleared: the clean command failed with exit code 1.", "Removed the port worktree of pull request 7311 to free disk."]);
+  });
+
+  it("does not stop the removal when the clean command cannot start", async () => {
+    const w = world({ answers: [[/worktree list/, "worktree /wt/pr-7311\n"]] });
+    await crewFor(w, { shell: async () => Promise.reject(new Error("Spawn failed.")) }).releaseWorktree(item, "port");
+    expect(ran(w, /worktree remove --force \/wt\/pr-7311$/)).toBe(true);
+  });
+
+  it("runs no clean when there is no worktree to remove", async () => {
+    const w = world();
+    await crewFor(w).releaseWorktree(item, "port");
+    expect(w.shells.some((s) => s.command === "tirion")).toBe(false);
+  });
+
   it("leaves the saved proof alone", async () => {
     const w = world({ answers: [[/worktree list/, "worktree /wt/pr-7311-verdict\n"]] });
     w.written["/wt/pr-7311.proof.json"] = "{}";
