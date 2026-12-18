@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { USAGE } from "../src/args.js";
+import { FILE_MAP_PATH } from "../src/fileMap.js";
 import { contextFor, dayLabel, endTime, istParts, judgeCommand, latestInfo, postReport, prepareDrillTarget, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, workerCommand, writeReport } from "../src/commands.js";
 import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import { fileJournal } from "../src/journal.js";
@@ -288,7 +289,28 @@ describe("the worker", () => {
   beforeEach(() => {
     mkdirSync(join(root, "copy", "node_modules", ".bin"), { recursive: true });
     writeFileSync(join(root, "copy", "node_modules", ".bin", "vitest"), "");
+    // Mermaid's file map, which the night reads from the copy before any item is touched.
+    mkdirSync(join(root, "copy", ".agents", "skills", "migrate-pr-v13", "references"), { recursive: true });
+    writeFileSync(join(root, "copy", FILE_MAP_PATH), readFileSync(fixture("file-map.md"), "utf8"));
     writeLastReport(root, offered());
+  });
+
+  it("logs how many rows of the file map were read", async () => {
+    expect(await workerCommand(cmd, fakeIo(root, { env: ENV, exec: quiet }))).toBe(0);
+    expect(readFileSync(runPaths(root, DATE).log, "utf8")).toMatch(/The file map was read: \d+ diagram types\./);
+  });
+
+  it("stops the night at start-up with a sentence that names the file map when it is missing or has no table", async () => {
+    const file = join(root, "copy", FILE_MAP_PATH);
+    rmSync(file);
+    const missing = fakeIo(root, { env: ENV, exec: quiet });
+    expect(await workerCommand(cmd, missing)).toBe(1);
+    expect(missing.errs.join("\n")).toContain(`The file map ${file} was not found in the copy, so the night cannot run.`);
+    expect(existsSync(runPaths(root, DATE).queue)).toBe(false);
+    writeFileSync(file, "# Nothing here\n");
+    const empty = fakeIo(root, { env: ENV, exec: quiet });
+    expect(await workerCommand(cmd, empty)).toBe(1);
+    expect(empty.errs.join("\n")).toContain(`The file map ${file} has no row of the diagram type table, so the night cannot run.`);
   });
 
   it("installs the base copy's dependencies at start-up and stops the night when its test runner is missing", async () => {

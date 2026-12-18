@@ -174,6 +174,24 @@ describe("small helpers", () => {
     expect(diagramTypeOf(["README.md"])).toBe("unknown");
   });
 
+  it("reads the type of the five pull requests that showed unknown, from Langium's paths", () => {
+    const cases: [string, string[], string][] = [
+      ["7106", [".changeset/lucky-cases-switch.md", "packages/parser/src/language/architecture/architecture.langium", "packages/parser/tests/architecture.test.ts"], "architecture"],
+      ["8524", [".changeset/treemap-trailing-whitespace.md", "packages/parser/src/language/treemap/treemap.langium", "packages/parser/tests/treemap.test.ts"], "treemap"],
+      ["8831", [".changeset/treemap-trailing-whitespace.md", "packages/parser/src/language/treemap/treemap.langium", "packages/parser/tests/treemap.test.ts"], "treemap"],
+      ["8578", [".changeset/radar-keyword-prefixes.md", "docs/syntax/radar.md", "packages/mermaid/src/docs/syntax/radar.md", "packages/parser/src/language/radar/tokenBuilder.ts", "packages/parser/tests/radar.test.ts"], "radar"],
+      ["8797", [".changeset/railroad-abnf-terminator.md", "packages/parser/src/language/railroad-abnf/tokenBuilder.ts", "packages/parser/tests/railroad-abnf.test.ts"], "railroad"],
+    ];
+    for (const [pr, files, type] of cases) expect(diagramTypeOf(files), pr).toBe(type);
+  });
+
+  it("reads a Langium test file alone, a dash suffix of an unknown part as nothing, and a v12 folder first", () => {
+    expect(diagramTypeOf(["packages/parser/tests/railroad-abnf.test.ts"])).toBe("railroad");
+    expect(diagramTypeOf(["packages/parser/tests\\pie.test.ts"])).toBe("pie");
+    expect(diagramTypeOf(["packages/parser/src/language/nosuch-abnf/a.ts", "packages/parser/tests/nosuch.test.ts", "packages/parser/src/language/common/a.ts"])).toBe("unknown");
+    expect(diagramTypeOf(["packages/parser/tests/pie.test.ts", "packages/mermaid/src/diagrams/sankey/x.ts"])).toBe("pie");
+  });
+
   it("makes an item from a pull request", () => {
     expect(toItem(pull(5), "abc1234")).toMatchObject({ id: "pr:5@abc1234", pr: 5, title: "Fix 5" });
   });

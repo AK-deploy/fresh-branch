@@ -8,6 +8,8 @@ import type { Command, RunOptions } from "./args.js";
 import { DEFAULT_MODEL, DEFAULT_TEST_COMMAND, buildCrew, prepareBaseCopy } from "./crew.js";
 import { fileCheckpointStore, stateDir } from "./checkpoints.js";
 import { fileJournal } from "./journal.js";
+import { fileMapRowsSentence, loadFileMap } from "./fileMap.js";
+import type { FileMapRow } from "./fileMap.js";
 import { orphanWaitMin, resolveOrphans } from "./orphans.js";
 import { STARTUP_NETWORK_LIMIT_MS, retryTransient, waitSentence } from "./network.js";
 import { nodeProcessTable } from "./processes.js";
@@ -348,6 +350,15 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
     io.err(message(error));
     return 1;
   }
+  // Mermaid's own file map is read from the copy before any item is touched; without it the night does not start.
+  let fileMap: FileMapRow[];
+  try {
+    fileMap = loadFileMap(workDir, (path) => readText(path) || null);
+  } catch (error) {
+    io.err(message(error));
+    return 1;
+  }
+  appendFileSync(paths.log, `${fileMapRowsSentence(fileMap.length)}\n`, "utf8");
   // Tirion keeps a code index for every worktree path it has worked in. The ones idle for seven days go once, at the start of the night.
   await cleanTirionStorage(shellFrom(io.exec), workDir, "all-workspaces", (line) => appendFileSync(paths.log, `${line}\n`, "utf8"));
 
@@ -414,6 +425,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         // Decision ids given to ports are kept with the other state, so every night sees them.
         decisionsFile: join(stateDir(root), "decisions.json"),
         testCommand: [...DEFAULT_TEST_COMMAND],
+        fileMap,
         model: io.env["FRESH_BRANCH_MODEL"] ?? DEFAULT_MODEL,
         timeoutSec: 1800,
       },

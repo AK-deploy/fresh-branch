@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { parseFileMap } from "../src/fileMap.js";
 import {
   DIAGRAM_TYPES,
   NETWORK_OFF_PROFILE,
@@ -142,6 +144,45 @@ describe("diagram types", () => {
     expect(fixturesOutsideType(files, "flowchart")).toEqual(["packages/conformance/src/sankey/a.ts"]);
     expect(fixturesOutsideType(files, "flowchart-v2")).toEqual(["packages/conformance/src/sankey/a.ts"]);
     expect(fixturesOutsideType([], "flowchart")).toEqual([]);
+  });
+
+  describe("with the rows of Mermaid's file map", () => {
+    const rows = parseFileMap(readFileSync(new URL("./fixtures/file-map.md", import.meta.url), "utf8"));
+    const git = ["packages/conformance/src/gitgraph/layout-corpus.spec.ts", "packages/conformance/src/gitgraph/lexer-parity.spec.ts", "packages/conformance/src/gitgraph/render.spec.ts"];
+
+    it("takes the three conformance files of pull request 7155 as inside git", () => {
+      expect(fixturesOutsideType(git, "git")).toEqual(git);
+      expect(fixturesOutsideType(git, "git", rows)).toEqual([]);
+    });
+
+    it("takes a package, a conformance folder and a fixture folder of the row as inside", () => {
+      const own = ["packages/diagram-gitgraph/src/__snapshots__/a.snap", "packages/conformance/src/gitgraph/a.ts", "e2e/diagrams/git/basic/a.mmd"];
+      expect(fixturesOutsideType(own, "git", rows)).toEqual([]);
+    });
+
+    it("takes e2e/diagrams/class-diagram as inside class and outside er", () => {
+      const file = ["e2e/diagrams/class-diagram/basic/a.mmd"];
+      expect(isFixturePath(file[0]!)).toBe(true);
+      expect(fixturesOutsideType(file, "class", rows)).toEqual([]);
+      expect(fixturesOutsideType(file, "er", rows)).toEqual(file);
+    });
+
+    it("counts a fixture under another row's folders as outside", () => {
+      expect(fixturesOutsideType(["packages/conformance/src/c4beta/a.ts", "e2e/diagrams/state-diagram-v2/a.mmd"], "git", rows)).toEqual(["packages/conformance/src/c4beta/a.ts", "e2e/diagrams/state-diagram-v2/a.mmd"]);
+      expect(fixturesOutsideType(["packages/conformance/src/c4beta/a.ts"], "c4", rows)).toEqual([]);
+    });
+
+    it("keeps the check by name for an item whose type has no row", () => {
+      const files = ["packages/conformance/src/sankey/a.ts", "packages/conformance/src/flowchart/a.ts"];
+      expect(fixturesOutsideType(files, "nosuchtype", rows)).toEqual(files);
+      expect(fixturesOutsideType(files, "unknown", rows)).toEqual(files);
+      expect(fixturesOutsideType(["e2e/goldens/misc.png", "src/x.ts"], "git", rows)).toEqual([]);
+    });
+
+    it("lets a fixture that names a type with no row of its own pass only when it names the item's", () => {
+      expect(fixturesOutsideType(["a/goldens/pie-1.png"], "git", rows)).toEqual(["a/goldens/pie-1.png"]);
+      expect(fixturesOutsideType(["a/goldens/gitgraph-1.png"], "git", rows)).toEqual([]);
+    });
   });
 
   it("counts every fixture that names a type when the item's own type is unknown", () => {

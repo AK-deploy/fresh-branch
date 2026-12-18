@@ -37,6 +37,7 @@ import type { TirionSpawn } from "./tirion.js";
 import { DECISIONS_DIR, DIVERGENCES, addedEntries, checkDecisionFile, decidedSentence, decisionIdsIn, decisionLine, decisionPath, nextDecisionId, ownerAnswerText, readGiven, writeGiven } from "./decisions.js";
 import type { GivenDecision } from "./decisions.js";
 import { NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, REVIEW_MODEL, REVIEW_TOOLS, parseReview, reviewPrompt } from "./reviewer.js";
+import type { FileMapRow } from "./fileMap.js";
 import { CAPTURE_RULE, CAPTURE_TIMEOUT_MS, captureBody, captureCommand, captureSentence, lastLines, parseCaptures, withCapture } from "./capture.js";
 import type { CaptureRun } from "./capture.js";
 
@@ -68,6 +69,8 @@ export interface CrewConfig {
   decisionsFile?: string;
   /** The test command and its fixed arguments. The spec files are added at the end. */
   testCommand: string[];
+  /** The rows of Mermaid's file map, read at the start of the night. Without them the fixtures check goes by the name a path carries. */
+  fileMap?: readonly FileMapRow[];
   model: string;
   timeoutSec: number;
 }
@@ -1014,7 +1017,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
 
       // Fixtures changed outside the item's diagram type stop the port, and the ledger line names them.
       const fixturesStart = clock();
-      const outside = fixturesOutsideType(files, item.diagramType);
+      const outside = fixturesOutsideType(files, item.diagramType, config.fileMap);
       checks.push({
         check: "fixtures outside the type",
         result: outside.length === 0 ? "pass" : "blocked",

@@ -1458,6 +1458,18 @@ describe("the Examiner's code checks", () => {
     expect(out.checks?.find((c) => c.check === "fixtures outside the type")).toMatchObject({ result: "blocked", data: { count: 4, files: other } });
   });
 
+  it("5. takes a git item's conformance folder, named gitgraph, as its own when the file map has the row", async () => {
+    const gitItem: Item = { ...item, pr: 7155, diagramType: "git" };
+    const files = ["packages/conformance/src/gitgraph/layout-corpus.spec.ts", "packages/conformance/src/gitgraph/lexer-parity.spec.ts", "packages/conformance/src/gitgraph/render.spec.ts"];
+    const fileMap = [{ v12: "git", pkg: "packages/diagram-gitgraph", conformance: ["gitgraph"], fixtures: ["git"] }];
+    const without = exam({ changed: files });
+    expect(await crewWith(without).examine(gitItem)).toMatchObject({ green: false, fixturesOutsideType: 3 });
+    const w = exam({ changed: files });
+    const out = await crewFor(w, {}, { ...config, runDir: RUN, fileMap }).examine(gitItem);
+    expect(out.fixturesOutsideType).toBe(0);
+    expect(out.checks?.find((c) => c.check === "fixtures outside the type")).toMatchObject({ result: "pass" });
+  });
+
   it("5. counts nothing when every changed fixture is the item's own", async () => {
     const w = exam({ changed: [SPEC, "packages/conformance/src/flowchart/a.ts"] });
     expect(await crewWith(w).examine(item)).toMatchObject({ green: true, fixturesOutsideType: 0 });

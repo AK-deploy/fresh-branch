@@ -1,6 +1,7 @@
 // Intake and the read-back at the start of a run: the queue from the upstream's open pull requests, and the owner's
 // ticks from the decision issue. Reads only; nothing here writes to GitHub.
 // Product design: section 5 (Intake) and section 7 "Checkboxes and read-back".
+import { DIAGRAM_TYPES, canonicalType } from "./diagramTypes.js";
 import { itemId, orderQueue, queueRule, refusal } from "./intake.js";
 import type { PullRecord, QueueOptions } from "./intake.js";
 import type { GitHubReader, IssueHistory } from "./github.js";
@@ -29,11 +30,29 @@ export function refusalSentence(code: string): string {
   return REFUSAL_SENTENCES[code] ?? "Not allowed.";
 }
 
-/** The diagram type, read from the changed paths: the folder after `diagrams/`. */
+/**
+ * A Langium folder name as a type: the name itself when it is a known type, else the part before its first dash when
+ * that is one (`railroad-abnf` is `railroad`), else null.
+ */
+function langiumType(dir: string): string | null {
+  if (DIAGRAM_TYPES.has(canonicalType(dir))) return dir;
+  const before = dir.split("-")[0] ?? "";
+  return before !== dir && DIAGRAM_TYPES.has(canonicalType(before)) ? before : null;
+}
+
+/**
+ * The diagram type, read from the changed paths: the folder after `diagrams/` (v12), or the Langium folder of the
+ * parser, `packages/parser/src/language/<dir>/` or `packages/parser/tests/<dir>.test.ts`. The first file that names one wins.
+ */
 export function diagramTypeOf(files: readonly string[]): string {
   for (const file of files) {
-    const m = /(?:^|\/)diagrams\/([^/]+)\//.exec(file.replaceAll("\\", "/"));
+    const path = file.replaceAll("\\", "/");
+    const m = /(?:^|\/)diagrams\/([^/]+)\//.exec(path);
     if (m?.[1]) return m[1];
+    const langium = /(?:^|\/)packages\/parser\/(?:src\/language\/([^/]+)\/|tests\/([^/]+)\.test\.ts$)/.exec(path);
+    const dir = langium?.[1] ?? langium?.[2];
+    const type = dir ? langiumType(dir) : null;
+    if (type) return type;
   }
   return "unknown";
 }

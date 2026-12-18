@@ -1,6 +1,9 @@
 // The Examiner's code checks, as pure functions: the network-off wrapper, the generated-files and type-error readers,
 // the fixtures-outside-the-type counter, the timer-test finder and the lint targets. The crew runs the commands; this
 // module only reads what they print. Product design: section 5 "What counts as evidence".
+import { DIAGRAM_TYPES, canonicalType } from "./diagramTypes.js";
+import { isInsideRow, rowOfPath, rowOfType } from "./fileMap.js";
+import type { FileMapRow } from "./fileMap.js";
 import { normalizePath } from "./paths.js";
 import { diagramTypeOf } from "./queue.js";
 
@@ -149,43 +152,7 @@ export const TIMER_RUNS = 3;
 
 // ---- fixtures outside the type ----
 
-/** The diagram types of the project, by the name its folders and files use (see `canonicalType`). */
-export const DIAGRAM_TYPES: ReadonlySet<string> = new Set([
-  "flowchart",
-  "sequence",
-  "class",
-  "state",
-  "er",
-  "gantt",
-  "pie",
-  "sankey",
-  "xychart",
-  "mindmap",
-  "timeline",
-  "journey",
-  "git",
-  "gitgraph",
-  "c4",
-  "quadrantchart",
-  "requirement",
-  "block",
-  "kanban",
-  "architecture",
-  "packet",
-  "radar",
-  "treemap",
-]);
-
-/** A diagram type's name in one form: lower case, without a `-v2`, `-elk` or `diagram` ending or any punctuation. */
-export function canonicalType(name: string): string {
-  let text = name.toLowerCase();
-  for (;;) {
-    const next = text.replace(/[-_ ]?(?:v\d+|elk|diagram)$/, "");
-    if (next === text) break;
-    text = next;
-  }
-  return text.replaceAll(/[^a-z0-9]/g, "");
-}
+export { DIAGRAM_TYPES, canonicalType };
 
 function isFixtureSegment(segment: string): boolean {
   return segment === "captured" || segment === "__snapshots__" || segment === "fixtures" || /goldens?/i.test(segment);
@@ -197,10 +164,15 @@ function conformanceType(segments: readonly string[]): string | null {
   return segments[0] === "packages" && segments[1] === "conformance" && segments[2] === "src" ? (segments[3] ?? null) : null;
 }
 
+/** Whether the file is inside `e2e/diagrams/<folder>/`, where the diagram fixtures of v13 are. */
+function isDiagramFixtureFolder(segments: readonly string[]): boolean {
+  return segments.length >= 4 && segments[0] === "e2e" && segments[1] === "diagrams";
+}
+
 /** Whether the path is one a fixture lives under. */
 export function isFixturePath(path: string): boolean {
   const segments = normalizePath(path).split("/");
-  return conformanceType(segments) !== null || segments.some(isFixtureSegment);
+  return conformanceType(segments) !== null || isDiagramFixtureFolder(segments) || segments.some(isFixtureSegment);
 }
 
 /** The diagram type a path names, or null. A folder named for a type, the folder after `diagrams/`, or the first word of the file name. */
@@ -223,12 +195,29 @@ export function typeNamedBy(path: string): string | null {
  * The changed files under fixture-like paths (`captured/`, `__snapshots__/`, `goldens`, `fixtures/`,
  * `packages/conformance/src/<type>/`) whose path names a diagram type other than the item's. When the item's type is
  * not known, every such file that names a type counts, so that a person decides.
+ *
+ * With the rows of Mermaid's file map, an item whose type has a row owns every fixture under that row's package,
+ * conformance folders and fixture folders, and a fixture under another row's folders is outside. An item whose type
+ * has no row keeps the check by the name a path carries.
  */
-export function fixturesOutsideType(files: readonly string[], diagramType: string): string[] {
+export function fixturesOutsideType(files: readonly string[], diagramType: string, rows: readonly FileMapRow[] = []): string[] {
   const own = canonicalType(diagramType);
+  const row = rowOfType(rows, diagramType);
   const outside: string[] = [];
   for (const file of files) {
     if (!isFixturePath(file)) continue;
+    if (row) {
+      if (isInsideRow(row, file)) continue;
+      const other = rowOfPath(rows, file);
+      if (other) {
+        outside.push(normalizePath(file));
+        continue;
+      }
+      const via = typeNamedBy(file);
+      if (via === null || via === own || via === canonicalType(row.v12) || row.conformance.some((name) => canonicalType(name) === via)) continue;
+      outside.push(normalizePath(file));
+      continue;
+    }
     const named = typeNamedBy(file);
     if (named === null || named === own) continue;
     outside.push(normalizePath(file));
