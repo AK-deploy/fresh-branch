@@ -1,4 +1,5 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { FileWorkflowRunStore } from "@future-agi/omega-core";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -86,6 +87,36 @@ describe("runLeg", () => {
     const again = await runLeg(deps(c), ITEM, "verdict", {});
     expect(again.alreadyFinished).toBe(true);
     expect(c.tirionCalls).toHaveLength(2);
+  });
+
+  it("saves each leg run in Omega's file run store under the state folder, and keeps its id in the leg record", async () => {
+    await runLeg(deps(crew()), ITEM, "verdict", {});
+    const id = legId(ITEM.id, "verdict");
+    const ids = store.load(id)?.omegaRuns ?? [];
+    expect(ids).toHaveLength(1);
+    expect(store.runStorePath).toBe(join(dir, "omega", "runs.json"));
+    const saved = await new FileWorkflowRunStore(store.runStorePath).get(ids[0]!);
+    expect(saved).toMatchObject({ id: ids[0], status: "succeeded", metadata: { legId: id, runId: id } });
+  });
+
+  it("keeps the Omega run of a leg that stopped, and the run that finished it after the restart", async () => {
+    const c = crew();
+    c.kill = { at: "push", when: "after" };
+    await runLeg(deps(c), ITEM, "port", {}).catch(() => undefined);
+    const id = legId(ITEM.id, "port");
+    await runLeg(deps(c), ITEM, "port", {});
+    const ids = store.load(id)?.omegaRuns ?? [];
+    expect(ids.length).toBeGreaterThanOrEqual(1);
+    const last = await new FileWorkflowRunStore(store.runStorePath).get(ids[ids.length - 1]!);
+    expect(last?.status).toBe("succeeded");
+  });
+
+  it("finishes a leg whose run cannot be saved to the run store", async () => {
+    writeFileSync(join(dir, "blocker"), "a file, not a folder");
+    const blocked: CheckpointStore = { ...store, runStorePath: join(dir, "blocker", "omega", "runs.json") };
+    const run = await runLeg({ ...deps(crew()), store: blocked }, ITEM, "verdict", {});
+    expect(run.output as VerdictOutput).toMatchObject({ verdict: "VALID_TO_PORT" });
+    expect(store.load(legId(ITEM.id, "verdict"))?.omegaRuns).toBeUndefined();
   });
 
   it("skips the proof for a verdict that no test can show", async () => {

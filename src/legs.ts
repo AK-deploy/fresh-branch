@@ -9,6 +9,7 @@
 import {
   AgentWorkflowRunner,
   FileOmegaDurableTaskJournalStore,
+  FileWorkflowRunStore,
   OmegaRuntime,
   ToolRegistry,
   defineWorkflow,
@@ -685,6 +686,17 @@ function journalStore(path: string): FileOmegaDurableTaskJournalStore {
   return store;
 }
 
+// Omega's run store for the legs: one JSON file under `<root>/state/omega/`. `omega workflow evidence` reads it at the end of the night.
+const runStores = new Map<string, FileWorkflowRunStore>();
+function runStoreAt(path: string): FileWorkflowRunStore {
+  let store = runStores.get(path);
+  if (!store) {
+    store = new FileWorkflowRunStore(path);
+    runStores.set(path, store);
+  }
+  return store;
+}
+
 function contentOf(output: unknown): unknown {
   if (typeof output === "object" && output !== null && "content" in output) return (output as { content: unknown }).content;
   return output;
@@ -778,6 +790,15 @@ export async function runLeg(deps: LegDeps, item: Item, leg: LegName, input: Rec
       : await runner.run(workflow, runInput);
   } catch (error) {
     throw new LegStopped(id, record.inflightStep, error instanceof Error ? error.message : String(error), lastError ?? error);
+  }
+  // The run goes to Omega's run store whatever its status, so `omega workflow evidence` can show it. The store is a
+  // record for the morning: a leg never fails because it could not be written.
+  try {
+    await runStoreAt(deps.store.runStorePath).save({ workflow, input: runInput, run: result, metadata: { legId: id, runId } });
+    if (!record.omegaRuns?.includes(result.id)) record.omegaRuns = [...(record.omegaRuns ?? []), result.id];
+    save();
+  } catch {
+    // Without the run in the store the evidence step says that this leg has none.
   }
   if (result.status !== "succeeded") {
     const failed = result.steps.find((s) => s.status === "failed");

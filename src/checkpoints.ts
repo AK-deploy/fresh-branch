@@ -38,6 +38,8 @@ export interface LegRecord {
   round?: number;
   /** Why the leg was parked: the step and the first sentence of the error. */
   parked?: { step: string | null; reason: string } | null;
+  /** The ids Omega gave the leg's runs in its run store, oldest first. A start after a kill adds one. */
+  omegaRuns?: string[];
 }
 
 export interface CheckpointStore {
@@ -45,6 +47,8 @@ export interface CheckpointStore {
   readonly dir: string;
   /** The file Omega's tool journal is kept in. */
   readonly journalPath: string;
+  /** The file Omega's run store for the legs is kept in. `omega workflow evidence` reads it through `--run-store`. */
+  readonly runStorePath: string;
   save(record: LegRecord): void;
   load(legId: string): LegRecord | null;
   /** Every leg record, oldest write first. */
@@ -105,6 +109,7 @@ export function fileCheckpointStore(dir: string): CheckpointStore {
   return {
     dir,
     journalPath: join(dir, "tool-journal.jsonl"),
+    runStorePath: join(dir, "omega", "runs.json"),
     save(record) {
       writeAtomic(join(dir, legFileName(record.legId)), `${JSON.stringify(record)}\n`);
     },

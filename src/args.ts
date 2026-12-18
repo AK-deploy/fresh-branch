@@ -18,10 +18,17 @@ export const KILL_STEPS: Readonly<Record<string, readonly string[]>> = {
   merge: ["merge"],
 };
 
+/** The kinds of step the kill timer can wait for, as `run --kill-on` names them. Each one is a key of `KILL_STEPS`. */
+export const KILL_ON = ["push", "open-pr", "tirion"] as const;
+
 export interface RunOptions {
   date: string;
   /** HH:MM on the IST clock. */
   end: string;
+  /** `run` only: the kind of step the kill timer waits for. Comes with `killBefore`. */
+  killOn?: string;
+  /** `run` only: HH:MM on the IST clock. The timer does not kill after this time. */
+  killBefore?: string;
   copy?: string;
   upstream?: string;
   project?: string;
@@ -35,6 +42,7 @@ export type Command =
   | ({ name: "worker" } & RunOptions)
   | { name: "report"; date: string }
   | { name: "judge-replay"; dir: string; copy?: string; project?: string }
+  | { name: "timer"; date: string; pid: number; killOn: string; killBefore: string; since?: string }
   | { name: "verify"; pr: number }
   | { name: "pull-the-plug"; killAt: string; target: string; pr?: number; minutes: number }
   | { name: "help" };
@@ -42,6 +50,7 @@ export type Command =
 export const USAGE = [
   "Usage: fresh-branch <command>",
   "  run --date <yyyy-mm-dd> --end <HH:MM>      Start the worker. Writes runs/<date>/ledger.jsonl and run.log.",
+  "                                             Add --kill-on <push|open-pr|tirion> --kill-before <HH:MM> to start a kill timer.",
   "  report --date <yyyy-mm-dd>                 Write runs/<date>/report.md and strip.svg from the ledger.",
   "  judge-replay <runs/yyyy-mm-dd>             Check what the report names against GitHub and SonarQube.",
   "  verify <pr>                                Run the contributor's test on the pin and on the port branch.",
@@ -106,11 +115,19 @@ function dateOption(parsed: Parsed): string {
   return date;
 }
 
+function clockTime(value: string, label: string): string {
+  const m = /^(\d{2}):(\d{2})$/.exec(value);
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) throw new UsageError(`The ${label} "${value}" is not a time written as HH:MM.`);
+  return value;
+}
+
 function endOption(parsed: Parsed): string {
-  const end = required(parsed, "end");
-  const m = /^(\d{2}):(\d{2})$/.exec(end);
-  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) throw new UsageError(`The end time "${end}" is not a time written as HH:MM.`);
-  return end;
+  return clockTime(required(parsed, "end"), "end time");
+}
+
+function killOnOption(value: string): string {
+  if (!(KILL_ON as readonly string[]).includes(value)) throw new UsageError(`The step "${value}" for --kill-on is not one of ${KILL_ON.join(", ")}.`);
+  return value;
 }
 
 function whole(parsed: Parsed, name: string): number | undefined {
@@ -140,9 +157,17 @@ export function parseArgs(argv: readonly string[]): Command {
     case "run":
     case "worker": {
       // `worker` is what the supervisor starts; it takes the same options as `run`.
-      const parsed = split(rest, ["date", "end", "copy", "upstream", "project", "issue", "only-pr", "pin"]);
+      const base = ["date", "end", "copy", "upstream", "project", "issue", "only-pr", "pin"];
+      const parsed = split(rest, name === "run" ? [...base, "kill-on", "kill-before"] : base);
       noPositional(parsed, name);
       const command: RunOptions = { date: dateOption(parsed), end: endOption(parsed) };
+      const killOn = parsed.flags.get("kill-on");
+      const killBefore = parsed.flags.get("kill-before");
+      if ((killOn === undefined) !== (killBefore === undefined)) throw new UsageError("The options --kill-on and --kill-before go together: give both or neither.");
+      if (killOn !== undefined && killBefore !== undefined) {
+        command.killOn = killOnOption(killOn);
+        command.killBefore = clockTime(killBefore, "time for --kill-before");
+      }
       const copy = parsed.flags.get("copy");
       if (copy !== undefined) command.copy = repoOption(copy, "copy");
       const upstream = parsed.flags.get("upstream");
@@ -159,6 +184,26 @@ export function parseArgs(argv: readonly string[]): Command {
         command.pin = pin;
       }
       return { name, ...command };
+    }
+    case "timer": {
+      // `timer` is what `run` starts next to the supervisor.
+      const parsed = split(rest, ["date", "pid", "kill-on", "kill-before", "since"]);
+      noPositional(parsed, name);
+      const pid = whole(parsed, "pid");
+      if (pid === undefined) throw new UsageError("The option --pid is required.");
+      const command: Command = {
+        name: "timer",
+        date: dateOption(parsed),
+        pid,
+        killOn: killOnOption(required(parsed, "kill-on")),
+        killBefore: clockTime(required(parsed, "kill-before"), "time for --kill-before"),
+      };
+      const since = parsed.flags.get("since");
+      if (since !== undefined) {
+        if (Number.isNaN(Date.parse(since))) throw new UsageError(`The time "${since}" for --since is not a date and time.`);
+        command.since = since;
+      }
+      return command;
     }
     case "report": {
       const parsed = split(rest, ["date"]);

@@ -38,6 +38,7 @@ describe("fileCheckpointStore", () => {
     const dir = stateDir(root);
     const store = fileCheckpointStore(dir);
     expect(store.journalPath).toBe(join(dir, "tool-journal.jsonl"));
+    expect(store.runStorePath).toBe(join(dir, "omega", "runs.json"));
     expect(store.load("pr:1@abc1234/verdict")).toBeNull();
     store.save(record("pr:2@abc1234/port", "2026-12-21T14:00:00.000Z"));
     store.save(record("pr:1@abc1234/verdict", "2026-12-21T13:00:00.000Z", "finished"));

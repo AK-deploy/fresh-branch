@@ -89,6 +89,33 @@ describe("parseArgs", () => {
   });
 });
 
+describe("the kill timer's options", () => {
+  const base = ["--date", "2026-12-21", "--end", "02:00"];
+
+  it("reads --kill-on and --kill-before on run, and gives no timer without them", () => {
+    expect(parseArgs(["run", ...base, "--kill-on", "push", "--kill-before", "23:30"])).toEqual({ name: "run", date: "2026-12-21", end: "02:00", killOn: "push", killBefore: "23:30" });
+    for (const kind of ["push", "open-pr", "tirion"]) expect(parseArgs(["run", ...base, "--kill-on", kind, "--kill-before", "23:30"])).toMatchObject({ killOn: kind });
+    expect(parseArgs(["run", ...base])).not.toHaveProperty("killOn");
+  });
+
+  it("refuses one of the two alone, an unknown kind, a bad time, and the options on the worker", () => {
+    expect(bad(["run", ...base, "--kill-on", "push"])).toContain("go together");
+    expect(bad(["run", ...base, "--kill-before", "23:30"])).toContain("go together");
+    expect(bad(["run", ...base, "--kill-on", "merge", "--kill-before", "23:30"])).toContain("is not one of push, open-pr, tirion");
+    expect(bad(["run", ...base, "--kill-on", "push", "--kill-before", "25:00"])).toContain("HH:MM");
+    expect(bad(["worker", ...base, "--kill-on", "push", "--kill-before", "23:30"])).toContain("not one this command takes");
+  });
+
+  it("reads the timer command the run starts", () => {
+    const timer = ["timer", "--date", "2026-12-21", "--pid", "4242", "--kill-on", "open-pr", "--kill-before", "23:30"];
+    expect(parseArgs(timer)).toEqual({ name: "timer", date: "2026-12-21", pid: 4242, killOn: "open-pr", killBefore: "23:30" });
+    expect(parseArgs([...timer, "--since", "2026-12-21T19:00:00.000+05:30"])).toMatchObject({ since: "2026-12-21T19:00:00.000+05:30" });
+    expect(bad(["timer", "--date", "2026-12-21", "--kill-on", "push", "--kill-before", "23:30"])).toContain("--pid is required");
+    expect(bad([...timer, "--since", "yesterday"])).toContain("is not a date and time");
+    expect(bad(["timer", "stray", ...timer.slice(1)])).toContain("takes no argument");
+  });
+});
+
 describe("validDate", () => {
   it("accepts real days and refuses the rest", () => {
     expect(validDate("2026-12-21")).toBe(true);

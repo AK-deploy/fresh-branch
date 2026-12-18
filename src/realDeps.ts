@@ -174,6 +174,8 @@ export interface Io {
   getJson: GetJson;
   /** Starts the worker as its own process with these arguments of the program. */
   startWorker(args: string[], env: Record<string, string>): WorkerHandle;
+  /** Starts the kill timer as its own process with these arguments of the program. */
+  startTimer(args: string[], env: Record<string, string>): WorkerHandle;
   kill(pid: number, signal: "SIGKILL"): void;
   /** The operating system, as `process.platform` names it: "darwin" on a Mac. */
   platform: string;
@@ -207,6 +209,7 @@ export function realIo(root: string, env: Record<string, string | undefined>, pr
     // A request that hangs fails after a minute with a time-out, which the worker waits through like any network failure.
     getJson: httpGetJson((url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(60_000) })),
     startWorker: (args, extra) => nodeWorker(process.execPath, [program, ...args], extra),
+    startTimer: (args, extra) => nodeWorker(process.execPath, [program, ...args], extra),
     kill: (pid, signal) => void process.kill(pid, signal),
     platform: process.platform,
     keepAwake: (pid) => holdAwake(pid),

@@ -240,6 +240,7 @@ describe("realIo", () => {
     expect(typeof io.err).toBe("function");
     expect(typeof io.kill).toBe("function");
     expect(typeof io.startWorker).toBe("function");
+    expect(typeof io.startTimer).toBe("function");
     expect(typeof io.getJson).toBe("function");
     expect(io.platform).toBe(process.platform);
     expect(typeof io.keepAwake).toBe("function");

@@ -1,15 +1,17 @@
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { USAGE } from "../src/args.js";
 import { contextFor, dayLabel, endTime, istParts, judgeCommand, latestInfo, postReport, prepareDrillTarget, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, workerCommand, writeReport } from "../src/commands.js";
 import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import { fileJournal } from "../src/journal.js";
-import { readLedger } from "../src/ledger.js";
+import { recordKills } from "../src/kills.js";
+import { readLedger, toIstIso } from "../src/ledger.js";
+import { readWitnesses } from "../src/timer.js";
 import type { RunContext } from "../src/report.js";
 import { summarise } from "../src/report.js";
-import { readJson, runPaths, writeJson } from "../src/runFolder.js";
+import { ledgerWithLog, readJson, runPaths, writeJson } from "../src/runFolder.js";
 import type { RunInfo, SavedQueue } from "../src/runFolder.js";
 import type { ReadBack } from "../src/queue.js";
 import { readConsumed, markConsumed } from "../src/consumed.js";
@@ -676,8 +678,8 @@ describe("run", () => {
       const io = fakeIo(root, { platform: "darwin", exec: copyWorld().exec, worker: dying(paths) });
       expect(await runCli(args, io)).toBe(0);
       expect(io.awake).toEqual([1001, 1002]);
-      // Nothing needed saying, so nothing was written to the log.
-      expect(existsSync(paths.log)).toBe(false);
+      // Nothing needed saying about sleep, so the log has no such line (it holds only the Omega evidence sentences).
+      expect(existsSync(paths.log) ? readFileSync(paths.log, "utf8") : "").not.toContain("kept awake");
     });
 
     it("writes one log line and carries on anywhere else", async () => {
@@ -808,6 +810,239 @@ describe("run", () => {
     expect(io.started[0]!.args.slice(-2)).toEqual(["--only-pr", "7311"]);
     expect(io.started).toHaveLength(21);
     expect(io.outs.at(-1)).toContain("kept dying");
+  });
+});
+
+describe("the kill timer of run", () => {
+  const base = ["--date", DATE, "--end", "02:00", "--copy", "fresh-branch/copy", "--issue", "1", "--pin", "08e038d"];
+  const withTimer = ["run", ...base, "--kill-on", "push", "--kill-before", "23:00"];
+  const leg = "pr:7311@08e038d/port";
+  // Each step has its own superstep: the ledger reader drops a second line with the same leg and superstep as a repeat.
+  const supersteps: Record<string, number> = { push: 1, open_pr: 2, port: 3 };
+  const barStart = (t: string, step = "push"): string =>
+    JSON.stringify({ t, leg, superstep: supersteps[step], kind: "bar", role: "Gate", item: "pr:7311@08e038d", sentence: `Gate started ${step}.`, loud: false, data: { action: "start", step } });
+  type Exit = { code: number | null; signal: string | null };
+  /** A copy with an empty decision issue and no pull requests, so the report posts. */
+  const quietGh = (file: string, a: string[]) => {
+    if (file === "gh" && a[0] === "issue" && a[1] === "view") return ok(JSON.stringify({ body: "" }));
+    if (file === "gh" && a[0] === "pr" && a[1] === "list") return ok("[]");
+    return ok();
+  };
+
+  it("starts the timer next to the first worker, kills that worker once at the first push, and the restarted worker folds the witness into the ledger", async () => {
+    const paths = runPaths(root, DATE);
+    let release: (exit: Exit) => void = () => undefined;
+    const first = new Promise<Exit>((resolve) => {
+      release = resolve;
+    });
+    let folded: ReturnType<typeof readLedger> = [];
+    const io = fakeIo(root, {
+      exec: quietGh,
+      worker: (n, _args, self) => {
+        if (n === 1) {
+          mkdirSync(paths.dir, { recursive: true });
+          appendFileSync(paths.ledger, `${barStart(toIstIso(self.now()))}\n`);
+          return first;
+        }
+        // What the worker does when it starts: fold the deaths and the witness into the ledger. Then the night is done.
+        recordKills(ledgerWithLog(paths), readFileSync(paths.deaths, "utf8"), readFileSync(paths.witness, "utf8"), self.now());
+        folded = readLedger(readFileSync(paths.ledger, "utf8"));
+        copyFileSync(fixture("sample-night.ledger.jsonl"), paths.ledger);
+        return { code: 0, signal: null };
+      },
+      // The timer is a process of its own: here it is the program's own `timer` command, running against the same fake world.
+      timer: (_n, args, self) => runCli(args, self).then((code) => ({ code, signal: null })),
+      onKill: (pid) => {
+        if (pid === 1001) release({ code: null, signal: "SIGKILL" });
+      },
+    });
+    expect(await runCli(withTimer, io)).toBe(0);
+
+    expect(io.timers).toHaveLength(1);
+    expect(io.timers[0]!.args.slice(0, 9)).toEqual(["timer", "--date", DATE, "--pid", "1001", "--kill-on", "push", "--kill-before", "23:00"]);
+    expect(io.timers[0]!.args[9]).toBe("--since");
+    expect(io.started[0]!.args).not.toContain("--kill-on");
+    expect(io.killed.filter((k) => k.pid === 1001)).toEqual([{ pid: 1001, signal: "SIGKILL" }]);
+    expect(readWitnesses(readFileSync(paths.witness, "utf8"))).toMatchObject([{ pid: 1001, step: "push", signal: "SIGKILL" }]);
+    expect(io.outs.some((line) => line.startsWith("Killed the worker 1001 at push"))).toBe(true);
+    expect(readFileSync(paths.log, "utf8")).toContain("The kill timer will stop the worker 1001 when the first push step starts before 23:00.");
+    expect(io.started).toHaveLength(2);
+
+    const kill = folded.find((line) => line.kind === "kill")!;
+    expect(kill.data).toMatchObject({ planned: true, inflight_step: "push" });
+    expect(kill.sentence).toContain("during push");
+  });
+
+  it("starts no timer without the options", async () => {
+    const paths = runPaths(root, DATE);
+    const io = fakeIo(root, {
+      exec: quietGh,
+      worker: () => {
+        mkdirSync(paths.dir, { recursive: true });
+        copyFileSync(fixture("sample-night.ledger.jsonl"), paths.ledger);
+        return { code: 0, signal: null };
+      },
+    });
+    expect(await runCli(["run", ...base], io)).toBe(0);
+    expect(io.timers).toEqual([]);
+    expect(io.killed).toEqual([]);
+  });
+
+  it("stops a timer that has not fired when the night ends", async () => {
+    const paths = runPaths(root, DATE);
+    const io = fakeIo(root, {
+      exec: quietGh,
+      worker: () => {
+        mkdirSync(paths.dir, { recursive: true });
+        copyFileSync(fixture("sample-night.ledger.jsonl"), paths.ledger);
+        return { code: 0, signal: null };
+      },
+      timer: () => new Promise<Exit>(() => undefined),
+    });
+    expect(await runCli(withTimer, io)).toBe(0);
+    expect(io.killed).toEqual([{ pid: 2001, signal: "SIGKILL" }]);
+  });
+
+  it("does not mind a timer that is already gone when the night ends", async () => {
+    const paths = runPaths(root, DATE);
+    const io = fakeIo(root, {
+      exec: quietGh,
+      worker: () => {
+        mkdirSync(paths.dir, { recursive: true });
+        copyFileSync(fixture("sample-night.ledger.jsonl"), paths.ledger);
+        return { code: 0, signal: null };
+      },
+      timer: () => new Promise<Exit>(() => undefined),
+      onKill: () => {
+        throw new Error("kill ESRCH");
+      },
+    });
+    expect(await runCli(withTimer, io)).toBe(0);
+  });
+
+  describe("the timer command", () => {
+    const timerArgs = (kind: string, before: string, extra: string[] = []) => ["timer", "--date", DATE, "--pid", "77", "--kill-on", kind, "--kill-before", before, ...extra];
+    const paths = () => runPaths(root, DATE);
+    const seed = (...lines: string[]): void => {
+      mkdirSync(paths().dir, { recursive: true });
+      writeFileSync(paths().ledger, lines.map((line) => `${line}\n`).join(""), "utf8");
+    };
+
+    it("kills the pid once and writes its witness for a step of the kind, whatever it is called", async () => {
+      seed();
+      const io = fakeIo(root, { onSleep: (calls) => calls === 2 && appendFileSync(paths().ledger, `${barStart("2026-12-21T19:00:01+05:30", "open_pr")}\n`) });
+      expect(await runCli(timerArgs("open-pr", "23:00"), io)).toBe(0);
+      expect(io.killed).toEqual([{ pid: 77, signal: "SIGKILL" }]);
+      expect(readWitnesses(readFileSync(paths().witness, "utf8"))).toMatchObject([{ pid: 77, step: "open_pr" }]);
+    });
+
+    it("kills for a Tirion step too, and does not kill for a push when the kind is a Tirion step", async () => {
+      seed(barStart("2026-12-21T19:00:00+05:30", "push"), barStart("2026-12-21T19:00:00+05:30", "port"));
+      const io = fakeIo(root);
+      expect(await runCli(timerArgs("tirion", "23:00", ["--since", "2026-12-21T19:00:00+05:30"]), io)).toBe(0);
+      expect(readWitnesses(readFileSync(paths().witness, "utf8")).map((w) => w.step)).toEqual(["port"]);
+    });
+
+    it("ignores a start from before `since`, as an earlier start of the same night", async () => {
+      seed(barStart("2026-12-21T18:00:00+05:30"));
+      const io = fakeIo(root);
+      expect(await runCli(timerArgs("push", "19:01", ["--since", "2026-12-21T19:00:00+05:30"]), io)).toBe(0);
+      expect(io.killed).toEqual([]);
+      expect(io.outs).toEqual(["No push step started before 19:01, so the worker was not killed."]);
+      expect(existsSync(paths().witness)).toBe(false);
+    });
+
+    it("writes the witness first and reports a worker that is already gone", async () => {
+      seed(barStart("2026-12-21T19:00:00+05:30"));
+      const io = fakeIo(root, {
+        onKill: () => {
+          throw new Error("kill ESRCH");
+        },
+      });
+      expect(await runCli(timerArgs("push", "23:00", ["--since", "2026-12-21T19:00:00+05:30"]), io)).toBe(1);
+      expect(io.errs.join("\n")).toContain("kill ESRCH");
+      expect(readWitnesses(readFileSync(paths().witness, "utf8"))).toHaveLength(1);
+    });
+  });
+});
+
+describe("Omega's evidence at the end of a run", () => {
+  const quietGh = (file: string, a: string[]) => {
+    if (file === "gh" && a[0] === "issue" && a[1] === "view") return ok(JSON.stringify({ body: "" }));
+    if (file === "gh" && a[0] === "pr" && a[1] === "list") return ok("[]");
+    return ok();
+  };
+  const args = ["run", "--date", DATE, "--end", "02:00", "--copy", "fresh-branch/copy", "--issue", "1", "--pin", "08e038d"];
+  const sampleLegs = (): string[] => [...new Set(readLedger(readFileSync(fixture("sample-night.ledger.jsonl"), "utf8")).map((line) => line.leg))].filter((name) => name !== "run");
+
+  const record = (legId: string, omegaRuns?: string[]) => ({
+    legId,
+    item: legId.split("/")[0]!,
+    leg: legId.split("/")[1]!,
+    status: "finished" as const,
+    input: null,
+    checkpoint: null,
+    output: null,
+    starts: {},
+    inflightStep: null,
+    updatedAt: "2026-12-21T14:00:00.000Z",
+    ...(omegaRuns ? { omegaRuns } : {}),
+  });
+
+  function night(env: Record<string, string | undefined>, answer: (file: string, a: string[]) => ReturnType<typeof ok>) {
+    const paths = runPaths(root, DATE);
+    const legs = sampleLegs();
+    const store = fileCheckpointStore(stateDir(root));
+    // The first leg has two Omega runs, the second none; every other leg has one.
+    legs.forEach((id, index) => store.save(record(id, index === 0 ? ["run_old", `run_${index}`] : index === 1 ? undefined : [`run_${index}`])));
+    const io = fakeIo(root, {
+      env,
+      exec: (file, a) => (file === "gh" || file === "git" ? quietGh(file, a) : answer(file, a)),
+      worker: () => {
+        copyFileSync(fixture("sample-night.ledger.jsonl"), paths.ledger);
+        return { code: 0, signal: null };
+      },
+    });
+    return { io, paths, legs, store };
+  }
+
+  it("writes the output of omega workflow evidence for each leg run of the night, named by the leg", async () => {
+    const { io, paths, legs, store } = night({ FRESH_BRANCH_OMEGA: "/fake/omega" }, (_file, a) => ok(`{"run":"${a[2]}"}\n`));
+    expect(await runCli(args, io)).toBe(0);
+    const calls = io.execCalls.filter((call) => call.file === "/fake/omega");
+    expect(calls.length).toBe(legs.length - 1);
+    expect(calls[0]!.args).toEqual(["workflow", "evidence", "run_0", "--run-store", resolve(store.runStorePath), "--json"]);
+    const dir = join(paths.dir, "omega");
+    expect(readFileSync(join(dir, `${legs[0]!.replaceAll("/", "_")}.json`), "utf8")).toBe('{"run":"run_0"}\n');
+    expect(readdirSync(dir)).toHaveLength(legs.length - 1);
+    // The leg Omega has no run for costs one sentence, and the night goes on to the report.
+    expect(readFileSync(paths.log, "utf8")).toContain(`Omega has no saved run for the leg ${legs[1]}, so no evidence was written for it.`);
+    expect(io.outs.some((line) => line.startsWith(`Wrote Omega's evidence for ${legs.length - 1} leg runs`))).toBe(true);
+    expect(existsSync(paths.report)).toBe(true);
+  });
+
+  it("uses omega on the PATH by default, and writes a failed run's error sentence to run.log and goes on", async () => {
+    const { io, paths, legs } = night({}, (file, a) => (a[2] === "run_2" ? fail(1, "Workflow run run_2 was not found in the run store.") : ok("{}")));
+    expect(await runCli(args, io)).toBe(0);
+    expect(io.execCalls.some((call) => call.file === "omega")).toBe(true);
+    expect(readFileSync(paths.log, "utf8")).toContain(`Omega evidence for the leg ${legs[2]} could not be read: Workflow run run_2 was not found in the run store.`);
+    expect(existsSync(join(paths.dir, "omega", `${legs[2]!.replaceAll("/", "_")}.json`))).toBe(false);
+    expect(readdirSync(join(paths.dir, "omega"))).toHaveLength(legs.length - 2);
+    expect(existsSync(paths.report)).toBe(true);
+  });
+
+  it("says so in run.log when the checkpoint records cannot be read, and the night still ends", async () => {
+    const { io, paths, store } = night({}, () => ok("{}"));
+    writeFileSync(join(store.dir, "broken.leg.json"), "not json");
+    expect(await runCli(args, io)).toBe(0);
+    expect(readFileSync(paths.log, "utf8")).toContain("Omega's evidence could not be collected:");
+    expect(existsSync(join(paths.dir, "omega"))).toBe(false);
+  });
+
+  it("writes none when the worker left no ledger", async () => {
+    const io = fakeIo(root, { exec: quietGh });
+    expect(await runCli(args, io)).toBe(0);
+    expect(io.execCalls.filter((call) => call.args[0] === "workflow")).toEqual([]);
   });
 });
 

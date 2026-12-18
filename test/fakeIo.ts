@@ -12,6 +12,8 @@ export interface FakeIo extends Io {
   execCalls: { file: string; args: string[]; cwd?: string }[];
   killed: { pid: number; signal: string }[];
   started: { args: string[]; env: Record<string, string> }[];
+  /** The timer processes the program started. */
+  timers: { args: string[]; env: Record<string, string> }[];
   /** The worker pids the machine was asked to stay awake for. */
   awake: number[];
   advance(ms: number): void;
@@ -26,6 +28,8 @@ export interface FakeIoOptions {
   getJson?: Io["getJson"];
   /** Called for each worker start with its number (from 1); returns that worker's exit. */
   worker?: (n: number, args: string[], io: FakeIo) => Promise<WorkerExit> | WorkerExit;
+  /** Called for each timer start with its number (from 1); returns that timer's exit. Default: the timer ends at once. */
+  timer?: (n: number, args: string[], io: FakeIo) => Promise<WorkerExit> | WorkerExit;
   onSleep?: (calls: number, io: FakeIo) => void;
   onKill?: (pid: number, io: FakeIo) => void;
 }
@@ -34,6 +38,7 @@ export function fakeIo(root: string, o: FakeIoOptions = {}): FakeIo {
   let ms = Date.parse(o.start ?? "2026-12-21T19:00:00+05:30");
   let sleeps = 0;
   let workers = 0;
+  let timers = 0;
   const exec: Exec = async (file, args, opts) => {
     io.execCalls.push({ file, args, cwd: opts?.cwd });
     return o.exec ? o.exec(file, args, opts?.cwd) : ok();
@@ -46,6 +51,7 @@ export function fakeIo(root: string, o: FakeIoOptions = {}): FakeIo {
     execCalls: [],
     killed: [],
     started: [],
+    timers: [],
     awake: [],
     platform: o.platform ?? "linux",
     keepAwake: (pid) => void io.awake.push(pid),
@@ -67,6 +73,12 @@ export function fakeIo(root: string, o: FakeIoOptions = {}): FakeIo {
       io.started.push({ args, env });
       const exit = o.worker ? o.worker(workers, args, io) : { code: 0, signal: null };
       return { pid: 1000 + workers, exited: Promise.resolve(exit) };
+    },
+    startTimer: (args, env): WorkerHandle => {
+      timers += 1;
+      io.timers.push({ args, env });
+      const exit = o.timer ? o.timer(timers, args, io) : { code: 0, signal: null };
+      return { pid: 2000 + timers, exited: Promise.resolve(exit) };
     },
     kill: (pid, signal) => {
       io.killed.push({ pid, signal });

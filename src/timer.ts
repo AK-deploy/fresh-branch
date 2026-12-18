@@ -2,6 +2,7 @@
 // so the kill can be told from a crash. The worker never writes this file.
 // Product design: section 6 "The timer (Q2)" and "One writer per file".
 import { readLedger } from "./ledger.js";
+import type { LedgerLine } from "./ledger.js";
 import { toIstIso } from "./ledger.js";
 
 /** What the timer wrote down before it killed the worker. One JSON line per kill. */
@@ -56,29 +57,33 @@ export interface StepWatch {
   now(): Date;
 }
 
+/** The ledger's bar lines where a step from the list started, and, when `since` is given, at or after that moment. */
+function startLines(ledgerText: string, steps: readonly string[], since?: Date): LedgerLine[] {
+  return readLedger(ledgerText).filter(
+    (line) => line.kind === "bar" && line.data.action === "start" && steps.includes(String(line.data.step)) && (since === undefined || Date.parse(line.t) >= since.getTime()),
+  );
+}
+
 /** How many times a step from the list has started, from the ledger's bar lines. */
 export function stepStarts(ledgerText: string, steps: readonly string[]): number {
-  return readLedger(ledgerText).filter((line) => line.kind === "bar" && line.data.action === "start" && steps.includes(String(line.data.step))).length;
+  return startLines(ledgerText, steps).length;
 }
 
 /**
  * Waits until one more of the steps has started than had when the wait began, and returns the step's name.
- * Returns null when `timeoutMs` passes first.
+ * With `since`, the starts before that moment are not counted, so a start that came before the wait began still counts
+ * when it is at or after `since`. Returns null when `timeoutMs` passes first.
  */
 export async function waitForStep(
   watch: StepWatch,
   steps: readonly string[],
-  opts: { pollMs: number; timeoutMs: number; cancelled?: () => boolean },
+  opts: { pollMs: number; timeoutMs: number; cancelled?: () => boolean; since?: Date },
 ): Promise<string | null> {
-  const first = watch.readLedger();
-  const before = stepStarts(first, steps);
+  const before = opts.since === undefined ? startLines(watch.readLedger(), steps).length : 0;
   const deadline = watch.now().getTime() + opts.timeoutMs;
   for (;;) {
-    const text = watch.readLedger();
-    if (stepStarts(text, steps) > before) {
-      const starts = readLedger(text).filter((line) => line.kind === "bar" && line.data.action === "start" && steps.includes(String(line.data.step)));
-      return String(starts[starts.length - 1]!.data.step);
-    }
+    const starts = startLines(watch.readLedger(), steps, opts.since);
+    if (starts.length > before) return String(starts[before]!.data.step);
     if (watch.now().getTime() >= deadline || opts.cancelled?.()) return null;
     await watch.sleep(opts.pollMs);
   }
@@ -90,7 +95,7 @@ export async function killAtStep(
   witnessPath: string,
   pid: number,
   steps: readonly string[],
-  opts: { pollMs: number; timeoutMs: number; cancelled?: () => boolean },
+  opts: { pollMs: number; timeoutMs: number; cancelled?: () => boolean; since?: Date },
 ): Promise<Witness | null> {
   const step = await waitForStep(deps, steps, opts);
   if (step === null) return null;

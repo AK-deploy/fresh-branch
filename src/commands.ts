@@ -33,6 +33,8 @@ import { sonarClient } from "./sonar.js";
 import { renderStrip } from "./strip.js";
 import { stripSummaryFrom } from "./stripData.js";
 import { supervise } from "./supervisor.js";
+import type { WorkerHandle } from "./supervisor.js";
+import { legRunsOf, omegaBinary, writeEvidence } from "./omegaEvidence.js";
 import { killAtStep } from "./timer.js";
 import { runNight } from "./worker.js";
 
@@ -435,6 +437,56 @@ function workerArgs(cmd: Extract<Command, { name: "run" }>, info: RunInfo): stri
   return args;
 }
 
+/** The kill timer's own process: it watches the ledger and kills the first worker once, before `killBefore`. */
+function timerArgs(cmd: Extract<Command, { name: "run" }>, pid: number, since: Date): string[] {
+  return ["timer", "--date", cmd.date, "--pid", String(pid), "--kill-on", cmd.killOn ?? "", "--kill-before", cmd.killBefore ?? "", "--since", toIstIso(since)];
+}
+
+/**
+ * What the timer process does: waits for the first step of the kind that starts at or after `since` and before the
+ * deadline, then writes its witness line and sends `kill -9` to the worker's pid. It reads the ledger and writes
+ * only its own witness file. It kills once.
+ */
+export async function timerCommand(cmd: Extract<Command, { name: "timer" }>, io: Io): Promise<number> {
+  const paths = runPaths(io.root, cmd.date);
+  mkdirp(paths.dir);
+  const now = io.now();
+  const deadline = endTime(cmd.date, cmd.killBefore, now);
+  const witness = await killAtStep(
+    { kill: (pid, signal) => io.kill(pid, signal), append: (path, text) => appendFileSync(path, text, "utf8"), now: () => io.now(), readLedger: () => readText(paths.ledger), sleep: (ms) => io.sleep(ms) },
+    paths.witness,
+    cmd.pid,
+    KILL_STEPS[cmd.killOn]!,
+    { pollMs: 500, timeoutMs: deadline.getTime() - now.getTime(), since: cmd.since ? new Date(cmd.since) : now },
+  );
+  if (!witness) {
+    io.out(`No ${cmd.killOn} step started before ${cmd.killBefore}, so the worker was not killed.`);
+    return 0;
+  }
+  io.out(`Killed the worker ${witness.pid} at ${witness.step} at ${witness.kill_hms} IST. The timer wrote its own record in ${paths.witness} first.`);
+  return 0;
+}
+
+/**
+ * At the end of the run: the evidence of each leg run of the night from `omega workflow evidence`, written to
+ * `<run folder>/omega/`. A run that Omega cannot show costs one sentence in run.log and the others are still written.
+ */
+export async function writeNightEvidence(io: Io, paths: RunPaths): Promise<void> {
+  const log = (line: string): void => appendFileSync(paths.log, `${line}\n`, "utf8");
+  try {
+    const store = fileCheckpointStore(stateDir(io.env["FRESH_BRANCH_ROOT"] ?? io.root));
+    const legs = legRunsOf(readLedger(readText(paths.ledger)), store.list());
+    const outDir = join(paths.dir, "omega");
+    const done = await writeEvidence(
+      { exec: io.exec, makeDir: mkdirp, writeFile: (path, text) => writeFileSync(path, text, "utf8"), log },
+      { omega: omegaBinary(io.env), runStorePath: resolve(store.runStorePath), outDir, legs, timeoutMs: 120_000 },
+    );
+    if (done.written.length > 0) io.out(`Wrote Omega's evidence for ${done.written.length} leg ${done.written.length === 1 ? "run" : "runs"} in ${outDir}.`);
+  } catch (error) {
+    log(`Omega's evidence could not be collected: ${message(error).replace(/[.\s]+$/, "")}.`);
+  }
+}
+
 /** The supervisor: starts the worker and starts it again each time it dies, then writes the report. */
 export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io): Promise<number> {
   const paths = runPaths(io.root, cmd.date);
@@ -446,11 +498,21 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
   if (io.platform !== "darwin") {
     appendFileSync(paths.log, `This machine is not a Mac, so it is not kept awake and may sleep during the night.\n`, "utf8");
   }
+  // The kill timer is a process of its own, started next to the first worker. It kills that worker once and ends.
+  let timer: WorkerHandle | null = null;
+  let timerEnded = false;
   const result = await supervise(
     {
       start: () => io.startWorker(args, {}),
-      started: (handle) => {
+      started: (handle, restarts) => {
         if (io.platform === "darwin") io.keepAwake(handle.pid);
+        if (restarts === 0 && cmd.killOn !== undefined && cmd.killBefore !== undefined) {
+          timer = io.startTimer(timerArgs(cmd, handle.pid, io.now()), {});
+          void timer.exited.then(() => {
+            timerEnded = true;
+          });
+          appendFileSync(paths.log, `The kill timer will stop the worker ${handle.pid} when the first ${cmd.killOn} step starts before ${cmd.killBefore}.\n`, "utf8");
+        }
       },
       now: () => io.now(),
       sleep: (ms) => io.sleep(ms),
@@ -462,7 +524,17 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
     },
     { maxRestarts: 20, restartDelayMs: 2000 },
   );
+  // A timer that did not fire is stopped with the night.
+  const leftOver = timer as WorkerHandle | null;
+  if (leftOver && !timerEnded) {
+    try {
+      io.kill(leftOver.pid, "SIGKILL");
+    } catch {
+      // The timer ended on its own.
+    }
+  }
   const hasLedger = existsSync(paths.ledger);
+  if (hasLedger) await writeNightEvidence(io, paths);
   if (hasLedger) writeReport(paths, cmd.date);
   // Before anything leaves the machine, the whole run folder is read for secrets. A hit stops the night's wrap-up here.
   const hits = scanFolder(paths.dir);
@@ -648,6 +720,8 @@ export async function runCli(argv: readonly string[], io: Io): Promise<number> {
         return await runCommand(cmd, io);
       case "worker":
         return await workerCommand(cmd, io);
+      case "timer":
+        return await timerCommand(cmd, io);
       case "report":
         return await reportCommand(cmd, io);
       case "judge-replay":

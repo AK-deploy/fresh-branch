@@ -89,6 +89,19 @@ describe("waiting for a step", () => {
     expect(h.sleeps()).toBe(2);
   });
 
+  it("with `since`, counts the starts at or after it, even when they came before the wait began", async () => {
+    const h = harness();
+    appendLine(h.store, bar("push", "start", 1));
+    const since = new Date("2026-12-21T20:00:00+05:30");
+    expect(await waitForStep(h.deps, ["push"], { pollMs: 100, timeoutMs: 60_000, since })).toBe("push");
+    expect(h.sleeps()).toBe(0);
+    // A start before `since` is an earlier night's, and is not counted.
+    const h2 = harness();
+    appendLine(h2.store, bar("push", "start", 1));
+    const later = new Date("2026-12-21T20:00:01+05:30");
+    expect(await waitForStep(h2.deps, ["push"], { pollMs: 100, timeoutMs: 500, since: later })).toBeNull();
+  });
+
   it("gives up at the timeout, and when it is cancelled", async () => {
     const h = harness();
     expect(await waitForStep(h.deps, ["open_pr"], { pollMs: 1000, timeoutMs: 2500 })).toBeNull();
