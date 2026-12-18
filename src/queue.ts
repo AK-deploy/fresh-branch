@@ -6,8 +6,9 @@ import type { PullRecord, QueueOptions } from "./intake.js";
 import type { GitHubReader, IssueHistory } from "./github.js";
 import type { GitOps, PrInfo, ToolRunner } from "./gitOps.js";
 import type { LastReport, OfferedBox } from "./lastReport.js";
-import { legId } from "./legs.js";
+import { PORT_NEEDS_DECISION, legId } from "./legs.js";
 import type { GateOutput, Item, LegName, PortOutput, VerdictOutput } from "./legs.js";
+import type { OwnerAnswer } from "./decisions.js";
 import { MAX_ATTEMPTS } from "./gate.js";
 import type { Ticks } from "./gate.js";
 import type { CheckpointStore, LegRecord } from "./checkpoints.js";
@@ -155,6 +156,8 @@ export interface ReadBack {
   retries: number[];
   /** Items to port although the verdict or the sweep said otherwise, all in tonight's queue. */
   portAnyway: number[];
+  /** The owner's answer each of those ticks is: who ticked, when, in which issue, and the question it answers. */
+  answers?: OwnerAnswer[];
   record: ReadbackRecord;
 }
 
@@ -286,6 +289,7 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
   const merges: MergeTick[] = [];
   const retries: number[] = [];
   const portAnyway: number[] = [];
+  const answers: OwnerAnswer[] = [];
   let raiseCap = false;
   let ownMergesTime: string | null = null;
   const act = (action: BoxKind, pr: number | null, taken: boolean, sentence: string): void => {
@@ -313,7 +317,11 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
       case "port-anyway":
       case "sweep-port":
         if (queued.has(pr!)) {
-          if (!portAnyway.includes(pr!)) portAnyway.push(pr!);
+          if (!portAnyway.includes(pr!)) {
+            portAnyway.push(pr!);
+            const item = deps.items.find((i) => i.pr === pr)!;
+            answers.push({ pr: pr!, login: tick.login, at: tick.time, url: issueUrl(config), question: decisionQuestion(deps.store, item) });
+          }
           act(tick.kind, pr, true, `${pr}: the port leg is queued although the ${tick.kind === "sweep-port" ? "sweep" : "verdict"} said otherwise.`);
         } else {
           act(tick.kind, pr, false, `${pr}: it is not in tonight's queue, so nothing was queued.`);
@@ -353,6 +361,7 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
     ownMergesTime,
     retries,
     portAnyway,
+    answers,
     record: {
       runId: deps.last?.runId ?? null,
       runDate: deps.last?.runDate ?? null,
@@ -386,6 +395,48 @@ export function resetAttempts(store: Pick<CheckpointStore, "list" | "save" | "re
   }
   for (const id of dropped) store.remove(id);
   return [...dropped];
+}
+
+/** The decision issue's address on GitHub. */
+export function issueUrl(config: Pick<ReadBackConfig, "copy" | "issue">): string {
+  return `https://github.com/${config.copy}/issues/${config.issue}`;
+}
+
+/** True when the item's last port leg ended NEEDS_DECISION: the Porter stopped for a decision, or the Reviewer said one is needed. */
+export function portEndedNeedsDecision(store: Pick<CheckpointStore, "load">, item: Pick<Item, "id">): boolean {
+  const record = store.load(legId(item.id, "port"));
+  if (record?.status !== "finished") return false;
+  const out = record.output as PortOutput | null;
+  return out?.decision !== undefined || out?.downgraded === true;
+}
+
+/**
+ * The question a port-anyway tick answers: why the item needs a decision. The last port leg's reason when it ended
+ * NEEDS_DECISION, else the verdict's reason.
+ */
+export function decisionQuestion(store: Pick<CheckpointStore, "load">, item: Pick<Item, "id">): string {
+  if (portEndedNeedsDecision(store, item)) {
+    const out = store.load(legId(item.id, "port"))!.output as PortOutput;
+    if (out.decision !== undefined) return out.decision.replace(`${PORT_NEEDS_DECISION} `, "").trim();
+    return out.reason;
+  }
+  const verdict = store.load(legId(item.id, "verdict"))?.output as VerdictOutput | null | undefined;
+  return verdict?.reason ?? "";
+}
+
+/**
+ * The owner's port-anyway ticks on items whose last port leg ended NEEDS_DECISION start the item's next round, as a
+ * "Port N again" tick does. Returns the pull requests that started one.
+ */
+export function portAgainForAnswers(store: Pick<CheckpointStore, "list" | "load" | "save" | "remove">, items: readonly Item[], portAnyway: readonly number[]): number[] {
+  const again: number[] = [];
+  for (const pr of portAnyway) {
+    const item = items.find((i) => i.pr === pr);
+    if (!item || !portEndedNeedsDecision(store, item)) continue;
+    resetAttempts(store, pr);
+    again.push(pr);
+  }
+  return again;
 }
 
 /** `2026-12-20T08:12:00Z` as HH:MM on the IST clock. */

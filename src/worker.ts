@@ -20,6 +20,7 @@ import type { ExamCheck } from "./examiner.js";
 import { formatLogLine } from "./runLog.js";
 import type { CompareOutput, Crew, GateOutput, Item, LegName, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
 import type { TimeState } from "./timeStates.js";
+import type { OwnerAnswer } from "./decisions.js";
 
 export interface Clock {
   now(): Date;
@@ -58,6 +59,8 @@ export interface NightOptions {
   mergeCap?: number;
   /** Pull requests to port although the verdict or the sweep said not to, as the owner ticked. */
   portAnyway?: readonly number[];
+  /** The owner's answers those ticks carry: who ticked, when, where, and the question answered. */
+  answers?: readonly OwnerAnswer[];
   endAt: Date;
   /** No new port starts this many minutes before `endAt`. */
   stopNewPortsMin: number;
@@ -150,13 +153,18 @@ export function itemRound(store: Pick<CheckpointStore, "load">, item: Item): num
 }
 
 /** The item's merge attempts in order: `merge`, `merge-2`, ... up to the first that is not in the store. */
-export function mergeAttempts(store: Pick<CheckpointStore, "load">, item: Item): LegRecord[] {
+export function mergeAttempts(store: Pick<CheckpointStore, "load">, item: Pick<Item, "id">): LegRecord[] {
   const out: LegRecord[] = [];
   for (let n = 1; ; n += 1) {
     const record = store.load(legId(item.id, mergeLeg(n)));
     if (!record) return out;
     out.push(record);
   }
+}
+
+/** True when one of the item's merge attempts merged its port. */
+export function itemMerged(store: Pick<CheckpointStore, "load">, item: string): boolean {
+  return mergeAttempts(store, { id: item }).some((r) => r.status === "finished" && (r.output as MergeOutput | null)?.merged === true);
 }
 
 const NO_PROOF_VERDICTS: ReadonlySet<string> = new Set(["NEEDS_DECISION", "OBSOLETE_IN_V13"]);
@@ -266,14 +274,15 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         const check = port.blockedCheck ?? null;
         const by = check ? `the Examiner's ${check} check` : "the Examiner";
         write({ ...at, kind: "examiner.blocked", role: "Examiner", sentence: `${item.pr}: blocked by ${by}. ${port.reason}`, data: { check, reason: port.reason, render_outside: port.fixturesOutsideType } });
-      } else {
+      } else if (port.downgraded) {
         write({ ...at, kind: "reviewer.downgraded", role: "Reviewer", sentence: `${item.pr}: downgraded to NEEDS_DECISION. "${port.reason}"`, data: { reviewer_note: port.reason } });
       }
-    } else if (step === "examine" || step === "re_examine") {
+      // A Reviewer who still asks for a change parks the item: its park line says so.
+    } else if (step === "examine" || step === "re_examine" || step === "review_examine") {
       for (const c of (output as { checks?: ExamCheck[] }).checks ?? []) {
         write({ ...at, kind: "examiner.check", role: "Examiner", sentence: `${item.pr}: ${c.sentence} It took ${c.seconds} seconds.`, data: { ...c.data, check: c.check, result: c.result, seconds: c.seconds } });
       }
-    } else if (step === "send_back") {
+    } else if (step === "send_back" || step === "review_send_back") {
       const sent = output as { sent: boolean; note: string; by?: "examiner" | "reviewer" };
       if (!sent.sent) return;
       if (sent.by === "examiner") {
@@ -529,11 +538,12 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
 
   const runGuarded = async (item: Item, name: LegName, input: Record<string, unknown>): Promise<Outcome> => {
     let outcome = await runLegGuarded(item, name, input);
-    // A port the Examiner still blocked after its one send-back is parked with the block's reason.
-    const parkReason = outcome.kind === "done" && name === "port" ? (outcome.output as PortOutput).parkReason : undefined;
+    // A port the Examiner still blocked after its one send-back, or the Reviewer still asked to change after its own, is parked with the reason.
+    const ported = outcome.kind === "done" && name === "port" ? (outcome.output as PortOutput) : null;
+    const parkReason = ported?.parkReason;
     if (parkReason !== undefined) {
       const record = store.load(legId(item.id, name));
-      if (record) park(record, item, "re_examine", parkReason);
+      if (record) park(record, item, ported?.parkStep ?? "re_examine", parkReason);
       outcome = { kind: "parked" };
     }
     await tidy(item, name, outcome);
@@ -670,6 +680,13 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   const refresh = (item: Item): void => {
     phases.set(item.id, phaseFromStore(store, item, clock.now().getTime(), pollMs, forcePort));
   };
+  const answers = new Map((opts.answers ?? []).map((answer) => [answer.pr, answer]));
+  /** The item as a port or gate leg carries it: with its verdict for the Reviewer, and on a port leg the owner's answer. */
+  const legItem = (item: Item, port: boolean): Item => {
+    const verdict = store.load(legId(item.id, "verdict"))?.output as VerdictOutput | null | undefined;
+    const answer = port && forcePort.has(item.pr) ? answers.get(item.pr) : undefined;
+    return { ...item, ...(verdict ? { verdictSaid: { verdict: verdict.verdict, reason: verdict.reason } } : {}), ...(answer ? { ownerAnswer: answer } : {}) };
+  };
 
   /**
    * The one-run box: ports this night made whose gate passed are merged up to the cap, when the box was ticked and
@@ -792,7 +809,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         phases.set(item.id, { ...phase, nextPoll: clock.now().getTime() + pollMs });
         continue;
       }
-      await runGuarded(item, `gate-${phase.attempt}`, { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, round: itemRound(store, item), reading });
+      await runGuarded(legItem(item, false), `gate-${phase.attempt}`, { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, round: itemRound(store, item), reading });
       refresh(item);
       ranGate = true;
       break;
@@ -812,7 +829,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     if (next) {
       const kind = phases.get(next.id)!.kind as "verdict" | "port";
       started.add(next.id);
-      await runGuarded(next, kind, kind === "port" ? portInput(next) : {});
+      await runGuarded(kind === "port" ? legItem(next, true) : next, kind, kind === "port" ? portInput(next) : {});
       refresh(next);
       continue;
     }

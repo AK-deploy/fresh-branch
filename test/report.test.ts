@@ -264,6 +264,31 @@ describe("states and empty states", () => {
     expect(body).toContain(`Port 6970 anyway. "${reason}" (Verdict)`);
   });
 
+  it("2. offers port-anyway for an item whose port the Porter or the Reviewer ended NEEDS_DECISION, but not for one that was pushed", () => {
+    const porter = "pr:8010@08e038d";
+    const reviewer = "pr:7513@08e038d";
+    const pushed = "pr:7610@08e038d";
+    const s = summarise(
+      [
+        line("verdict", { item: porter, role: "Verdict", sentence: "8010: VALID_TO_PORT. The class label still breaks.", data: { verdict: "VALID_TO_PORT", checked: true } }),
+        line("port.needs_decision", { item: porter, role: "Porter", sentence: "8010: The port needs a decision: It needs the v12 capture.", data: { verdict: "NEEDS_DECISION", reason: "The port needs a decision: It needs the v12 capture." } }),
+        line("verdict", { item: reviewer, role: "Verdict", sentence: "7513: VALID_TO_PORT. The ER rule drops the label.", data: { verdict: "VALID_TO_PORT", checked: true } }),
+        line("reviewer.downgraded", { item: reviewer, role: "Reviewer", sentence: '7513: downgraded to NEEDS_DECISION. "It contradicts D401."', data: { reviewer_note: "It contradicts D401." } }),
+        line("verdict", { item: pushed, role: "Verdict", sentence: "7610: VALID_TO_PORT. Still broken.", data: { verdict: "VALID_TO_PORT", checked: true } }),
+        line("port.ready", { item: pushed, role: "Gate", sentence: "7610: pushed port/7610, opened #12 as a draft.", data: { pr_number: 12 } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      plain(),
+    );
+    const offered = s.boxes.filter((b) => b.kind === "port-anyway").map((b) => b.pr);
+    expect(offered).toEqual([7513, 8010]);
+    expect(s.items.find((i) => i.pr === 8010)).toMatchObject({ verdict: "NEEDS_DECISION", quote: { role: "Porter" } });
+    expect(s.items.find((i) => i.pr === 7513)).toMatchObject({ verdict: "NEEDS_DECISION", quote: { text: "It contradicts D401.", role: "Reviewer" } });
+    const body = renderIssue(s, { stripUrl: null }).body;
+    expect(body).toContain("<!-- fb:2026-12-21:port-anyway:8010 -->");
+    expect(body).toContain("<!-- fb:2026-12-21:port-anyway:7513 -->");
+  });
+
   it("shows an item no test could check under the buckets, with Tirion's reading", () => {
     const s = summarise(
       [

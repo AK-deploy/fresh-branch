@@ -20,7 +20,7 @@ import { recordKills } from "./kills.js";
 import { appendLine, readLedger, toIstIso } from "./ledger.js";
 import type { LedgerLine } from "./ledger.js";
 import { publishRun, selfRepoOf, stripUrlOf } from "./publish.js";
-import { BASE_MERGE_CAP, CAP_STEP, buildQueue, mergeableUnknownSentence, ownMergeTick, pinDateOf, readBack, refusalSentence, resetAttempts } from "./queue.js";
+import { BASE_MERGE_CAP, CAP_STEP, buildQueue, mergeableUnknownSentence, ownMergeTick, pinDateOf, portAgainForAnswers, readBack, refusalSentence, resetAttempts } from "./queue.js";
 import type { ReadBack } from "./queue.js";
 import { ghCommandRunner, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "./realDeps.js";
 import type { Io } from "./realDeps.js";
@@ -37,7 +37,7 @@ import { supervise } from "./supervisor.js";
 import type { WorkerHandle } from "./supervisor.js";
 import { legRunsOf, omegaBinary, writeEvidence } from "./omegaEvidence.js";
 import { killAtStep } from "./timer.js";
-import { runNight } from "./worker.js";
+import { itemMerged, runNight } from "./worker.js";
 
 export const DEFAULT_UPSTREAM = "mermaid-js/mermaid";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -301,6 +301,7 @@ const EMPTY_BACK: ReadBack = {
   ownMergesTime: null,
   retries: [],
   portAnyway: [],
+  answers: [],
   record: { runId: null, runDate: null, owner: null, offered: [], ticked: [], ignored: [], actions: [] },
 };
 
@@ -367,6 +368,8 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         back = await readBack(config, { tools, reader, git, sonar, history: ghIssueHistory(ghCommandRunner(tools)), store: checkpoints, items: queue.items, last: readLastReport(root), consumed: readConsumed(root) });
         // The owner's retries start fresh once, here, before the read-back is saved, so a restart never wipes a night's progress.
         for (const pr of back.retries) resetAttempts(checkpoints, pr);
+        // A port-anyway on an item whose last port ended NEEDS_DECISION is the owner's answer: the item's next round starts.
+        portAgainForAnswers(checkpoints, queue.items, back.portAnyway.filter((pr) => !back.retries.includes(pr)));
         writeJson(paths.readback, back.record);
         readDone = back.record.runId;
       } catch (error) {
@@ -408,11 +411,13 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         prompts: paths.prompts,
         runDir: paths.dir,
         remote,
+        // Decision ids given to ports are kept with the other state, so every night sees them.
+        decisionsFile: join(stateDir(root), "decisions.json"),
         testCommand: [...DEFAULT_TEST_COMMAND],
         model: io.env["FRESH_BRANCH_MODEL"] ?? DEFAULT_MODEL,
         timeoutSec: 1800,
       },
-      { tools, shell: shellFrom(io.exec), tirion: io.tirion ?? tirionSpawnFrom(io.exec), journal, adopted: orphans.adopted, now: () => io.now(), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), readFile: (path) => readText(path) || null, makeDir: mkdirp, platform: io.platform, log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8") },
+      { tools, shell: shellFrom(io.exec), tirion: io.tirion ?? tirionSpawnFrom(io.exec), journal, adopted: orphans.adopted, now: () => io.now(), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), readFile: (path) => readText(path) || null, makeDir: mkdirp, platform: io.platform, log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8"), merged: (id) => itemMerged(checkpoints, id) },
     );
     const back = saved.readBack;
     const mergeConfig = { copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin };
@@ -425,7 +430,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8"),
         ownMergeTick: (item) => ownMergeTick(mergeConfig, { git, sonar, store: checkpoints }, item, back.ownMergesTime ?? ""),
       },
-      { items: saved.items, merges: back.merges, ticks: back.ticks, mergeCap: capOf(back), portAnyway: back.portAnyway ?? [], endAt: endTime(cmd.date, cmd.end, io.now()), stopNewPortsMin: 30 },
+      { items: saved.items, merges: back.merges, ticks: back.ticks, mergeCap: capOf(back), portAnyway: back.portAnyway ?? [], answers: back.answers ?? [], endAt: endTime(cmd.date, cmd.end, io.now()), stopNewPortsMin: 30 },
     );
     const context = readJson<RunContext>(paths.context) ?? contextFor(cmd.date, saved, saved.readBack);
     const notReached = summary.notReached.map((id) => saved.items.find((item) => item.id === id)?.pr).filter((pr): pr is number => pr !== undefined);

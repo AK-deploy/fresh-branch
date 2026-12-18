@@ -61,9 +61,11 @@ export interface ItemScript {
   carried?: boolean;
   /** One reading per gate try, in order. */
   gates?: GateReading[];
-  review?: "pass" | "downgraded";
+  review?: "pass" | "fix" | "decision";
   /** The Reviewer's answers in turn; the last one repeats. Overrides `review`. */
-  reviews?: ("pass" | "downgraded")[];
+  reviews?: ("pass" | "fix" | "decision")[];
+  /** What `outgoingNotes` answers: the decision sentence and the body lines. */
+  notes?: { decided?: string; body: string[] };
   green?: boolean;
   /** The Examiner's answers in turn; the last one repeats. Overrides `green`. */
   greens?: boolean[];
@@ -297,13 +299,20 @@ export class FakeCrew implements Crew {
       ? { green, fixturesOutsideType: 0, sentence: "All checks are green.", ...checks }
       : { green, fixturesOutsideType: 2, check: "render comparison", sentence: "Two fixtures changed outside the diagram type.", output: "a.svg\nb.svg", ...checks };
   }
+  /** The items each review was given, as the leg passed them. */
+  readonly reviewed: Item[] = [];
   async review(item: Item) {
     this.check("review");
     this.calls.push(`review ${item.pr}`);
+    this.reviewed.push(item);
     this.clock.advance(1);
     const script = this.scripts[item.pr]!;
     const outcome = this.turn(`review ${item.pr}`, script.reviews, script.review ?? "pass");
-    return { outcome, note: outcome === "pass" ? "" : "The change goes further than the proof." };
+    const note = outcome === "pass" ? "" : outcome === "fix" ? "Add the divergence entry for the new warning." : "The change goes further than the proof.";
+    return { outcome, note };
+  }
+  async outgoingNotes(item: Item) {
+    return this.scripts[item.pr]?.notes ?? { body: [] };
   }
   async trialMerge(item: Item, headSha: string): Promise<TrialMerge> {
     this.calls.push(`trial ${item.pr} ${headSha.slice(0, 7)}`);

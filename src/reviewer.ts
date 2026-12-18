@@ -1,0 +1,92 @@
+// The Reviewer: what it is told, what it may run, and how its last line is read. Pure; the crew runs `claude -p`.
+// It sees what it judges: the pull request, the verdict, the owner's decision, Mermaid's rules, the sentences of the
+// checks that ran on this exact tree, and the diff against the base.
+import { decidedSentence, decisionPath, istDate } from "./decisions.js";
+import type { GivenDecision } from "./decisions.js";
+
+/** The tools the Reviewer may use: reading, and three read-only git commands. */
+export const REVIEW_TOOLS = "Read,Grep,Glob,Bash(git diff:*),Bash(git show:*),Bash(git log:*)";
+/** The model the Reviewer runs on. */
+export const REVIEW_MODEL = "opus";
+/** The most of the diff the prompt carries, in characters. */
+export const REVIEW_DIFF_LIMIT = 80_000;
+
+/** The note a review carries when no answer could be read. */
+export const NO_REVIEW_ANSWER = "The reviewer gave no answer this program can read, so a person decides.";
+
+/** What the Reviewer said. `fix`: something the Porter can change. `decision`: a maintainer must answer. */
+export type ReviewAnswer = { outcome: "pass" | "fix" | "decision"; note: string };
+
+const REVIEW_LINE = /^[\s`*_>-]*(PASS|FIX|DECISION)\b[ \t]*(:?)([^\n]*)$/gm;
+
+/**
+ * Reads the last `PASS`, `FIX: <sentence>` or `DECISION: <sentence>` line of the Reviewer's answer. `DOWNGRADE:` is not
+ * read. No such line, or a run that failed, is a decision with `NO_REVIEW_ANSWER`.
+ */
+export function parseReview(code: number, stdout: string): ReviewAnswer {
+  if (code !== 0) return { outcome: "decision", note: NO_REVIEW_ANSWER };
+  const lines = [...stdout.matchAll(REVIEW_LINE)].filter((m) => m[1] === "PASS" ? m[2] === "" && m[3]!.trim().replace(/[`*_.]+$/, "") === "" : m[2] === ":");
+  const last = lines.at(-1);
+  if (!last) return { outcome: "decision", note: NO_REVIEW_ANSWER };
+  if (last[1] === "PASS") return { outcome: "pass", note: "" };
+  const note = last[3]!.replace(/^[\s`*_]+/, "").replace(/[\s`*_]+$/, "");
+  if (note === "") return { outcome: "decision", note: NO_REVIEW_ANSWER };
+  return { outcome: last[1] === "FIX" ? "fix" : "decision", note };
+}
+
+export interface ReviewInput {
+  pr: number;
+  title: string;
+  /** The pull request's URL upstream. */
+  url: string;
+  /** The item's verdict and its reason, when the worker knows it. */
+  verdict?: { verdict: string | null; reason: string } | null;
+  /** The owner's decision for this pull request, when there is one. */
+  decision?: GivenDecision | null;
+  /** Mermaid's rules, as the other prompts carry them. */
+  rules: string;
+  /** Every sentence of this examination's checks. */
+  checks: readonly string[];
+  /** The commit the port is compared with. */
+  base: string;
+  /** The output of `git diff <base>`. */
+  diff: string;
+  /** The output of `git diff --stat <base>`, needed only when the diff is cut. */
+  stat?: string;
+}
+
+/** The Reviewer's prompt. A diff longer than `REVIEW_DIFF_LIMIT` is cut there, after the stat, and the rest is left to `git diff`. */
+export function reviewPrompt(input: ReviewInput): string {
+  const verdict = input.verdict
+    ? `The verdict: ${input.verdict.verdict ?? "not checked"}. ${input.verdict.reason}`.trim()
+    : "The verdict is not recorded for this port.";
+  const decision = input.decision
+    ? `The owner's decision: ${input.decision.login} answered "${input.decision.question}" on ${istDate(input.decision.at)} in ${input.decision.url}: port it. ${decidedSentence(input.decision)} The port records it as \`${decisionPath(input.decision.id)}\`.`
+    : "No owner's decision is named for this pull request.";
+  const cut = input.diff.length > REVIEW_DIFF_LIMIT;
+  const diff = cut
+    ? [
+        `The diff is ${input.diff.length} characters long. Here is \`git diff --stat ${input.base}\`, then its first ${REVIEW_DIFF_LIMIT} characters. Read the rest with \`git diff ${input.base}\`.`,
+        "```",
+        (input.stat ?? "").trim(),
+        "```",
+        "```diff",
+        input.diff.slice(0, REVIEW_DIFF_LIMIT),
+        "```",
+      ]
+    : [`The output of \`git diff ${input.base}\`:`, "```diff", input.diff, "```"];
+  return [
+    `You review a port of pull request ${input.pr} ("${input.title}", ${input.url}) onto this tree. You may read files and run \`git diff\`, \`git show\` and \`git log\`, and nothing else.`,
+    verdict,
+    decision,
+    input.rules,
+    "The checks that ran on this port:",
+    ...(input.checks.length > 0 ? input.checks.map((s) => `- ${s}`) : ["- No check sentence was recorded."]),
+    "The checks above ran on this exact tree. Do not claim the opposite of what they measured: when the generated files check passed, the generated files match their sources.",
+    ...diff,
+    "End with one line:",
+    "- `PASS` when the port is right;",
+    "- `FIX: <one sentence>` for something the Porter can change: a missing divergence entry, migration note, nightly-check fixture or decision file; docs or a README that now say something untrue; changes beyond the pull request; a generated file edited by hand;",
+    "- `DECISION: <one sentence naming the rule or D-id>` for a case of Mermaid's rules above that no named decision answers.",
+  ].join("\n");
+}

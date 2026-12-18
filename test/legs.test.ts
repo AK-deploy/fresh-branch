@@ -268,7 +268,7 @@ describe("runLeg", () => {
     };
     await runLeg({ ...deps(crew({ green: false })), hooks }, ITEM, "port", {});
     expect(started).toEqual(["port", "examine", "send_back", "re_examine"]);
-    expect(skipped).toEqual(["proof_again", "base_again", "port_again", "review", "re_review", "commit", "push", "open_pr"]);
+    expect(skipped).toEqual(["proof_again", "base_again", "port_again", "review", "review_send_back", "review_examine", "re_review", "commit", "push", "open_pr"]);
 
     started.length = 0;
     skipped.length = 0;
@@ -280,11 +280,11 @@ describe("runLeg", () => {
     skipped.length = 0;
     await runLeg({ ...deps(crew()), hooks }, ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading: OK_GATE });
     expect(started).toEqual(["gate_decide"]);
-    expect(skipped).toEqual(["repair", "examine", "review", "send_back", "re_examine", "re_review", "commit", "push"]);
+    expect(skipped).toEqual(["repair", "examine", "send_back", "re_examine", "review", "review_send_back", "review_examine", "re_review", "commit", "push"]);
   });
 
   it("makes no side effect when the Reviewer downgrades the port", async () => {
-    const down = crew({ review: "downgraded" });
+    const down = crew({ review: "decision" });
     const out = (await runLeg(deps(down), { ...ITEM, id: "pr:6970@08e038d" }, "port", {})).output as PortOutput;
     expect(out).toMatchObject({ ready: false, checksGreen: true });
     expect(down.count("commit")).toBe(0);
@@ -419,25 +419,80 @@ describe("runLeg", () => {
     expect(repairNotes(["x"], NEW_ISSUES_GATE)).toEqual(["x"]);
   });
 
-  it("6. sends a port the Reviewer did not pass back to the Porter once, with the Reviewer's note", async () => {
-    const c = crew({ reviews: ["downgraded", "pass"] });
+  it("6. sends a FIX back to the Porter once with the Reviewer's note, examines the fix, and reviews again", async () => {
+    const c = crew({ reviews: ["fix", "pass"] });
     const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
-    expect(out).toMatchObject({ ready: true, sentBack: true, downgraded: false });
+    expect(out).toMatchObject({ ready: true, sentBack: true, sentBackBy: ["reviewer"], downgraded: false });
     expect(c.portNotes.map((p) => [p.name, p.from, p.notes])).toEqual([
       ["port 6970", undefined, []],
-      ["send_back 6970", "reviewer", ["The change goes further than the proof."]],
+      ["send_back 6970", "reviewer", ["Add the divergence entry for the new warning."]],
     ]);
-    expect(c.calls.filter((call) => call.startsWith("examine"))).toHaveLength(2);
+    expect(c.calls.filter((call) => /^(send_back|examine|review)/.test(call))).toEqual(["examine 6970", "review 6970", "send_back 6970", "examine 6970", "review 6970"]);
   });
 
-  it("6. downgrades a port that still does not pass after the send-back, and a repair likewise parks", async () => {
-    const c = crew({ review: "downgraded" });
+  it("6. makes a DECISION the item's verdict at once, with no send-back, and a repair likewise parks", async () => {
+    const c = crew({ review: "decision" });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: false, sentBack: false, downgraded: true, reason: "The change goes further than the proof." });
+    expect(out.parkReason).toBeUndefined();
+    expect(c.calls.filter((call) => call.startsWith("send_back"))).toHaveLength(0);
+    const gate = (await runLeg(deps(c), ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading: NEW_ISSUES_GATE })).output as GateOutput;
+    expect(gate).toMatchObject({ action: "park", downgraded: true, reviewerPassed: false, sentBack: false, reviewerNote: "The change goes further than the proof." });
+    expect(c.count("commit") + c.count("push")).toBe(0);
+  });
+
+  it("6. makes a DECISION at the second review the verdict too", async () => {
+    const c = crew({ reviews: ["fix", "decision"] });
     const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
     expect(out).toMatchObject({ ready: false, sentBack: true, downgraded: true, reason: "The change goes further than the proof." });
+    expect(out.parkReason).toBeUndefined();
+  });
+
+  it("4. parks the port when the Reviewer still asks for a change after its one send-back", async () => {
+    const c = crew({ review: "fix" });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: false, downgraded: false, sentBackBy: ["reviewer"], parkReason: "The Reviewer still asks for a change: Add the divergence entry for the new warning.", parkStep: "re_review" });
     expect(c.calls.filter((call) => call.startsWith("send_back"))).toHaveLength(1);
+    expect(c.count("commit")).toBe(0);
     const gate = (await runLeg(deps(c), ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading: NEW_ISSUES_GATE })).output as GateOutput;
-    expect(gate).toMatchObject({ action: "park", downgraded: true, reviewerPassed: false, sentBack: true, reviewerNote: "The change goes further than the proof." });
-    expect(c.count("commit") + c.count("push")).toBe(0);
+    expect(gate).toMatchObject({ action: "park", examinerPassed: true, reviewerPassed: false, sentences: ["The Reviewer still asks for a change: Add the divergence entry for the new warning."] });
+    expect(gate.downgraded).toBeUndefined();
+  });
+
+  it("4. parks the port when the Examiner blocks the Reviewer's fix", async () => {
+    const c = crew({ greens: [true, false], reviews: ["fix", "pass"] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: false, checksGreen: false, parkReason: "Two fixtures changed outside the diagram type.", parkStep: "review_examine" });
+    // The Examiner's own send-back is not spent by the Reviewer's: only the Reviewer's went back here.
+    expect(c.portNotes.map((p) => p.from)).toEqual([undefined, "reviewer"]);
+    expect(c.calls.filter((call) => call.startsWith("review"))).toHaveLength(1);
+  });
+
+  it("4. gives the Examiner and the Reviewer one send-back each: an Examiner block does not use up the Reviewer's", async () => {
+    const c = crew({ greens: [false, true, true], reviews: ["fix", "pass"] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: true, sentBack: true, sentBackBy: ["examiner", "reviewer"] });
+    expect(c.portNotes.map((p) => [p.name, p.from])).toEqual([
+      ["port 6970", undefined],
+      ["send_back 6970", "examiner"],
+      ["send_back 6970", "reviewer"],
+    ]);
+    expect(c.tirionCalls.map((t) => t.step)).toEqual(["port", "send_back", "review_send_back"]);
+    expect(c.calls.filter((call) => call.startsWith("examine"))).toHaveLength(3);
+    // The Reviewer is given the item with what the leg knows about it.
+    expect(c.reviewed).toHaveLength(2);
+  });
+
+  it("2. names the owner's decision in the commit message and the copy pull request body, with the rewritten captures", async () => {
+    const c = crew({ notes: { decided: "Decided in D953 (https://github.com/fresh-branch/copy/issues/1).", body: ["Rewrote the v12 capture of class."] } });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out.ready).toBe(true);
+    expect(c.commits.get("port/6970")![0]!.message).toContain("\n\nDecided in D953 (https://github.com/fresh-branch/copy/issues/1).");
+    expect(c.prs[0]!.body).toContain("Decided in D953 (https://github.com/fresh-branch/copy/issues/1).");
+    expect(c.prs[0]!.body).toContain("Rewrote the v12 capture of class.");
+    const repaired = crew({ notes: { decided: "Decided in D953 (u).", body: [] } });
+    await runLeg({ ...deps(repaired), store: fileCheckpointStore(join(dir, "other")) }, ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading: NEW_ISSUES_GATE });
+    expect(repaired.commits.get("port/6970")![0]!.message).toContain("Decided in D953 (u).");
   });
 
   it("passes or parks a gate without touching the branch", async () => {
@@ -509,13 +564,13 @@ describe("runLeg", () => {
   });
 
   it("2. keeps the work the Reviewer sends back: the send-back runs in the same worktree, only a whole leg starts fresh", async () => {
-    const c = crew({ reviews: ["downgraded", "pass"] });
+    const c = crew({ reviews: ["fix", "pass"] });
     await runLeg(deps(c), ITEM, "port", {});
     expect(c.portNotes.map((p) => [p.name, p.tree])).toEqual([
       ["port 6970", "fresh"],
       ["send_back 6970", "same"],
     ]);
-    const gate = crew({ reviews: ["downgraded", "pass"] });
+    const gate = crew({ reviews: ["fix", "pass"] });
     await runLeg({ ...deps(gate), store: fileCheckpointStore(join(dir, "other")) }, ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading: NEW_ISSUES_GATE });
     // The SonarQube repair is not committed yet when the Reviewer sends it back, so the send-back must not wipe it.
     expect(gate.portNotes.map((p) => [p.name, p.tree])).toEqual([

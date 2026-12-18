@@ -31,6 +31,8 @@ import type { TimeState } from "./timeStates.js";
 import { ParkItem } from "./failures.js";
 import { cleanOutgoing } from "./textLint.js";
 import { journalKey } from "./tirion.js";
+import type { OwnerAnswer } from "./decisions.js";
+import type { ReviewAnswer } from "./reviewer.js";
 
 export type Verdict = "ALREADY_FIXED" | "VALID_TO_PORT" | "NEEDS_DECISION" | "OBSOLETE_IN_V13";
 
@@ -45,6 +47,10 @@ export interface Item {
   diagramType: string;
   /** True when GitHub still did not say whether the pull request conflicts, after it was asked again. */
   mergeableUnknown?: true;
+  /** On port and gate legs: the verdict the item's verdict leg ended with, for the Reviewer. */
+  verdictSaid?: { verdict: Verdict | null; reason: string };
+  /** On a port leg the owner's port-anyway or sweep-port tick started: the owner's answer to the item's question. */
+  ownerAnswer?: OwnerAnswer;
 }
 
 export type LegName = "verdict" | "port" | `gate-${number}` | "merge" | `merge-${number}`;
@@ -136,8 +142,16 @@ export interface Crew {
   releaseWorktree(item: Item, which: "verdict" | "port"): Promise<void>;
   /** The Examiner's checks on the port. `output`: what the blocking checks printed, for the Porter. */
   examine(item: Item): Promise<{ green: boolean; fixturesOutsideType: number; sentence: string; check?: string; checks?: ExamCheck[]; output?: string }>;
-  /** The Reviewer passes the port or downgrades it to NEEDS_DECISION. */
-  review(item: Item): Promise<{ outcome: "pass" | "downgraded"; note: string }>;
+  /**
+   * The Reviewer passes the port, asks the Porter for a fix, or says a maintainer must decide. `exam` is the examination
+   * that ran on this tree just before; its check sentences go in the Reviewer's prompt.
+   */
+  review(item: Item, exam?: { checks?: readonly ExamCheck[] }): Promise<ReviewAnswer>;
+  /**
+   * What the commit message and the copy pull request body add for this port: the owner's decision ("Decided in D<n>
+   * (<issue URL>).") and the v12 captures the program rewrote. Nothing when there is neither.
+   */
+  outgoingNotes?(item: Item): Promise<{ decided?: string; body: string[] }>;
   /** The commit on the local branch whose message carries `marker`, or null. */
   findCommit(branch: string, marker: string): Promise<string | null>;
   /** Commits the worktree's changes on the branch and returns the new commit. */
@@ -170,6 +184,8 @@ export const STEP_INFO: Readonly<Record<string, { role: Role; state?: TimeState;
   review: { role: "Reviewer", state: "review" },
   send_back: { role: "Porter", state: "tirion" },
   re_examine: { role: "Examiner", state: "tests" },
+  review_send_back: { role: "Porter", state: "tirion" },
+  review_examine: { role: "Examiner", state: "tests" },
   re_review: { role: "Reviewer", state: "review" },
   trial: { role: "Examiner", state: "tests" },
   ready: { role: "Gate", sideEffect: true },
@@ -262,12 +278,19 @@ export interface PortOutput {
   checksGreen: boolean;
   /** The Examiner's check that failed, when it blocked the port. */
   blockedCheck?: string | null;
-  /** The Reviewer sent the port back to the Porter once. */
+  /** The Examiner or the Reviewer sent the port back to the Porter. */
   sentBack?: boolean;
-  /** The Reviewer did not pass the port, even after the send-back. */
+  /** Who sent the port back, in order: each sends back at most once. */
+  sentBackBy?: ("examiner" | "reviewer")[];
+  /** The Reviewer said a maintainer must decide: the verdict becomes NEEDS_DECISION with its note. */
   downgraded?: boolean;
-  /** The Examiner still blocked the port after it went back to the Porter once: the item is parked with this reason. */
+  /**
+   * The Examiner still blocked the port after its send-back, or the Reviewer still asked for a change after its own: the
+   * item is parked with this reason.
+   */
   parkReason?: string;
+  /** The step the park is recorded at: `re_examine` for an Examiner block, `re_review` for the Reviewer. */
+  parkStep?: string;
   /** The Porter stopped and the item needs a decision: this is the reason, "The port needs a decision: ...". */
   decision?: string;
   /** The proof was written again after the Porter found it wrong, so the verdict worktree was made again. */
@@ -284,7 +307,9 @@ export interface GateOutput {
   examinerPassed?: boolean;
   reviewerPassed?: boolean;
   sentBack?: boolean;
-  /** The Reviewer did not pass the repair, so the item was parked. */
+  /** Who sent the repair back, in order. */
+  sentBackBy?: ("examiner" | "reviewer")[];
+  /** The Reviewer said a maintainer must decide, so the item was parked. */
   downgraded?: boolean;
   reviewerNote?: string;
 }
@@ -328,15 +353,18 @@ function step(id: string, args: Record<string, string>) {
 
 const node = (id: string): string => `{{nodes.${id}.content}}`;
 
-/** The Examiner, the Reviewer, one send-back to the Porter, and both checks again. Port legs and gate repairs share them. */
+/**
+ * The checks, in order: the Examiner, its one send-back and its second look; the Reviewer, its one send-back, the
+ * Examiner once more on that fix, and the Reviewer's second look. Port legs and gate repairs share them.
+ */
+export const CHECK_STEPS = ["examine", "send_back", "re_examine", "review", "review_send_back", "review_examine", "re_review"] as const;
+
+/** Every check step's output, for a step that reads them all. */
+const CHECKED: Record<string, string> = Object.fromEntries(CHECK_STEPS.map((id) => [id, node(id)]));
+
+/** Each check step reads the ones before it, so they run one after another. */
 function checkSteps(base: Record<string, string>) {
-  return [
-    step("examine", base),
-    step("review", { ...base, examine: node("examine") }),
-    step("send_back", { ...base, examine: node("examine"), review: node("review") }),
-    step("re_examine", { ...base, examine: node("examine"), send_back: node("send_back") }),
-    step("re_review", { ...base, review: node("review"), send_back: node("send_back"), re_examine: node("re_examine") }),
-  ];
+  return CHECK_STEPS.map((id, at) => step(id, { ...base, ...Object.fromEntries(CHECK_STEPS.slice(0, at).map((before) => [before, node(before)])) }));
 }
 
 /** The input fields a leg reads besides its item. */
@@ -378,9 +406,9 @@ function workflowFor(leg: LegName, options: LegOptions): AgentWorkflow {
         step("base_again", { ...ITEM, proof: node("proof_again") }),
         step("port_again", { ...ITEM, port: node("port"), base: node("base_again") }),
         ...checkSteps(PORTED),
-        step("commit", { ...ITEM, review: node("re_review") }),
+        step("commit", { ...ITEM, re_review: node("re_review") }),
         step("push", { ...ITEM, commit: node("commit") }),
-        step("open_pr", { ...PORTED, commit: node("commit"), examine: node("re_examine"), review: node("re_review"), send_back: node("send_back") }),
+        step("open_pr", { ...PORTED, ...CHECKED, commit: node("commit") }),
       ];
     }
     if (isMergeLeg(leg)) {
@@ -399,8 +427,8 @@ function workflowFor(leg: LegName, options: LegOptions): AgentWorkflow {
       step("gate_decide", { input: "{{input}}" }),
       step("repair", GATE),
       ...checkSteps(REPAIRED),
-      step("commit", { ...GATE, review: node("re_review") }),
-      step("push", { ...REPAIRED, commit: node("commit"), examine: node("re_examine"), review: node("re_review"), send_back: node("send_back") }),
+      step("commit", { ...GATE, re_review: node("re_review") }),
+      step("push", { ...REPAIRED, ...CHECKED, commit: node("commit") }),
     ];
   })();
   const last = steps[steps.length - 1]!.id;
@@ -490,7 +518,7 @@ interface ToolSpec {
 }
 
 type Exam = { green: boolean; fixturesOutsideType: number; sentence: string; check?: string; checks?: ExamCheck[]; output?: string } | { skipped: true };
-type Review = { outcome: "pass" | "downgraded" | "blocked" | "skipped"; note: string };
+type Review = { outcome: "pass" | "fix" | "decision" | "blocked" | "skipped"; note: string };
 type SendBack = { sent: boolean; note: string; by?: "examiner" | "reviewer"; said?: PortStop };
 
 /** What a Porter step adds to its output: its last line, only when it stopped the work. */
@@ -516,7 +544,7 @@ export function stopOf(a: Args): string | null {
     if (again?.kind === "proof_wrong") return `${PORT_NEEDS_DECISION} the proof was found wrong twice. First: ${first.sentence} Second: ${again.sentence}`;
     if (again?.kind === "needs_decision") return `${PORT_NEEDS_DECISION} ${again.sentence}`;
   }
-  const later = saidIn(a.send_back) ?? saidIn(a.repair);
+  const later = saidIn(a.send_back) ?? saidIn(a.review_send_back) ?? saidIn(a.repair);
   return later === null ? null : `${PORT_NEEDS_DECISION} ${later.sentence}`;
 }
 
@@ -535,16 +563,58 @@ function withoutChecks(exam: Exam): Exam {
   return "skipped" in exam ? exam : { ...exam, checks: [] };
 }
 
-function isGreen(exam: Exam): exam is Exclude<Exam, { skipped: true }> & { green: true } {
-  return !("skipped" in exam) && exam.green;
+
+function wasSent(output: unknown): boolean {
+  return (output as SendBack | undefined)?.sent === true;
+}
+
+/** Who sent the work back, in order. */
+function sentBackBy(a: Args): ("examiner" | "reviewer")[] {
+  return [...(wasSent(a.send_back) ? ["examiner" as const] : []), ...(wasSent(a.review_send_back) ? ["reviewer" as const] : [])];
+}
+
+/** The examination the Reviewer reads first: the second look after the Examiner's send-back, else the first. */
+function examined(a: Args): Exam {
+  return (wasSent(a.send_back) ? a.re_examine : a.examine) as Exam;
+}
+
+/** How the checks ended, from every check step's output. Pure. */
+export type ChecksEnd =
+  | { kind: "stopped"; reason: string }
+  | { kind: "pass" }
+  | { kind: "blocked"; exam: Exclude<Exam, { skipped: true }> }
+  | { kind: "decision"; note: string }
+  | { kind: "fix_again"; note: string }
+  | { kind: "skipped" };
+
+export function checksEnd(a: Args): ChecksEnd {
+  const stopped = stopOf(a);
+  if (stopped !== null) return { kind: "stopped", reason: stopped };
+  const review = a.re_review as Review;
+  if (review.outcome === "pass") return { kind: "pass" };
+  if (review.outcome === "decision") return { kind: "decision", note: review.note };
+  if (review.outcome === "fix") return { kind: "fix_again", note: review.note };
+  // The last examination stands: the one after the Reviewer's fix, or the one carried to it.
+  const exam = a.review_examine as Exam;
+  if ("skipped" in exam) return { kind: "skipped" };
+  return { kind: "blocked", exam };
+}
+
+/** The sentence an item is parked with when the Reviewer still asks for a change after its one send-back. */
+export function stillAsks(note: string): string {
+  return `The Reviewer still asks for a change: ${note}`;
 }
 
 /**
  * The tools behind `checkSteps`. `active` says whether there is anything to check (a gate leg checks only a repair).
- * The first "no", the Examiner's block or the Reviewer's downgrade, sends the work back to the Porter once, as a repair
- * in the same worktree: the work sent back, committed or not, stays. An Examiner block goes with its sentence and what
- * the check printed; a downgrade with the Reviewer's note. Then the Examiner and the Reviewer look again, and a second
- * "no" stands. A Reviewer who has nothing to look at (nothing checked, or the Examiner blocked) does not start.
+ * The Examiner and the Reviewer each send the work back once per port leg or repair, as a repair in the same worktree:
+ * the work sent back, committed or not, stays.
+ * - Examine; blocked: back to the Porter with the check's sentence and what it printed, then examine again. A block
+ *   that stands parks the item.
+ * - Review; `FIX`: back to the Porter with the note, examine again (a block parks), then review again. A second `FIX`
+ *   parks the item. `DECISION` at either review: the verdict becomes NEEDS_DECISION with the note.
+ * A send-back the Porter stopped is not looked at again: the item needs a decision. A Reviewer who has nothing to look
+ * at (nothing checked, or the Examiner blocked) does not start.
  */
 function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) => TirionCall, active: (a: Args) => boolean): ToolSpec[] {
   const noReview = (exam: Exam): Review | undefined => {
@@ -552,36 +622,55 @@ function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) =>
     if (!exam.green) return { outcome: "blocked", note: exam.sentence };
     return undefined;
   };
-  // A send-back the Porter stopped is not looked at again: the block stands, and the item needs a decision.
-  const notSent = (a: Args): boolean => !(a.send_back as SendBack).sent || stopOf(a) !== null;
+  const stopped = (a: Args): boolean => stopOf(a) !== null;
+  const NOT_SENT: SendBack = { sent: false, note: "" };
   return [
     { name: "examine", skip: (a) => (active(a) ? undefined : { skipped: true }), run: (a): Promise<Exam> => crew.examine(item(a)) },
-    { name: "review", skip: (a) => noReview(a.examine as Exam), run: (a) => crew.review(item(a)) },
     {
       name: "send_back",
       skip: (a) => {
-        const outcome = (a.review as Review).outcome;
-        return outcome === "downgraded" || outcome === "blocked" ? undefined : { sent: false, note: "" };
+        const exam = a.examine as Exam;
+        return "skipped" in exam || exam.green ? NOT_SENT : undefined;
       },
       run: async (a): Promise<SendBack> => {
-        const review = a.review as Review;
-        if (review.outcome === "blocked") {
-          const exam = a.examine as Exclude<Exam, { skipped: true }>;
-          const said = await crew.port(item(a), call("send_back"), examinerNotes(exam), "examiner", "same");
-          return { sent: true, note: exam.sentence, by: "examiner", ...saidField(said) };
-        }
-        const said = await crew.port(item(a), call("send_back"), [review.note], "reviewer", "same");
-        return { sent: true, note: review.note, by: "reviewer", ...saidField(said) };
+        const exam = a.examine as Exclude<Exam, { skipped: true }>;
+        const said = await crew.port(item(a), call("send_back"), examinerNotes(exam), "examiner", "same");
+        return { sent: true, note: exam.sentence, by: "examiner", ...saidField(said) };
       },
     },
     // Without a send-back the first examination stands; its check lines were written once already.
-    { name: "re_examine", skip: (a) => (notSent(a) ? withoutChecks(a.examine as Exam) : undefined), run: (a) => crew.examine(item(a)) },
+    { name: "re_examine", skip: (a) => (wasSent(a.send_back) && !stopped(a) ? undefined : withoutChecks(a.examine as Exam)), run: (a) => crew.examine(item(a)) },
+    {
+      name: "review",
+      skip: (a) => (stopped(a) ? { outcome: "skipped", note: "" } : noReview(examined(a))),
+      run: (a) => crew.review(item(a), examined(a) as { checks?: ExamCheck[] }),
+    },
+    {
+      name: "review_send_back",
+      skip: (a) => ((a.review as Review).outcome === "fix" ? undefined : NOT_SENT),
+      run: async (a): Promise<SendBack> => {
+        const review = a.review as Review;
+        const said = await crew.port(item(a), call("review_send_back"), [review.note], "reviewer", "same");
+        return { sent: true, note: review.note, by: "reviewer", ...saidField(said) };
+      },
+    },
+    {
+      name: "review_examine",
+      skip: (a) => (wasSent(a.review_send_back) && !stopped(a) ? undefined : withoutChecks(examined(a))),
+      run: (a) => crew.examine(item(a)),
+    },
     {
       name: "re_review",
-      skip: (a) => (notSent(a) ? a.review : noReview(a.re_examine as Exam)),
-      run: (a) => crew.review(item(a)),
+      skip: (a) => (wasSent(a.review_send_back) && !stopped(a) ? noReview(a.review_examine as Exam) : a.review),
+      run: (a) => crew.review(item(a), a.review_examine as { checks?: ExamCheck[] }),
     },
   ];
+}
+
+/** The commit message of a port or a repair: the title line, and the owner's decision when there is one. */
+async function messageWith(crew: Crew, it: Item, title: string): Promise<string> {
+  const decided = (await crew.outgoingNotes?.(it))?.decided;
+  return decided ? `${title}\n\n${decided}` : title;
 }
 
 function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => TirionCall, round = 1): ToolSpec[] {
@@ -669,10 +758,10 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       ...checkTools(crew, item, call, (a) => stopOf(a) === null),
       {
         name: "commit",
-        skip: (a) => ((a.review as Review).outcome === "pass" ? undefined : { skipped: true, sha: null }),
-        run: (a) => {
+        skip: (a) => ((a.re_review as Review).outcome === "pass" ? undefined : { skipped: true, sha: null }),
+        run: async (a) => {
           const it = item(a);
-          return commitOnce(crew, portBranch(it), commitMarker(id), `Port ${it.pr}: ${it.title}`);
+          return commitOnce(crew, portBranch(it), commitMarker(id), await messageWith(crew, it, `Port ${it.pr}: ${it.title}`));
         },
       },
       {
@@ -688,12 +777,14 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
           const it = item(a);
           const sha = (a.commit as { sha: string }).sha;
           const base = portOutcome(a);
+          const notes = await crew.outgoingNotes?.(it);
+          const body = [`The port of item ${it.id}, made by Tirion and checked by the Examiner.`, ...(notes?.decided ? [notes.decided] : []), ...(notes?.body ?? [])].join("\n\n");
           // The title carries the upstream title, so it is cleaned as the body is: nothing in it may notify anyone.
           const opened = await openDraftPrOnce(crew.git, it.pr, {
             head: portBranch(it),
             base: "main",
             title: cleanOutgoing(`Port ${it.pr}: ${it.title}`),
-            body: cleanOutgoing(`The port of item ${it.id}, made by Tirion and checked by the Examiner.`),
+            body: cleanOutgoing(body),
           });
           return { ...base, ready: true, reason: opened.sentence, headSha: sha, prNumber: opened.pr.number, prUrl: opened.pr.url };
         },
@@ -765,27 +856,25 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
     const decision = a.decision as GateDecision;
     const out = { action: decision.action, attempt: input.attempt, sentences: notes(decision), headSha: sha ?? input.headSha };
     if (decision.action !== "handback") return out;
-    const exam = a.examine as Exam;
-    const review = a.review as Review;
-    const sentBack = (a.send_back as SendBack).sent;
-    // The Porter stopped the repair: nothing was checked or committed, and the item waits for a decision.
-    const stopped = stopOf(a);
-    if (stopped !== null) return { ...out, action: "park", sentences: [stopped], examinerPassed: false, reviewerPassed: false, sentBack };
-    if (review.outcome === "pass") return { ...out, examinerPassed: true, reviewerPassed: true, sentBack };
-    if (!isGreen(exam)) {
-      const check = "check" in exam && exam.check ? ` on its ${exam.check} check` : "";
-      return { ...out, action: "park", sentences: [`The Examiner blocked the repair${check}. ${review.note}`.trim()], examinerPassed: false, reviewerPassed: false, sentBack };
+    const by = sentBackBy(a);
+    const sent = { sentBack: by.length > 0, ...(by.length > 0 ? { sentBackBy: by } : {}) };
+    const end = checksEnd(a);
+    switch (end.kind) {
+      case "stopped":
+        // The Porter stopped the repair: nothing was checked or committed, and the item waits for a decision.
+        return { ...out, action: "park", sentences: [end.reason], examinerPassed: false, reviewerPassed: false, ...sent };
+      case "pass":
+        return { ...out, examinerPassed: true, reviewerPassed: true, ...sent };
+      case "fix_again":
+        return { ...out, action: "park", sentences: [stillAsks(end.note)], examinerPassed: true, reviewerPassed: false, ...sent };
+      case "decision":
+        return { ...out, action: "park", sentences: [`The Reviewer did not pass the repair. "${end.note}"`], examinerPassed: true, reviewerPassed: false, ...sent, downgraded: true, reviewerNote: end.note };
+      default: {
+        const exam = end.kind === "blocked" ? end.exam : null;
+        const check = exam?.check ? ` on its ${exam.check} check` : "";
+        return { ...out, action: "park", sentences: [`The Examiner blocked the repair${check}. ${exam?.sentence ?? ""}`.trim()], examinerPassed: false, reviewerPassed: false, ...sent };
+      }
     }
-    return {
-      ...out,
-      action: "park",
-      sentences: [`The Reviewer did not pass the repair. "${review.note}"`],
-      examinerPassed: true,
-      reviewerPassed: false,
-      sentBack,
-      downgraded: true,
-      reviewerNote: review.note,
-    };
   };
 
   return [
@@ -810,10 +899,10 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
     ...checkTools(crew, item, call, (a) => handback(a) && stopOf(a) === null),
     {
       name: "commit",
-      skip: (a) => (handback(a) && (a.review as Review).outcome === "pass" ? undefined : { skipped: true, sha: null }),
-      run: (a) => {
+      skip: (a) => (handback(a) && (a.re_review as Review).outcome === "pass" ? undefined : { skipped: true, sha: null }),
+      run: async (a) => {
         const input = a.input as GateLegInput;
-        return commitOnce(crew, input.branch, commitMarker(id), `Repair ${input.item.pr} after gate try ${input.attempt}`);
+        return commitOnce(crew, input.branch, commitMarker(id), await messageWith(crew, input.item, `Repair ${input.item.pr} after gate try ${input.attempt}`));
       },
     },
     {
@@ -835,15 +924,18 @@ function portOutcome(a: Args): PortOutput {
   const it = (a.item ?? (a.input as Args).item) as Item;
   const proofRedone = (a.proof_again as { ran?: boolean } | undefined)?.ran === true ? { proofRedone: true } : {};
   // The Porter stopped the work: nothing was examined, and the item needs a decision.
-  const decision = stopOf(a);
-  if (decision !== null) {
+  const by = sentBackBy(a);
+  const sent = { sentBack: by.length > 0, ...(by.length > 0 ? { sentBackBy: by } : {}) };
+  const end = checksEnd(a);
+  if (end.kind === "stopped") {
+    const decision = end.reason;
     return {
       branch: portBranch(it),
       fixturesOutsideType: 0,
       checksGreen: false,
       blockedCheck: null,
       carried: false,
-      sentBack: (a.send_back as SendBack).sent,
+      ...sent,
       downgraded: false,
       ready: false,
       reason: decision,
@@ -854,19 +946,24 @@ function portOutcome(a: Args): PortOutput {
       ...proofRedone,
     };
   }
-  const examine = a.examine as { green: boolean; fixturesOutsideType: number; check?: string; sentence: string };
-  const review = a.review as Review;
-  const sentBack = (a.send_back as SendBack).sent;
-  // The Examiner's block has gone back to the Porter once already, so a block that stands parks the item.
-  const parked = !examine.green && sentBack ? { parkReason: examine.sentence } : {};
+  // The last examination: after the Reviewer's fix when there was one, else the one the Reviewer read.
+  const examine = a.review_examine as { green: boolean; fixturesOutsideType: number; check?: string; sentence: string };
+  const review = a.re_review as Review;
+  // A block has gone back to the Porter once already, so a block that stands parks the item; so does a second FIX.
+  const parked =
+    end.kind === "blocked"
+      ? { parkReason: examine.sentence, parkStep: wasSent(a.review_send_back) ? "review_examine" : "re_examine" }
+      : end.kind === "fix_again"
+        ? { parkReason: stillAsks(end.note), parkStep: "re_review" }
+        : {};
   return {
     branch: portBranch(it),
     fixturesOutsideType: examine.fixturesOutsideType,
     checksGreen: examine.green,
     blockedCheck: examine.green ? null : (examine.check ?? null),
     carried: false,
-    sentBack,
-    downgraded: review.outcome === "downgraded",
+    ...sent,
+    downgraded: end.kind === "decision",
     ready: false,
     reason: review.note,
     headSha: null,

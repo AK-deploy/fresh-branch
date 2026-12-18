@@ -34,6 +34,11 @@ import type { JournalStore } from "./journal.js";
 import type { Adoption } from "./orphans.js";
 import { cleanTirionStorage, runTirion, shellRules, stoppedByOwnCheck } from "./tirion.js";
 import type { TirionSpawn } from "./tirion.js";
+import { DECISIONS_DIR, DIVERGENCES, addedEntries, checkDecisionFile, decidedSentence, decisionIdsIn, decisionLine, decisionPath, nextDecisionId, ownerAnswerText, readGiven, writeGiven } from "./decisions.js";
+import type { GivenDecision } from "./decisions.js";
+import { NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, REVIEW_MODEL, REVIEW_TOOLS, parseReview, reviewPrompt } from "./reviewer.js";
+import { CAPTURE_RULE, CAPTURE_TIMEOUT_MS, captureBody, captureCommand, captureSentence, lastLines, parseCaptures, withCapture } from "./capture.js";
+import type { CaptureRun } from "./capture.js";
 
 /**
  * Runs a program in a folder and reports its exit code and standard output, and its error output when it has some.
@@ -59,6 +64,8 @@ export interface CrewConfig {
   runDir?: string;
   /** The remote git pushes to, fetches from and reads: a name or a URL. Default "origin". */
   remote?: string;
+  /** The state store's file of decision ids this program gave ports. Default: `decisions.json` in the worktrees folder. */
+  decisionsFile?: string;
   /** The test command and its fixed arguments. The spec files are added at the end. */
   testCommand: string[];
   model: string;
@@ -83,6 +90,8 @@ export interface CrewDeps {
   platform?: string;
   /** One line for the run log. */
   log?: (line: string) => void;
+  /** True when the item's port was merged, so the decision id it was given is on main. Default: never. */
+  merged?: (item: string) => boolean;
 }
 
 /** How long one package's type check may take, at the port and at the pin. */
@@ -133,19 +142,28 @@ export const DO_NOT_RUN_PROOF =
 export const REPRODUCE_TASK =
   "The contributor's test passes on this tree, so it does not show the bug. Write a spec that fails on this tree because of the bug this pull request fixes. Keep every string and number the contributor added in their tests. Do not change product code.";
 
+/**
+ * One reading of Mermaid's rules, for every role: the verdict, port, repair and review prompts all carry this text.
+ * In the copy, every divergence from v12 rests on a recorded decision (a D-id or an ADR).
+ */
+export const MERMAID_RULES =
+  "Mermaid's rules (AGENTS.md: 'v12 decides syntax', 'Escalate decisions', and the line on changes that differ from v12 on purpose; the skill's Step 2 table). What v12's runtime accepts, v13 accepts, with the same result. A port that makes v13 accept input v12's runtime rejects, reject input it accepts, or give accepted input a different result than v12's runtime gives (a different parse, model, schedule or warning), or that changes a v12 default, a public API or a runtime dependency, or contradicts a D-id, DESIGN or REQUIREMENTS, needs a maintainer's answer, even when v12's result is a bug: its verdict is NEEDS_DECISION. A port that leaves syntax, results and defaults as v12's runtime has them, such as a render or docs fix, needs no answer: VALID_TO_PORT. A maintainer's answer is a file `v13/docs/decisions/D<n>.md`; when one is named below for this pull request, it answers the question it names.";
+
 /** What the Porter prompts say about the skill's porting steps. Only the port and repair prompts carry them. */
 const PORTING_STEPS = [
   `Follow Mermaid's own skill in ${MIGRATE_SKILL}: its porting steps come after Step 2 (Steps 3 to 5), including the conformance and divergence step.`,
-  "When the port intentionally differs from v12, record a one-sentence entry in `packages/conformance/divergences/<type>.json` and a note in `v13/docs/migration/`, as the skill says.",
+  MERMAID_RULES,
+  "When the port differs from v12 on a maintainer's answer, record a one-sentence entry in `packages/conformance/divergences/<type>.json` and a note in `v13/docs/migration/` that cite the decision, as the skill says.",
   "Do not run `pnpm regen` and do not run `pnpm` at all: the generated-files check is run for you. Call `./node_modules/.bin/<tool>` directly.",
   "Do not edit generated files by hand. After your edit the program runs the generated-files check and regenerates them itself.",
+  CAPTURE_RULE,
 ];
 
 /** What the Verdict prompt says about the skill's verdict table. */
 const VERDICT_RULES = [
   `Follow Mermaid's own skill in ${MIGRATE_SKILL}: do its Steps 1 and 2 in this worktree, and pick the verdict from the verdict table in Step 2.`,
-  "The skill's reading: a bug that reproduces on v13 is VALID_TO_PORT even when v12 had the same behaviour. Its Step 3 says a port that intentionally differs from v12 records a one-sentence entry in `packages/conformance/divergences/<type>.json` and a note in `v13/docs/migration/`, so a fix that differs from v12 is portable.",
-  "NEEDS_DECISION is only for what the skill lists: new syntax or keywords that v12 rejects, a new option or a changed default, public API, a new runtime dependency, a new diagram, layout or plugin, HTML labels, or a conflict with a recorded decision. The REASON must say which of these applies, with the D-id when there is one.",
+  MERMAID_RULES,
+  "The REASON must say which case of these rules applies, with the D-id when there is one.",
   "Public API, a default in v12 and HTML labels are always NEEDS_DECISION.",
 ];
 
@@ -183,14 +201,8 @@ export function parsePortLine(text: string): PortSaid | null {
   return { kind: "done" };
 }
 
-/** The reviewer's answer: `PASS`, or `DOWNGRADE: <reason>`. Anything unclear is a downgrade. */
-export function parseReview(code: number, stdout: string): { outcome: "pass" | "downgraded"; note: string } {
-  if (code !== 0) return { outcome: "downgraded", note: "The reviewer could not run, so a person decides." };
-  const text = stdout.trim();
-  if (/^PASS\b/m.test(text)) return { outcome: "pass", note: "" };
-  const reason = /^DOWNGRADE:\s*(.+)$/m.exec(text)?.[1]?.trim();
-  return { outcome: "downgraded", note: reason ?? "The reviewer did not pass it." };
-}
+/** The reviewer's answer: the last `PASS`, `FIX: <sentence>` or `DECISION: <sentence>` line. */
+export { parseReview };
 
 /** Text that goes out to GitHub: `@name` becomes `name`, `#1234` and `owner/repo#1234` become `PR 1234`. */
 export { cleanOutgoing };
@@ -427,7 +439,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     call: TirionCall,
     existingDir: string,
     prepare: () => Promise<string>,
-    prompt: string | (() => Promise<string>),
+    prompt: string | ((dir: string) => Promise<string>),
     purpose: "proof" | "port" | "other" = "other",
   ): Promise<{ dir: string; text: string; checkStopped: boolean }> {
     const key = adoptionKey(call);
@@ -438,8 +450,85 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     }
     const dir = await prepare();
     // A prompt that needs the pull request is built only now, so an adopted result fetches nothing.
-    const text = typeof prompt === "string" ? prompt : await prompt();
+    const text = typeof prompt === "string" ? prompt : await prompt(dir);
     return { dir, ...(await ask(mode, call, dir, text, purpose)) };
+  }
+
+  // ---- the owner's decision and the v12 captures ----
+
+  const decisionsFile = config.decisionsFile ?? join(config.worktrees, "decisions.json");
+  /** The v12 captures the program ran for the port, kept beside the proof until a fresh port starts. */
+  const capturesFileOf = (pr: number): string => join(config.worktrees, `pr-${pr}.captures.json`);
+
+  function givenDecisions(): GivenDecision[] {
+    return readGiven(deps.readFile(decisionsFile));
+  }
+
+  /** The decision this program gave the pull request's port, or null when the owner answered none. */
+  function givenFor(pr: number): GivenDecision | null {
+    return givenDecisions().find((g) => g.pr === pr) ?? null;
+  }
+
+  /**
+   * Gives the owner's answer its decision id: one more than the highest `D<n>.md` in the worktree (and on the copy's main
+   * as last fetched) and than any id given to another port that is not merged yet. Kept in the state store.
+   */
+  async function giveDecision(item: Item, dir: string): Promise<GivenDecision> {
+    const answer = item.ownerAnswer!;
+    const inTree = (await shell("ls", [DECISIONS_DIR], dir)).stdout.split("\n");
+    let onMain = "";
+    try {
+      onMain = await tools("git", ["-C", config.workDir, "ls-tree", "--name-only", "refs/remotes/origin/main", `${DECISIONS_DIR}/`]);
+    } catch {
+      // No main was fetched yet: the worktree's own files are all there is.
+    }
+    const list = givenDecisions();
+    const merged = (g: GivenDecision): boolean => deps.merged?.(g.item) ?? false;
+    const id = nextDecisionId([...decisionIdsIn(inTree), ...decisionIdsIn(onMain.split("\n"))], list.map((g) => ({ pr: g.pr, id: g.id, merged: merged(g) })), item.pr);
+    const entry: GivenDecision = { ...answer, item: item.id, id };
+    deps.makeDir(dirname(decisionsFile));
+    deps.writeFile(decisionsFile, writeGiven(list, entry));
+    deps.log?.(`${item.pr}: the owner's answer becomes ${decisionPath(id)}.`);
+    return entry;
+  }
+
+  function capturesOf(pr: number): CaptureRun[] {
+    const text = deps.readFile(capturesFileOf(pr));
+    if (!text) return [];
+    try {
+      const parsed: unknown = JSON.parse(text);
+      return Array.isArray(parsed) ? (parsed as CaptureRun[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * After a Porter call that ended `PORT: DONE` and after regeneration: each `CAPTURE: <type>` line runs the v12 capture
+   * of that type in the worktree, from code, one at a time. Each run is a check line for the next examination; a failed
+   * one blocks the port there with the last lines of its output. What a capture rewrote is committed with the port.
+   */
+  async function runCaptures(item: Item, dir: string, text: string): Promise<void> {
+    const { types, bad } = parseCaptures(text);
+    for (const word of bad) {
+      const sentence = `The Porter asked for a v12 capture of "${word}", which is not a diagram type name, so it did not run.`;
+      deps.log?.(`${item.pr}: ${sentence}`);
+      unreported.push({ check: "capture", result: "not_run", seconds: 0, sentence, data: { type: word } });
+    }
+    if (types.length === 0) return;
+    let runs = capturesOf(item.pr);
+    for (const type of types) {
+      const startedAt = clock();
+      const { command, args } = captureCommand(type);
+      const run = await shell(command, args, dir, { timeoutMs: CAPTURE_TIMEOUT_MS });
+      const done: CaptureRun = { type, seconds: secondsSince(startedAt), code: run.code, ...(run.code === 0 ? {} : { tail: lastLines(`${run.stdout}\n${run.stderr ?? ""}`) }) };
+      runs = withCapture(runs, done);
+      const sentence = captureSentence(done);
+      deps.log?.(`${item.pr}: ${sentence}`);
+      unreported.push({ check: "capture", result: done.code === 0 ? "pass" : "blocked", seconds: done.seconds, sentence, data: { type, seconds: done.seconds, exit_code: done.code } });
+    }
+    deps.makeDir(config.worktrees);
+    deps.writeFile(capturesFileOf(item.pr), `${JSON.stringify(runs)}\n`);
   }
 
   /** Where a proof may be written, as the Proof and Reproduce prompts say it. */
@@ -766,17 +855,27 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const repair = notes.length > 0 ? `\n${who} Fix exactly this, in the same files:\n${notes.map((n) => `- ${n}`).join("\n")}` : "";
       // A send-back repairs the work in place: no checkout and no clean, so nothing it sends back is lost. Only a
       // new attempt of a whole leg gets a fresh worktree.
-      const prepare = tree === "same" ? () => portTree(item) : () => freshPortTree(item, tree === "main");
+      // A fresh port starts with no capture of its own.
+      const fresh = async (): Promise<string> => {
+        const dir = await freshPortTree(item, tree === "main");
+        if (deps.readFile(capturesFileOf(item.pr)) !== null) deps.writeFile(capturesFileOf(item.pr), "[]\n");
+        return dir;
+      };
+      const prepare = tree === "same" ? () => portTree(item) : fresh;
       const { dir, text } = await tirionStep(
         "build",
         call,
         worktreeOf(item.pr),
         prepare,
-        async () => {
+        async (tree) => {
           const { descriptionFile, diffFile } = await pullRequestFiles(item);
+          // The owner's tick on this leg answers the item's question: it gets its decision id now. A repair or a
+          // send-back carries the decision the port was given.
+          const decision = item.ownerAnswer ? await giveDecision(item, tree) : givenFor(item.pr);
           return [
             `Port pull request ${item.pr} ("${item.title}") onto this tree so that the proof spec passes. You have no network, so the pull request's description is in ${descriptionFile} and its diff is in ${diffFile}. Do not edit the proof, generated files, CI or Sonar settings. Do not rebase, merge or cherry-pick.`,
             ...PORTING_STEPS,
+            ...(decision ? [ownerAnswerText(decision)] : []),
             repair,
             PORT_LINE_RULE,
           ].join("\n");
@@ -784,10 +883,11 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         "port",
       );
       // The Porter's last line. No line on a run that ended ok is as good as DONE. A stop leaves the tree as it is: the
-      // work is not finished, so nothing is regenerated.
+      // work is not finished, so nothing is regenerated and no capture runs.
       const said = parsePortLine(text) ?? { kind: "done" as const };
       if (said.kind !== "done") return said;
       await regenerate(item, dir);
+      await runCaptures(item, dir, text);
       return said;
     },
 
@@ -924,6 +1024,30 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       });
       if (outside.length > 0) problems.push({ check: "fixtures outside the type", reason: `${outside.length} fixtures changed outside ${item.diagramType}: ${outside.join(", ")}.` });
 
+      // A v12 capture the program ran for the Porter and that failed blocks the port, with the end of its output.
+      for (const run of capturesOf(item.pr).filter((r) => r.code !== 0)) {
+        problems.push({ check: "capture", reason: captureSentence(run), ...(run.tail ? { output: run.tail } : {}) });
+      }
+
+      // The owner's answer: the decision file is there in Mermaid's format, and the divergence entries cite it.
+      const decision = givenFor(item.pr);
+      if (decision !== null) {
+        const decisionStart = clock();
+        const added: { file: string; entries: string[] }[] = [];
+        for (const file of files.filter((f) => DIVERGENCES.test(f))) {
+          added.push({ file, entries: addedEntries(await showAt(dir, base, file), await readInTree(dir, file)) });
+        }
+        const found = checkDecisionFile({ id: decision.id, line: decisionLine(decision), text: await readInTree(dir, decisionPath(decision.id)), added });
+        checks.push({
+          check: "decision file",
+          result: found.ok ? "pass" : "blocked",
+          seconds: secondsSince(decisionStart),
+          sentence: found.sentence,
+          data: { decision: `D${decision.id}`, missing: found.missing },
+        });
+        if (!found.ok) problems.push({ check: "decision file", reason: found.sentence });
+      }
+
       return problems.length === 0
         ? { green: true, fixturesOutsideType: 0, sentence: "The proof passes and nothing was weakened.", checks }
         : {
@@ -936,14 +1060,37 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           };
     },
 
-    async review(item) {
+    async review(item, exam) {
       const dir = await portTree(item);
-      const prompt = [
-        `You review a port of pull request ${item.pr}. Read the diff against the base with git diff ${baseOf(item.pr)}.`,
-        "You may read only. Reply with one line: PASS, or DOWNGRADE: <reason in one sentence>.",
-      ].join("\n");
-      const { code, stdout } = await shell("claude", ["-p", prompt, "--allowedTools", "Read,Grep,Glob"], dir);
-      return parseReview(code, stdout);
+      const base = baseOf(item.pr);
+      // The Porter's new files are not committed yet. Marked as intended, they show in `git diff`, the Reviewer's own included.
+      const untracked = (await tools("git", ["-C", dir, "ls-files", "--others", "--exclude-standard"])).split("\n").map((p) => p.trim()).filter((p) => p !== "");
+      if (untracked.length > 0) await tools("git", ["-C", dir, "add", "--intent-to-add", "--", ...untracked]);
+      const diff = await tools("git", ["-C", dir, "diff", base]);
+      const stat = diff.length > REVIEW_DIFF_LIMIT ? await tools("git", ["-C", dir, "diff", "--stat", base]) : undefined;
+      const prompt = reviewPrompt({
+        pr: item.pr,
+        title: item.title,
+        url: `https://github.com/${config.upstream}/pull/${item.pr}`,
+        verdict: item.verdictSaid ?? null,
+        decision: givenFor(item.pr),
+        rules: MERMAID_RULES,
+        checks: (exam?.checks ?? []).map((c) => c.sentence),
+        base,
+        diff,
+        ...(stat === undefined ? {} : { stat }),
+      });
+      deps.makeDir(config.prompts);
+      deps.writeFile(join(config.prompts, `pr-${item.pr}.review.md`), prompt);
+      const run = await shell("claude", ["-p", prompt, "--model", REVIEW_MODEL, "--allowedTools", REVIEW_TOOLS], dir);
+      const answer = parseReview(run.code, run.stdout);
+      if (answer.note === NO_REVIEW_ANSWER) deps.log?.(`${item.pr}: the Reviewer ended with exit code ${run.code} and no PASS, FIX or DECISION line.`);
+      return answer;
+    },
+
+    async outgoingNotes(item) {
+      const decision = givenFor(item.pr);
+      return { ...(decision ? { decided: decidedSentence(decision) } : {}), body: captureBody(capturesOf(item.pr)) };
     },
 
     async findCommit(branch, marker) {

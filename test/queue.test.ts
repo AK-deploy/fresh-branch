@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { GitHubReader } from "../src/github.js";
 import type { GitOps, PrInfo, ToolRunner } from "../src/gitOps.js";
 import type { PullRecord } from "../src/intake.js";
-import { buildQueue, diagramTypeOf, istHm, mergeableUnknownSentence, ownMergeTick, pinDateOf, readBack, recordedChecks, refusalSentence, resetAttempts, toItem } from "../src/queue.js";
+import { buildQueue, decisionQuestion, diagramTypeOf, issueUrl, istHm, mergeableUnknownSentence, ownMergeTick, pinDateOf, portEndedNeedsDecision, readBack, recordedChecks, refusalSentence, resetAttempts, toItem } from "../src/queue.js";
 import type { ReadBackDeps } from "../src/queue.js";
 import type { SonarClient } from "../src/sonar.js";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -344,6 +344,31 @@ describe("readBack", () => {
     ]);
     expect(back.record.actions[3]!.sentence).toBe("8000: it is not in tonight's queue, so nothing was queued.");
     expect(back.record.owner).toBe("Fresh-Branch");
+  });
+
+  it("2. carries each port-anyway tick as the owner's answer: who, when, the issue, and the question it answers", async () => {
+    const records: Records = {
+      "6100/verdict": { verdict: "NEEDS_DECISION", reason: "It accepts input v12 rejects (D226)." },
+      "7234/verdict": { verdict: "VALID_TO_PORT", reason: "The bug survives." },
+      "7234/port": ported(HEAD, { ready: false, headSha: null, decision: "The port needs a decision: It changes a v12 default.", reason: "The port needs a decision: It changes a v12 default." }),
+    };
+    const back = await readBack(config, deps({}, "OK", retryIssue, records, { history: ownerHistory, last: offeredAll, items: queued(6100, 7234, 7610) }));
+    expect(back.answers).toEqual([
+      { pr: 6100, login: "fresh-branch", at: "2026-12-20T03:00:00Z", url: "https://github.com/fresh-branch/copy/issues/1", question: "It accepts input v12 rejects (D226)." },
+      { pr: 7234, login: "fresh-branch", at: "2026-12-20T03:00:00Z", url: "https://github.com/fresh-branch/copy/issues/1", question: "It changes a v12 default." },
+    ]);
+  });
+
+  it("2. reads the question from the Reviewer's decision, and knows which ports ended NEEDS_DECISION", () => {
+    const item = { id: "pr:6970@08e038d" };
+    const reviewer = storeOf({ "6970/port": ported(HEAD, { ready: false, headSha: null, downgraded: true, reason: "It contradicts D401." }) });
+    expect(portEndedNeedsDecision(reviewer, item)).toBe(true);
+    expect(decisionQuestion(reviewer, item)).toBe("It contradicts D401.");
+    const plain = storeOf({ "6970/port": ported() });
+    expect(portEndedNeedsDecision(plain, item)).toBe(false);
+    expect(decisionQuestion(plain, item)).toBe("");
+    expect(portEndedNeedsDecision(storeOf({}), item)).toBe(false);
+    expect(issueUrl(config)).toBe("https://github.com/fresh-branch/copy/issues/1");
   });
 
   it("does not reset a retry for an item that is not in tonight's queue", async () => {

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseJsonl } from "../src/tirion.js";
-import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, PORT_LINE_RULE, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
+import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, PORT_LINE_RULE, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
 import { commitMarker, commitOnce } from "../src/legs.js";
 import type { Item, TirionCall } from "../src/legs.js";
@@ -126,11 +126,22 @@ describe("the small readers", () => {
     expect(parseVerdict("VERDICT: VALID_TO_PORT").reason).toBe("");
   });
 
-  it("reads the reviewer's answer", () => {
+  it("reads the reviewer's last PASS, FIX or DECISION line", () => {
     expect(parseReview(0, "PASS\n")).toEqual({ outcome: "pass", note: "" });
-    expect(parseReview(0, "DOWNGRADE: Touches the public API.")).toEqual({ outcome: "downgraded", note: "Touches the public API." });
-    expect(parseReview(0, "unclear").outcome).toBe("downgraded");
-    expect(parseReview(1, "PASS").note).toContain("could not run");
+    expect(parseReview(0, "The diff adds a warning.\nFIX: Add the divergence entry for QUADRANT_POINT_INVALID.")).toEqual({ outcome: "fix", note: "Add the divergence entry for QUADRANT_POINT_INVALID." });
+    expect(parseReview(0, "DECISION: It accepts `0,5`, which v12 rejects (D226).")).toEqual({ outcome: "decision", note: "It accepts `0,5`, which v12 rejects (D226)." });
+    // The last line counts, whatever came before it.
+    expect(parseReview(0, "FIX: Add the note.\nI added it myself in my head.\nPASS").outcome).toBe("pass");
+    expect(parseReview(0, "PASS\n**DECISION:** Changes a default.")).toEqual({ outcome: "decision", note: "Changes a default." });
+  });
+
+  it("does not read DOWNGRADE, and makes no line or a failed run a decision", () => {
+    const none = { outcome: "decision", note: "The reviewer gave no answer this program can read, so a person decides." };
+    expect(parseReview(0, "DOWNGRADE: Touches the public API.")).toEqual(none);
+    expect(parseReview(0, "unclear")).toEqual(none);
+    expect(parseReview(0, "PASSED the checks\nFIX the docs")).toEqual(none);
+    expect(parseReview(0, "FIX:")).toEqual(none);
+    expect(parseReview(1, "PASS")).toEqual(none);
   });
 
   it("takes handles, bare numbers and upstream links out of outgoing text", () => {
@@ -188,10 +199,10 @@ describe("the Verdict and the worktree", () => {
     const prompt = promptOf(w);
     expect(prompt).toContain(".agents/skills/migrate-pr-v13/SKILL.md");
     expect(prompt).toContain("Steps 1 and 2");
-    expect(prompt).toContain("a bug that reproduces on v13 is VALID_TO_PORT even when v12 had the same behaviour");
-    expect(prompt).toContain("packages/conformance/divergences/<type>.json");
-    expect(prompt).toContain("v13/docs/migration/");
-    expect(prompt).toContain("new syntax or keywords that v12 rejects");
+    // One reading of Mermaid's rules: the same text the Porter and the Reviewer get, and not the old reading.
+    expect(prompt).toContain(MERMAID_RULES);
+    expect(prompt).not.toContain("The skill's reading");
+    expect(prompt).not.toContain("a fix that differs from v12 is portable");
     expect(prompt).toContain("D-id");
     expect(prompt).toContain("Public API, a default in v12 and HTML labels are always NEEDS_DECISION.");
     expect(prompt).toContain("`VERDICT: <");
@@ -208,6 +219,14 @@ describe("the Verdict and the worktree", () => {
     expect(prompt).toContain("packages/conformance/divergences/<type>.json");
     expect(prompt).toContain("Do not run `pnpm regen`");
     expect(prompt).toContain("./node_modules/.bin/<tool>");
+    expect(prompt).toContain(MERMAID_RULES);
+    expect(prompt).toContain("Do not run `capture:v12` yourself: it takes minutes.");
+    expect(prompt).toContain("write a line `CAPTURE: <type>` before your PORT line");
+    // A repair is told the same rules.
+    const repairWorld = world({ tirionOut: completed("done"), answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
+    await crewFor(repairWorld).port(item, call("repair"), ["new issues: 1"], "sonar");
+    expect(promptOf(repairWorld)).toContain(MERMAID_RULES);
+    expect(promptOf(repairWorld)).toContain("CAPTURE: <type>");
   });
 
   it("tells the Proof step only to write the test: no porting steps, and not to run the spec", async () => {
@@ -831,11 +850,236 @@ describe("the trial merge (point 2)", () => {
 });
 
 describe("the Reviewer", () => {
-  it("runs claude read-only on the worktree and reads its answer", async () => {
+  const PORT_DIFF = "diff --git a/packages/diagram-er/src/er.ts b/packages/diagram-er/src/er.ts\n+const fixed = true;\n";
+  const reviewed = { ...item, verdictSaid: { verdict: "VALID_TO_PORT" as const, reason: "The ER rule still drops the label." } };
+  const checks = [
+    { check: "generated files", result: "pass" as const, seconds: 3, sentence: "The generated files check found nothing the pin did not have." },
+    { check: "lint", result: "pass" as const, seconds: 2, sentence: "Lint found no error in 2 changed files." },
+  ];
+
+  it("runs claude on opus in the worktree with read tools and three git commands, and reads its answer", async () => {
+    const w = world({ shellAnswer: () => ({ code: 0, stdout: "FIX: Add the migration note." }), answers: [[/ -C \/wt\/pr-7311 diff 1234567$/, PORT_DIFF]] });
+    expect(await crewFor(w).review(reviewed, { checks })).toEqual({ outcome: "fix", note: "Add the migration note." });
+    const run = w.shells.find((s) => s.command === "claude")!;
+    expect(run.cwd).toBe("/wt/pr-7311");
+    expect(run.args.slice(2)).toEqual(["--model", "opus", "--allowedTools", "Read,Grep,Glob,Bash(git diff:*),Bash(git show:*),Bash(git log:*)"]);
+  });
+
+  it("puts the pull request, the verdict, the rules, every check sentence and the diff in the prompt", async () => {
+    const w = world({ shellAnswer: () => ({ code: 0, stdout: "PASS" }), answers: [[/ -C \/wt\/pr-7311 diff 1234567$/, PORT_DIFF]] });
+    await crewFor(w).review(reviewed, { checks });
+    const prompt = w.shells.find((s) => s.command === "claude")!.args[1]!;
+    expect(prompt).toContain(`pull request 7311 ("Fix flow arrows", https://github.com/mermaid-js/mermaid/pull/7311)`);
+    expect(prompt).toContain("The verdict: VALID_TO_PORT. The ER rule still drops the label.");
+    expect(prompt).toContain(MERMAID_RULES);
+    expect(prompt).toContain("- The generated files check found nothing the pin did not have.");
+    expect(prompt).toContain("- Lint found no error in 2 changed files.");
+    expect(prompt).toContain("The checks above ran on this exact tree. Do not claim the opposite of what they measured: when the generated files check passed, the generated files match their sources.");
+    expect(prompt).toContain(PORT_DIFF);
+    expect(prompt).toContain("`FIX: <one sentence>`");
+    expect(prompt).toContain("`DECISION: <one sentence naming the rule or D-id>`");
+    expect(prompt).not.toContain("DOWNGRADE");
+    expect(w.written["/prompts/pr-7311.review.md"]).toBe(prompt);
+  });
+
+  it("marks the Porter's new files so the diff shows them", async () => {
+    const w = world({ shellAnswer: () => ({ code: 0, stdout: "PASS" }), answers: [[/ls-files --others/, "v13/docs/decisions/D953.md\n"]] });
+    await crewFor(w).review(item);
+    expect(ran(w, /-C \/wt\/pr-7311 add --intent-to-add -- v13\/docs\/decisions\/D953.md/)).toBe(true);
+    const none = world({ shellAnswer: () => ({ code: 0, stdout: "PASS" }) });
+    await crewFor(none).review(item);
+    expect(ran(none, /intent-to-add/)).toBe(false);
+  });
+
+  it("cuts a diff longer than 80,000 characters, after the stat, and says the rest is read with git diff", async () => {
+    const long = `${"+x\n".repeat(30_000)}END-OF-DIFF`;
+    const w = world({ shellAnswer: () => ({ code: 0, stdout: "PASS" }), answers: [[/diff --stat 1234567/, " er.ts | 30000 +\n"], [/ -C \/wt\/pr-7311 diff 1234567$/, long]] });
+    await crewFor(w).review(item);
+    const prompt = w.shells.find((s) => s.command === "claude")!.args[1]!;
+    expect(prompt).toContain("er.ts | 30000 +");
+    expect(prompt).toContain("Read the rest with `git diff 1234567`.");
+    expect(prompt).not.toContain("END-OF-DIFF");
+    expect(prompt).toContain(long.slice(0, 80_000));
+  });
+
+  it("names the owner's decision and its id when the port has one", async () => {
     const w = world({ shellAnswer: () => ({ code: 0, stdout: "PASS" }) });
-    expect(await crewFor(w).review(item)).toEqual({ outcome: "pass", note: "" });
-    expect(w.shells[0]).toMatchObject({ command: "claude", cwd: "/wt/pr-7311" });
-    expect(w.shells[0]!.args).toContain("Read,Grep,Glob");
+    w.written["/wt/decisions.json"] = JSON.stringify({ given: [{ pr: 7311, item: item.id, id: 953, login: "owner", at: "2026-12-22T03:00:00Z", url: "https://github.com/fresh-branch/copy/issues/1", question: "It accepts input v12 rejects." }] });
+    await crewFor(w).review(item);
+    const prompt = w.shells.find((s) => s.command === "claude")!.args[1]!;
+    expect(prompt).toContain('owner answered "It accepts input v12 rejects." on 2026-12-22 in https://github.com/fresh-branch/copy/issues/1');
+    expect(prompt).toContain("Decided in D953 (https://github.com/fresh-branch/copy/issues/1).");
+  });
+
+  it("makes a run that failed or ended with no line a decision, and logs it", async () => {
+    const logs: string[] = [];
+    const w = world({ shellAnswer: (c) => ({ code: c === "claude" ? 1 : 0, stdout: "" }) });
+    expect(await crewFor(w, { log: (l) => logs.push(l) }).review(item)).toEqual({ outcome: "decision", note: "The reviewer gave no answer this program can read, so a person decides." });
+    expect(logs).toEqual(["7311: the Reviewer ended with exit code 1 and no PASS, FIX or DECISION line."]);
+  });
+});
+
+describe("the owner's decision (point 2)", () => {
+  const answer = { pr: 7311, login: "owner", at: "2026-12-21T20:00:00Z", url: "https://github.com/fresh-branch/copy/issues/1", question: "It accepts input v12 rejects (D226)." };
+  const LINE = "(owner, 2026-12-22, https://github.com/fresh-branch/copy/issues/1.)";
+  const given = (id: number, pr = 7311) => ({ ...answer, pr, item: `pr:${pr}@08e038d`, id });
+  const treeWorld = () =>
+    world({
+      tirionOut: completed("done"),
+      answers: [[/ls-tree --name-only refs\/remotes\/origin\/main/, "v13/docs/decisions/D952.md\nv13/docs/decisions/README.md\n"]],
+      shellAnswer: (c) => ({ code: 0, stdout: c === "ls" ? "D950.md\nD951.md\nREADME.md\n" : "" }),
+    });
+
+  it("gives the port one more than the tree, main and any other port's id, and tells the Porter how to record it", async () => {
+    const w = treeWorld();
+    w.written["/wt/decisions.json"] = JSON.stringify({ given: [given(953, 8010)] });
+    await crewFor(w).port({ ...item, ownerAnswer: answer }, call("port"), []);
+    const kept = JSON.parse(w.written["/wt/decisions.json"]!).given as { pr: number; id: number }[];
+    expect(kept.map((g) => [g.pr, g.id])).toEqual([[8010, 953], [7311, 954]]);
+    const prompt = promptOf(w);
+    expect(prompt).toContain("The question for this pull request: It accepts input v12 rejects (D226).");
+    expect(prompt).toContain("The owner answered this question on 2026-12-22 in https://github.com/fresh-branch/copy/issues/1: port it. Record the answer as `v13/docs/decisions/D954.md` in the format of `v13/docs/decisions/README.md`: a heading `# D954: <what is decided>`");
+    expect(prompt).toContain(`then this last line exactly: \`${LINE}\`. Each divergence entry and migration note this port adds cites D954.`);
+  });
+
+  it("does not count the id of a port that merged, and a repair carries the decision the port was given", async () => {
+    const w = treeWorld();
+    w.written["/wt/decisions.json"] = JSON.stringify({ given: [given(953, 8010)] });
+    await crewFor(w, { merged: (id) => id === "pr:8010@08e038d" }).port({ ...item, ownerAnswer: answer }, call("port"), []);
+    expect(promptOf(w)).toContain("`v13/docs/decisions/D953.md`");
+    const repair = world({ tirionOut: completed("done") });
+    repair.written["/wt/decisions.json"] = w.written["/wt/decisions.json"]!;
+    await crewFor(repair).port(item, call("repair"), ["new issues: 1"], "sonar");
+    expect(promptOf(repair)).toContain("Record the answer as `v13/docs/decisions/D953.md`");
+    // A port with no answer is told nothing about one.
+    const plain = world({ tirionOut: completed("done") });
+    await crewFor(plain).port(item, call("port"), []);
+    expect(promptOf(plain)).not.toContain("The owner answered");
+    expect(plain.written["/wt/decisions.json"]).toBeUndefined();
+  });
+
+  it("names the decision for the commit message and the copy pull request body", async () => {
+    const w = world();
+    expect(await crewFor(w).outgoingNotes!(item)).toEqual({ body: [] });
+    w.written["/wt/decisions.json"] = JSON.stringify({ given: [given(953)] });
+    expect(await crewFor(w).outgoingNotes!(item)).toEqual({ decided: "Decided in D953 (https://github.com/fresh-branch/copy/issues/1).", body: [] });
+  });
+
+  const DIV = "packages/conformance/divergences/quadrant.json";
+  const OLD = { id: "quadrant-cases/a", kind: "model", reason: "Old entry (D226)." };
+  const GOOD_FILE = `# D953: Quadrant points accept a comma decimal\n\nv13 now reads \`0,5\` as a point. This differs from v12's runtime, which rejects it. It amends D226.\n\n${LINE}\n`;
+  async function decisionCheck(text: string | null, added: object[]) {
+    const w = world({
+      answers: [[/diff --name-only/, `${DIV}\n`], [/show 1234567:packages\/conformance/, JSON.stringify([OLD])]],
+      shellAnswer: (c, args) => {
+        if (c !== "cat") return { code: 0, stdout: "" };
+        if (args[0] === "v13/docs/decisions/D953.md") return text === null ? { code: 1, stdout: "" } : { code: 0, stdout: text };
+        if (args[0] === DIV) return { code: 0, stdout: JSON.stringify([OLD, ...added], null, 2) };
+        return { code: 1, stdout: "" };
+      },
+    });
+    w.written["/wt/decisions.json"] = JSON.stringify({ given: [given(953)] });
+    const exam = await crewFor(w).examine(item);
+    return { exam, line: exam.checks!.find((c) => c.check === "decision file")! };
+  }
+
+  it("passes the decision file check when the file is in the format and every new divergence entry cites the id", async () => {
+    const { exam, line } = await decisionCheck(GOOD_FILE, [{ id: "quadrant-cases/b", kind: "model", reason: "Comma decimals (D953)." }]);
+    expect(line).toMatchObject({ result: "pass", sentence: "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953." });
+    expect(exam.check ?? "").not.toContain("decision file");
+  });
+
+  it("blocks the port when the decision file is missing, ends on another line, or a new entry does not cite it", async () => {
+    const missing = await decisionCheck(null, []);
+    expect(missing.line.result).toBe("blocked");
+    expect(missing.exam).toMatchObject({ green: false });
+    expect(missing.exam.check).toContain("decision file");
+    expect(missing.exam.sentence).toContain("The decision file v13/docs/decisions/D953.md is missing.");
+
+    const wrongLast = await decisionCheck(GOOD_FILE.replace(LINE, "(owner, 2026-12-21.)"), []);
+    expect(wrongLast.exam.sentence).toContain(`The last line of v13/docs/decisions/D953.md is not "${LINE}".`);
+
+    const heading = await decisionCheck(GOOD_FILE.replace("# D953: ", "# Quadrant "), []);
+    expect(heading.exam.sentence).toContain('The first line of v13/docs/decisions/D953.md does not start with "# D953: ".');
+
+    const uncited = await decisionCheck(GOOD_FILE, [{ id: "quadrant-cases/b", kind: "model", reason: "Comma decimals (D226)." }, { id: "quadrant-cases/c", kind: "model", reason: "Also D953." }]);
+    expect(uncited.line).toMatchObject({ result: "blocked", data: { decision: "D953" } });
+    expect(uncited.exam.sentence).toContain(`1 divergence entry added to ${DIV} does not cite D953.`);
+  });
+
+  it("runs no decision file check on a port the owner did not answer", async () => {
+    const w = world({ answers: [[/diff --name-only/, ""]] });
+    const exam = await crewFor(w).examine(item);
+    expect(exam.checks!.some((c) => c.check === "decision file")).toBe(false);
+  });
+});
+
+describe("the v12 capture, run in code (point 5)", () => {
+  const CAPTURE = "pnpm --filter @mermaid-js/conformance capture:v12 class";
+  const shellLine = (s: { command: string; args: string[] }) => [s.command, ...s.args].join(" ");
+
+  it("runs each CAPTURE line's type after a PORT: DONE, with a 15-minute limit, and the next examination writes its line", async () => {
+    const logs: string[] = [];
+    const w = world({ tirionOut: completed("Ported.\nCAPTURE: class\n`CAPTURE: er`\nCAPTURE: class\nPORT: DONE"), answers: [[/diff --name-only/, ""]] });
+    const crew = crewFor(w, { log: (l) => logs.push(l) });
+    await crew.port(item, call("port"), []);
+    const runs = w.shells.filter((s) => s.command === "pnpm");
+    expect(runs.map(shellLine)).toEqual([CAPTURE, "pnpm --filter @mermaid-js/conformance capture:v12 er"]);
+    expect(runs.every((s) => s.cwd === "/wt/pr-7311" && s.timeoutMs === 15 * 60_000)).toBe(true);
+    expect(JSON.parse(w.written["/wt/pr-7311.captures.json"]!)).toEqual([
+      { type: "class", seconds: expect.any(Number), code: 0 },
+      { type: "er", seconds: expect.any(Number), code: 0 },
+    ]);
+    const exam = await crew.examine(item);
+    const lines = exam.checks!.filter((c) => c.check === "capture");
+    expect(lines.map((c) => c.data)).toEqual([
+      { type: "class", seconds: expect.any(Number), exit_code: 0 },
+      { type: "er", seconds: expect.any(Number), exit_code: 0 },
+    ]);
+    expect(lines[0]!.sentence).toMatch(/^The program rewrote the v12 capture of class in [\d.]+ seconds, as the Porter asked\.$/);
+    expect(exam.check ?? "").not.toContain("capture");
+    expect((await crew.outgoingNotes!(item)).body).toEqual([
+      "Rewrote the v12 capture of class with `pnpm --filter @mermaid-js/conformance capture:v12 class`, because the port adds or changes a fixture that this capture reads, or a spec reported it stale.",
+      "Rewrote the v12 capture of er with `pnpm --filter @mermaid-js/conformance capture:v12 er`, because the port adds or changes a fixture that this capture reads, or a spec reported it stale.",
+    ]);
+  });
+
+  it("does not run a type that is not a diagram type name, and says so", async () => {
+    const logs: string[] = [];
+    const w = world({ tirionOut: completed("CAPTURE: class; rm -rf /\nCAPTURE: 9lives\nPORT: DONE"), answers: [[/diff --name-only/, ""]] });
+    const crew = crewFor(w, { log: (l) => logs.push(l) });
+    await crew.port(item, call("port"), []);
+    expect(w.shells.some((s) => s.command === "pnpm")).toBe(false);
+    expect(logs).toContain('7311: The Porter asked for a v12 capture of "class; rm -rf /", which is not a diagram type name, so it did not run.');
+    const exam = await crew.examine(item);
+    expect(exam.checks!.filter((c) => c.check === "capture").map((c) => c.result)).toEqual(["not_run", "not_run"]);
+  });
+
+  it("blocks the port with the last 40 lines of a failed capture, as an Examiner block", async () => {
+    const output = Array.from({ length: 50 }, (_, n) => `line ${n + 1}`).join("\n");
+    const w = world({ tirionOut: completed("CAPTURE: class\nPORT: DONE"), answers: [[/diff --name-only/, ""]], shellAnswer: (c) => ({ code: c === "pnpm" ? 1 : 0, stdout: c === "pnpm" ? output : "" }) });
+    const crew = crewFor(w);
+    await crew.port(item, call("port"), []);
+    const exam = await crew.examine(item);
+    expect(exam.green).toBe(false);
+    expect(exam.check).toContain("capture");
+    expect(exam.sentence).toMatch(/The v12 capture of class failed with exit code 1 after [\d.]+ seconds\./);
+    expect(exam.output).toContain("line 11\n");
+    expect(exam.output).toContain("line 50");
+    expect(exam.output).not.toContain("line 10\n");
+    expect(exam.checks!.find((c) => c.check === "capture")).toMatchObject({ result: "blocked", data: { type: "class", exit_code: 1 } });
+    expect((await crew.outgoingNotes!(item)).body).toEqual([]);
+    // A fresh port starts with no capture of its own, so the old failure no longer blocks.
+    const fresh = world({ tirionOut: completed("PORT: DONE"), answers: [[/diff --name-only/, ""]] });
+    fresh.written["/wt/pr-7311.captures.json"] = w.written["/wt/pr-7311.captures.json"]!;
+    await crewFor(fresh).port(item, call("port"), []);
+    expect(fresh.written["/wt/pr-7311.captures.json"]).toBe("[]\n");
+  });
+
+  it("runs no capture when the Porter stopped", async () => {
+    const w = world({ tirionOut: completed("CAPTURE: class\nPORT: NEEDS_DECISION It needs a default change.") });
+    await crewFor(w).port(item, call("port"), []);
+    expect(w.shells.some((s) => s.command === "pnpm")).toBe(false);
   });
 });
 

@@ -7,9 +7,9 @@ import type { CheckpointStore } from "../src/checkpoints.js";
 import { createMemoryStore, readLedger } from "../src/ledger.js";
 import type { LedgerStore } from "../src/ledger.js";
 import { LegStopped, NO_FAILING_PROOF } from "../src/legs.js";
-import { resetAttempts } from "../src/queue.js";
+import { portAgainForAnswers, resetAttempts } from "../src/queue.js";
 import { accountTime } from "../src/timeStates.js";
-import { oldestFirst, runNight } from "../src/worker.js";
+import { itemMerged, itemRound, oldestFirst, runNight } from "../src/worker.js";
 import type { NightOptions } from "../src/worker.js";
 import { ParkItem, TirionStopped } from "../src/failures.js";
 import { legId } from "../src/legs.js";
@@ -305,7 +305,7 @@ describe("worktrees removed when done", () => {
   });
 
   it("removes the port worktree when the port was never pushed", async () => {
-    crew.scripts[7311] = { ...crew.scripts[7311]!, review: "downgraded" };
+    crew.scripts[7311] = { ...crew.scripts[7311]!, review: "decision" };
     const summary = await night({ merges: [] });
     expect(summary.phases["pr:7311@08e038d"]).toBe("done:not_ready");
     expect(crew.released).toContain("port 7311");
@@ -634,13 +634,27 @@ describe("the merge path", () => {
     expect(logs.filter((l) => l.includes("could not be read, so no more merges run tonight"))).toHaveLength(1);
   });
 
-  it("6. writes reviewer.sent_back when the Reviewer sends a port back, and reviewer.downgraded when it still fails", async () => {
+  it("6. writes reviewer.sent_back when the Reviewer asks for a fix, and reviewer.downgraded when it then says a decision is needed", async () => {
     const item = ITEMS[2]!;
-    crew.scripts[item.pr] = { ...crew.scripts[item.pr]!, review: "downgraded" };
+    crew.scripts[item.pr] = { ...crew.scripts[item.pr]!, reviews: ["fix", "decision"] };
     await night({ items: [item], merges: [] });
-    expect(lines("reviewer.sent_back").map((l) => l.sentence)).toEqual([`${item.pr}: sent back once. "The change goes further than the proof."`]);
-    expect(lines("reviewer.downgraded")).toHaveLength(1);
+    expect(lines("reviewer.sent_back").map((l) => l.sentence)).toEqual([`${item.pr}: sent back once. "Add the divergence entry for the new warning."`]);
+    expect(lines("reviewer.downgraded").map((l) => l.sentence)).toEqual([`${item.pr}: downgraded to NEEDS_DECISION. "The change goes further than the proof."`]);
     expect(crew.count("open_pr")).toBe(0);
+  });
+
+  it("4. writes who sent the port back each time, and parks the item when the Reviewer still asks for a change", async () => {
+    const item = ITEMS[2]!;
+    crew.scripts[item.pr] = { ...crew.scripts[item.pr]!, greens: [false, true, true], review: "fix" };
+    await night({ items: [item], merges: [] });
+    expect(lines("examiner.sent_back")).toHaveLength(1);
+    expect(lines("reviewer.sent_back")).toHaveLength(1);
+    expect(lines("reviewer.downgraded")).toHaveLength(0);
+    const parked = lines("item.parked");
+    expect(parked.map((l) => l.sentence)).toEqual([`${item.pr}: parked at port (re_review). The Reviewer still asks for a change: Add the divergence entry for the new warning.`]);
+    expect(store.load(legId(item.id, "port"))?.status).toBe("parked");
+    // Each examination's check lines are written: the first, the one after the Examiner's send-back and the one after the Reviewer's.
+    expect(crew.calls.filter((c) => c === `examine ${item.pr}`)).toHaveLength(3);
   });
 
   it("1. lets a later report's tick start a new merge attempt after one that did not merge", async () => {
@@ -812,6 +826,36 @@ describe("port anyway", () => {
     const head = crew.remote.get("port/6970")!;
     expect(head).not.toBe(firstHead);
     expect(await crew.git.isAncestor(firstHead!, head)).toBe(true); // on top, never force-pushed
+  });
+
+  it("2. starts round 2 when the owner ticks port-anyway on an item whose Porter said NEEDS_DECISION, and carries the owner's answer", async () => {
+    crew.scripts[6970] = { ...crew.scripts[6970]!, says: [{ kind: "needs_decision", sentence: "It accepts input v12 rejects." }, { kind: "done" }] };
+    const first = await night({ items: [P6970], merges: [] });
+    expect(first.phases[P6970.id]).toBe("done:not_ready");
+    expect(lines("port.needs_decision")).toHaveLength(1);
+    // The read-back of the owner's tick: the item's last port ended NEEDS_DECISION, so its next round starts.
+    expect(portAgainForAnswers(store, [P6970], [P6970.pr])).toEqual([P6970.pr]);
+    expect(itemRound(store, P6970)).toBe(2);
+    expect(portAgainForAnswers(store, [P6970], [P6970.pr])).toEqual([]);
+    ledger = createMemoryStore();
+    const answer = { pr: P6970.pr, login: "owner", at: "2026-12-22T03:00:00Z", url: "https://github.com/fresh-branch/copy/issues/1", question: "It accepts input v12 rejects." };
+    const second = await night({ items: [P6970], merges: [], portAnyway: [P6970.pr], answers: [answer] });
+    expect(second.legsRun).toContain(`${P6970.id}/port`);
+    expect(crew.portNotes.filter((p) => p.name === "port 6970").map((p) => p.tree)).toEqual(["fresh", "main"]);
+    expect(crew.reviewed.at(-1)).toMatchObject({ ownerAnswer: answer, verdictSaid: { verdict: "VALID_TO_PORT" } });
+    expect(crew.count("open_pr")).toBe(1);
+  });
+
+  it("knows when an item's port was merged, so its decision id is on main", async () => {
+    expect(itemMerged(store, MERGE_ITEM.id)).toBe(false);
+    await night({ items: [] });
+    expect(itemMerged(store, MERGE_ITEM.id)).toBe(true);
+  });
+
+  it("2. gives the owner's answer only to a port the owner ticked", async () => {
+    const answer = { pr: P6970.pr, login: "owner", at: "2026-12-22T03:00:00Z", url: "u", question: "q" };
+    await night({ items: [P6970], merges: [], answers: [answer] });
+    expect(crew.reviewed.at(-1)?.ownerAnswer).toBeUndefined();
   });
 
   it("writes proof.disagree, runs Reproduce, and on a port-anyway ports with the rewritten proof instead of writing a new one", async () => {

@@ -1,0 +1,161 @@
+// The owner's answer as Mermaid's own decision file. A `port-anyway` or `sweep-port` tick is the owner's answer to the
+// item's NEEDS_DECISION question; AGENTS.md of the copy says "An answer becomes a new decision file,
+// `v13/docs/decisions/D<n>.md` (D636)". This module picks the id, says what the Porter must write, and checks what it
+// wrote. All pure; the crew reads and writes the files.
+
+/** The owner's tick on a port-anyway or sweep-port box, as the read-back found it. */
+export interface OwnerAnswer {
+  pr: number;
+  /** The login of the owner who ticked the box. */
+  login: string;
+  /** The time of the issue edit that ticked it, as GitHub wrote it. */
+  at: string;
+  /** The decision issue's URL. */
+  url: string;
+  /** The question the tick answers: the item's NEEDS_DECISION reason. */
+  question: string;
+}
+
+/** An answer with the decision id this program gave its port. Kept in the state store. */
+export interface GivenDecision extends OwnerAnswer {
+  /** The item, `pr:<number>@<pin>`. */
+  item: string;
+  id: number;
+}
+
+/** Where Mermaid keeps one file per decision. */
+export const DECISIONS_DIR = "v13/docs/decisions";
+/** Where Mermaid keeps the divergence entries, one JSON file per diagram type. */
+export const DIVERGENCES = /^packages\/conformance\/divergences\/[^/]+\.json$/;
+
+/** The path of decision `D<id>`. */
+export function decisionPath(id: number): string {
+  return `${DECISIONS_DIR}/D${id}.md`;
+}
+
+/** The ids of the `D<n>.md` files among these names or paths. */
+export function decisionIdsIn(names: readonly string[]): number[] {
+  const ids: number[] = [];
+  for (const name of names) {
+    const m = /(?:^|\/)D(\d+)\.md$/.exec(name.trim());
+    if (m) ids.push(Number(m[1]));
+  }
+  return ids;
+}
+
+/**
+ * The id for this pull request's decision: one more than the highest id taken in the tree (and on main) and than any id
+ * this program gave another port that is not merged yet. The pull request keeps the id it was given earlier while that id
+ * is still above everything taken, so a send-back or a restart does not move it.
+ */
+export function nextDecisionId(taken: readonly number[], given: readonly { pr: number; id: number; merged: boolean }[], pr: number): number {
+  const highest = Math.max(0, ...taken);
+  const others = given.filter((g) => g.pr !== pr && !g.merged).map((g) => g.id);
+  const own = given.find((g) => g.pr === pr && !g.merged);
+  if (own && own.id > highest && !others.includes(own.id)) return own.id;
+  return Math.max(highest, ...others) + 1;
+}
+
+/** `2026-12-20T20:12:00Z` as `2026-12-21`: the date on the IST clock the ledger uses. */
+export function istDate(iso: string): string {
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) return iso.slice(0, 10);
+  return new Date(ms + 330 * 60_000).toISOString().slice(0, 10);
+}
+
+/** The last line of the decision file: `(<login>, <YYYY-MM-DD>, <issue URL>.)`. */
+export function decisionLine(answer: Pick<OwnerAnswer, "login" | "at" | "url">): string {
+  return `(${answer.login}, ${istDate(answer.at)}, ${answer.url}.)`;
+}
+
+/** What the commit message and the copy pull request body say about the decision. */
+export function decidedSentence(given: Pick<GivenDecision, "id" | "url">): string {
+  return `Decided in D${given.id} (${given.url}).`;
+}
+
+/** What the port and repair prompts add when the owner answered the item's question. */
+export function ownerAnswerText(given: GivenDecision): string {
+  const id = `D${given.id}`;
+  return [
+    `The question for this pull request: ${given.question}`,
+    `The owner answered this question on ${istDate(given.at)} in ${given.url}: port it. Record the answer as \`${decisionPath(given.id)}\` in the format of \`${DECISIONS_DIR}/README.md\`: a heading \`# ${id}: <what is decided>\`, then full sentences saying what v13 now does, that it differs from v12's runtime, and what it amends by id if anything, then this last line exactly: \`${decisionLine(given)}\`. Each divergence entry and migration note this port adds cites ${id}.`,
+  ].join("\n");
+}
+
+/**
+ * The divergence entries a port added to one file: those of the port's text that the base did not have word for word.
+ * A file that is not a JSON array is read line by line instead.
+ */
+export function addedEntries(baseText: string | null, portText: string | null): string[] {
+  if (portText === null) return [];
+  const entries = (text: string | null): string[] | null => {
+    if (text === null) return [];
+    try {
+      const parsed: unknown = JSON.parse(text);
+      return Array.isArray(parsed) ? parsed.map((entry) => JSON.stringify(entry)) : null;
+    } catch {
+      return null;
+    }
+  };
+  const before = entries(baseText);
+  const after = entries(portText);
+  if (before !== null && after !== null) {
+    const had = new Set(before);
+    return after.filter((entry) => !had.has(entry));
+  }
+  const lines = (text: string | null): string[] => (text ?? "").split("\n").map((l) => l.trim()).filter((l) => l !== "" && !/^[[\]{},]+$/.test(l));
+  const had = new Set(lines(baseText));
+  return lines(portText).filter((line) => !had.has(line));
+}
+
+export interface DecisionFileInput {
+  id: number;
+  /** The line the file must end with. */
+  line: string;
+  /** The decision file's text, or null when it is not there. */
+  text: string | null;
+  /** The divergence entries the port added, by file. */
+  added: readonly { file: string; entries: readonly string[] }[];
+}
+
+/**
+ * The Examiner's `decision file` check: the file exists, its first line starts with `# D<n>: `, its last non-empty line
+ * is exactly the given line, and every divergence entry the port added names `D<n>`. Each miss is one sentence.
+ */
+export function checkDecisionFile(input: DecisionFileInput): { ok: boolean; sentence: string; missing: string[] } {
+  const id = `D${input.id}`;
+  const path = decisionPath(input.id);
+  const missing: string[] = [];
+  if (input.text === null) {
+    missing.push(`The decision file ${path} is missing.`);
+  } else {
+    const lines = input.text.split(/\r?\n/);
+    if (!(lines[0] ?? "").startsWith(`# ${id}: `)) missing.push(`The first line of ${path} does not start with "# ${id}: ".`);
+    const last = [...lines].reverse().find((l) => l.trim() !== "")?.trim() ?? "";
+    if (last !== input.line) missing.push(`The last line of ${path} is not "${input.line}".`);
+  }
+  const cites = new RegExp(`\\b${id}\\b`);
+  for (const { file, entries } of input.added) {
+    const without = entries.filter((entry) => !cites.test(entry)).length;
+    if (without > 0) missing.push(`${without} divergence ${without === 1 ? "entry" : "entries"} added to ${file} ${without === 1 ? "does" : "do"} not cite ${id}.`);
+  }
+  return missing.length === 0
+    ? { ok: true, sentence: `The decision file ${path} is there, in the decisions format, and every divergence entry the port added cites ${id}.`, missing }
+    : { ok: false, sentence: missing.join(" "), missing };
+}
+
+/** The given decisions kept in the state store's file. Anything unreadable is an empty list. */
+export function readGiven(text: string | null): GivenDecision[] {
+  if (!text) return [];
+  try {
+    const parsed = JSON.parse(text) as { given?: unknown };
+    return Array.isArray(parsed.given) ? (parsed.given as GivenDecision[]).filter((g) => typeof g?.pr === "number" && typeof g.id === "number") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The store's text with this pull request's decision put in place of any earlier one. */
+export function writeGiven(list: readonly GivenDecision[], entry: GivenDecision): string {
+  return `${JSON.stringify({ given: [...list.filter((g) => g.pr !== entry.pr), entry] }, null, 2)}\n`;
+}
