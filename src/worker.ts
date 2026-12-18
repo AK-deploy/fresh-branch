@@ -14,7 +14,7 @@ import { MAX_ATTEMPTS } from "./gate.js";
 import type { MergeCandidate, Ticks } from "./gate.js";
 import { appendLine, loudDefault, readLedger, toIstIso } from "./ledger.js";
 import type { EventKind, LedgerStore, Role } from "./ledger.js";
-import { LegStopped, STEP_INFO, legId, runLeg } from "./legs.js";
+import { LegStopped, STEP_INFO, legId, mergeLeg, runLeg } from "./legs.js";
 import { LONG_OUTAGE_MS, nextNetworkWait, outageMinutes, waitSentence } from "./network.js";
 import { formatLogLine } from "./runLog.js";
 import type { Crew, GateOutput, Item, LegName, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
@@ -132,6 +132,23 @@ export function phaseFromStore(store: CheckpointStore, item: Item, now: number, 
   return { kind: "done", why: "parked" };
 }
 
+/** The item's round: 1, and one more for each "Port N again" tick. It is kept on the verdict leg's record. */
+export function itemRound(store: Pick<CheckpointStore, "load">, item: Item): number {
+  return store.load(legId(item.id, "verdict"))?.round ?? 1;
+}
+
+/** The item's merge attempts in order: `merge`, `merge-2`, ... up to the first that is not in the store. */
+export function mergeAttempts(store: Pick<CheckpointStore, "load">, item: Item): LegRecord[] {
+  const out: LegRecord[] = [];
+  for (let n = 1; ; n += 1) {
+    const record = store.load(legId(item.id, mergeLeg(n)));
+    if (!record) return out;
+    out.push(record);
+  }
+}
+
+const NO_PROOF_VERDICTS: ReadonlySet<string> = new Set(["NEEDS_DECISION", "OBSOLETE_IN_V13"]);
+
 function hms(date: Date, withSeconds: boolean): string {
   return toIstIso(date).slice(11, withSeconds ? 19 : 16);
 }
@@ -156,6 +173,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   const forcePort: ReadonlySet<number> = new Set(opts.portAnyway ?? []);
   /** Ports this night made, which the one-run box may merge. A port an earlier night made is not one of them. */
   const ownPorts = new Set(earlier.filter((l) => l.kind === "port.ready" && l.item !== null).map((l) => l.item as string));
+  /** Legs this night's ledger already names. A merge attempt among them was made for tonight's ticks before a restart. */
+  const legsTonight = new Set(earlier.map((l) => l.leg));
 
   const write = (line: {
     kind: EventKind;
@@ -472,6 +491,19 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     return false;
   };
 
+  /**
+   * Where an item's merges stand. `merged`: an attempt merged it. `tried`: its newest attempt was made tonight and did
+   * not merge, so tonight's tick is used up. `new`: a merge tick or the one-run box starts the next attempt, since an
+   * attempt that ended without merging (conflict, failed proof, gate not passed, head changed) blocks nothing later.
+   */
+  const nextMerge = (item: Item): { kind: "merged" | "tried" } | { kind: "new"; leg: LegName } => {
+    const attempts = mergeAttempts(store, item);
+    if (attempts.some((r) => r.status === "finished" && (r.output as MergeOutput | null)?.merged === true)) return { kind: "merged" };
+    const last = attempts.at(-1);
+    if (last && legsTonight.has(last.legId)) return { kind: "tried" };
+    return { kind: "new", leg: mergeLeg(attempts.length + 1) };
+  };
+
   // 2. Ticked merges, up to the cap. Each waits for main's own analysis after the merge before it.
   const cap = opts.mergeCap ?? 0;
   let mergedSoFar = 0;
@@ -482,10 +514,10 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   /** Items whose merge leg has been counted or tried, so none is counted twice after a restart. */
   const mergeSeen = new Set<string>();
   for (const tick of opts.merges ?? []) {
-    const saved = store.load(legId(tick.item.id, "merge"));
-    if (saved?.status === "finished") {
+    const next = nextMerge(tick.item);
+    if (next.kind !== "new") {
       mergeSeen.add(tick.item.id);
-      if ((saved.output as MergeOutput).merged) {
+      if (next.kind === "merged") {
         mergedSoFar += 1;
         awaitMain = true;
       }
@@ -507,7 +539,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       awaitMain = false;
     }
     mergeSeen.add(tick.item.id);
-    const outcome = await runGuarded(tick.item, "merge", { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks ?? { prs: [], oneRunBox: false }, cap, mergedSoFar });
+    const outcome = await runGuarded(tick.item, next.leg, { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks ?? { prs: [], oneRunBox: false }, cap, mergedSoFar, round: itemRound(store, tick.item) });
     if (outcome.kind === "done" && (outcome.output as MergeOutput).merged) {
       mergedSoFar += 1;
       awaitMain = true;
@@ -537,6 +569,15 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       return [item.id, phase.kind === "wait" ? { ...phase, nextPoll: startNow } : phase];
     }),
   );
+  /**
+   * The port leg's input: the item's round, and for a port-anyway of an item whose verdict wrote no proof
+   * (NEEDS_DECISION, OBSOLETE_IN_V13), that the Proof step runs first.
+   */
+  const portInput = (item: Item): Record<string, unknown> => {
+    const verdict = store.load(legId(item.id, "verdict"))?.output as VerdictOutput | null | undefined;
+    const proofFirst = forcePort.has(item.pr) && verdict?.verdict != null && NO_PROOF_VERDICTS.has(verdict.verdict);
+    return { round: itemRound(store, item), ...(proofFirst ? { proofFirst: true } : {}) };
+  };
   const refresh = (item: Item): void => {
     phases.set(item.id, phaseFromStore(store, item, clock.now().getTime(), pollMs, forcePort));
   };
@@ -553,10 +594,10 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     for (const item of items) {
       const phase = phases.get(item.id)!;
       if (phase.kind !== "done" || phase.why !== "passed" || !ownPorts.has(item.id) || mergeSeen.has(item.id)) continue;
-      const saved = store.load(legId(item.id, "merge"));
-      if (saved) {
+      const next = nextMerge(item);
+      if (next.kind !== "new") {
         mergeSeen.add(item.id);
-        if (saved.status === "finished" && (saved.output as MergeOutput).merged) {
+        if (next.kind === "merged") {
           mergedSoFar += 1;
           awaitMain = true;
         }
@@ -590,7 +631,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         awaitMain = false;
       }
       tickTimes.set(item.id, tick.tickTime);
-      const outcome = await runGuarded(tick.item, "merge", { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks, cap, mergedSoFar });
+      const outcome = await runGuarded(tick.item, next.leg, { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks, cap, mergedSoFar, round: itemRound(store, tick.item) });
       if (outcome.kind === "done" && (outcome.output as MergeOutput).merged) {
         mergedSoFar += 1;
         awaitMain = true;
@@ -641,7 +682,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
             item: item.id,
             leg: name,
             status: "running",
-            input: { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, item },
+            input: { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, round: itemRound(store, item), item },
             checkpoint: null,
             output: null,
             starts: {},
@@ -661,7 +702,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         phases.set(item.id, { ...phase, nextPoll: clock.now().getTime() + pollMs });
         continue;
       }
-      await runGuarded(item, `gate-${phase.attempt}`, { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, reading });
+      await runGuarded(item, `gate-${phase.attempt}`, { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, round: itemRound(store, item), reading });
       refresh(item);
       ranGate = true;
       break;
@@ -681,7 +722,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     if (next) {
       const kind = phases.get(next.id)!.kind as "verdict" | "port";
       started.add(next.id);
-      await runGuarded(next, kind, {});
+      await runGuarded(next, kind, kind === "port" ? portInput(next) : {});
       refresh(next);
       continue;
     }

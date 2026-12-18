@@ -6,6 +6,7 @@ import { fileCheckpointStore } from "../src/checkpoints.js";
 import type { CheckpointStore } from "../src/checkpoints.js";
 import {
   LegStopped,
+  NO_FAILING_PROOF,
   commitMarker,
   commitOnce,
   editIssueOnce,
@@ -18,6 +19,7 @@ import {
 } from "../src/legs.js";
 import type { GateOutput, Item, MergeOutput, PortOutput, VerdictOutput } from "../src/legs.js";
 import type { DraftPrRequest } from "../src/gitOps.js";
+import { ParkItem } from "../src/failures.js";
 import { FakeClock, FakeCrew, NEW_ISSUES_GATE, OK_GATE } from "./fakeCrew.js";
 import type { ItemScript } from "./fakeCrew.js";
 
@@ -291,6 +293,56 @@ describe("runLeg", () => {
     expect(out).toMatchObject({ merged: false, reason: "head_changed", sentence: "port/6970 changed after the report." });
     expect(c.calls.some((call) => call.startsWith("trial"))).toBe(false);
     expect(c.effects).toEqual([]);
+  });
+
+  it("2. keeps the work the Reviewer sends back: the send-back runs in the same worktree, only a whole leg starts fresh", async () => {
+    const c = crew({ reviews: ["downgraded", "pass"] });
+    await runLeg(deps(c), ITEM, "port", {});
+    expect(c.portNotes.map((p) => [p.name, p.tree])).toEqual([
+      ["port 6970", "fresh"],
+      ["send_back 6970", "same"],
+    ]);
+    const gate = crew({ reviews: ["downgraded", "pass"] });
+    await runLeg({ ...deps(gate), store: fileCheckpointStore(join(dir, "other")) }, ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading: NEW_ISSUES_GATE });
+    // The SonarQube repair is not committed yet when the Reviewer sends it back, so the send-back must not wipe it.
+    expect(gate.portNotes.map((p) => [p.name, p.tree])).toEqual([
+      ["repair 6970", "fresh"],
+      ["send_back 6970", "same"],
+    ]);
+    expect(gate.count("commit")).toBe(1);
+  });
+
+  it("1. ports a later round from main and commits it as a new commit, though the branch has the first round's", async () => {
+    const c = crew();
+    const first = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    store.remove(legId(ITEM.id, "port"));
+    const second = (await runLeg(deps(c), ITEM, "port", { round: 2 })).output as PortOutput;
+    expect(c.portNotes.map((p) => p.tree)).toEqual(["fresh", "main"]);
+    expect(c.count("commit")).toBe(2);
+    expect(second.headSha).not.toBe(first.headSha);
+    expect(c.commits.get("port/6970")!.map((m) => m.message.split("\n").at(-1))).toEqual([commitMarker(`${ITEM.id}/port`), commitMarker(`${ITEM.id}/port#round-2`)]);
+  });
+
+  it("1. runs a later merge attempt under its own leg id with the merge steps", async () => {
+    const c = crew();
+    c.seedPr(3, "8bd6ead", "port/6970");
+    const run = await runLeg(deps(c), ITEM, "merge-2", mergeInput);
+    expect(run.legId).toBe("pr:6970@08e038d/merge-2");
+    expect(run.output).toMatchObject({ merged: true });
+    expect(c.count("merge")).toBe(1);
+  });
+
+  it("4. runs the Proof step before a port-anyway of an item with no proof, and parks it when the test does not fail on the pin", async () => {
+    const c = crew({ verdict: "NEEDS_DECISION" });
+    const out = (await runLeg(deps(c), ITEM, "port", { proofFirst: true })).output as PortOutput;
+    expect(out.ready).toBe(true);
+    expect(c.calls.slice(0, 3)).toEqual(["proof 6970", "base 6970", "port 6970"]);
+    const passing = crew({ verdict: "OBSOLETE_IN_V13", base: "pass" });
+    const error = await runLeg({ ...deps(passing), store: fileCheckpointStore(join(dir, "other")) }, ITEM, "port", { proofFirst: true }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(LegStopped);
+    expect((error as LegStopped).failure).toBeInstanceOf(ParkItem);
+    expect(((error as LegStopped).failure as Error).message).toBe(NO_FAILING_PROOF);
+    expect(passing.calls).not.toContain("port 6970");
   });
 
   it("merges nothing that no tick covers", async () => {

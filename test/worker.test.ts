@@ -6,7 +6,8 @@ import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import type { CheckpointStore } from "../src/checkpoints.js";
 import { createMemoryStore, readLedger } from "../src/ledger.js";
 import type { LedgerStore } from "../src/ledger.js";
-import { LegStopped } from "../src/legs.js";
+import { LegStopped, NO_FAILING_PROOF } from "../src/legs.js";
+import { resetAttempts } from "../src/queue.js";
 import { accountTime } from "../src/timeStates.js";
 import { oldestFirst, runNight } from "../src/worker.js";
 import type { NightOptions } from "../src/worker.js";
@@ -543,6 +544,28 @@ describe("the merge path", () => {
     expect(crew.count("open_pr")).toBe(0);
   });
 
+  it("1. lets a later report's tick start a new merge attempt after one that did not merge", async () => {
+    crew.scripts[MERGE_ITEM.pr]!.trial = "conflict";
+    const first = await night({ items: [] });
+    expect(first.merged).toBe(0);
+    expect(store.load(legId(MERGE_ITEM.id, "merge"))).toMatchObject({ status: "finished", output: { merged: false, reason: "conflict" } });
+    // A restart the same night does not use the same tick twice.
+    const restart = await night({ items: [] });
+    expect(restart.legsRun).toEqual([]);
+    // The next night's report offers the merge again and the owner ticks it.
+    crew.scripts[MERGE_ITEM.pr]!.trial = "clean";
+    ledger = createMemoryStore();
+    const second = await night({ items: [] });
+    expect(second.legsRun).toEqual([`${MERGE_ITEM.id}/merge-2`]);
+    expect(second.merged).toBe(1);
+    expect(crew.count("merge")).toBe(1);
+    // Once merged, no later tick merges it again.
+    ledger = createMemoryStore();
+    const third = await night({ items: [] });
+    expect(third.legsRun).toEqual([]);
+    expect(third.merged).toBe(1);
+  });
+
   it("7. logs port/N changed after the report and merges nothing when the head moved", async () => {
     crew.prs.find((p) => p.number === MERGE_TICK.prNumber)!.headSha = "c".repeat(40);
     const logs: string[] = [];
@@ -656,6 +679,40 @@ describe("port anyway", () => {
     expect(forced.legsRun).toContain(`${held.id}/port`);
     expect(forced.phases[held.id]).not.toBe("done:verdict");
     expect(crew.count("open_pr")).toBe(1);
+  });
+
+  it("4. runs the Proof step first for an item whose verdict wrote no proof, and parks it when the test cannot fail first", async () => {
+    const held = byPr(6100);
+    await night({ items: [held], merges: [] });
+    expect(crew.calls).not.toContain("proof 6100");
+    const forced = await night({ items: [held], merges: [], portAnyway: [held.pr] });
+    expect(forced.legsRun).toContain(`${held.id}/port`);
+    expect(crew.count("open_pr")).toBe(1);
+    expect(crew.calls.filter((c) => c.endsWith(" 6100")).slice(1, 4)).toEqual(["proof 6100", "base 6100", "port 6100"]);
+  });
+
+  it("4. parks a port-anyway whose Proof step cannot write a test that fails on the pin", async () => {
+    const held = byPr(6100);
+    crew.scripts[held.pr] = { ...crew.scripts[held.pr]!, base: "pass" };
+    const parked = await night({ items: [held], merges: [], portAnyway: [held.pr] });
+    expect(parked.phases[held.id]).toBe("done:parked");
+    expect(lines("item.parked").map((l) => l.sentence)).toEqual([`6100: parked at port (base_run). ${NO_FAILING_PROOF}`]);
+    expect(crew.calls).not.toContain("port 6100");
+  });
+
+  it("1. ports an item again after a Port N again tick: from main, as a new commit on port/N, gated again", async () => {
+    const first = await night({ items: [P6970], merges: [] });
+    expect(first.phases[P6970.id]).toBe("done:passed");
+    const firstHead = crew.remote.get("port/6970");
+    resetAttempts(store, P6970.pr);
+    ledger = createMemoryStore();
+    const second = await night({ items: [P6970], merges: [] });
+    expect(second.legsRun).toEqual([`${P6970.id}/port`, `${P6970.id}/gate-1`]);
+    expect(second.phases[P6970.id]).toBe("done:passed");
+    expect(crew.portNotes.filter((p) => p.name === "port 6970").map((p) => p.tree)).toEqual(["fresh", "main"]);
+    const head = crew.remote.get("port/6970")!;
+    expect(head).not.toBe(firstHead);
+    expect(await crew.git.isAncestor(firstHead!, head)).toBe(true); // on top, never force-pushed
   });
 
   it("leaves the other items to their verdicts", async () => {

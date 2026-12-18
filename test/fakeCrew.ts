@@ -1,7 +1,7 @@
 // A fake crew and a fake clock for the leg and worker tests. Every side effect is counted in `effects`.
 import { NightStopped } from "../src/failures.js";
 import type { DraftPrRequest, GitOps, PrInfo, PrState } from "../src/gitOps.js";
-import type { Crew, GateReading, Item, RepairSource, TirionCall, TrialMerge, Verdict } from "../src/legs.js";
+import type { Crew, GateReading, Item, PortTree, RepairSource, TirionCall, TrialMerge, Verdict } from "../src/legs.js";
 import type { Clock } from "../src/worker.js";
 
 export class FakeClock implements Clock {
@@ -90,7 +90,7 @@ export class FakeCrew implements Crew {
   /** Minutes from a merge until SonarQube's analysis of main reaches the new head. */
   mainDelayMinutes = 3;
   /** The notes each Tirion port call was given, and who gave them. */
-  readonly portNotes: { name: string; notes: readonly string[]; from: RepairSource | undefined }[] = [];
+  readonly portNotes: { name: string; notes: readonly string[]; from: RepairSource | undefined; tree: PortTree | undefined }[] = [];
   /** When each commit on main was merged, and the newest head SonarQube analysed. */
   private mainMergedAt = new Map<string, number>();
   private mainAnalysed: string | null = null;
@@ -257,10 +257,10 @@ export class FakeCrew implements Crew {
     this.clock.advance(2);
     return this.scripts[item.pr]!.base;
   }
-  async port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource) {
+  async port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource, tree?: PortTree) {
     const name = `${notes.length === 0 ? "port" : from === "reviewer" ? "send_back" : "repair"} ${item.pr}`;
     this.calls.push(name);
-    this.portNotes.push({ name, notes, from });
+    this.portNotes.push({ name, notes, from, tree });
     this.tirion(call, name);
   }
   async examine(item: Item) {

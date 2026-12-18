@@ -364,20 +364,23 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
 }
 
 /**
- * Gives the owner's retry a fresh start for one pull request: every parked leg is forgotten, and when a gate try was
- * parked or ended in a park, every gate try is, so the tries count from 1 again. Failure and wasted-attempt counts on
- * legs that stay are zeroed. Returns the legs it removed.
+ * Gives the owner's "Port N again" tick a fresh start for one pull request: its port, gate and merge legs are
+ * forgotten, whatever they ended in, and so is any other parked leg. When a port leg was there, the item moves to its
+ * next round (kept on the verdict leg), so the next port is built from the copy's current main on top of `port/N`,
+ * with new Omega run ids and commit markers, and gated again. Failure and wasted-attempt counts on legs that stay are
+ * zeroed. Returns the legs it removed.
  */
 export function resetAttempts(store: Pick<CheckpointStore, "list" | "save" | "remove">, pr: number): string[] {
   const mine = store.list().filter((record) => record.item.startsWith(`pr:${pr}@`));
-  const isGate = (record: LegRecord): boolean => record.leg.startsWith("gate-");
-  const ended = (record: LegRecord): boolean => record.status === "parked" || (record.status === "finished" && (record.output as GateOutput | null)?.action === "park" && isGate(record));
-  const gatesEnded = mine.some((record) => isGate(record) && ended(record));
-  const drop = mine.filter((record) => record.status === "parked" || (gatesEnded && isGate(record)));
+  const portWork = (record: LegRecord): boolean => record.leg === "port" || /^(?:gate|merge)-\d+$/.test(record.leg) || record.leg === "merge";
+  const drop = mine.filter((record) => record.status === "parked" || portWork(record));
   const dropped = new Set(drop.map((record) => record.legId));
+  const nextRound = mine.some((record) => record.leg === "port");
   for (const record of mine) {
-    if (dropped.has(record.legId) || (record.failures === undefined && record.wasted === undefined)) continue;
-    store.save({ ...record, failures: 0, wasted: {} });
+    if (dropped.has(record.legId)) continue;
+    const bump = nextRound && record.leg === "verdict";
+    if (!bump && record.failures === undefined && record.wasted === undefined) continue;
+    store.save({ ...record, failures: 0, wasted: {}, ...(bump ? { round: (record.round ?? 1) + 1 } : {}) });
   }
   for (const id of dropped) store.remove(id);
   return [...dropped];

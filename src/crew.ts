@@ -7,7 +7,7 @@ import type { SpecFile } from "./evidence.js";
 import { foreignPushSentence, gitOps, isOurCommit } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
 import { portBranch } from "./legs.js";
-import type { Crew, GateReading, Item, TirionCall, TrialMerge, Verdict } from "./legs.js";
+import type { Crew, GateReading, Item, PortTree, TirionCall, TrialMerge, Verdict } from "./legs.js";
 import { gateForbidden, proofPathsOk } from "./paths.js";
 import type { SonarClient } from "./sonar.js";
 import { NightStopped, ParkItem, TirionStopped } from "./failures.js";
@@ -126,6 +126,8 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   const verdictTreeOf = (pr: number): string => join(config.worktrees, `pr-${pr}-verdict`);
   /** The proof the verdict leg wrote, kept outside every worktree so a fresh port worktree can carry it. */
   const proofFileOf = (pr: number): string => join(config.worktrees, `pr-${pr}.proof.json`);
+  /** The main commit a later round's port was built on, kept beside the proof. Without it the port is built on the pin. */
+  const baseFileOf = (pr: number): string => join(config.worktrees, `pr-${pr}.base`);
   const [testProgram = "vitest", ...testFixed] = config.testCommand;
   const pin = config.pin;
 
@@ -156,6 +158,11 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return text ? (JSON.parse(text) as SavedProof) : { files: [] };
   }
 
+  /** What the port is compared with: the main commit a later round was built on, else the pin. */
+  function baseOf(pr: number): string {
+    return deps.readFile(baseFileOf(pr))?.trim() || pin;
+  }
+
   function layProof(pr: number, dir: string): void {
     for (const file of savedProof(pr).files) {
       deps.makeDir(dirname(join(dir, file.path)));
@@ -178,21 +185,41 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
    * A fresh port worktree for a Tirion attempt. When the copy has `port/<pr>`, it is fetched and the worktree is put
    * at its head; otherwise at the pin. The branch is never put behind its remote head, and a remote commit that is
    * not ours parks the item. Then the worktree is scrubbed, the proof laid over it and the dependencies installed.
+   *
+   * `fromMain` (the first port of a later round): the files are the copy's current main instead. When the branch is
+   * on the copy, the worktree stays on its head and main is recorded as the second parent of the next commit, so the
+   * port lands on `port/<pr>` as one new commit on top and is never force-pushed.
    */
-  async function freshPortTree(item: Item): Promise<string> {
+  async function freshPortTree(item: Item, fromMain = false): Promise<string> {
     const dir = worktreeOf(item.pr);
     const branch = portBranch(item);
-    const remote = await git.lsRemoteBranch(branch);
+    const head = await git.lsRemoteBranch(branch);
     let target = pin;
-    if (remote !== null) {
+    if (head !== null) {
       await git.fetchBranch(branch);
-      const commits = await git.commitsBetween(pin, remote);
+      // From the base, so that main's own commits under a later round's port do not count as someone else's.
+      const commits = await git.commitsBetween(baseOf(item.pr), head);
       if (commits.some((commit) => !isOurCommit(commit.message))) throw new ParkItem(foreignPushSentence(branch));
-      target = remote;
+      target = head;
+    }
+    let main: string | null = null;
+    if (fromMain) {
+      await tools("git", ["-C", config.workDir, "fetch", remote, "+refs/heads/main:refs/remotes/origin/main"]);
+      main = (await tools("git", ["-C", config.workDir, "rev-parse", "refs/remotes/origin/main"])).trim();
+      if (head === null) target = main;
     }
     await addWorktree(dir);
     await tools("git", ["-C", dir, "checkout", "--force", "-B", branch, target]);
     await scrub(dir);
+    if (main !== null) {
+      if (target !== main) {
+        await tools("git", ["-C", dir, "read-tree", "-u", "--reset", main]);
+        const mergeHead = (await tools("git", ["-C", dir, "rev-parse", "--path-format=absolute", "--git-path", "MERGE_HEAD"])).trim();
+        deps.writeFile(mergeHead, `${main}\n`);
+      }
+      deps.makeDir(config.worktrees);
+      deps.writeFile(baseFileOf(item.pr), `${main}\n`);
+    }
     layProof(item.pr, dir);
     await install(dir);
     return dir;
@@ -209,9 +236,9 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return (await hasWorktree(dir)) ? dir : freshPortTree(item);
   }
 
-  /** Files that differ from the pin in the worktree, new files included. */
-  async function changedFiles(dir: string): Promise<string[]> {
-    const tracked = await tools("git", ["-C", dir, "diff", "--name-only", pin]);
+  /** Files that differ from `base` (default the pin) in the worktree, new files included. */
+  async function changedFiles(dir: string, base: string = pin): Promise<string[]> {
+    const tracked = await tools("git", ["-C", dir, "diff", "--name-only", base]);
     const untracked = await tools("git", ["-C", dir, "ls-files", "--others", "--exclude-standard"]);
     const all = `${tracked}\n${untracked}`.split("\n").map((p) => p.trim()).filter((p) => p !== "");
     return [...new Set(all)];
@@ -268,10 +295,10 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     }
   }
 
-  /** The first commit the port branch made on the pin, or null before the port was committed. */
-  async function firstPortCommit(dir: string): Promise<string | null> {
-    const out = await tools("git", ["-C", dir, "rev-list", "--reverse", `${pin}..HEAD`]);
-    return out.split("\n").map((line) => line.trim()).find((line) => line !== "") ?? null;
+  /** The file's text in the worktree, or null when it is not there. */
+  async function readInTree(dir: string, file: string): Promise<string | null> {
+    const { code, stdout } = await shell("cat", [file], dir);
+    return code === 0 ? stdout : null;
   }
 
   const crew: Crew = {
@@ -329,14 +356,17 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       return runTests(dir, (await changedFiles(dir)).filter(isSpec));
     },
 
-    async port(item, call, notes, from = "sonar") {
+    async port(item, call, notes, from = "sonar", tree: PortTree = "fresh") {
       const who = from === "reviewer" ? "The Reviewer sent the port back once." : "SonarQube handed the port back.";
       const repair = notes.length > 0 ? `\n${who} Fix exactly this, in the same files:\n${notes.map((n) => `- ${n}`).join("\n")}` : "";
+      // A send-back repairs the work in place: no checkout and no clean, so nothing it sends back is lost. Only a
+      // new attempt of a whole leg gets a fresh worktree.
+      const prepare = tree === "same" ? () => portTree(item) : () => freshPortTree(item, tree === "main");
       await tirionStep(
         "build",
         call,
         worktreeOf(item.pr),
-        () => freshPortTree(item),
+        prepare,
         [
           `Port pull request ${item.pr} ("${item.title}") onto this tree so that the proof spec passes. Do not edit the proof, generated files, CI or Sonar settings. Do not rebase, merge or cherry-pick.`,
           repair,
@@ -346,33 +376,31 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
 
     async examine(item) {
       const dir = await portTree(item);
-      const files = await changedFiles(dir);
+      const base = baseOf(item.pr);
+      const files = await changedFiles(dir, base);
       const problems: { check: string; reason: string }[] = [];
       const forbidden = gateForbidden(files);
       if (forbidden.length > 0) problems.push({ check: "allowed files", reason: `The port changes files it may not: ${forbidden.join(", ")}.` });
 
-      // Specs are compared with the pin, and with the port's own first commit when there is one, so a later edit
-      // that weakens the proof spec the port added is caught too.
-      const first = await firstPortCommit(dir);
-      const atPin: SpecFile[] = [];
-      const atFirst: SpecFile[] = [];
-      const afterPin: SpecFile[] = [];
-      const afterFirst: SpecFile[] = [];
-      for (const file of files.filter(isSpec)) {
-        const old = await showAt(dir, pin, file);
-        const own = first === null ? null : await showAt(dir, first, file);
-        if (old === null && own === null) continue; // a new spec file cannot have lost a test
-        const now = { path: file, text: (await shell("cat", [file], dir)).stdout };
-        if (old !== null) {
-          atPin.push({ path: file, text: old });
-          afterPin.push(now);
-        }
-        if (own !== null) {
-          atFirst.push({ path: file, text: own });
-          afterFirst.push(now);
-        }
+      // Each spec is compared with the proof as the Proof step saved it, committed or not, and with the spec at the
+      // base (the pin, or main for a later round) when it was there. A proof spec that is gone counts as removed.
+      const proof = savedProof(item.pr).files.filter((f) => isSpec(f.path));
+      const atBase: SpecFile[] = [];
+      const afterBase: SpecFile[] = [];
+      const afterProof: SpecFile[] = [];
+      const paths = [...new Set([...files.filter(isSpec), ...proof.map((f) => f.path)])];
+      for (const file of paths) {
+        const old = await showAt(dir, base, file);
+        const inProof = proof.some((f) => f.path === file);
+        if (old === null && !inProof) continue; // a new spec file of the Porter's cannot have lost a test
+        // A file that is gone is left out of the "after" lists, so weakened() counts it as removed.
+        const text = await readInTree(dir, file);
+        if (old !== null) atBase.push({ path: file, text: old });
+        if (text === null) continue;
+        if (old !== null) afterBase.push({ path: file, text });
+        if (inProof) afterProof.push({ path: file, text });
       }
-      const findings = [...weakened(atPin, afterPin), ...weakened(atFirst, afterFirst)];
+      const findings = [...weakened(atBase, afterBase), ...weakened(proof, afterProof)];
       if (findings.length > 0) {
         const kinds = [...new Set(findings.map((f) => f.kind))].join(", ");
         problems.push({ check: "weakened spec", reason: `An existing spec was weakened (${kinds}).` });
@@ -392,7 +420,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     async review(item) {
       const dir = await portTree(item);
       const prompt = [
-        `You review a port of pull request ${item.pr}. Read the diff against the pin with git diff ${pin}.`,
+        `You review a port of pull request ${item.pr}. Read the diff against the base with git diff ${baseOf(item.pr)}.`,
         "You may read only. Reply with one line: PASS, or DOWNGRADE: <reason in one sentence>.",
       ].join("\n");
       const { code, stdout } = await shell("claude", ["-p", prompt, "--allowedTools", "Read,Grep,Glob"], dir);
@@ -444,7 +472,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       await tools("git", ["-C", config.workDir, "worktree", "add", "--detach", dir, headSha]);
       try {
         // The proof is the port's own spec files: those it changed on the pin.
-        const specs = (await tools("git", ["-C", dir, "diff", "--name-only", pin, headSha])).split("\n").map((p) => p.trim()).filter(isSpec);
+        const specs = (await tools("git", ["-C", dir, "diff", "--name-only", baseOf(item.pr), headSha])).split("\n").map((p) => p.trim()).filter(isSpec);
         const merged = await shell("git", ["merge", "--no-commit", "--no-ff", "origin/main"], dir);
         if (merged.code !== 0) {
           const conflicted = (await tools("git", ["-C", dir, "diff", "--name-only", "--diff-filter=U"])).split("\n").map((p) => p.trim()).filter((p) => p !== "");

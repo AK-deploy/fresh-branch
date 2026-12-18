@@ -1,5 +1,8 @@
 // The legs: each item is a series of short Omega workflow runs with fixed ids, `<item>/verdict`, `<item>/port`,
-// `<item>/gate-<n>` and `<item>/merge`. Every step calls the crew through one `Crew` interface, so tests pass fakes.
+// `<item>/gate-<n>` and `<item>/merge` (a later merge attempt is `<item>/merge-<n>`). Every step calls the crew
+// through one `Crew` interface, so tests pass fakes. A "Port N again" tick starts the item's next round: its port, gate
+// and merge legs run again under the same ids, with the round in Omega's run id and in the commit marker, so nothing
+// an earlier round journaled or committed is taken for this round's work.
 // Each side effect (commit, push, open pull request, merge, issue edit) is alone in its own step, marked idempotent
 // in Omega's tool journal, and looks before it acts, so a step run again after a kill changes nothing twice.
 // Product design: section 5 "Legs, resume and the ledger" and the role table.
@@ -23,6 +26,7 @@ import type { GitOps } from "./gitOps.js";
 import type { Role } from "./ledger.js";
 import type { GateResult, NewIssue, UncoveredFile } from "./sonar.js";
 import type { TimeState } from "./timeStates.js";
+import { ParkItem } from "./failures.js";
 import { cleanOutgoing } from "./textLint.js";
 import { journalKey } from "./tirion.js";
 
@@ -41,7 +45,19 @@ export interface Item {
   mergeableUnknown?: true;
 }
 
-export type LegName = "verdict" | "port" | `gate-${number}` | "merge";
+export type LegName = "verdict" | "port" | `gate-${number}` | "merge" | `merge-${number}`;
+
+/** The leg of merge attempt `n`: `merge`, then `merge-2`, `merge-3`. */
+export function mergeLeg(n: number): "merge" | `merge-${number}` {
+  return n <= 1 ? "merge" : `merge-${n}`;
+}
+
+function isMergeLeg(leg: string): boolean {
+  return leg === "merge" || /^merge-\d+$/.test(leg);
+}
+
+/** The sentence an item is parked with when a port-anyway's Proof step cannot write a test that fails on the pin. */
+export const NO_FAILING_PROOF = "The Proof step could not write a test that fails on the pin and passes after the port.";
 
 /** Which Tirion call this is: the journal key is `<item>/<leg>/<attempt>`. */
 export interface TirionCall {
@@ -63,6 +79,13 @@ export interface GateReading {
 /** Who sent the port back to the Porter: SonarQube's failed gate, or the Reviewer. */
 export type RepairSource = "sonar" | "reviewer";
 
+/**
+ * Where a Porter call works. `fresh`: a new worktree at the port branch's head, or at the pin when the copy has none.
+ * `same`: the worktree as the last step left it, uncommitted work included (a send-back). `main`: a new worktree whose
+ * files are the copy's current main, on top of the port branch's head (the first port of a later round).
+ */
+export type PortTree = "fresh" | "same" | "main";
+
 /** The trial merge of a port branch with the copy's current main, and the proof run on it. */
 export interface TrialMerge {
   outcome: "clean" | "conflict";
@@ -80,8 +103,11 @@ export interface Crew {
   writeProof(item: Item, call: TirionCall): Promise<{ carried: boolean; kept: number; values: number }>;
   /** The Examiner runs the proof on the untouched pin. */
   baseRun(item: Item): Promise<"pass" | "fail" | "not_run">;
-  /** Tirion in build mode ports the change, or repairs it when `notes` carry what SonarQube or the Reviewer said. */
-  port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource): Promise<void>;
+  /**
+   * Tirion in build mode ports the change, or repairs it when `notes` carry what SonarQube or the Reviewer said.
+   * `tree` says where it works; the default is a fresh worktree.
+   */
+  port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource, tree?: PortTree): Promise<void>;
   /** The Examiner's checks on the port. */
   examine(item: Item): Promise<{ green: boolean; fixturesOutsideType: number; sentence: string; check?: string }>;
   /** The Reviewer passes the port or downgrades it to NEEDS_DECISION. */
@@ -262,7 +288,20 @@ function checkSteps(base: Record<string, string>) {
   ];
 }
 
-function workflowFor(leg: LegName): AgentWorkflow {
+/** The input fields a leg reads besides its item. */
+interface LegOptions {
+  /** The item's round: 1, then one more for each "Port N again" tick. */
+  round?: number;
+  /** A port-anyway of an item with no proof: the Proof step and the base run come first. */
+  proofFirst?: boolean;
+}
+
+function roundOf(input: unknown): number {
+  const round = (input as LegOptions | null)?.round;
+  return typeof round === "number" && Number.isInteger(round) && round > 1 ? round : 1;
+}
+
+function workflowFor(leg: LegName, options: LegOptions): AgentWorkflow {
   const steps = (() => {
     if (leg === "verdict") {
       return [
@@ -273,15 +312,19 @@ function workflowFor(leg: LegName): AgentWorkflow {
       ];
     }
     if (leg === "port") {
+      const first = options.proofFirst
+        ? [step("proof", ITEM), step("base_run", { ...ITEM, proof: node("proof") })]
+        : [];
       return [
-        step("port", ITEM),
+        ...first,
+        step("port", options.proofFirst ? { ...ITEM, base: node("base_run") } : ITEM),
         ...checkSteps(ITEM),
         step("commit", { ...ITEM, review: node("re_review") }),
         step("push", { ...ITEM, commit: node("commit") }),
         step("open_pr", { ...ITEM, commit: node("commit"), examine: node("re_examine"), review: node("re_review"), send_back: node("send_back") }),
       ];
     }
-    if (leg === "merge") {
+    if (isMergeLeg(leg)) {
       const IN = { input: "{{input}}" };
       return [
         step("check", IN),
@@ -302,7 +345,7 @@ function workflowFor(leg: LegName): AgentWorkflow {
   })();
   const last = steps[steps.length - 1]!.id;
   return defineWorkflow({
-    id: `fresh-branch-${leg.startsWith("gate-") ? "gate" : leg}`,
+    id: `fresh-branch-${leg.startsWith("gate-") ? "gate" : isMergeLeg(leg) ? "merge" : leg}${options.proofFirst && leg === "port" ? "-with-proof" : ""}`,
     name: `Fresh Branch ${leg} leg`,
     steps: [inputStep(), ...steps.map((s) => s.step), outputStep("final", { inputFrom: `nodes.${last}.content` })],
   }).workflow;
@@ -344,8 +387,9 @@ function isGreen(exam: Exam): exam is Exclude<Exam, { skipped: true }> & { green
 
 /**
  * The tools behind `checkSteps`. `active` says whether there is anything to check (a gate leg checks only a repair).
- * The Reviewer's first "no" sends the work back to the Porter once with the Reviewer's note; then the Examiner and the
- * Reviewer look again, and a second "no" stands as a downgrade.
+ * The Reviewer's first "no" sends the work back to the Porter once with the Reviewer's note, as a repair in the same
+ * worktree: the work sent back, committed or not, stays. Then the Examiner and the Reviewer look again, and a second
+ * "no" stands as a downgrade.
  */
 function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) => TirionCall, active: (a: Args) => boolean): ToolSpec[] {
   const look = async (a: Args, exam: Exam): Promise<Review> => {
@@ -361,7 +405,7 @@ function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) =>
       run: async (a): Promise<SendBack> => {
         const review = a.review as Review;
         if (review.outcome !== "downgraded") return { sent: false, note: "" };
-        await crew.port(item(a), call("send_back"), [review.note], "reviewer");
+        await crew.port(item(a), call("send_back"), [review.note], "reviewer", "same");
         return { sent: true, note: review.note };
       },
     },
@@ -370,7 +414,7 @@ function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) =>
   ];
 }
 
-function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => TirionCall): ToolSpec[] {
+function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => TirionCall, round = 1): ToolSpec[] {
   const item = (args: Args): Item => (args.item ?? (args.input as Args).item) as Item;
   if (leg === "verdict") {
     return [
@@ -400,7 +444,18 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
   }
   if (leg === "port") {
     return [
-      { name: "port", run: async (a) => (await crew.port(item(a), call("port"), []), { done: true }) },
+      // Run only on a port-anyway of an item whose verdict wrote no proof: the Examiner needs a spec to run.
+      { name: "proof", run: async (a) => ({ ran: true, ...(await crew.writeProof(item(a), call("proof"))) }) },
+      {
+        name: "base_run",
+        run: async (a) => {
+          const result = await crew.baseRun(item(a));
+          if (result !== "fail") throw new ParkItem(NO_FAILING_PROOF);
+          return { result };
+        },
+      },
+      // A later round starts from the copy's current main, on top of the port branch.
+      { name: "port", run: async (a) => (await crew.port(item(a), call("port"), [], undefined, round > 1 ? "main" : "fresh"), { done: true }) },
       ...checkTools(crew, item, call, () => true),
       {
         name: "commit",
@@ -448,7 +503,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       },
     ];
   }
-  if (leg === "merge") {
+  if (isMergeLeg(leg)) {
     return [
       {
         name: "check",
@@ -522,7 +577,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         const decision = a.decision as GateDecision;
         if (decision.action !== "handback") return { skipped: true };
         const input = a.input as GateLegInput;
-        await crew.port(input.item, call("repair"), repairNotes(notes(decision), input.reading), "sonar");
+        await crew.port(input.item, call("repair"), repairNotes(notes(decision), input.reading), "sonar", "fresh");
         return { done: true };
       },
     },
@@ -661,8 +716,11 @@ export async function runLeg(deps: LegDeps, item: Item, leg: LegName, input: Rec
     return { item: item.id, leg, step: stepId, attempt, key: journalKey(item.id, `${leg}/${stepId}`, attempt) };
   };
   let lastError: unknown = null;
+  const round = roundOf(record.input);
+  // A later round keeps the leg id but runs under its own Omega run id and commit marker.
+  const runId = round > 1 ? `${id}#round-${round}` : id;
   const tools = new ToolRegistry();
-  for (const spec of toolsFor(leg, id, deps.crew, call)) {
+  for (const spec of toolsFor(leg, runId, deps.crew, call, round)) {
     tools.register(
       tool<Record<string, Json>, Json>({
         name: spec.name,
@@ -701,10 +759,10 @@ export async function runLeg(deps: LegDeps, item: Item, leg: LegName, input: Rec
 
   const runner = new AgentWorkflowRunner({
     runtime: new OmegaRuntime({ tools }),
-    journal: { store: journalStore(deps.store.journalPath), runId: id },
+    journal: { store: journalStore(deps.store.journalPath), runId },
     onEvent,
   });
-  const workflow = workflowFor(leg);
+  const workflow = workflowFor(leg, { proofFirst: (record.input as LegOptions | null)?.proofFirst === true });
   const runInput = { input: record.input as Json };
   const resumed = record.checkpoint !== null;
   let result;

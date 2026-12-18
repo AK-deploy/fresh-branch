@@ -413,34 +413,28 @@ describe("resetAttempts", () => {
   const A = "pr:6970@08e038d";
   const B = "pr:7311@08e038d";
 
-  it("forgets a parked leg and zeroes the counts of a leg that stays", () => {
+  it("1. forgets the item's port, gate and merge legs, moves it to its next round and zeroes the verdict's counts", () => {
     const store = fileCheckpointStore(dir);
-    store.save(record(A, "verdict", { output: { toPort: true } }));
-    store.save(record(A, "port", { status: "parked", failures: 3, parked: { step: "push", reason: "x" } }));
-    store.save(record(B, "port", { status: "parked" }));
-    store.save(record(A, "merge", { status: "running", failures: 2, wasted: { trial: 2 } }));
-    expect(resetAttempts(store, 6970)).toEqual([`${A}/port`]);
-    expect(store.load(`${A}/port`)).toBeNull();
-    expect(store.load(`${A}/verdict`)).not.toBeNull();
-    expect(store.load(`${A}/merge`)).toMatchObject({ failures: 0, wasted: {} });
-    expect(store.load(`${B}/port`)).not.toBeNull();
-  });
-
-  it("starts the gate tries again from 1 when one ended in a park", () => {
-    const store = fileCheckpointStore(dir);
+    store.save(record(A, "verdict", { output: { toPort: true }, failures: 1 }));
     store.save(record(A, "port", { output: { ready: true } }));
-    store.save(record(A, "gate-1", { output: { action: "handback" } }));
-    store.save(record(A, "gate-2", { output: { action: "handback" } }));
-    store.save(record(A, "gate-3", { output: { action: "park" } }));
-    expect(resetAttempts(store, 6970).sort()).toEqual([`${A}/gate-1`, `${A}/gate-2`, `${A}/gate-3`]);
-    expect(store.list().map((r) => r.leg)).toEqual(["port"]);
+    store.save(record(A, "gate-1", { output: { action: "pass" } }));
+    store.save(record(A, "merge", { output: { merged: false, reason: "conflict" } }));
+    store.save(record(A, "merge-2", { status: "parked", failures: 3 }));
+    store.save(record(B, "port", { status: "parked" }));
+    expect(resetAttempts(store, 6970).sort()).toEqual([`${A}/gate-1`, `${A}/merge`, `${A}/merge-2`, `${A}/port`]);
+    expect(store.load(`${A}/verdict`)).toMatchObject({ round: 2, failures: 0, wasted: {} });
+    expect(store.load(`${B}/port`)).not.toBeNull();
+    // A second tick on a later night moves it on again.
+    store.save(record(A, "port", { status: "parked" }));
+    expect(resetAttempts(store, 6970)).toEqual([`${A}/port`]);
+    expect(store.load(`${A}/verdict`)?.round).toBe(3);
   });
 
-  it("leaves a finished item alone and does nothing for an item with no records", () => {
+  it("forgets a parked verdict without a new round, and does nothing for an item with no records", () => {
     const store = fileCheckpointStore(dir);
-    store.save(record(A, "gate-1", { output: { action: "pass" } }));
-    expect(resetAttempts(store, 6970)).toEqual([]);
+    store.save(record(A, "verdict", { status: "parked" }));
+    expect(resetAttempts(store, 6970)).toEqual([`${A}/verdict`]);
     expect(resetAttempts(store, 1)).toEqual([]);
-    expect(store.list()).toHaveLength(1);
+    expect(store.list()).toEqual([]);
   });
 });

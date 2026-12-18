@@ -31,6 +31,11 @@ export interface LegRecord {
   failures?: number;
   /** Tirion attempts per step that ended with nothing (Claude Code stopped, or a time-out), across restarts. */
   wasted?: Record<string, number>;
+  /**
+   * On the verdict leg only: the item's round, 1 when absent. A "Port N again" tick starts the next round, whose port,
+   * gate and merge legs run under new Omega run ids and commit markers.
+   */
+  round?: number;
   /** Why the leg was parked: the step and the first sentence of the error. */
   parked?: { step: string | null; reason: string } | null;
 }

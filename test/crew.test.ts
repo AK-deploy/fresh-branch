@@ -367,19 +367,67 @@ describe("the Porter and the Examiner", () => {
     expect((await crewFor(noSpec).examine(item)).sentence).toContain("no spec file");
   });
 
-  it("4. catches a later edit that weakens the proof spec the port's own first commit added", async () => {
+  it("3. compares an uncommitted proof spec with the proof as the Proof step saved it", async () => {
+    // The spec is new on the pin and not committed yet, so only the saved proof can show what the Porter removed.
+    const looser = 'it("a", () => { expect(1).toBe(1); });\nit("b", () => { });\n';
+    const exam = async (now: string | null) => {
+      const w = world({
+        answers: [[/diff --name-only/, ""], [/ls-files --others/, `${SPEC}\n`], [/show 1234567:/, new Error("no such path")]],
+        shellAnswer: (c) => (c === "cat" ? (now === null ? { code: 1, stdout: "" } : { code: 0, stdout: now }) : { code: 0, stdout: "" }),
+      });
+      w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [{ path: SPEC, text: twoTests }] });
+      return crewFor(w).examine(item);
+    };
+    const weak = await exam(looser);
+    expect(weak).toMatchObject({ green: false, check: "weakened spec" });
+    expect(weak.sentence).toContain("expects-dropped");
+    expect((await exam(oneTest)).sentence).toContain("tests-dropped");
+    expect((await exam(twoTests.replace('it("b"', 'it.skip("b"'))).sentence).toContain("skip-added");
+    expect((await exam(null)).sentence).toContain("file-removed");
+    expect((await exam(`${twoTests}it("c", () => { expect(3).toBe(3); });\n`)).green).toBe(true);
+  });
+
+  it("3. still compares a spec that was there at the pin with the pin", async () => {
+    const w = world({ answers: [[/diff --name-only/, `${SPEC}\n`], [/show 1234567:/, twoTests]], shellAnswer: (c) => ({ code: 0, stdout: c === "cat" ? oneTest : "" }) });
+    w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [{ path: SPEC, text: oneTest }] });
+    expect((await crewFor(w).examine(item)).sentence).toContain("tests-dropped");
+  });
+
+  it("2. repairs a send-back in the same worktree: no checkout, no clean, no install", async () => {
+    const w = world({ tirionOut: completed("done"), answers: [[/worktree list/, "worktree /wt/pr-7311\n"]] });
+    await crewFor(w).port(item, call("send_back"), ["Too wide."], "reviewer", "same");
+    expect(ran(w, /checkout|clean|reset|read-tree|pnpm install|ls-remote/)).toBe(false);
+    expect(Object.values(w.written)[0]!).toContain("- Too wide.");
+    // A worktree that is not there at all is made fresh, since there is nothing to keep.
+    const gone = world({ tirionOut: completed("done") });
+    await crewFor(gone).port(item, call("send_back"), ["Too wide."], "reviewer", "same");
+    expect(ran(gone, /checkout --force -B port\/7311/)).toBe(true);
+  });
+
+  it("1. builds a later round's port from the copy's current main, on top of the port branch", async () => {
+    const MAIN = "ma1n000";
     const w = world({
-      answers: [[/diff --name-only/, `${SPEC}\n`], [/rev-list --reverse 1234567\.\.HEAD/, "f1rst00\nsecond0\n"], [/show 1234567:/, new Error("no such path")], [/show f1rst00:/, twoTests]],
-      shellAnswer: (c) => ({ code: 0, stdout: c === "cat" ? oneTest : "" }),
+      tirionOut: completed("done"),
+      answers: [...remoteAnswers("Port 7311\n\nFresh-Branch-Leg: 7311-abc1234-port"), [/rev-parse refs\/remotes\/origin\/main/, `${MAIN}\n`], [/--git-path MERGE_HEAD/, "/work/.git/worktrees/pr-7311/MERGE_HEAD\n"]],
     });
-    const exam = await crewFor(w).examine(item);
-    expect(exam).toMatchObject({ green: false, check: "weakened spec" });
-    expect(exam.sentence).toContain("tests-dropped");
-    const kept = world({
-      answers: [[/diff --name-only/, `${SPEC}\n`], [/rev-list/, "f1rst00\n"], [/show 1234567:/, new Error("no such path")], [/show f1rst00:/, twoTests]],
-      shellAnswer: (c) => ({ code: 0, stdout: c === "cat" ? twoTests : "" }),
-    });
-    expect((await crewFor(kept).examine(item)).green).toBe(true);
+    await crewFor(w).port(item, { ...call("port"), leg: "port" }, [], undefined, "main");
+    expect(ran(w, /git -C \/work fetch origin \+refs\/heads\/main:refs\/remotes\/origin\/main/)).toBe(true);
+    expect(ran(w, new RegExp(`checkout --force -B port/7311 ${REMOTE}`))).toBe(true);
+    expect(ran(w, new RegExp(`-C /wt/pr-7311 read-tree -u --reset ${MAIN}`))).toBe(true);
+    // The next commit has main as its second parent: one new commit on top of port/7311, never a force-push.
+    expect(w.written["/work/.git/worktrees/pr-7311/MERGE_HEAD"]).toBe(`${MAIN}\n`);
+    expect(w.written["/wt/pr-7311.base"]).toBe(`${MAIN}\n`);
+    expect(ran(w, /reset --hard|--force-with-lease|push/)).toBe(false);
+    // The Examiner then compares with that main, not with the pin.
+    const exam = world({ answers: [[/diff --name-only/, ""]] });
+    exam.written["/wt/pr-7311.base"] = `${MAIN}\n`;
+    await crewFor(exam).examine(item);
+    expect(ran(exam, new RegExp(`diff --name-only ${MAIN}$`))).toBe(true);
+    // With no port branch on the copy, the worktree is simply put at main.
+    const none = world({ tirionOut: completed("done"), answers: [[/rev-parse refs\/remotes\/origin\/main/, `${MAIN}\n`]] });
+    await crewFor(none).port(item, call("port"), [], undefined, "main");
+    expect(ran(none, new RegExp(`checkout --force -B port/7311 ${MAIN}`))).toBe(true);
+    expect(ran(none, /read-tree/)).toBe(false);
   });
 
   it("6. tells the Porter when the Reviewer sent the port back", async () => {
