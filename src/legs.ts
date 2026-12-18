@@ -110,6 +110,11 @@ export interface Crew {
    * `tree` says where it works; the default is a fresh worktree.
    */
   port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource, tree?: PortTree): Promise<void>;
+  /**
+   * Removes one of the item's worktrees (`git worktree remove --force`, then `git worktree prune`) to free disk, and logs
+   * it. A failure is logged, never thrown. The proof file stays, so a later leg can make the worktree again.
+   */
+  releaseWorktree(item: Item, which: "verdict" | "port"): Promise<void>;
   /** The Examiner's checks on the port. */
   examine(item: Item): Promise<{ green: boolean; fixturesOutsideType: number; sentence: string; check?: string; checks?: ExamCheck[] }>;
   /** The Reviewer passes the port or downgrades it to NEEDS_DECISION. */

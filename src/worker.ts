@@ -388,7 +388,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
    * with nothing runs the step again in a new session. A network failure waits and runs the same step again, without
    * counting toward the item's tries. A whole-night cause is thrown on.
    */
-  const runGuarded = async (item: Item, name: LegName, input: Record<string, unknown>): Promise<Outcome> => {
+  const runLegGuarded = async (item: Item, name: LegName, input: Record<string, unknown>): Promise<Outcome> => {
     const id = legId(item.id, name);
     for (;;) {
       let error: unknown;
@@ -455,6 +455,41 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       store.save(record);
       log(roleOf(step), item, `${item.pr}: ${id} failed at ${step ?? "its start"} on try ${record.failures}, so it runs again. ${reason}`);
     }
+  };
+
+  /** Removes a worktree to free disk. The crew logs it; a failure there never reaches the night. */
+  const release = async (item: Item, which: "verdict" | "port"): Promise<void> => {
+    await crew.releaseWorktree(item, which);
+  };
+
+  /**
+   * The worktrees a leg's end frees. The verdict worktree goes when the verdict leg finishes (a port-anyway's own Proof
+   * step makes one again, so that port leg frees it too). The port worktree goes when the port was never pushed, or when
+   * a gate leg ended with a pass or a park. A parked leg frees both. A night that ran out of time frees nothing.
+   */
+  const tidy = async (item: Item, name: LegName, outcome: Outcome): Promise<void> => {
+    if (outcome.kind === "out_of_time") return;
+    if (outcome.kind === "parked") {
+      await release(item, "verdict");
+      await release(item, "port");
+      return;
+    }
+    if (name === "verdict") await release(item, "verdict");
+    else if (name === "port") {
+      // Only a port-anyway of an item with no proof wrote a proof in the verdict worktree during this leg.
+      const proofFirst = (store.load(legId(item.id, name))?.input as { proofFirst?: boolean } | undefined)?.proofFirst === true;
+      if (proofFirst) await release(item, "verdict");
+      if (!(outcome.output as PortOutput).ready) await release(item, "port");
+    } else if (name.startsWith("gate-")) {
+      const action = (outcome.output as GateOutput).action;
+      if (action === "pass" || action === "park") await release(item, "port");
+    }
+  };
+
+  const runGuarded = async (item: Item, name: LegName, input: Record<string, unknown>): Promise<Outcome> => {
+    const outcome = await runLegGuarded(item, name, input);
+    await tidy(item, name, outcome);
+    return outcome;
   };
 
   // 1. Legs a kill cut short continue first, from their last saved step.
@@ -695,6 +730,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
             updatedAt: clock.now().toISOString(),
           };
           park(record, item, null, `The gate result could not be read ${count} times in a row. ${reason}`);
+          await tidy(item, name, { kind: "parked" });
           pollFailures.delete(item.id);
           refresh(item);
           continue;

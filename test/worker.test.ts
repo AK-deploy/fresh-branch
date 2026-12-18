@@ -15,6 +15,7 @@ import { ParkItem, TirionStopped } from "../src/failures.js";
 import { legId } from "../src/legs.js";
 import { FakeClock, FakeCrew, SimulatedKill } from "./fakeCrew.js";
 import type { Failure } from "./fakeCrew.js";
+import { NEW_ISSUES_GATE, OK_GATE } from "./fakeCrew.js";
 import { END, ITEMS, MERGE_ITEM, MERGE_TICK, START, scripts } from "./nightFixture.js";
 import { readFileSync } from "node:fs";
 import { renderIssue, summarise } from "../src/report.js";
@@ -245,6 +246,57 @@ describe("item failures", () => {
     crew.kill = { at: "baseRun", when: "before" };
     await expect(night({ merges: [] })).rejects.toBeInstanceOf(LegStopped);
     expect(lines("item.parked")).toEqual([]);
+  });
+});
+
+describe("worktrees removed when done", () => {
+  it("removes each verdict worktree after its verdict leg and each port worktree after its gate passed", async () => {
+    await night({ merges: [] });
+    expect(crew.released.filter((r) => r.startsWith("verdict")).sort()).toEqual(["verdict 6100", "verdict 6970", "verdict 7311"]);
+    expect(crew.released.filter((r) => r.startsWith("port")).sort()).toEqual(["port 6970", "port 7311"]);
+    expect(crew.released.indexOf("verdict 6970")).toBeLessThan(crew.released.indexOf("port 6970"));
+  });
+
+  it("also removes the verdict worktree a port-anyway's Proof step made", async () => {
+    crew.scripts[6100] = { verdict: "NEEDS_DECISION", reason: "Needs a person.", base: "fail" };
+    await night({ merges: [], portAnyway: [6100] });
+    expect(crew.released.filter((r) => r === "verdict 6100")).toHaveLength(2);
+    expect(crew.calls).toContain("proof 6100");
+  });
+
+  it("keeps the port worktree through a hand-back and removes it when the gate passes", async () => {
+    crew.scripts[6970] = { ...crew.scripts[6970]!, gates: [NEW_ISSUES_GATE, OK_GATE] };
+    await night({ merges: [] });
+    expect(crew.released.filter((r) => r === "port 6970")).toHaveLength(1);
+    expect(lines("gate.failed").length).toBeGreaterThan(0);
+    expect(lines("gate.passed").length).toBeGreaterThan(0);
+  });
+
+  it("removes the port worktree when the port was never pushed", async () => {
+    crew.scripts[7311] = { ...crew.scripts[7311]!, review: "downgraded" };
+    const summary = await night({ merges: [] });
+    expect(summary.phases["pr:7311@08e038d"]).toBe("done:not_ready");
+    expect(crew.released).toContain("port 7311");
+  });
+
+  it("removes both worktrees of a parked item", async () => {
+    crew.failures = [{ call: "propose 6100", error: () => new Error("Broken."), times: 99 }];
+    await night({ merges: [] });
+    expect(crew.released).toContain("verdict 6100");
+    expect(crew.released).toContain("port 6100");
+  });
+
+  it("removes the port worktree when the gate result cannot be read and the item is parked", async () => {
+    crew.failures = [{ call: "gate 6970", error: () => new Error("Sonar broke."), times: 99 }];
+    const summary = await night({ merges: [] });
+    expect(summary.phases["pr:6970@08e038d"]).toBe("done:parked");
+    expect(crew.released).toContain("port 6970");
+  });
+
+  it("removes nothing when the night runs out during a leg", async () => {
+    crew.failures = [{ call: "propose 6100", error: () => new TirionStopped("window_limit", "Usage limit.", null), times: 99 }];
+    await night({ merges: [], endAt: new Date(Date.parse(START) + 60 * 60_000) });
+    expect(crew.released).not.toContain("verdict 6100");
   });
 });
 

@@ -266,6 +266,11 @@ export class FakeCrew implements Crew {
     this.portNotes.push({ name, notes, from, tree });
     this.tirion(call, name);
   }
+  /** Worktrees removed, as "verdict 6970" or "port 6970", in order. */
+  readonly released: string[] = [];
+  async releaseWorktree(item: Item, which: "verdict" | "port"): Promise<void> {
+    this.released.push(`${which} ${item.pr}`);
+  }
   async examine(item: Item) {
     this.check("examine");
     this.calls.push(`examine ${item.pr}`);

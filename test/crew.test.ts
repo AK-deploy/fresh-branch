@@ -170,6 +170,37 @@ describe("the Verdict and the worktree", () => {
     expect(prompt).toContain("no network");
   });
 
+  it("tells Tirion to follow Mermaid's migrate-pr-v13 skill for the verdict, with the divergence rule", async () => {
+    const w = world({ answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
+    await crewFor(w).proposeVerdict(item, call("propose"));
+    const prompt = promptOf(w);
+    expect(prompt).toContain(".agents/skills/migrate-pr-v13/SKILL.md");
+    expect(prompt).toContain("Steps 1 and 2");
+    expect(prompt).toContain("a bug that reproduces on v13 is VALID_TO_PORT even when v12 had the same behaviour");
+    expect(prompt).toContain("packages/conformance/divergences/<type>.json");
+    expect(prompt).toContain("v13/docs/migration/");
+    expect(prompt).toContain("new syntax or keywords that v12 rejects");
+    expect(prompt).toContain("D-id");
+    expect(prompt).toContain("Public API, a default in v12 and HTML labels are always NEEDS_DECISION.");
+    expect(prompt).toContain("`VERDICT: <");
+    expect(prompt).toMatch(/`REASON: <one sentence>`/);
+  });
+
+  it("tells the Proof and Porter steps to follow the skill's porting steps and keeps the pnpm rule", async () => {
+    const proofWorld = world({ answers: [[/pr diff/, diff], [/diff --name-only/, `${SPEC}\n`]], tirionOut: completed("done") });
+    await crewFor(proofWorld).writeProof(item, call("proof"));
+    const portWorld = world({ tirionOut: completed("done"), answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
+    await crewFor(portWorld).port(item, call("port"), []);
+    for (const prompt of [promptOf(proofWorld), promptOf(portWorld)]) {
+      expect(prompt).toContain(".agents/skills/migrate-pr-v13/SKILL.md");
+      expect(prompt).toContain("porting steps come after Step 2");
+      expect(prompt).toContain("conformance and divergence step");
+      expect(prompt).toContain("packages/conformance/divergences/<type>.json");
+      expect(prompt).toContain("Do not run `pnpm regen`");
+      expect(prompt).toContain("./node_modules/.bin/<tool>");
+    }
+  });
+
   it("gives the Porter the same files", async () => {
     const w = world({ tirionOut: completed("done"), answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
     await crewFor(w).port(item, call("port"), []);
@@ -276,6 +307,51 @@ describe("the Tirion journal in the crew", () => {
     expect(writes[0]).toMatchObject({ item: item.id, leg: "verdict", step: "propose", attempt: 1, worktree: "/wt/pr-7311-verdict", model: "claude-sonnet-5-5", logPath: "/state/tirion/x.jsonl" });
     expect(writes[0]!.promptFile).toMatch(/^\/prompts\/.*\.md$/);
     expect(writes[2]).toMatchObject({ classification: "ok", exitCode: 0 });
+  });
+});
+
+describe("removing a worktree", () => {
+  it("removes the verdict worktree with force, then prunes, and logs a plain sentence", async () => {
+    const logs: string[] = [];
+    const w = world({ answers: [[/worktree list/, "worktree /wt/pr-7311-verdict\nHEAD abc\n"]] });
+    await crewFor(w, { log: (l) => logs.push(l) }).releaseWorktree(item, "verdict");
+    const lines = w.tools.map(([tool, args]) => `${tool} ${(args as string[]).join(" ")}`);
+    const remove = lines.findIndex((l) => l === "git -C /work worktree remove --force /wt/pr-7311-verdict");
+    expect(remove).toBeGreaterThanOrEqual(0);
+    expect(lines.indexOf("git -C /work worktree prune")).toBeGreaterThan(remove);
+    expect(logs).toEqual(["Removed the verdict worktree of pull request 7311 to free disk."]);
+  });
+
+  it("removes the port worktree, not the verdict one", async () => {
+    const w = world({ answers: [[/worktree list/, "worktree /wt/pr-7311\nHEAD abc\n"]] });
+    await crewFor(w).releaseWorktree(item, "port");
+    expect(ran(w, /worktree remove --force \/wt\/pr-7311$/)).toBe(true);
+    expect(ran(w, /pr-7311-verdict/)).toBe(false);
+  });
+
+  it("only prunes when the worktree is already gone", async () => {
+    const w = world();
+    await crewFor(w).releaseWorktree(item, "port");
+    expect(ran(w, /worktree remove/)).toBe(false);
+    expect(ran(w, /worktree prune/)).toBe(true);
+  });
+
+  it("logs a failure and still prunes, and never throws", async () => {
+    const logs: string[] = [];
+    const w = world({ answers: [[/worktree list/, "worktree /wt/pr-7311\n"], [/worktree remove/, new Error("Directory not empty.")], [/worktree prune/, new Error("Locked.")]] });
+    await crewFor(w, { log: (l) => logs.push(l) }).releaseWorktree(item, "port");
+    expect(logs).toHaveLength(2);
+    expect(logs[0]).toContain("could not be removed");
+    expect(logs[1]).toContain("could not be pruned");
+    // Without a log sink the same failures are silent.
+    await crewFor(w).releaseWorktree(item, "port");
+  });
+
+  it("leaves the saved proof alone", async () => {
+    const w = world({ answers: [[/worktree list/, "worktree /wt/pr-7311-verdict\n"]] });
+    w.written["/wt/pr-7311.proof.json"] = "{}";
+    await crewFor(w).releaseWorktree(item, "verdict");
+    expect(w.written["/wt/pr-7311.proof.json"]).toBe("{}");
   });
 });
 

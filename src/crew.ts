@@ -104,6 +104,24 @@ export async function prepareBaseCopy(tools: ToolRunner, workDir: string, exists
 }
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 
+/** Mermaid's own migration skill. It is in every worktree at this path. */
+export const MIGRATE_SKILL = ".agents/skills/migrate-pr-v13/SKILL.md";
+
+/** What the Proof and Porter prompts say about the skill's porting steps. */
+const PORTING_STEPS = [
+  `Follow Mermaid's own skill in ${MIGRATE_SKILL}: its porting steps come after Step 2 (Steps 3 to 5), including the conformance and divergence step.`,
+  "When the port intentionally differs from v12, record a one-sentence entry in `packages/conformance/divergences/<type>.json` and a note in `v13/docs/migration/`, as the skill says.",
+  "Do not run `pnpm regen` and do not run `pnpm` at all: the generated-files check is run for you. Call `./node_modules/.bin/<tool>` directly.",
+];
+
+/** What the Verdict prompt says about the skill's verdict table. */
+const VERDICT_RULES = [
+  `Follow Mermaid's own skill in ${MIGRATE_SKILL}: do its Steps 1 and 2 in this worktree, and pick the verdict from the verdict table in Step 2.`,
+  "The skill's reading: a bug that reproduces on v13 is VALID_TO_PORT even when v12 had the same behaviour. Its Step 3 says a port that intentionally differs from v12 records a one-sentence entry in `packages/conformance/divergences/<type>.json` and a note in `v13/docs/migration/`, so a fix that differs from v12 is portable.",
+  "NEEDS_DECISION is only for what the skill lists: new syntax or keywords that v12 rejects, a new option or a changed default, public API, a new runtime dependency, a new diagram, layout or plugin, HTML labels, or a conflict with a recorded decision. The REASON must say which of these applies, with the D-id when there is one.",
+  "Public API, a default in v12 and HTML labels are always NEEDS_DECISION.",
+];
+
 const VERDICTS: readonly string[] = ["ALREADY_FIXED", "VALID_TO_PORT", "NEEDS_DECISION", "OBSOLETE_IN_V13"];
 
 /** Reads `VERDICT: <name>` and `REASON: <text>` from Tirion's final text. Anything else is not a verdict. */
@@ -474,8 +492,8 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           return [
             `Read pull request ${item.pr} of ${config.upstream}: "${item.title}". You have no network, so its description is in ${descriptionFile} and its diff is in ${diffFile}: read those two files first.`,
             "You may read only. Say whether the change is still needed on this tree.",
+            ...VERDICT_RULES,
             "Finish with two lines: `VERDICT: <ALREADY_FIXED|VALID_TO_PORT|NEEDS_DECISION|OBSOLETE_IN_V13>` and `REASON: <one sentence>`.",
-            "Public API, a default in v12 and HTML labels are always NEEDS_DECISION.",
           ].join("\n");
         },
       );
@@ -496,6 +514,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           `Write the contributor's test from pull request ${item.pr} in this tree's layout. Their diff is in ${diffFile}.`,
           `Write only spec files, or files under packages/conformance/src/${item.diagramType}/ or e2e/diagrams/${item.diagramType}/nightly-check/.`,
           "Keep every string and number the contributor added. Do not change the product code.",
+          ...PORTING_STEPS,
         ].join("\n"),
       );
       const files = await changedFiles(dir);
@@ -534,10 +553,28 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           const { descriptionFile, diffFile } = await pullRequestFiles(item);
           return [
             `Port pull request ${item.pr} ("${item.title}") onto this tree so that the proof spec passes. You have no network, so the pull request's description is in ${descriptionFile} and its diff is in ${diffFile}. Do not edit the proof, generated files, CI or Sonar settings. Do not rebase, merge or cherry-pick.`,
+            ...PORTING_STEPS,
             repair,
           ].join("\n");
         },
       );
+    },
+
+    async releaseWorktree(item, which) {
+      const dir = which === "verdict" ? verdictTreeOf(item.pr) : worktreeOf(item.pr);
+      try {
+        if (await hasWorktree(dir)) {
+          await tools("git", ["-C", config.workDir, "worktree", "remove", "--force", dir]);
+          deps.log?.(`Removed the ${which} worktree of pull request ${item.pr} to free disk.`);
+        }
+      } catch (error) {
+        deps.log?.(`The ${which} worktree of pull request ${item.pr} could not be removed. ${error instanceof Error ? error.message : String(error)}`);
+      }
+      try {
+        await tools("git", ["-C", config.workDir, "worktree", "prune"]);
+      } catch (error) {
+        deps.log?.(`Stale worktree records could not be pruned. ${error instanceof Error ? error.message : String(error)}`);
+      }
     },
 
     async examine(item) {
