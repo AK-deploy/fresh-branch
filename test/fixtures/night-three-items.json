@@ -1,0 +1,47 @@
+{
+  "source": "Copied from nightshift-ideation/v2/design/data/sample-night.json: run start and end, three queued items and one ticked merge.",
+  "started_at": "2026-12-21T19:02:11+05:30",
+  "ended_at": "2026-12-22T01:23:53+05:30",
+  "items": [
+    {
+      "id": "pr:7311@08e038d",
+      "pr": 7311,
+      "title": "fix: support mixed arrow types in flowchart edges",
+      "createdAt": "2026-01-12",
+      "diagramType": "flowchart",
+      "verdict": "VALID_TO_PORT",
+      "reason": "The bug survives the rewrite in the moved file.",
+      "gates": ["failed", "passed"]
+    },
+    {
+      "id": "pr:6100@08e038d",
+      "pr": 6100,
+      "title": "issue 5858 - fix: Timeline node width made dynamic",
+      "createdAt": "2024-11-30",
+      "diagramType": "timeline",
+      "verdict": "NEEDS_DECISION",
+      "reason": "Changes a default other diagrams read.",
+      "gates": []
+    },
+    {
+      "id": "pr:6970@08e038d",
+      "pr": 6970,
+      "title": "fix(sankey): prevent link thickness changes with showValues",
+      "createdAt": "2025-09-21",
+      "diagramType": "sankey",
+      "verdict": "VALID_TO_PORT",
+      "reason": "The same input still errors; the fix belongs in the new parser.",
+      "gates": ["passed"]
+    }
+  ],
+  "merge": {
+    "id": "pr:7998@08e038d",
+    "pr": 7998,
+    "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+    "createdAt": "2026-07-25",
+    "diagramType": "sankey",
+    "copy_pr": 3,
+    "head_sha": "8bd6ead84e54838e7ba088c9051fb7d6a1290112",
+    "tick_time": "08:12"
+  }
+}

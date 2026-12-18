@@ -1,0 +1,299 @@
+// The worker loop: one night of legs. Ticked merges first, then items oldest first. One Tirion job runs at a time,
+// because legs run one after another; while a port waits on CI or SonarQube the next item's verdict runs, and gate
+// results are polled once a minute through the injected clock. Every event and state change is a ledger line.
+// On start the queue is rebuilt from the checkpoint store, and unfinished legs continue from their last saved step.
+// Product design: section 5 "Legs, resume and the ledger" and section 6 "Order".
+import type { CheckpointStore, LegRecord } from "./checkpoints.js";
+import { MAX_ATTEMPTS } from "./gate.js";
+import type { MergeCandidate, Ticks } from "./gate.js";
+import { appendLine, loudDefault, readLedger, toIstIso } from "./ledger.js";
+import type { EventKind, LedgerStore, Role } from "./ledger.js";
+import { STEP_INFO, legId, runLeg } from "./legs.js";
+import type { Crew, GateOutput, Item, LegName, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
+import type { TimeState } from "./timeStates.js";
+
+export interface Clock {
+  now(): Date;
+  sleep(ms: number): Promise<void>;
+}
+
+/** A port from an earlier run that the owner's ticks may let merge. */
+export interface MergeTick {
+  item: Item;
+  prNumber: number;
+  headSha: string;
+  candidate: MergeCandidate;
+  /** When the owner ticked, as HH:MM, for the ledger sentence. */
+  tickTime: string;
+}
+
+export interface NightDeps {
+  crew: Crew;
+  store: CheckpointStore;
+  ledger: LedgerStore;
+  clock: Clock;
+}
+
+export interface NightOptions {
+  /** The queue as Intake handed it on. The worker runs it oldest first. */
+  items: readonly Item[];
+  merges?: readonly MergeTick[];
+  ticks?: Ticks;
+  mergeCap?: number;
+  endAt: Date;
+  /** No new port starts this many minutes before `endAt`. */
+  stopNewPortsMin: number;
+  /** How often gate results are read. Default once a minute. */
+  pollMs?: number;
+}
+
+export type ItemPhase =
+  | { kind: "verdict" }
+  | { kind: "port" }
+  | { kind: "wait"; attempt: number; branch: string; headSha: string; prNumber: number; nextPoll: number }
+  | { kind: "done"; why: "verdict" | "not_ready" | "passed" | "parked" };
+
+export interface NightSummary {
+  /** Legs this call ran or continued, in order. */
+  legsRun: string[];
+  /** Legs that were continued from a saved checkpoint. */
+  resumed: string[];
+  merged: number;
+  /** Items whose verdict leg never started. */
+  notReached: string[];
+  phases: Record<string, ItemPhase["kind"] | `done:${string}`>;
+}
+
+const MINUTE = 60_000;
+
+/** Oldest first; the pull request number breaks a tie. */
+export function oldestFirst(items: readonly Item[]): Item[] {
+  return [...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.pr - b.pr);
+}
+
+/** Where an item stands, from the checkpoint store alone. A leg that is still "running" counts as not finished. */
+export function phaseFromStore(store: CheckpointStore, item: Item, now: number, pollMs: number): ItemPhase {
+  const finished = (leg: LegName): LegRecord | null => {
+    const record = store.load(legId(item.id, leg));
+    return record?.status === "finished" ? record : null;
+  };
+  const verdict = finished("verdict");
+  if (!verdict) return { kind: "verdict" };
+  if (!(verdict.output as VerdictOutput).toPort) return { kind: "done", why: "verdict" };
+  const port = finished("port");
+  if (!port) return { kind: "port" };
+  const out = port.output as PortOutput;
+  if (!out.ready || out.headSha === null || out.prNumber === null) return { kind: "done", why: "not_ready" };
+  let headSha = out.headSha;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    const gate = finished(`gate-${attempt}`);
+    if (!gate) return { kind: "wait", attempt, branch: out.branch, headSha, prNumber: out.prNumber, nextPoll: now + pollMs };
+    const result = gate.output as GateOutput;
+    if (result.action === "pass") return { kind: "done", why: "passed" };
+    if (result.action === "park") return { kind: "done", why: "parked" };
+    headSha = result.headSha;
+  }
+  return { kind: "done", why: "parked" };
+}
+
+function hms(date: Date, withSeconds: boolean): string {
+  return toIstIso(date).slice(11, withSeconds ? 19 : 16);
+}
+
+/** Runs the night until the queue is done or `endAt` passes. A leg that stops throws, as a killed worker would. */
+export async function runNight(deps: NightDeps, opts: NightOptions): Promise<NightSummary> {
+  const { crew, store, ledger, clock } = deps;
+  const pollMs = opts.pollMs ?? MINUTE;
+  const endAt = opts.endAt.getTime();
+  const stopPortsAt = endAt - opts.stopNewPortsMin * MINUTE;
+  const items = oldestFirst(opts.items);
+  const summary: NightSummary = { legsRun: [], resumed: [], merged: 0, notReached: [], phases: {} };
+
+  // What earlier lines already said, so a restart neither repeats a run superstep nor re-marks a first verdict as loud.
+  const earlier = readLedger(ledger.read());
+  let runSuperstep = Math.max(0, ...earlier.filter((l) => l.leg === "run").map((l) => l.superstep));
+  const verdictsSeen = new Set(earlier.filter((l) => l.kind === "verdict").map((l) => String(l.data.verdict)));
+  let passesSeen = earlier.filter((l) => l.kind === "base.run" && l.data.test_said === "passes").length;
+  let failsSeen = earlier.filter((l) => l.kind === "base.run" && l.data.test_said === "fails").length;
+  let state: TimeState | null = null;
+  const tickTimes = new Map((opts.merges ?? []).map((tick) => [tick.item.id, tick.tickTime]));
+
+  const write = (line: {
+    kind: EventKind;
+    role: Role;
+    item: Item | null;
+    leg?: string;
+    superstep?: number;
+    sentence: string;
+    data?: Record<string, unknown>;
+    loud?: boolean;
+  }): void => {
+    const leg = line.leg ?? "run";
+    const superstep = line.superstep ?? (runSuperstep += 1);
+    appendLine(ledger, {
+      t: toIstIso(clock.now()),
+      leg,
+      superstep,
+      kind: line.kind,
+      role: line.role,
+      item: line.item?.id ?? null,
+      sentence: line.sentence,
+      loud: line.loud ?? loudDefault(line.kind),
+      data: line.data ?? {},
+    });
+  };
+  const setState = (next: TimeState, item: Item | null, leg?: string, superstep?: number): void => {
+    if (state === next) return;
+    state = next;
+    write({ kind: "state", role: "Clerk", item, leg, superstep, sentence: `Time state: ${next}.`, data: { state: next } });
+  };
+
+  const stepEvents = (item: Item, leg: string, step: string, superstep: number, output: unknown): void => {
+    const at = { item, leg, superstep };
+    if (step === "decide") {
+      const v = output as VerdictOutput;
+      if (v.verdict === null) return;
+      const loud = loudDefault("verdict", { verdict: v.verdict, verdictsSeen: [...verdictsSeen] });
+      verdictsSeen.add(v.verdict);
+      write({ ...at, kind: "verdict", role: "Verdict", sentence: `${item.pr}: ${v.verdict}. ${v.reason}`, data: { verdict: v.verdict, checked: v.checked }, loud });
+    } else if (step === "base_run") {
+      const result = (output as { result: string }).result;
+      if (result !== "pass" && result !== "fail") return;
+      const testSaid = result === "pass" ? "passes" : "fails";
+      const loud = loudDefault("base.run", { result, passesSeen, failsSeen });
+      if (result === "pass") passesSeen += 1;
+      else failsSeen += 1;
+      write({ ...at, kind: "base.run", role: "Examiner", sentence: `${item.pr}: the contributor's test ${testSaid} on v13 untouched.`, data: { test_said: testSaid }, loud });
+    } else if (step === "open_pr") {
+      const port = output as PortOutput;
+      if (port.ready) {
+        write({ ...at, kind: "port.ready", role: "Gate", sentence: `${item.pr}: pushed ${port.branch}, opened #${port.prNumber} as a draft.`, data: { pr_number: port.prNumber, head_sha: port.headSha } });
+      } else if (!port.checksGreen) {
+        write({ ...at, kind: "examiner.blocked", role: "Examiner", sentence: `${item.pr}: ${port.fixturesOutsideType} fixtures changed outside ${item.diagramType}.`, data: { render_outside: port.fixturesOutsideType } });
+      } else {
+        write({ ...at, kind: "reviewer.downgraded", role: "Reviewer", sentence: `${item.pr}: downgraded to NEEDS_DECISION. "${port.reason}"`, data: { reviewer_note: port.reason } });
+      }
+    } else if (step === "issue_edit") {
+      const merge = output as MergeOutput;
+      if (!merge.merged) return;
+      const by = merge.reason === "one_run_box" ? "the one-run box" : "it";
+      const tickTime = tickTimes.get(item.id) ?? "";
+      write({ ...at, kind: "merged", role: "Gate", sentence: `${item.pr} merged here. You ticked ${by} at ${tickTime}.`, data: { tick_time: tickTime } });
+    } else if (step === "push" && leg.includes("/gate-")) {
+      const gate = output as GateOutput;
+      if (gate.action === "pass") {
+        write({ ...at, kind: "gate.passed", role: "Gate", sentence: `${item.pr}: SonarQube passed it on try ${gate.attempt}.`, data: { gate_tries: gate.attempt }, loud: loudDefault("gate.passed", { try: gate.attempt }) });
+      } else if (gate.action === "handback") {
+        write({ ...at, kind: "gate.failed", role: "Gate", sentence: `${item.pr}: ${gate.sentences[0] ?? "SonarQube failed it."}`, data: { gate_try: gate.attempt, sentences: gate.sentences } });
+      } else {
+        write({ ...at, kind: "gate.parked", role: "Gate", sentence: gate.attempt >= MAX_ATTEMPTS ? `${item.pr}: parked after ${MAX_ATTEMPTS} tries.` : `${item.pr}: parked. ${gate.sentences.join(" ")}`, data: { gate_try: gate.attempt } });
+      }
+    }
+  };
+
+  const leg = async (item: Item, name: LegName, input: Record<string, unknown>): Promise<unknown> => {
+    const id = legId(item.id, name);
+    const run = await runLeg({ crew, store, now: () => clock.now(), hooks: {
+      stepStarted(step, superstep) {
+        const info = STEP_INFO[step]!;
+        if (info.state) setState(info.state, item, id, superstep);
+        write({ kind: "bar", role: info.role, item, leg: id, superstep, sentence: `${info.role} started ${step}.`, data: { action: "start", step } });
+      },
+      stepFinished(step, superstep, output) {
+        const info = STEP_INFO[step]!;
+        write({ kind: "bar", role: info.role, item, leg: id, superstep, sentence: `${info.role} finished ${step}.`, data: { action: "stop", step } });
+        stepEvents(item, id, step, superstep, output);
+      },
+    } }, item, name, input);
+    if (!run.alreadyFinished) summary.legsRun.push(id);
+    if (run.resumed) summary.resumed.push(id);
+    return run.output;
+  };
+
+  // 1. Legs a kill cut short continue first, from their last saved step.
+  for (const record of store.list().filter((r) => r.status === "running")) {
+    const item = (record.input as { item: Item }).item;
+    const step = record.inflightStep ?? "the start of the leg";
+    const savedStep = (record.checkpoint as { superstep?: number } | null)?.superstep ?? -1;
+    write({ kind: "resume", role: "Supervisor", item, leg: record.legId, superstep: savedStep + 1, sentence: `Resumed ${item.pr} at ${step}, attempt ${(record.starts[step] ?? 0) + 1}.`, data: { resume_hms: hms(clock.now(), true), inflight_step: step } });
+    await leg(item, record.leg as LegName, {});
+  }
+
+  // 2. Ticked merges, up to the cap.
+  const cap = opts.mergeCap ?? 0;
+  let mergedSoFar = 0;
+  let overCap = 0;
+  for (const tick of opts.merges ?? []) {
+    const saved = store.load(legId(tick.item.id, "merge"));
+    if (saved?.status === "finished") {
+      if ((saved.output as MergeOutput).merged) mergedSoFar += 1;
+      continue;
+    }
+    if (mergedSoFar >= cap) {
+      overCap += 1;
+      continue;
+    }
+    const output = (await leg(tick.item, "merge", { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks ?? { prs: [], oneRunBox: false }, cap, mergedSoFar })) as MergeOutput;
+    if (output.merged) mergedSoFar += 1;
+  }
+  summary.merged = mergedSoFar;
+  if (overCap > 0) write({ kind: "cap.reached", role: "Gate", item: null, sentence: `Merge cap ${cap} reached. ${overCap} wait.`, data: { merge_cap: cap, over_cap: overCap } });
+
+  // 3. The queue, rebuilt from the store.
+  const phases = new Map<string, ItemPhase>(items.map((item) => [item.id, phaseFromStore(store, item, clock.now().getTime(), pollMs)]));
+  const refresh = (item: Item): void => {
+    phases.set(item.id, phaseFromStore(store, item, clock.now().getTime(), pollMs));
+  };
+  const started = new Set(items.filter((item) => phases.get(item.id)!.kind !== "verdict").map((item) => item.id));
+
+  for (;;) {
+    const now = clock.now().getTime();
+    if (now >= endAt) break;
+
+    // Gate results due for a read: a result that has arrived starts that item's gate leg.
+    let ranGate = false;
+    for (const item of items) {
+      const phase = phases.get(item.id)!;
+      if (phase.kind !== "wait" || phase.nextPoll > now) continue;
+      const reading = await crew.readGate(phase.headSha);
+      if (!reading) {
+        phases.set(item.id, { ...phase, nextPoll: now + pollMs });
+        continue;
+      }
+      await leg(item, `gate-${phase.attempt}`, { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, reading });
+      refresh(item);
+      ranGate = true;
+      break;
+    }
+    if (ranGate) continue;
+
+    // Otherwise the oldest item with a verdict or port to run. No new port starts near the end.
+    const next = items.find((item) => {
+      const kind = phases.get(item.id)!.kind;
+      return kind === "verdict" || (kind === "port" && now < stopPortsAt);
+    });
+    if (next) {
+      const kind = phases.get(next.id)!.kind as "verdict" | "port";
+      started.add(next.id);
+      await leg(next, kind, {});
+      refresh(next);
+      continue;
+    }
+
+    // Nothing to start: wait for the next gate read, or stop.
+    const waits = items.map((item) => phases.get(item.id)!).filter((p): p is Extract<ItemPhase, { kind: "wait" }> => p.kind === "wait");
+    if (waits.length === 0) break;
+    setState("waiting", null);
+    const until = Math.min(endAt, ...waits.map((w) => w.nextPoll));
+    await clock.sleep(Math.max(until - now, 1));
+  }
+
+  setState("idle", null);
+  summary.notReached = items.filter((item) => !started.has(item.id)).map((item) => item.id);
+  for (const item of items) {
+    const phase = phases.get(item.id)!;
+    summary.phases[item.id] = phase.kind === "done" ? `done:${phase.why}` : phase.kind;
+  }
+  write({ kind: "run.end", role: "Clerk", item: null, sentence: `Ended ${hms(clock.now(), false)}. ${summary.notReached.length} not reached.`, data: { ended_hm: hms(clock.now(), false), not_reached: summary.notReached.length } });
+  return summary;
+}

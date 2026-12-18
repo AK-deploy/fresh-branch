@@ -1,0 +1,110 @@
+// The checkpoint store: one JSON file per leg under runs/<date>/checkpoints/, each written atomically.
+// The worker rebuilds its queue from these files at every start, and a leg that was cut short resumes
+// from the last checkpoint saved here. Product design: section 5 "Legs, resume and the ledger".
+import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+export type LegStatus = "running" | "finished";
+
+/** What the store keeps about one leg. */
+export interface LegRecord {
+  /** `<item>/<leg>`, for example `pr:7311@08e038d/gate-1`. */
+  legId: string;
+  item: string;
+  leg: string;
+  status: LegStatus;
+  /** The input the leg was started with. A resume runs with the same input. */
+  input: unknown;
+  /** The last Omega checkpoint saved for the leg, or null before the first one. */
+  checkpoint: unknown;
+  /** The leg's output once it has finished, else null. */
+  output: unknown;
+  /** How often each step has been started, across resumes. The Tirion journal key uses it as the attempt. */
+  starts: Record<string, number>;
+  /** The step that was running when the record was last written, or null. */
+  inflightStep: string | null;
+  /** ISO time of the last write. */
+  updatedAt: string;
+}
+
+export interface CheckpointStore {
+  /** The folder that holds the leg files. */
+  readonly dir: string;
+  /** The file Omega's tool journal is kept in. */
+  readonly journalPath: string;
+  save(record: LegRecord): void;
+  load(legId: string): LegRecord | null;
+  /** Every leg record, oldest write first. */
+  list(): LegRecord[];
+}
+
+/** The folder for one run's checkpoints: `<root>/runs/<date>/checkpoints`. */
+export function checkpointDir(root: string, date: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`The run date ${JSON.stringify(date)} is not written as YYYY-MM-DD.`);
+  return join(root, "runs", date, "checkpoints");
+}
+
+/** Writes the whole text to a temporary file next to the target, then renames it into place. */
+export function writeAtomic(path: string, text: string): void {
+  const temp = `${path}.${process.pid}.tmp`;
+  writeFileSync(temp, text, "utf8");
+  renameSync(temp, path);
+}
+
+const SUFFIX = ".leg.json";
+
+/** The file name for a leg id. It can be turned back into the id. */
+export function legFileName(legId: string): string {
+  return `${encodeURIComponent(legId)}${SUFFIX}`;
+}
+
+function isLegRecord(value: unknown): value is LegRecord {
+  if (typeof value !== "object" || value === null) return false;
+  const o = value as Record<string, unknown>;
+  return (
+    typeof o.legId === "string" &&
+    typeof o.item === "string" &&
+    typeof o.leg === "string" &&
+    (o.status === "running" || o.status === "finished") &&
+    typeof o.starts === "object" &&
+    o.starts !== null &&
+    typeof o.updatedAt === "string"
+  );
+}
+
+function readRecord(path: string): LegRecord | null {
+  let text: string;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+  const parsed = JSON.parse(text) as unknown;
+  if (!isLegRecord(parsed)) throw new Error(`The checkpoint file ${path} does not hold a leg record.`);
+  return parsed;
+}
+
+/** A store backed by files in `dir`. The folder is made on first use. */
+export function fileCheckpointStore(dir: string): CheckpointStore {
+  mkdirSync(dir, { recursive: true });
+  return {
+    dir,
+    journalPath: join(dir, "tool-journal.jsonl"),
+    save(record) {
+      writeAtomic(join(dir, legFileName(record.legId)), `${JSON.stringify(record)}\n`);
+    },
+    load(legId) {
+      return readRecord(join(dir, legFileName(legId)));
+    },
+    list() {
+      const records: LegRecord[] = [];
+      for (const name of readdirSync(dir)) {
+        if (!name.endsWith(SUFFIX)) continue; // temporary files left by a kill are ignored
+        const record = readRecord(join(dir, name));
+        if (record) records.push(record);
+      }
+      return records.sort((a, b) => a.updatedAt.localeCompare(b.updatedAt) || a.legId.localeCompare(b.legId));
+    },
+  };
+}

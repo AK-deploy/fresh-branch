@@ -1,0 +1,191 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { fileCheckpointStore } from "../src/checkpoints.js";
+import type { CheckpointStore } from "../src/checkpoints.js";
+import {
+  LegStopped,
+  commitMarker,
+  commitOnce,
+  editIssueOnce,
+  legId,
+  mergedMarker,
+  portBranch,
+  runLeg,
+  settleVerdict,
+} from "../src/legs.js";
+import type { GateOutput, Item, MergeOutput, PortOutput, VerdictOutput } from "../src/legs.js";
+import { FakeClock, FakeCrew, NEW_ISSUES_GATE, OK_GATE } from "./fakeCrew.js";
+import type { ItemScript } from "./fakeCrew.js";
+
+const ITEM: Item = { id: "pr:6970@08e038d", pr: 6970, title: "fix(sankey): prevent link thickness changes", createdAt: "2025-09-21", diagramType: "sankey" };
+const SCRIPT: ItemScript = { verdict: "VALID_TO_PORT", reason: "The same input still errors.", base: "fail" };
+
+let dir = "";
+let store: CheckpointStore;
+let clock: FakeClock;
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), "fresh-branch-legs-"));
+  store = fileCheckpointStore(dir);
+  clock = new FakeClock("2026-12-21T19:02:11+05:30");
+});
+afterEach(() => {
+  rmSync(dir, { recursive: true, force: true });
+});
+
+function crew(script: Partial<ItemScript> = {}): FakeCrew {
+  return new FakeCrew(clock, { [ITEM.pr]: { ...SCRIPT, ...script } });
+}
+const deps = (c: FakeCrew) => ({ crew: c, store, now: () => clock.now() });
+
+describe("settleVerdict", () => {
+  const proposed = { verdict: "VALID_TO_PORT" as const, reason: "r" };
+  it("keeps a verdict no test can show, unchecked", () => {
+    expect(settleVerdict({ verdict: "NEEDS_DECISION", reason: "r" }, { ran: false }, "not_run")).toMatchObject({ verdict: "NEEDS_DECISION", checked: false, toPort: false });
+  });
+  it("prints no verdict when the proof did not run", () => {
+    expect(settleVerdict(proposed, { ran: false }, "not_run").verdict).toBeNull();
+    expect(settleVerdict(proposed, { ran: true, carried: true }, "not_run").verdict).toBeNull();
+  });
+  it("turns a passing base run into ALREADY_FIXED and a failing one into a port", () => {
+    expect(settleVerdict(proposed, { ran: true, carried: true }, "pass")).toMatchObject({ verdict: "ALREADY_FIXED", checked: true, toPort: false, testSaid: "passes" });
+    expect(settleVerdict(proposed, { ran: true, carried: false }, "fail")).toMatchObject({ verdict: "VALID_TO_PORT", checked: false, toPort: true, testSaid: "fails" });
+  });
+});
+
+describe("look-before-act helpers", () => {
+  it("commits once per marker", async () => {
+    const c = crew();
+    const first = await commitOnce(c, "port/1", "M: x", "Port 1");
+    const second = await commitOnce(c, "port/1", "M: x", "Port 1");
+    expect(first.created).toBe(true);
+    expect(second).toEqual({ created: false, sha: first.sha });
+    expect(c.count("commit")).toBe(1);
+  });
+  it("edits the issue once per marker", async () => {
+    const c = crew();
+    expect(await editIssueOnce(c, mergedMarker("x"), "x merged.")).toEqual({ edited: true });
+    expect(await editIssueOnce(c, mergedMarker("x"), "x merged.")).toEqual({ edited: false });
+    expect(c.issueBody).toContain("x merged. <!-- merged:x -->");
+    expect(c.count("issue_edit")).toBe(1);
+  });
+});
+
+describe("runLeg", () => {
+  it("runs the verdict leg and never runs a finished leg again", async () => {
+    const c = crew();
+    const run = await runLeg(deps(c), ITEM, "verdict", {});
+    expect(run.legId).toBe("pr:6970@08e038d/verdict");
+    expect(run.output as VerdictOutput).toMatchObject({ verdict: "VALID_TO_PORT", toPort: true, checked: true });
+    expect(c.tirionCalls.map((t) => t.key)).toEqual(["pr:6970@08e038d/verdict/propose/1", "pr:6970@08e038d/verdict/proof/1"]);
+    const again = await runLeg(deps(c), ITEM, "verdict", {});
+    expect(again.alreadyFinished).toBe(true);
+    expect(c.tirionCalls).toHaveLength(2);
+  });
+
+  it("skips the proof for a verdict that no test can show", async () => {
+    const c = crew({ verdict: "OBSOLETE_IN_V13" });
+    const run = await runLeg(deps(c), ITEM, "verdict", {});
+    expect(run.output as VerdictOutput).toMatchObject({ verdict: "OBSOLETE_IN_V13", toPort: false });
+    expect(c.calls).toEqual(["propose 6970"]);
+  });
+
+  it("runs the port leg: one commit, one push, one draft pull request", async () => {
+    const c = crew();
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: true, branch: "port/6970", prNumber: 2, checksGreen: true });
+    expect(c.effects.map((e) => e.kind)).toEqual(["tirion", "commit", "push", "open_pr"]);
+    expect(c.commits.get(portBranch(ITEM))?.[0]?.message).toContain(commitMarker(legId(ITEM.id, "port")));
+    expect(c.remote.get("port/6970")).toBe(out.headSha);
+  });
+
+  it("makes no side effect when the Examiner blocks the port or the Reviewer downgrades it", async () => {
+    const blocked = crew({ green: false });
+    const out = (await runLeg(deps(blocked), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: false, checksGreen: false, fixturesOutsideType: 2, headSha: null });
+    expect(blocked.count("push") + blocked.count("commit") + blocked.count("open_pr")).toBe(0);
+  });
+
+  it("makes no side effect when the Reviewer downgrades the port", async () => {
+    const down = crew({ review: "downgraded" });
+    const out = (await runLeg(deps(down), { ...ITEM, id: "pr:6970@08e038d" }, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: false, checksGreen: true });
+    expect(down.count("commit")).toBe(0);
+  });
+
+  it("resumes a port leg killed just after the push without pushing, committing or porting again", async () => {
+    const c = crew();
+    c.kill = { at: "push", when: "after" };
+    const error = await runLeg(deps(c), ITEM, "port", {}).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(LegStopped);
+    expect((error as LegStopped).step).toBe("push");
+    const saved = store.load(legId(ITEM.id, "port"));
+    expect(saved?.status).toBe("running");
+
+    const run = await runLeg(deps(c), ITEM, "port", {});
+    expect(run.resumed).toBe(true);
+    expect((run.output as PortOutput).ready).toBe(true);
+    expect([c.count("tirion"), c.count("commit"), c.count("push"), c.count("open_pr")]).toEqual([1, 1, 1, 1]);
+    expect(store.load(legId(ITEM.id, "port"))?.starts).toMatchObject({ port: 1, commit: 1, push: 2, open_pr: 1 });
+  });
+
+  it("resumes a port leg killed after opening the pull request without opening a second one", async () => {
+    const c = crew();
+    c.kill = { at: "open_pr", when: "after" };
+    await expect(runLeg(deps(c), ITEM, "port", {})).rejects.toThrow(/simulated kill after open_pr/);
+    await runLeg(deps(c), ITEM, "port", {});
+    expect(c.count("open_pr")).toBe(1);
+    expect(c.prs).toHaveLength(1);
+  });
+
+  it("hands a failed gate back: repair, commit and push, with the Tirion attempt in the journal key", async () => {
+    const c = crew();
+    const port = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    const input = { attempt: 1, branch: port.branch, headSha: port.headSha, prNumber: port.prNumber, reading: NEW_ISSUES_GATE };
+    const out = (await runLeg(deps(c), ITEM, "gate-1", input)).output as GateOutput;
+    expect(out.action).toBe("handback");
+    expect(out.headSha).not.toBe(port.headSha);
+    expect(out.sentences[0]).toBe("SonarQube failed it on new issues (2, needs 0).");
+    expect(c.calls).toContain("repair 6970");
+    expect(c.tirionCalls.at(-1)?.key).toBe("pr:6970@08e038d/gate-1/repair/1");
+    expect(c.count("push")).toBe(2);
+  });
+
+  it("passes or parks a gate without touching the branch", async () => {
+    const c = crew();
+    const base = { branch: "port/6970", headSha: "abc", prNumber: 2 };
+    const pass = (await runLeg(deps(c), ITEM, "gate-1", { ...base, attempt: 1, reading: OK_GATE })).output as GateOutput;
+    expect(pass).toMatchObject({ action: "pass", headSha: "abc" });
+    const park = (await runLeg(deps(c), ITEM, "gate-3", { ...base, attempt: 3, reading: NEW_ISSUES_GATE })).output as GateOutput;
+    expect(park.action).toBe("park");
+    expect(c.effects).toEqual([]);
+  });
+
+  const mergeInput = {
+    prNumber: 3,
+    headSha: "8bd6ead",
+    candidate: { pr: 6970, gatePassed: true, proofCarried: true, fixturesOutsideType: 0, checksGreen: true },
+    ticks: { prs: [6970], oneRunBox: false },
+    cap: 5,
+    mergedSoFar: 0,
+  };
+
+  it("merges a ticked port and records it on the issue, once, across a kill after the merge", async () => {
+    const c = crew();
+    c.kill = { at: "merge", when: "after" };
+    await expect(runLeg(deps(c), ITEM, "merge", mergeInput)).rejects.toBeInstanceOf(LegStopped);
+    const out = (await runLeg(deps(c), ITEM, "merge", mergeInput)).output as MergeOutput;
+    expect(out).toMatchObject({ merged: true, reason: "already_merged" });
+    expect(c.count("merge")).toBe(1);
+    expect(c.count("issue_edit")).toBe(1);
+    expect(c.issueBody).toContain(mergedMarker(ITEM.id));
+  });
+
+  it("merges nothing that no tick covers", async () => {
+    const c = crew();
+    const out = (await runLeg(deps(c), ITEM, "merge", { ...mergeInput, ticks: { prs: [], oneRunBox: false } })).output as MergeOutput;
+    expect(out).toMatchObject({ merged: false, reason: "not_ticked" });
+    expect(c.effects).toEqual([]);
+  });
+});
