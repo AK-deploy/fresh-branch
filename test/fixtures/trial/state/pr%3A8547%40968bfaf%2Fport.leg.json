@@ -1,0 +1,57 @@
+{
+ "legId": "pr:8547@968bfaf/port",
+ "item": "pr:8547@968bfaf",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8547@968bfaf",
+   "pr": 8547,
+   "title": "fix(xychart): treat orientation case-insensitively",
+   "createdAt": "2026-10-24T07:40:29Z",
+   "diagramType": "xychart",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "On v13 `xychart HORIZONTAL` lexes but `orientationOf` in `packages/diagram-xychart/src/parser/parser.ts` still draws it vertical, matching v12's case-sensitive rule; no D-id or listed trigger blocks the fix, which is portable as a recorded v12 divergence."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8547",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: Making `xychart HORIZONTAL` or `Horizontal` draw horizontally changes v12's result for accepted input (v12 draws vertical), and no `D<n>.md` decision covers it.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: Making `xychart HORIZONTAL` or `Horizontal` draw horizontally changes v12's result for accepted input (v12 draws vertical), and no `D<n>.md` decision covers it."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:36:24.329Z",
+ "omegaRuns": [
+  "workflow_run_a03163e2-2e9b-4cf1-a901-861968e442ea"
+ ]
+}

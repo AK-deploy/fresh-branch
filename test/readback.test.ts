@@ -4,7 +4,7 @@ import { readLedger } from "../src/ledger.js";
 import type { IssueEdit } from "../src/github.js";
 import type { LastReport } from "../src/lastReport.js";
 import { judgeTicks, nextRunActions, parseTicks, whoTicked } from "../src/readback.js";
-import { renderIssue, summarise, type RunContext } from "../src/report.js";
+import { boxId, renderIssue, summarise, type RunContext } from "../src/report.js";
 
 const read = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 
@@ -61,7 +61,9 @@ describe("parseTicks", () => {
     const issue = renderIssue(summary, { stripUrl: "s.png" });
     const ticks = parseTicks(issue.body);
     // Shown boxes come first and folded ones after, so compare as sets.
-    const offered = summary.boxes.map((b) => `${summary.runId}:${b.kind}${b.pr === null ? "" : `:${b.pr}`}`);
+    const offered = summary.boxes.map((b) => boxId(summary.runId, b));
+    // A port-anyway, sweep-port or retry box names the upstream head the report judged.
+    expect(ticks.filter((t) => t.kind === "retry").every((t) => t.head === "08e038d")).toBe(true);
     expect([...ticks.map((t) => t.id)].sort()).toEqual([...offered].sort());
     expect(nextRunActions(ticks, offered)).toEqual({ merges: [], retries: [], portAnyway: [], raiseCap: false, oneRunBox: false });
   });

@@ -1,0 +1,42 @@
+{
+ "legId": "pr:6882@ee0d320/verdict",
+ "item": "pr:6882@ee0d320",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:6882@ee0d320",
+   "pr": 6882,
+   "title": "6777: Make relationship-label optional in ER diagrams",
+   "createdAt": "2025-08-20T13:07:23Z",
+   "diagramType": "er"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The PR adds new ER syntax (a relationship with no `: label`) that v12 rejects and v13's `er.ebnf` (line 164) still requires a label for. No D-id approves it, so a maintainer must decide before it is ported.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The PR adds new ER syntax (a relationship with no `: label`) that v12 rejects and v13's `er.ebnf` (line 164) still requires a label for. No D-id approves it, so a maintainer must decide before it is ported."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T15:31:57.915Z",
+ "omegaRuns": [
+  "workflow_run_0258cac1-b3d5-41de-8903-dbd9fb1dc8b6"
+ ]
+}

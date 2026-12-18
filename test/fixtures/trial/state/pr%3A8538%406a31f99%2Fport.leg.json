@@ -1,0 +1,57 @@
+{
+ "legId": "pr:8538@6a31f99/port",
+ "item": "pr:8538@6a31f99",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8538@6a31f99",
+   "pr": 8538,
+   "title": "fix(kanban): reject unsupported style statements",
+   "createdAt": "2026-10-23T23:58:33Z",
+   "diagramType": "kanban",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "v13's kanban lexer, a port of v12's rules, has no `style` statement rule, so `style <id> <css>` still becomes a bogus column, and rejecting it is a deliberate divergence from v12 to record in `packages/conformance/divergences/kanban.json` and `v13/docs/migration/220-kanban.md`; no listed NEEDS_DECISION criterion or D-id applies."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8538",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: rejecting `style <id> <css>` lines in kanban makes v13 reject input v12's runtime accepts (as a node/column), which needs a maintainer decision file.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: rejecting `style <id> <css>` lines in kanban makes v13 reject input v12's runtime accepts (as a node/column), which needs a maintainer decision file."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:35:25.706Z",
+ "omegaRuns": [
+  "workflow_run_57031713-6e93-462b-b9ae-8cc8e324f1f8"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8437@0e125e7/verdict",
+ "item": "pr:8437@0e125e7",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8437@0e125e7",
+   "pr": 8437,
+   "title": "feat(mindmap): support accTitle and accDescr",
+   "createdAt": "2026-10-14T03:16:01Z",
+   "diagramType": "mindmap"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The PR adds new syntax (`accTitle`/`accDescr`) that v12 mindmap rejects and v13 mindmap does not implement, and no D-id covers it (D742 only covers kanban), so a maintainer must record a decision (D636) before it is ported.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The PR adds new syntax (`accTitle`/`accDescr`) that v12 mindmap rejects and v13 mindmap does not implement, and no D-id covers it (D742 only covers kanban), so a maintainer must record a decision (D636) before it is ported."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:54:33.878Z",
+ "omegaRuns": [
+  "workflow_run_ebe2cd3f-dfd2-45f0-8e6b-b81aa5121fd1"
+ ]
+}

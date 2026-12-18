@@ -1,0 +1,54 @@
+{
+ "legId": "pr:7513@6ce8daa/port",
+ "item": "pr:7513@6ce8daa",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:7513@6ce8daa",
+   "pr": 7513,
+   "title": "fix: allow spaces between cardinality and connector in ER relationships",
+   "createdAt": "2026-03-22T00:45:32Z",
+   "diagramType": "er"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/7513",
+  "fixturesOutsideType": 0,
+  "checksGreen": true,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": true,
+  "downgraded": true,
+  "ready": false,
+  "reason": "`packages/diagram-er/grammar/er.ebnf` now allows whitespace before the connector, but nobody ran `pnpm regen`, so `packages/diagram-er/grammar/generated/er.tokens.js` still has the old `1\\b(?=--|\\.\\.|\\.-|-\\.)` rule and the generated-file check will fail.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null
+ },
+ "starts": {
+  "port": 2,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "review": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:03:47.709Z",
+ "omegaRuns": [
+  "workflow_run_106203aa-2f6c-4c94-a8e9-58d1b6e7c61d",
+  "workflow_run_95bba658-45b9-4faf-8c4d-0ca6c898c922"
+ ],
+ "wasted": {
+  "port": 1
+ }
+}

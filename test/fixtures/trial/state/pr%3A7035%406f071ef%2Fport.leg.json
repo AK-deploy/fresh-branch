@@ -1,0 +1,59 @@
+{
+ "legId": "pr:7035@6f071ef/port",
+ "item": "pr:7035@6f071ef",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 3,
+  "item": {
+   "id": "pr:7035@6f071ef",
+   "pr": 7035,
+   "title": "Fix for Gantt end date",
+   "createdAt": "2025-10-02T18:21:03Z",
+   "diagramType": "gantt",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "v13's `schedule.ts` line 203 still tests `manualEnd` only against the fixed `YYYY-MM-DD` format, so fixed `YYYY-MM-DD HH:mm:ss` ends are still stretched over excluded days; none of the skill's NEEDS_DECISION triggers applies, and the fix goes in with a divergence entry and a migration note."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/7035",
+  "fixturesOutsideType": 0,
+  "checksGreen": true,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": true,
+  "sentBackBy": [
+   "reviewer"
+  ],
+  "downgraded": false,
+  "ready": true,
+  "reason": "Opened draft pull request 8 for item 7035.",
+  "headSha": "2ce7ceda5251a1cf3c5685685ca7a9c7d2a4a9a8",
+  "prNumber": 8,
+  "prUrl": "https://github.com/AkashKumar7902/fresh-branch-scratch/pull/8"
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 2
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T19:03:52.018Z",
+ "omegaRuns": [
+  "workflow_run_3f3f6a74-3df5-4f52-8724-8d8541e9963d"
+ ]
+}

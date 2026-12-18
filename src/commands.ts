@@ -15,8 +15,10 @@ import { STARTUP_NETWORK_LIMIT_MS, retryTransient, waitSentence } from "./networ
 import { nodeProcessTable } from "./processes.js";
 import { gitArgs, gitOps, issueOps, postReportOnce, remoteUrlOf } from "./gitOps.js";
 import { ghIssueHistory, ghReader } from "./github.js";
-import { clearConsumed, markConsumed, readConsumed } from "./consumed.js";
+import { clearConsumed, clearUnread, markConsumed, markUnread, readConsumed, readUnread } from "./consumed.js";
 import { lastReportFrom, readLastReport, writeLastReport } from "./lastReport.js";
+import type { LastReport } from "./lastReport.js";
+import { firstSentence } from "./failures.js";
 import { formatJudge, judgeReplay } from "./judge.js";
 import { recordKills } from "./kills.js";
 import { appendLine, readLedger, toIstIso } from "./ledger.js";
@@ -28,6 +30,8 @@ import { ghCommandRunner, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner
 import type { Io } from "./realDeps.js";
 import { cleanTirionStorage } from "./tirion.js";
 import { renderIssue, summarise } from "./report.js";
+import { storedItems } from "./storeFacts.js";
+import type { StoredItem } from "./storeFacts.js";
 import type { Issue, ItemFacts, LedgerSummary, RunContext } from "./report.js";
 import { ledgerWithLog, mkdirp, readJson, runPaths, runPathsIn, writeJson } from "./runFolder.js";
 import type { RunInfo, RunPaths, SavedQueue } from "./runFolder.js";
@@ -147,12 +151,29 @@ type SavedNight = SavedQueue & { readBack: ReadBack };
 
 // ---- report ----
 
+/**
+ * What the checkpoint store held when the night of these lines ended: every night's work, for the report. The store is
+ * `<root>/state`, beside the `runs` folder that holds the night. Records written after the night's last line (plus a
+ * minute) are left out, so a report rendered again later says what it said that morning.
+ */
+export function storedAtEnd(paths: Pick<RunPaths, "dir">, lines: readonly LedgerLine[]): StoredItem[] {
+  const dir = stateDir(resolve(paths.dir, "..", ".."));
+  if (!existsSync(dir)) return [];
+  const last = Math.max(...lines.map((line) => Date.parse(line.t)).filter((ms) => !Number.isNaN(ms)));
+  try {
+    return storedItems(fileCheckpointStore(dir), Number.isFinite(last) ? last + 60_000 : undefined);
+  } catch {
+    // A store that cannot be read leaves the report to tonight's ledger alone; the night's log already says why.
+    return [];
+  }
+}
+
 function buildReport(paths: RunPaths, date: string, stripUrl: string | null = "strip.png"): { lines: LedgerLine[]; summary: LedgerSummary; issue: Issue } {
   const lines = readLedger(readText(paths.ledger));
   if (lines.length === 0) throw new UsageError(`There is no ledger for ${date} at ${paths.ledger}, so there is nothing to report.`);
   const saved = readJson<SavedNight>(paths.queue);
   const context = readJson<RunContext>(paths.context) ?? contextFor(date, saved, saved?.readBack ?? null);
-  const summary = summarise(lines, context);
+  const summary = summarise(lines, context, storedAtEnd(paths, lines));
   return { lines, summary, issue: renderIssue(summary, { stripUrl }) };
 }
 
@@ -291,9 +312,15 @@ function writeIntakeLines(ledger: ReturnType<typeof ledgerWithLog>, date: string
   const back = saved.readBack;
   let step = Math.max(0, ...earlier.filter((l) => l.leg === "run").map((l) => l.superstep));
   const ignored = back.record?.ignored ?? [];
-  if (back.record?.runId) {
+  const notes = back.notes ?? [];
+  if (back.unread) {
+    // The decision issue could not be read: one line says so, and the ticks wait for the next night.
+    const readDate = dayLabel(back.unread.runDate);
+    const sentence = unreadSentence(back.unread.runDate, back.unread.reason);
+    appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", `Read back: ${sentence}`, { prev: readDate, ticked_read: 0, ticks_offered: back.ticksOffered, tick_time: null, ignored: 0, unread: sentence }));
+  } else if (back.record?.runId) {
     const readDate = back.record.runDate ? dayLabel(back.record.runDate) : dayLabel(date, -1);
-    appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", `Read back: ${back.tickedRead} of ${back.ticksOffered} ticked on the ${readDate} report at ${back.tickTime}.`, { prev: readDate, ticked_read: back.tickedRead, ticks_offered: back.ticksOffered, tick_time: back.tickTime, ignored: ignored.length }));
+    appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", `Read back: ${back.tickedRead} of ${back.ticksOffered} ticked on the ${readDate} report at ${back.tickTime}.${notes.map((n) => ` ${n}`).join("")}`, { prev: readDate, ticked_read: back.tickedRead, ticks_offered: back.ticksOffered, tick_time: back.tickTime, ignored: ignored.length, ...(notes.length > 0 ? { notes } : {}) }));
   } else {
     // No report was ever recorded, so there is none to name.
     appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", "Read back: no earlier report.", { prev: null, ticked_read: 0, ticks_offered: 0, tick_time: null, ignored: ignored.length }));
@@ -320,6 +347,25 @@ const EMPTY_BACK: ReadBack = {
   answers: [],
   record: { runId: null, runDate: null, owner: null, offered: [], ticked: [], ignored: [], actions: [] },
 };
+
+/**
+ * The read-back of a night whose decision issue could not be read: no tick counts, and the report names the report
+ * whose ticks wait for the next night, and why.
+ */
+export function unreadBack(last: LastReport | null, reason: string): ReadBack {
+  if (!last) return { ...EMPTY_BACK, unread: null };
+  return {
+    ...EMPTY_BACK,
+    ticksOffered: last.offered.length,
+    unread: { runDate: last.runDate, reason },
+    record: { ...EMPTY_BACK.record, runDate: last.runDate, offered: last.offered },
+  };
+}
+
+/** The read-back line's sentence when the ticks of the report from `runDate` could not be read. */
+export function unreadSentence(runDate: string, reason: string): string {
+  return `The ticks on the ${dayLabel(runDate)} report could not be read: ${reason.replace(/[.\s]+$/, "")}. They count next night.`;
+}
 
 /** What the supervisor starts: one run of the worker, which ends when the queue is done or the end time passes. */
 export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, io: Io): Promise<number> {
@@ -387,25 +433,40 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         if (item.mergeableUnknown) appendFileSync(paths.log, `${mergeableUnknownSentence(item.pr)}\n`, "utf8");
       }
       let back = EMPTY_BACK;
-      let readDone: string | null = null;
+      let readDone: string[] = [];
+      const last = readLastReport(root);
       try {
         const config = { copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin };
-        back = await readBack(config, { tools, reader, git, sonar, history: ghIssueHistory(ghCommandRunner(tools)), store: checkpoints, items: queue.items, last: readLastReport(root), consumed: readConsumed(root) });
+        const deps = { tools, reader, git, sonar, history: ghIssueHistory(ghCommandRunner(tools)), store: checkpoints, items: queue.items, last, consumed: readConsumed(root), unread: readUnread(root) };
+        // A network failure is tried again for up to 10 minutes, as the start-up checks are.
+        const clock = { now: () => io.now(), sleep: (ms: number) => io.sleep(ms) };
+        const onWait = (waitMs: number, error: unknown): void => {
+          const line = waitSentence("The read-back of the decision issue", waitMs, error);
+          io.err(line);
+          appendFileSync(paths.log, `${line}\n`, "utf8");
+        };
+        back = await retryTransient(() => readBack(config, deps), clock, STARTUP_NETWORK_LIMIT_MS, onWait);
         // The owner's retries start fresh once, here, before the read-back is saved, so a restart never wipes a night's progress.
         for (const pr of back.retries) resetAttempts(checkpoints, pr);
         // A port-anyway on an item whose last port ended NEEDS_DECISION is the owner's answer: the item's next round starts.
         portAgainForAnswers(checkpoints, queue.items, back.portAnyway.filter((pr) => !back.retries.includes(pr)));
         writeJson(paths.readback, back.record);
-        readDone = back.record.runId;
+        readDone = [...(back.record.runId === null ? [] : [back.record.runId]), ...(back.record.alsoRead ?? [])];
       } catch (error) {
-        io.err(`The decision issue could not be read, so no box counts as ticked: ${message(error)}`);
-        back = EMPTY_BACK;
+        // The night runs without ticks. The report's ticks are not used up: the next read-back finds them in the issue's
+        // edit history, since the next report replaces the body.
+        const reason = firstSentence(error).replace(/[.\s]+$/, "");
+        io.err(`The decision issue could not be read, so the night runs without ticks: ${message(error)}`);
+        back = unreadBack(last, reason);
+        if (last) markUnread(root, last);
+        writeJson(paths.readback, back.record);
       }
       // The end is worked out once, here, and saved with the queue: a restart reuses it.
       saved = { ...queue, readBack: back, endAt: endTime(cmd.date, cmd.end, io.now()).toISOString() };
       writeJson(paths.queue, saved);
       // The report's ticks are used up once this run has read them and saved what it did, whether or not the next report is posted.
-      if (readDone !== null) markConsumed(root, readDone);
+      for (const runId of readDone) markConsumed(root, runId);
+      clearUnread(root, readDone);
     }
     saved = { ...saved, ...withNightEnd(saved, paths, cmd.date, cmd.end, io.now()) };
     const endAt = new Date(saved.endAt!);

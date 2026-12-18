@@ -1,0 +1,42 @@
+{
+ "legId": "pr:7155@256e81b/verdict",
+ "item": "pr:7155@256e81b",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:7155@256e81b",
+   "pr": 7155,
+   "title": "7125: Support merging master/main into other branches in GitGraph",
+   "createdAt": "2025-11-11T14:54:14Z",
+   "diagramType": "git"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "v13's `GIT_MERGE_SAME_HEAD` (and `GIT_MERGE_INTO_ITSELF`) check in `packages/diagram-gitgraph/src/parser/build.ts` still rejects `merge main` into a fresh branch, and no D-id covers it, so the port is allowed if recorded as a v12 divergence.",
+  "checked": false,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": false,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "v13's `GIT_MERGE_SAME_HEAD` (and `GIT_MERGE_INTO_ITSELF`) check in `packages/diagram-gitgraph/src/parser/build.ts` still rejects `merge main` into a fresh branch, and no D-id covers it, so the port is allowed if recorded as a v12 divergence."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T15:44:39.481Z",
+ "omegaRuns": [
+  "workflow_run_eeee31ab-898d-4b6c-b0f3-39b799916909"
+ ]
+}

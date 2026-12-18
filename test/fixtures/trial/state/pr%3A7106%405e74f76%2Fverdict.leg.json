@@ -1,0 +1,42 @@
+{
+ "legId": "pr:7106@5e74f76/verdict",
+ "item": "pr:7106@5e74f76",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:7106@5e74f76",
+   "pr": 7106,
+   "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+   "createdAt": "2025-10-27T08:09:36Z",
+   "diagramType": "unknown"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "Accepting ids that start with L/R/T/B is new syntax that v12 rejects, and it conflicts with the recorded id restriction in D508 and with the grammar and lexer/parse specs that enforce it, so a maintainer must decide before porting.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "Accepting ids that start with L/R/T/B is new syntax that v12 rejects, and it conflicts with the recorded id restriction in D508 and with the grammar and lexer/parse specs that enforce it, so a maintainer must decide before porting."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T15:42:49.558Z",
+ "omegaRuns": [
+  "workflow_run_ec37daa4-2def-493b-8388-1d1d322bcf51"
+ ]
+}

@@ -4,6 +4,8 @@
 // Product design: section 7 "Checkboxes and read-back".
 import { join } from "node:path";
 import { stateDir } from "./checkpoints.js";
+import { asLastReport } from "./lastReport.js";
+import type { LastReport } from "./lastReport.js";
 import { mkdirp, readJson, writeJson } from "./runFolder.js";
 
 export function consumedPath(root: string): string {
@@ -36,4 +38,41 @@ export function markConsumed(root: string, runId: string): void {
 export function clearConsumed(root: string, runId: string): void {
   const ids = readConsumed(root);
   if (ids.includes(runId)) save(root, ids.filter((id) => id !== runId));
+}
+
+// Reports whose ticks a night could not read (the decision issue could not be reached), saved as
+// `<root>/state/unread-reports.json`. The next report replaces the issue body, so the next read-back finds their ticks in
+// the issue's edit history, which holds the full body of each revision.
+
+export function unreadPath(root: string): string {
+  return join(stateDir(root), "unread-reports.json");
+}
+
+/** The records of reports whose ticks are still to be read, oldest first. A missing or unreadable file means none. */
+export function readUnread(root: string): LastReport[] {
+  let value: unknown;
+  try {
+    value = readJson<unknown>(unreadPath(root));
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(value)) return [];
+  return value.map(asLastReport).filter((report): report is LastReport => report !== null);
+}
+
+/** Records that the ticks of this report were not read. Saying so twice changes nothing. */
+export function markUnread(root: string, report: LastReport): void {
+  const reports = readUnread(root);
+  if (reports.some((r) => r.runId === report.runId)) return;
+  mkdirp(stateDir(root));
+  writeJson(unreadPath(root), [...reports, report]);
+}
+
+/** Forgets these reports once their ticks were read. */
+export function clearUnread(root: string, runIds: readonly string[]): void {
+  const reports = readUnread(root);
+  const left = reports.filter((r) => !runIds.includes(r.runId));
+  if (left.length === reports.length) return;
+  mkdirp(stateDir(root));
+  writeJson(unreadPath(root), left);
 }

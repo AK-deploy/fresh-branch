@@ -264,16 +264,20 @@ export async function pushOnce(ops: GitOps, branch: string, sha: string): Promis
 }
 
 /**
- * Open the draft pull request unless one with this item's marker already exists for the branch.
- * The marker is added to the body when the caller left it out. Text that would notify someone upstream is refused.
+ * Open the draft pull request unless an open one with this item's marker already exists for the branch. Only an open
+ * pull request is reused: when the newest for the branch is closed or merged, a new draft is opened and `closed` names
+ * the old one. The marker is added to the body when the caller left it out. Text that would notify someone upstream is
+ * refused.
  */
 export async function openDraftPrOnce(
   ops: GitOps,
   pr: number,
   request: DraftPrRequest,
-): Promise<{ created: boolean; pr: PrInfo; sentence: string }> {
+): Promise<{ created: boolean; pr: PrInfo; sentence: string; closed?: PrInfo }> {
   const marker = itemMarker(pr);
-  const existing = await ops.findPrByHead(request.head);
+  const newest = await ops.findPrByHead(request.head);
+  const existing = newest?.state === "OPEN" ? newest : null;
+  const closed = newest && newest.state !== "OPEN" ? newest : null;
   if (existing) {
     if (!existing.body.includes(marker)) {
       throw new Error(
@@ -289,6 +293,10 @@ export async function openDraftPrOnce(
     throw new Error(`The draft pull request for item ${pr} would notify someone upstream (${list}), so it was not opened.`);
   }
   const created = await ops.createDraftPr({ ...request, body });
+  if (closed) {
+    const was = closed.state === "MERGED" ? "merged" : "closed";
+    return { created: true, pr: created, closed, sentence: `Opened draft pull request ${created.number} for item ${pr}; pull request ${closed.number} was ${was}, so it was not reused.` };
+  }
   return { created: true, pr: created, sentence: `Opened draft pull request ${created.number} for item ${pr}.` };
 }
 

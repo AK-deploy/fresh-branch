@@ -281,10 +281,21 @@ describe("openDraftPrOnce", () => {
     expect(done).toEqual([]);
   });
 
-  it("does nothing, even for a merged pull request with the marker", async () => {
-    const { ops, done } = fakeOps({ pr: { number: 2, url: "u", state: "MERGED", headSha: SHA, body: itemMarker(6970) } });
-    expect((await openDraftPrOnce(ops, 6970, request)).created).toBe(false);
-    expect(done).toEqual([]);
+  it("never reuses a merged or closed pull request: a new draft is opened and the old one is named", async () => {
+    for (const state of ["MERGED", "CLOSED"] as const) {
+      const { ops, done } = fakeOps({ pr: { number: 2, url: "u", state, headSha: SHA, body: itemMarker(6970) } });
+      const result = await openDraftPrOnce(ops, 6970, request);
+      expect(result.created).toBe(true);
+      expect(result.closed?.number).toBe(2);
+      expect(result.sentence).toContain(`pull request 2 was ${state === "MERGED" ? "merged" : "closed"}, so it was not reused.`);
+      expect(done).toHaveLength(1);
+    }
+  });
+
+  it("opens a new draft next to a closed pull request that does not carry the marker", async () => {
+    const { ops, done } = fakeOps({ pr: { number: 4, url: "u", state: "CLOSED", headSha: SHA, body: "someone else" } });
+    expect((await openDraftPrOnce(ops, 6970, request)).created).toBe(true);
+    expect(done).toHaveLength(1);
   });
 
   it("refuses to open a second pull request next to one without the marker", async () => {

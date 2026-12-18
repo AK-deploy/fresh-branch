@@ -62,6 +62,11 @@ export function readLastReport(root: string): LastReport | null {
   } catch {
     return null;
   }
+  return asLastReport(value);
+}
+
+/** The value as a report record, or null when it is not one. */
+export function asLastReport(value: unknown): LastReport | null {
   if (typeof value !== "object" || value === null) return null;
   const o = value as Record<string, unknown>;
   if (typeof o["runId"] !== "string" || typeof o["runDate"] !== "string" || typeof o["mergeCap"] !== "number" || typeof o["mergeCapNext"] !== "number") return null;

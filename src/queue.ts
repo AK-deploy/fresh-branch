@@ -4,7 +4,7 @@
 import { DIAGRAM_TYPES, canonicalType } from "./diagramTypes.js";
 import { itemId, orderQueue, queueRule, refusal } from "./intake.js";
 import type { PullRecord, QueueOptions } from "./intake.js";
-import type { GitHubReader, IssueHistory } from "./github.js";
+import type { GitHubReader, IssueEdit, IssueHistory } from "./github.js";
 import type { GitOps, PrInfo, ToolRunner } from "./gitOps.js";
 import type { LastReport, OfferedBox } from "./lastReport.js";
 import { PORT_NEEDS_DECISION, legId } from "./legs.js";
@@ -155,6 +155,8 @@ export interface ReadbackRecord {
   ticked: { marker: string; login: string; time: string }[];
   ignored: { marker: string; login: string | null; time: string | null; reason: string }[];
   actions: ReadbackAction[];
+  /** Earlier reports whose ticks a night could not read, read this time from the issue's edit history. */
+  alsoRead?: string[];
 }
 
 export interface ReadBack {
@@ -177,6 +179,10 @@ export interface ReadBack {
   portAnyway: number[];
   /** The owner's answer each of those ticks is: who ticked, when, in which issue, and the question it answers. */
   answers?: OwnerAnswer[];
+  /** Sentences the report gives with its read-back line, such as a tick whose pull request changed since it was ticked. */
+  notes?: string[];
+  /** Set when the decision issue could not be read: the date of the report whose ticks wait, and why. */
+  unread?: { runDate: string; reason: string } | null;
   record: ReadbackRecord;
 }
 
@@ -195,6 +201,33 @@ export interface ReadBackDeps {
   last: LastReport | null;
   /** The run ids of reports whose ticks an earlier run already used. Their ticks never count again. */
   consumed?: readonly string[];
+  /**
+   * Earlier reports whose ticks a night could not read. Their ticks are read from the issue's edit history: the newest
+   * revision of the body that carries their boxes, with the edits up to it saying who ticked.
+   */
+  unread?: readonly LastReport[];
+}
+
+/** The sentence for a tick whose pull request has a new head since the report that offered the box. */
+export function changedSinceTickSentence(pr: number): string {
+  return `${pr} changed since you ticked it; its new head is judged first.`;
+}
+
+/**
+ * The newest revision of the issue body that carries a box of this report, and the edits up to it, oldest edits
+ * included. Null when no revision carries one.
+ */
+export function reportRevision(edits: readonly IssueEdit[], runId: string): { body: string; edits: IssueEdit[] } | null {
+  const marker = `fb:${runId}:`;
+  const ms = (edit: IssueEdit): number => {
+    const at = Date.parse(edit.editedAt);
+    return Number.isNaN(at) ? -Infinity : at;
+  };
+  let newest: IssueEdit | null = null;
+  for (const edit of edits) if (edit.body.includes(marker) && (newest === null || ms(edit) > ms(newest))) newest = edit;
+  if (newest === null) return null;
+  const until = ms(newest);
+  return { body: newest.body, edits: edits.filter((edit) => ms(edit) <= until) };
 }
 
 /** What the checkpoint store records about a port's checks, at the last head this program pushed. */
@@ -298,12 +331,36 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
   const raw = await deps.tools("gh", ["issue", "view", String(config.issue), "--repo", config.copy, "--json", "body"]);
   const issue = JSON.parse(raw) as { body?: string };
   const ticks = parseTicks(issue.body ?? "");
-  const anyTicked = ticks.some((t) => t.ticked);
+  // A report whose ticks a night could not read was replaced by the next one; its ticks are in the edit history.
+  const earlier = (deps.unread ?? []).filter((report) => report.runId !== deps.last?.runId);
+  const anyTicked = ticks.some((t) => t.ticked) || earlier.length > 0;
   const owner = anyTicked ? await deps.history.repoOwner(config.copy) : null;
   const edits = anyTicked ? await deps.history.issueEdits(config.copy, config.issue) : [];
-  const { counted, ignored } = judgeTicks({ ticks, edits, owner: owner ?? "", last: deps.last, consumed: deps.last !== null && (deps.consumed ?? []).includes(deps.last.runId) });
+  const used = (runId: string): boolean => (deps.consumed ?? []).includes(runId);
+  const judged = judgeTicks({ ticks, edits, owner: owner ?? "", last: deps.last, consumed: deps.last !== null && used(deps.last.runId) });
+  const counted = [...judged.counted];
+  const ignored = [...judged.ignored];
+  const offeredBoxes = [...(deps.last?.offered ?? [])];
+  const alsoRead: string[] = [];
+  for (const report of earlier) {
+    alsoRead.push(report.runId);
+    const revision = reportRevision(edits, report.runId);
+    if (!revision) continue;
+    const old = judgeTicks({ ticks: parseTicks(revision.body), edits: revision.edits, owner: owner ?? "", last: report, consumed: used(report.runId) });
+    counted.push(...old.counted);
+    ignored.push(...old.ignored);
+    offeredBoxes.push(...report.offered);
+  }
 
   const queued = new Set(deps.items.map((item) => item.pr));
+  const notes: string[] = [];
+  /** True when the tick names a head that is no longer the pull request's head in tonight's queue. */
+  const changed = (tick: (typeof counted)[number]): boolean => {
+    if (!tick.head || tick.pr === null) return false;
+    const item = deps.items.find((i) => i.pr === tick.pr);
+    const now = item ? /@([0-9a-f]+)$/.exec(item.id)?.[1] : undefined;
+    return now !== undefined && !now.startsWith(tick.head) && !tick.head.startsWith(now);
+  };
   const actions: ReadbackAction[] = [];
   const merges: MergeTick[] = [];
   const retries: number[] = [];
@@ -318,9 +375,16 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
   for (const tick of counted) {
     const at = istHm(tick.time);
     const pr = tick.pr;
+    if ((tick.kind === "port-anyway" || tick.kind === "sweep-port" || tick.kind === "retry") && changed(tick)) {
+      // The contributor pushed after the report: the owner never saw this revision, so the tick waits for its verdict.
+      const sentence = changedSinceTickSentence(pr!);
+      act(tick.kind, pr, false, sentence);
+      if (!notes.includes(sentence)) notes.push(sentence);
+      continue;
+    }
     switch (tick.kind) {
       case "merge": {
-        const offered = deps.last?.offered.find((box) => box.marker === tick.marker);
+        const offered = offeredBoxes.find((box) => box.marker === tick.marker);
         const copyPr = await deps.git.findPrByHead(`port/${pr}`);
         if (!copyPr || copyPr.state !== "OPEN") {
           act(tick.kind, pr, false, `${pr}: its copy pull request is not open, so nothing was merged.`);
@@ -371,7 +435,7 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
   const newest = counted.reduce<string | null>((best, tick) => (best === null || Date.parse(tick.time) > Date.parse(best) ? tick.time : best), null);
   return {
     tickedRead: counted.length,
-    ticksOffered: deps.last?.offered.length ?? 0,
+    ticksOffered: offeredBoxes.length,
     tickTime: newest === null ? "00:00" : istHm(newest),
     merges,
     ticks: { prs: merges.map((m) => m.candidate.pr), oneRunBox: ownMergesTime !== null },
@@ -381,6 +445,7 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
     retries,
     portAnyway,
     answers,
+    notes,
     record: {
       runId: deps.last?.runId ?? null,
       runDate: deps.last?.runDate ?? null,
@@ -389,6 +454,7 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
       ticked: counted.map((t) => ({ marker: t.marker, login: t.login, time: t.time })),
       ignored: ignored.map((t) => ({ marker: t.marker, login: t.login, time: t.time, reason: t.reason })),
       actions,
+      ...(alsoRead.length > 0 ? { alsoRead } : {}),
     },
   };
 }

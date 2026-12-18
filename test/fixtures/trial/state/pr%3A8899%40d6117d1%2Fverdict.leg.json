@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8899@d6117d1/verdict",
+ "item": "pr:8899@d6117d1",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8899@d6117d1",
+   "pr": 8899,
+   "title": "fix(flowchart): keep a trailing hex color in linkStyle from being entity-encoded",
+   "createdAt": "2026-11-24T05:34:47Z",
+   "diagramType": "unknown"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "Tirion gave no verdict in a form this program can read, so a person decides.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "Tirion gave no verdict in a form this program can read, so a person decides."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:41:56.841Z",
+ "omegaRuns": [
+  "workflow_run_4ff1710e-a5ee-400d-b681-9aaae465f8f4"
+ ]
+}

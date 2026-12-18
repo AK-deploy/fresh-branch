@@ -1,0 +1,51 @@
+{
+ "legId": "pr:8256@b1e8a26/port",
+ "item": "pr:8256@b1e8a26",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8256@b1e8a26",
+   "pr": 8256,
+   "title": "fix(xychart): support accented Latin axis labels",
+   "createdAt": "2026-09-12T17:03:42Z",
+   "diagramType": "xychart"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8256",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: making the proof pass requires v13 to accept accented Latin letters in unquoted xychart text, which v12 12.4.1 rejects, so it needs a maintainer decision.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: making the proof pass requires v13 to accept accented Latin letters in unquoted xychart text, which v12 12.4.1 rejects, so it needs a maintainer decision."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "review": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:44:55.187Z",
+ "omegaRuns": [
+  "workflow_run_89df010a-4792-40a9-9225-c4fa2cd212ed"
+ ]
+}

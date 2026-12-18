@@ -1,0 +1,57 @@
+{
+ "legId": "pr:8561@f0264b6/port",
+ "item": "pr:8561@f0264b6",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8561@f0264b6",
+   "pr": 8561,
+   "title": "fix(venn): allow identifiers starting with keyword prefixes followed by a hyphen",
+   "createdAt": "2026-10-26T06:46:34Z",
+   "diagramType": "venn",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "v13's hand-written `lexer.ts` `keyword()` only checks `!isWord(next)`, so `set-theory`, `union-x`, `text-books` and `style-y` still split into a keyword plus a stray `-`. This is a lexer defect in existing identifier syntax, not new syntax, and the fix is portable with a recorded divergence from v12."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8561",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: Making the proof pass would make v13 accept `set set-theory` and `text A text-books`, which v12's runtime rejects, and would change the result for indented `text-5` (v12 reads it as `text` followed by `-5`), and no D-id covers it.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: Making the proof pass would make v13 accept `set set-theory` and `text A text-books`, which v12's runtime rejects, and would change the result for indented `text-5` (v12 reads it as `text` followed by `-5`), and no D-id covers it."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:37:41.763Z",
+ "omegaRuns": [
+  "workflow_run_c76c2fd8-3d52-4ad0-8c7e-66b40e251dd1"
+ ]
+}

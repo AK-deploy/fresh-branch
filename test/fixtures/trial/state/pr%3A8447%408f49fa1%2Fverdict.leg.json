@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8447@8f49fa1/verdict",
+ "item": "pr:8447@8f49fa1",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8447@8f49fa1",
+   "pr": 8447,
+   "title": "fix: keep lines starting with %% inside quoted strings",
+   "createdAt": "2026-10-15T13:56:44Z",
+   "diagramType": "flowchart"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "v13's source view (D114) still removes `%%` lines inside quoted multi-line strings, as its own `removed-spans.spec.ts` shows. No NEEDS_DECISION trigger applies and no D-id forbids the fix, so it is portable with a recorded divergence and migration note.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "v13's source view (D114) still removes `%%` lines inside quoted multi-line strings, as its own `removed-spans.spec.ts` shows. No NEEDS_DECISION trigger applies and no D-id forbids the fix, so it is portable with a recorded divergence and migration note."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:56:41.278Z",
+ "omegaRuns": [
+  "workflow_run_c5c2a0ed-6dd6-4ed0-8ab3-326e3955d1b7"
+ ]
+}

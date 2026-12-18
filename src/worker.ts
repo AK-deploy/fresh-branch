@@ -14,7 +14,7 @@ import { MAX_ATTEMPTS } from "./gate.js";
 import type { MergeCandidate, Ticks } from "./gate.js";
 import { appendLine, loudDefault, readLedger, toIstIso } from "./ledger.js";
 import type { EventKind, LedgerStore, Role } from "./ledger.js";
-import { DISAGREE_SENTENCE, LegStopped, STEP_INFO, legId, mergeLeg, runLeg } from "./legs.js";
+import { DISAGREE_SENTENCE, LegStopped, STEP_INFO, isMergeLeg, legId, mergeLeg, runLeg } from "./legs.js";
 import { LONG_OUTAGE_MS, nextNetworkWait, outageMinutes, waitSentence } from "./network.js";
 import type { ExamCheck } from "./examiner.js";
 import { formatLogLine } from "./runLog.js";
@@ -115,6 +115,11 @@ export function oldestFirst(items: readonly Item[]): Item[] {
 /**
  * Where an item stands, from the checkpoint store alone. A leg that is still "running" counts as not finished.
  * `forcePort` names the pull requests the owner asked to have ported despite the verdict.
+ *
+ * The port, gate and merge legs are read first: an item with a port leg is followed whatever its verdict, so a port the
+ * owner forced on an earlier night is still waited for and gated. The verdict decides only whether a port starts: it
+ * starts when the verdict says to port, when the owner ticked port-anyway tonight, or when an earlier round of the item
+ * had a port that a "Try N again" tick cleared.
  */
 export function phaseFromStore(store: CheckpointStore, item: Item, now: number, pollMs: number, forcePort: ReadonlySet<number> = new Set()): ItemPhase {
   const finished = (leg: LegName): LegRecord | null => {
@@ -123,14 +128,18 @@ export function phaseFromStore(store: CheckpointStore, item: Item, now: number, 
   };
   const parked = (leg: LegName): boolean => store.load(legId(item.id, leg))?.status === "parked";
   const PARKED: ItemPhase = { kind: "done", why: "parked" };
-  if (parked("verdict")) return PARKED;
-  const verdict = finished("verdict");
-  if (!verdict) return { kind: "verdict" };
-  // The owner's port-anyway and sweep-port boxes queue the port leg although the verdict said not to port.
-  if (!(verdict.output as VerdictOutput).toPort && !forcePort.has(item.pr)) return { kind: "done", why: "verdict" };
-  if (parked("port")) return PARKED;
-  const port = finished("port");
-  if (!port) return { kind: "port" };
+  const portRecord = store.load(legId(item.id, "port"));
+  if (!portRecord) {
+    if (parked("verdict")) return PARKED;
+    const verdict = finished("verdict");
+    if (!verdict) return { kind: "verdict" };
+    const portedBefore = (verdict.round ?? 1) > 1;
+    if (!(verdict.output as VerdictOutput).toPort && !forcePort.has(item.pr) && !portedBefore) return { kind: "done", why: "verdict" };
+    return { kind: "port" };
+  }
+  if (portRecord.status === "parked") return PARKED;
+  if (portRecord.status !== "finished") return { kind: "port" };
+  const port = portRecord;
   const out = port.output as PortOutput;
   if (out.parkReason !== undefined) return PARKED;
   if (!out.ready || out.headSha === null || out.prNumber === null) return { kind: "done", why: "not_ready" };
@@ -182,6 +191,17 @@ export function itemMerged(store: Pick<CheckpointStore, "load">, item: string): 
 }
 
 const NO_PROOF_VERDICTS: ReadonlySet<string> = new Set(["NEEDS_DECISION", "OBSOLETE_IN_V13"]);
+
+/** How a merge attempt an earlier night left unfinished is closed. */
+export const NIGHT_ENDED_MERGE = "not merged: the night ended";
+
+/**
+ * Merges made tonight, read from the store: finished merge attempts that merged and that tonight's ledger names.
+ * A restart counts them before any new merge, so it cannot merge past the cap.
+ */
+export function mergesTonight(store: Pick<CheckpointStore, "list">, legsTonight: ReadonlySet<string>): number {
+  return store.list().filter((r) => isMergeLeg(r.leg) && legsTonight.has(r.legId) && r.status === "finished" && (r.output as MergeOutput | null)?.merged === true).length;
+}
 
 function hms(date: Date, withSeconds: boolean): string {
   return toIstIso(date).slice(11, withSeconds ? 19 : 16);
@@ -284,7 +304,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       if (port.decision !== undefined) {
         write({ ...at, kind: "port.needs_decision", role: "Porter", sentence: `${item.pr}: ${port.decision}`, data: { verdict: "NEEDS_DECISION", reason: port.decision } });
       } else if (port.ready) {
-        write({ ...at, kind: "port.ready", role: "Gate", sentence: `${item.pr}: pushed ${port.branch}, opened #${port.prNumber} as a draft.`, data: { pr_number: port.prNumber, head_sha: port.headSha } });
+        const closed = port.closedPr === undefined ? "" : ` #${port.closedPr} was closed, so it was not reused.`;
+        write({ ...at, kind: "port.ready", role: "Gate", sentence: `${item.pr}: pushed ${port.branch}, opened #${port.prNumber} as a draft.${closed}`, data: { pr_number: port.prNumber, head_sha: port.headSha, ...(port.closedPr === undefined ? {} : { closed_pr: port.closedPr }) } });
       } else if (!port.checksGreen) {
         const check = port.blockedCheck ?? null;
         const by = check ? `the Examiner's ${check} check` : "the Examiner";
@@ -619,6 +640,17 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     return outcome;
   };
 
+  // 0. A merge attempt an earlier night left unfinished is closed: it was made under that night's ticks and cap, so it
+  // never resumes with them. Its item is judged again against tonight's ticks and cap. An attempt that had already
+  // merged (its issue edit had started) is finished instead, since nothing is left to decide.
+  for (const record of store.list().filter((r) => r.status === "running" && isMergeLeg(r.leg) && !legsTonight.has(r.legId))) {
+    if ((record.starts["issue_edit"] ?? 0) > 0) continue;
+    const item = (record.input as { item: Item }).item;
+    const output: MergeOutput = { merged: false, reason: "night_ended", sentence: NIGHT_ENDED_MERGE };
+    store.save({ ...record, status: "finished", output, inflightStep: null, updatedAt: clock.now().toISOString() });
+    log("Gate", item, `${item.pr}: ${record.leg} ${NIGHT_ENDED_MERGE}, so tonight's ticks and cap decide again.`);
+  }
+
   // 1. Legs a kill cut short continue first, from their last saved step.
   for (const record of store.list().filter((r) => r.status === "running")) {
     // A resumed leg checks the end as every other step does: past it, the leg waits for the next night.
@@ -673,11 +705,13 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     return { kind: "new", leg: mergeLeg(attempts.length + 1) };
   };
 
-  // 2. Ticked merges, up to the cap. Each waits for main's own analysis after the merge before it.
+  // 2. Ticked merges, up to the cap. Each waits for main's own analysis after the merge before it. Every merge made
+  // tonight counts, from the store, before any new one: a restart neither merges past the cap nor skips the wait for
+  // main's analysis after a merge it made before the kill.
   const cap = opts.mergeCap ?? 0;
-  let mergedSoFar = 0;
+  let mergedSoFar = mergesTonight(store, legsTonight);
   let overCap = 0;
-  let awaitMain = false;
+  let awaitMain = mergedSoFar > 0;
   /** Set when a merge cannot go on tonight: main was not analysed, or the night ran out. */
   let mergesStopped = false;
   /** Items whose merge leg has been counted or tried, so none is counted twice after a restart. */
@@ -685,11 +719,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   for (const tick of opts.merges ?? []) {
     const next = nextMerge(tick.item);
     if (next.kind !== "new") {
+      // Already counted: a merge tonight is in the store's count, and one from an earlier night is not tonight's.
       mergeSeen.add(tick.item.id);
-      if (next.kind === "merged") {
-        mergedSoFar += 1;
-        awaitMain = true;
-      }
       continue;
     }
     if (mergedSoFar >= cap) {
@@ -749,7 +780,9 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   const portInput = (item: Item): Record<string, unknown> => {
     const verdict = store.load(legId(item.id, "verdict"))?.output as VerdictOutput | null | undefined;
     // A disagreement whose rewritten test ran already has its proof: the port uses it as it is.
-    const proofFirst = forcePort.has(item.pr) && verdict?.verdict != null && NO_PROOF_VERDICTS.has(verdict.verdict) && verdict.rewritten !== true;
+    // A port that starts although the verdict said not to port is the owner's: tonight's tick, or a retry of an earlier one.
+    const forced = forcePort.has(item.pr) || verdict?.toPort === false;
+    const proofFirst = forced && verdict?.verdict != null && NO_PROOF_VERDICTS.has(verdict.verdict) && verdict.rewritten !== true;
     return { round: itemRound(store, item), ...(proofFirst ? { proofFirst: true } : {}) };
   };
   const refresh = (item: Item): void => {
@@ -778,10 +811,6 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       const next = nextMerge(item);
       if (next.kind !== "new") {
         mergeSeen.add(item.id);
-        if (next.kind === "merged") {
-          mergedSoFar += 1;
-          awaitMain = true;
-        }
         continue;
       }
       if (mergedSoFar >= cap) {

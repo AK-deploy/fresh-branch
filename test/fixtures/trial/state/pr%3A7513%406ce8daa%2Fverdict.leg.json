@@ -1,0 +1,42 @@
+{
+ "legId": "pr:7513@6ce8daa/verdict",
+ "item": "pr:7513@6ce8daa",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:7513@6ce8daa",
+   "pr": 7513,
+   "title": "fix: allow spaces between cardinality and connector in ER relationships",
+   "createdAt": "2026-03-22T00:45:32Z",
+   "diagramType": "er"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "v13's ER lexer (`er.ebnf` rule `1\\b(?=--|\\.\\.|\\.-|-\\.)` and `lexer.ts` `oneBeforeLink`) copies v12's unfixed rule, so `A 1 -- 1+ B` still falls to `ENTITY_ONE` and fails to parse; the whitespace tolerance isn't new syntax, but it differs from v12 and needs a divergence entry and migration note.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "v13's ER lexer (`er.ebnf` rule `1\\b(?=--|\\.\\.|\\.-|-\\.)` and `lexer.ts` `oneBeforeLink`) copies v12's unfixed rule, so `A 1 -- 1+ B` still falls to `ENTITY_ONE` and fails to parse; the whitespace tolerance isn't new syntax, but it differs from v12 and needs a divergence entry and migration note."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T15:56:17.310Z",
+ "omegaRuns": [
+  "workflow_run_d7db40a1-7c8f-47cf-b24e-2ee84a2a3649"
+ ]
+}

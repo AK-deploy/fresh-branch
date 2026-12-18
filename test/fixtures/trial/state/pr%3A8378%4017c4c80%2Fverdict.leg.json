@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8378@17c4c80/verdict",
+ "item": "pr:8378@17c4c80",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8378@17c4c80",
+   "pr": 8378,
+   "title": "feat(class): accept guillemet annotation delimiters",
+   "createdAt": "2026-10-04T04:29:55Z",
+   "diagramType": "class"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The PR adds new class annotation syntax (`\u00ab\u00bb` and its entity forms) that v12 rejects and v13's class lexer doesn't accept, and no D-id or maintainer sign-off approves it.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The PR adds new class annotation syntax (`\u00ab\u00bb` and its entity forms) that v12 rejects and v13's class lexer doesn't accept, and no D-id or maintainer sign-off approves it."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:51:51.393Z",
+ "omegaRuns": [
+  "workflow_run_516f578d-ba4b-43e5-b1ab-b6bfac98e703"
+ ]
+}

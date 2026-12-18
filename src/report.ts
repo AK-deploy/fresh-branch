@@ -3,6 +3,7 @@
 // Product design: section 7 "Morning report spec"; words from ui/issue/TEMPLATE.md.
 import type { LedgerLine } from "./ledger.js";
 import { accountTime, TIME_STATES, type MinutesByState } from "./timeStates.js";
+import type { StoredItem } from "./storeFacts.js";
 
 export const VERDICTS = ["VALID_TO_PORT", "NEEDS_DECISION", "ALREADY_FIXED", "OBSOLETE_IN_V13"] as const;
 export type Verdict = (typeof VERDICTS)[number];
@@ -10,6 +11,11 @@ export type Verdict = (typeof VERDICTS)[number];
 /** The kinds of box a report can offer. The hidden id of each box starts with one of these. */
 export const BOX_KINDS = ["merge", "port-anyway", "sweep-port", "retry", "own-merges", "cap"] as const;
 export type BoxKind = (typeof BOX_KINDS)[number];
+/**
+ * The boxes whose hidden id names the upstream head the report judged, as `<pr>@<sha7>`: a tick on one counts only while
+ * that head is still the pull request's head.
+ */
+export const HEAD_BOX_KINDS: readonly string[] = ["port-anyway", "sweep-port", "retry"];
 
 /** How many boxes stay unfolded. */
 export const MAX_SHOWN_BOXES = 7;
@@ -111,6 +117,8 @@ export interface RunContext {
 export interface Box {
   kind: BoxKind;
   pr: number | null;
+  /** For a port-anyway, sweep-port or retry box: the item's upstream head, the part of its id after `@`. */
+  head?: string;
   shown: boolean;
 }
 
@@ -170,6 +178,10 @@ export interface LedgerSummary {
     tickTime: string;
     /** True when there was no earlier report to read back. */
     noEarlier?: boolean;
+    /** The one sentence for a read-back that failed: whose ticks could not be read, why, and that they count next night. */
+    unread?: string;
+    /** Sentences about single ticks, such as a pull request that changed since it was ticked. */
+    notes?: string[];
     mergedByTick: number[];
     mergedByBox: number[];
   };
@@ -278,6 +290,8 @@ interface Work {
   stopped: boolean;
   merged: boolean;
   failed: GateScan[];
+  /** Facts that came from the checkpoint store, not tonight's ledger: they never count toward tonight's figures. */
+  stored: { verdict: boolean; copyPr: boolean; merged: boolean; gate: boolean };
 }
 
 // Which loud lines the timeline keeps when there are more than twelve: the first line of each
@@ -334,6 +348,64 @@ function pickTimeline(lines: readonly LedgerLine[]): { hm: string; sentence: str
 }
 
 /**
+ * Adds what the checkpoint store says to the facts the lines built, where the lines say nothing. An item tonight's
+ * ledger or context names takes the store's record for the same head; an item they do not name is added when its port
+ * stands open (not merged) or a park of it still stands. A record for another head of the same pull request is not used.
+ */
+function applyStored(
+  works: ReadonlyMap<number, Work>,
+  work: (pr: number, id?: string) => Work,
+  factKeys: ReadonlyMap<number, ReadonlySet<string>>,
+  stored: readonly StoredItem[],
+): void {
+  const chosen = new Map<number, StoredItem>();
+  for (const s of stored) {
+    const named = works.get(s.pr)?.item.id;
+    const current = chosen.get(s.pr);
+    if (current && current.id === named) continue;
+    if (!current || s.id === named || s.updatedMs >= current.updatedMs) chosen.set(s.pr, s);
+  }
+  for (const s of chosen.values()) {
+    const have = works.get(s.pr);
+    if (have && headOf(have.item.id) !== undefined && have.item.id !== s.id) continue;
+    const standing = (s.copyPr !== undefined && !s.merged) || (s.parked !== undefined && !s.merged);
+    if (!have && !standing) continue;
+    const w = work(s.pr, s.id);
+    const item = w.item;
+    const given = factKeys.get(s.pr) ?? new Set<string>();
+    if (headOf(item.id) === undefined) item.id = s.id;
+    if (item.title === undefined && s.title !== undefined) item.title = s.title;
+    if (item.diagramType === undefined && s.diagramType !== undefined) item.diagramType = s.diagramType;
+    if (item.openedDate === undefined && s.openedDate !== undefined) item.openedDate = s.openedDate;
+    if (item.verdictRead === undefined && s.verdict) {
+      item.verdictRead = s.verdict;
+      w.stored.verdict = true;
+    }
+    // The test facts are the verdict leg's, whatever night it ran.
+    if (item.testSaid === undefined && s.testSaid !== undefined) item.testSaid = s.testSaid;
+    if (item.copyPr === undefined && s.copyPr !== undefined) {
+      item.copyPr = s.copyPr;
+      w.stored.copyPr = true;
+    }
+    const gateLines = w.failed.length > 0 || w.gatePassed !== undefined || w.parked;
+    if (!gateLines && !given.has("gate") && s.gate === "passed") {
+      w.gatePassed = { try: s.gateTries };
+      w.stored.gate = true;
+    }
+    if (s.parked && !w.parked && !w.stopped && !w.held && !w.merged && !s.merged) {
+      w.stopped = true;
+      const where = s.parked.step ? `${s.parked.leg} (${s.parked.step})` : s.parked.leg;
+      item.parkedReason ??= `parked at ${where}. ${s.parked.reason}`.trim();
+      item.parkedAt ??= { leg: s.parked.leg, step: s.parked.step };
+    }
+    if (s.merged && !w.merged) {
+      w.merged = true;
+      w.stored.merged = true;
+    }
+  }
+}
+
+/**
  * Reduces ledger lines to the facts the report needs. `context` carries what the lines do not:
  * the queue size, the caps, the next run's time, and facts about items that this run did not
  * touch (a port from last night, say). Where the context names a value, it wins over the lines.
@@ -343,8 +415,13 @@ function pickTimeline(lines: readonly LedgerLine[]): { hm: string; sentence: str
  * - A port passed SonarQube only when the ledger has a `gate.passed` line for the head it last pushed. A copy
  *   pull request that was not parked, or whose gate was never read, passed nothing.
  * - A merge by "the one-run box" is told from a merge by a tick by the merged line's sentence.
+ *
+ * `stored` is what the checkpoint store holds (see `storedItems`): every night's work. An item tonight's ledger names,
+ * a port with a copy pull request, and a park that still stands are reported with what the store says where the ledger
+ * says nothing: the copy pull request and its gate, the park and its stage, and the test facts of the verdict leg
+ * whatever night it ran. The figures that describe tonight (got a verdict, ported, merged) count tonight's lines only.
  */
-export function summarise(lines: readonly LedgerLine[], context: RunContext): LedgerSummary {
+export function summarise(lines: readonly LedgerLine[], context: RunContext, stored: readonly StoredItem[] = []): LedgerSummary {
   const works = new Map<number, Work>();
   const work = (pr: number, id?: string): Work => {
     let found = works.get(pr);
@@ -356,6 +433,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
         stopped: false,
         merged: false,
         failed: [],
+        stored: { verdict: false, copyPr: false, merged: false, gate: false },
       };
       works.set(pr, found);
     }
@@ -490,6 +568,9 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
       case "examiner.blocked":
         if (w) {
           w.held = true;
+          // A blocked port stops at its leg: it is listed under Parked with that stage and the Examiner's words, and offered a retry.
+          if (w.item.parkedAt === undefined) w.item.parkedAt = { leg: legName(line.leg), step: null };
+          w.item.parkedReason ??= line.sentence.replace(/^\d+: /, "");
           w.item.fixturesOutside = num(data.render_outside) ?? w.item.fixturesOutside;
           const check = str(data.check);
           if (check !== undefined || data.reason !== undefined) {
@@ -512,6 +593,8 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
           tickTime: str(data.tick_time) ?? "",
           // `prev: null` is how the worker says no earlier report exists. A ledger without the field names one in its sentence.
           ...(data.prev === null ? { noEarlier: true } : {}),
+          ...(typeof data.unread === "string" ? { unread: data.unread } : {}),
+          ...(Array.isArray(data.notes) ? { notes: data.notes.filter((n): n is string => typeof n === "string") } : {}),
           mergedByTick: [],
           mergedByBox: [],
         };
@@ -587,6 +670,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
     Object.assign(w.item, defined);
     factKeys.set(facts.pr, new Set(Object.keys(defined)));
   }
+  applyStored(works, work, factKeys, stored);
 
   const sorted = [...refused].sort((a, b) => a.pr - b.pr);
   const times = lines.map((line) => Date.parse(line.t));
@@ -601,7 +685,8 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
     const given = factKeys.get(item.pr) ?? new Set<string>();
     const misread = item.verdictRead === "ALREADY_FIXED" && item.testSaid === "fails";
     if (!given.has("verdict")) {
-      item.verdict = w.downgradedTo ?? (w.held ? "NEEDS_DECISION" : misread ? "VALID_TO_PORT" : item.verdictRead);
+      // A port the Examiner blocked keeps its verdict: it stopped at a stage, it is not a question for the owner.
+      item.verdict = w.downgradedTo ?? (misread ? "VALID_TO_PORT" : item.verdictRead);
     }
     if (item.verdictRead === undefined) item.verdictRead = item.verdict;
     item.readingOnly = item.verdict !== undefined && item.testSaid === undefined;
@@ -615,7 +700,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
       item.gateTries = item.gate.length;
     }
     if (!given.has("state")) {
-      item.state = w.merged ? "merged" : w.parked || w.stopped ? "parked" : w.held ? "held" : item.copyPr !== undefined ? "open" : "not_ported";
+      item.state = w.merged ? "merged" : w.parked || w.stopped || w.held ? "parked" : item.copyPr !== undefined ? "open" : "not_ported";
     }
     if (item.fixturesOutside > 0 && !w.held && !given.has("state") && item.state === "not_ported") item.state = "held";
     if (account && !given.has("minutes")) {
@@ -626,9 +711,11 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
   }
 
   const items = [...works.values()].map((w) => w.item).sort((a, b) => a.pr - b.pr);
-  const checked = items.filter((i) => i.verdict !== undefined);
-  const ported = items.filter((i) => i.copyPr !== undefined);
-  const scanTries = ported.filter((i) => i.gateTries > 0);
+  // Tonight's figures count what tonight's ledger (or the context) says, never a fact the store carried over.
+  const from = (i: SummaryItem): Work["stored"] => works.get(i.pr)!.stored;
+  const checked = items.filter((i) => i.verdict !== undefined && !from(i).verdict);
+  const ported = items.filter((i) => i.copyPr !== undefined && !from(i).copyPr);
+  const scanTries = items.filter((i) => i.copyPr !== undefined && i.gateTries > 0 && !from(i).gate);
   const failedScans = items.flatMap((i) => i.gate.filter((g) => g.status === "failed"));
   const overCap = items.filter((i) => i.state === "over_cap");
   const notReached = context.notReached ?? [];
@@ -636,12 +723,12 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
   const counts = {
     checked: checked.length,
     ported: ported.length,
-    merged: items.filter((i) => i.state === "merged").length,
+    merged: items.filter((i) => i.state === "merged" && !from(i).merged).length,
     validToPort: checked.filter((i) => i.verdict === "VALID_TO_PORT").length,
     needsDecision: checked.filter((i) => i.verdict === "NEEDS_DECISION").length,
     alreadyFixed: checked.filter((i) => i.verdict === "ALREADY_FIXED").length,
     obsolete: checked.filter((i) => i.verdict === "OBSOLETE_IN_V13").length,
-    readingOnly: items.filter((i) => i.readingOnly).length,
+    readingOnly: checked.filter((i) => i.readingOnly).length,
     gateScanned: scanTries.length,
     gateFirstPass: scanTries.filter((i) => i.gate[0]?.status === "passed").length,
     gateGreen: scanTries.filter((i) => i.gateStatus === "passed").length,
@@ -709,11 +796,14 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
 function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToDo: boolean, capReached: boolean): Box[] {
   const offered: Box[] = [];
   const add = (kind: BoxKind, pr: number | null): void => {
-    offered.push({ kind, pr, shown: false });
+    const item = pr === null || !HEAD_BOX_KINDS.includes(kind) ? undefined : items.find((i) => i.pr === pr);
+    const head = item ? headOf(item.id) : undefined;
+    offered.push({ kind, pr, ...(head === undefined ? {} : { head }), shown: false });
   };
   for (const i of items) if (i.state === "open" && i.copyPr !== undefined && i.mergeConflict !== true) add("merge", i.pr);
-  for (const i of items) if (i.verdict === "NEEDS_DECISION" && i.copyPr === undefined) add("port-anyway", i.pr);
-  for (const i of items) if (i.sweep?.result === "disagree" && i.copyPr === undefined) add("sweep-port", i.pr);
+  // A parked item is offered a retry, never a port-anyway: its port already started and stopped at a stage.
+  for (const i of items) if (i.verdict === "NEEDS_DECISION" && i.copyPr === undefined && i.state !== "parked") add("port-anyway", i.pr);
+  for (const i of items) if (i.sweep?.result === "disagree" && i.copyPr === undefined && i.state !== "parked") add("sweep-port", i.pr);
   for (const i of items) if (i.state === "parked" || i.mergeConflict === true) add("retry", i.pr);
   const waiting = items.some((i) => i.verdict === "VALID_TO_PORT" && i.state !== "merged");
   if (context.mergeCap > 0 && (waiting || moreToDo)) add("own-merges", null);
@@ -851,8 +941,14 @@ function boxText(s: LedgerSummary, box: Box): string {
 }
 
 /** What follows `fb:` in a box's hidden marker: the run id, the kind and, for a box about one pull request, its number. */
-export function boxId(runId: string, box: Pick<Box, "kind" | "pr">): string {
-  return `${runId}:${box.kind}${box.pr === null ? "" : `:${box.pr}`}`;
+export function boxId(runId: string, box: Pick<Box, "kind" | "pr" | "head">): string {
+  const head = box.head !== undefined && box.pr !== null && HEAD_BOX_KINDS.includes(box.kind) ? `@${box.head}` : "";
+  return `${runId}:${box.kind}${box.pr === null ? "" : `:${box.pr}`}${head}`;
+}
+
+/** The upstream head in an item id such as `pr:7035@6f071ef`, or undefined when the id names none. */
+export function headOf(id: string): string | undefined {
+  return /@([0-9a-f]{7,40})$/.exec(id)?.[1];
 }
 
 /** The box as a task-list line, ending in its hidden id. */
@@ -880,7 +976,7 @@ function parkedText(parked: readonly SummaryItem[]): string {
     .map((i) => {
       const scans = failed(i);
       const last = scans[scans.length - 1];
-      if (scans.length === 0 && i.parkedReason) return `${copyLabel(i)}. ${i.parkedReason}`;
+      if (scans.length === 0) return i.parkedReason ? `${copyLabel(i)}. ${i.parkedReason}` : `${copyLabel(i)}.`;
       if (isCoverage(i)) {
         return (
           `${copyLabel(i)}. Its new-code coverage went ${scans.map((g) => g.value ?? "").join(", ")} ` +
@@ -996,7 +1092,13 @@ function plugLine(k: KillFacts): string {
 function readBackLine(s: LedgerSummary): string {
   const r = s.readback;
   if (!r) return "**Read back:** first run, nothing to read.";
+  if (r.unread) return `**Read back:** ${esc(r.unread)}`;
   if (r.noEarlier) return "**Read back:** no earlier report.";
+  const notes = (r.notes ?? []).map((n) => ` ${esc(n)}`).join("");
+  return `${readBackHead(s, r)}${notes}`;
+}
+
+function readBackHead(s: LedgerSummary, r: NonNullable<LedgerSummary["readback"]>): string {
   const prev = s.prevDate ?? "previous";
   if (r.tickedRead === 0) return `**Read back:** no boxes ticked on the ${prev} report. Nothing merged.`;
   const head = `**Read back:** ${r.tickedRead} of ${r.ticksOffered} ticked on the ${prev} report, at ${r.tickTime}.`;

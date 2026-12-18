@@ -1,0 +1,521 @@
+{
+  "items": [
+    {
+      "id": "pr:6100@b264dbc",
+      "pr": 6100,
+      "title": "#5858 - fix: Timeline node width made dynamic",
+      "createdAt": "2024-11-30T00:26:51Z",
+      "diagramType": "timeline"
+    },
+    {
+      "id": "pr:6882@ee0d320",
+      "pr": 6882,
+      "title": "6777: Make relationship-label optional in ER diagrams",
+      "createdAt": "2025-08-20T13:07:23Z",
+      "diagramType": "er"
+    },
+    {
+      "id": "pr:6970@f91e089",
+      "pr": 6970,
+      "title": "fix(sankey): prevent link thickness changes with showValues",
+      "createdAt": "2025-09-21T22:50:07Z",
+      "diagramType": "sankey"
+    },
+    {
+      "id": "pr:7035@6f071ef",
+      "pr": 7035,
+      "title": "Fix for Gantt end date",
+      "createdAt": "2025-10-02T18:21:03Z",
+      "diagramType": "gantt"
+    },
+    {
+      "id": "pr:7106@5e74f76",
+      "pr": 7106,
+      "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+      "createdAt": "2025-10-27T08:09:36Z",
+      "diagramType": "architecture"
+    },
+    {
+      "id": "pr:7155@256e81b",
+      "pr": 7155,
+      "title": "7125: Support merging master/main into other branches in GitGraph",
+      "createdAt": "2025-11-11T14:54:14Z",
+      "diagramType": "git"
+    },
+    {
+      "id": "pr:7513@6ce8daa",
+      "pr": 7513,
+      "title": "fix: allow spaces between cardinality and connector in ER relationships",
+      "createdAt": "2026-03-22T00:45:32Z",
+      "diagramType": "er"
+    },
+    {
+      "id": "pr:7537@5cfc1bd",
+      "pr": 7537,
+      "title": "bug/7471: fix gantt font size and auto scale the barHeight and allow gantt to take themeVariables",
+      "createdAt": "2026-03-27T04:53:06Z",
+      "diagramType": "gantt"
+    },
+    {
+      "id": "pr:7610@0b97250",
+      "pr": 7610,
+      "title": "fix: support nested generic types in class diagram definitions",
+      "createdAt": "2026-04-12T02:15:18Z",
+      "diagramType": "class"
+    },
+    {
+      "id": "pr:7611@69ed79a",
+      "pr": 7611,
+      "title": "fix: support dashed CSS properties and functions in class diagram styles",
+      "createdAt": "2026-04-12T02:56:43Z",
+      "diagramType": "class"
+    },
+    {
+      "id": "pr:7733@2a35140",
+      "pr": 7733,
+      "title": "feat(gantt): support configurable workday hours for hour durations",
+      "createdAt": "2026-05-09T15:27:29Z",
+      "diagramType": "gantt"
+    },
+    {
+      "id": "pr:7798@fc6704a",
+      "pr": 7798,
+      "title": "Bug: XY chart - fix chart when x label is written after data",
+      "createdAt": "2026-06-01T15:37:15Z",
+      "diagramType": "xychart"
+    },
+    {
+      "id": "pr:7998@d96085c",
+      "pr": 7998,
+      "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+      "createdAt": "2026-07-25T18:47:48Z",
+      "diagramType": "sankey"
+    },
+    {
+      "id": "pr:8010@144f112",
+      "pr": 8010,
+      "title": "fix(class): reuse declared classes in lollipop relationships",
+      "createdAt": "2026-07-29T16:30:04Z",
+      "diagramType": "class"
+    },
+    {
+      "id": "pr:8183@6c8d62a",
+      "pr": 8183,
+      "title": "fix(flowchart): warn when a click callback is ignored",
+      "createdAt": "2026-08-31T14:45:42Z",
+      "diagramType": "flowchart"
+    },
+    {
+      "id": "pr:8256@b1e8a26",
+      "pr": 8256,
+      "title": "fix(xychart): support accented Latin axis labels",
+      "createdAt": "2026-09-12T17:03:42Z",
+      "diagramType": "xychart"
+    },
+    {
+      "id": "pr:8275@c4f06b0",
+      "pr": 8275,
+      "title": "fix(classDiagram): support nested generic types in class definitions (#7648)",
+      "createdAt": "2026-09-19T10:58:43Z",
+      "diagramType": "class"
+    },
+    {
+      "id": "pr:8295@9a3df83",
+      "pr": 8295,
+      "title": "fix(sankey): allow non-ASCII characters in labels",
+      "createdAt": "2026-09-23T08:01:49Z",
+      "diagramType": "sankey"
+    },
+    {
+      "id": "pr:8362@9bf23ec",
+      "pr": 8362,
+      "title": "fix(class): render generics with more than two type arguments",
+      "createdAt": "2026-10-02T14:34:49Z",
+      "diagramType": "class"
+    },
+    {
+      "id": "pr:8378@17c4c80",
+      "pr": 8378,
+      "title": "feat(class): accept guillemet annotation delimiters",
+      "createdAt": "2026-10-04T04:29:55Z",
+      "diagramType": "class"
+    },
+    {
+      "id": "pr:8430@5805188",
+      "pr": 8430,
+      "title": "fix(gantt): honor explicit end dates with custom formats",
+      "createdAt": "2026-10-12T18:55:25Z",
+      "diagramType": "gantt"
+    },
+    {
+      "id": "pr:8437@0e125e7",
+      "pr": 8437,
+      "title": "feat(mindmap): support accTitle and accDescr",
+      "createdAt": "2026-10-14T03:16:01Z",
+      "diagramType": "mindmap"
+    },
+    {
+      "id": "pr:8447@8f49fa1",
+      "pr": 8447,
+      "title": "fix: keep lines starting with %% inside quoted strings",
+      "createdAt": "2026-10-15T13:56:44Z",
+      "diagramType": "flowchart"
+    },
+    {
+      "id": "pr:8514@acb4058",
+      "pr": 8514,
+      "title": "fix(quadrant): allow 1.0 as a point coordinate",
+      "createdAt": "2026-10-22T06:48:52Z",
+      "diagramType": "quadrant-chart"
+    },
+    {
+      "id": "pr:8524@154c8c9",
+      "pr": 8524,
+      "title": "fix(parser): ignore trailing whitespace in treemap rows",
+      "createdAt": "2026-10-23T14:43:09Z",
+      "diagramType": "treemap"
+    },
+    {
+      "id": "pr:8538@6a31f99",
+      "pr": 8538,
+      "title": "fix(kanban): reject unsupported style statements",
+      "createdAt": "2026-10-23T23:58:33Z",
+      "diagramType": "kanban"
+    },
+    {
+      "id": "pr:8547@968bfaf",
+      "pr": 8547,
+      "title": "fix(xychart): treat orientation case-insensitively",
+      "createdAt": "2026-10-24T07:40:29Z",
+      "diagramType": "xychart"
+    },
+    {
+      "id": "pr:8548@e9d1755",
+      "pr": 8548,
+      "title": "fix(xychart): only lex vertical/horizontal as orientation after the header",
+      "createdAt": "2026-10-24T07:41:04Z",
+      "diagramType": "xychart"
+    },
+    {
+      "id": "pr:8561@f0264b6",
+      "pr": 8561,
+      "title": "fix(venn): allow identifiers starting with keyword prefixes followed by a hyphen",
+      "createdAt": "2026-10-26T06:46:34Z",
+      "diagramType": "venn"
+    },
+    {
+      "id": "pr:8563@9d5ed99",
+      "pr": 8563,
+      "title": "fix(venn): remove lexer rule that swallowed single-char tokens before %%",
+      "createdAt": "2026-10-26T06:55:28Z",
+      "diagramType": "venn"
+    },
+    {
+      "id": "pr:8578@195eb04",
+      "pr": 8578,
+      "title": "fix(radar): allow identifiers with reserved-word prefixes",
+      "createdAt": "2026-10-27T04:08:38Z",
+      "diagramType": "radar"
+    },
+    {
+      "id": "pr:8797@9005c03",
+      "pr": 8797,
+      "title": "fix(parser): keep the railroad-abnf rule terminator out of comments",
+      "createdAt": "2026-11-14T15:00:38Z",
+      "diagramType": "railroad"
+    },
+    {
+      "id": "pr:8811@9e73f46",
+      "pr": 8811,
+      "title": "fix(c4): apply named UpdateLayoutConfig attributes to the setting they name",
+      "createdAt": "2026-11-16T05:13:02Z",
+      "diagramType": "c4"
+    },
+    {
+      "id": "pr:8831@995f909",
+      "pr": 8831,
+      "title": "fix(parser): ignore trailing whitespace in treemap lines",
+      "createdAt": "2026-11-17T23:42:00Z",
+      "diagramType": "treemap"
+    },
+    {
+      "id": "pr:8892@9f020ce",
+      "pr": 8892,
+      "title": "fix(architecture): allow ids that start with a direction letter",
+      "createdAt": "2026-11-24T04:59:58Z",
+      "diagramType": "architecture"
+    },
+    {
+      "id": "pr:8893@5958839",
+      "pr": 8893,
+      "title": "fix(gantt): honor explicit end dates in the chart dateFormat when excludes are set",
+      "createdAt": "2026-11-24T05:05:54Z",
+      "diagramType": "gantt"
+    },
+    {
+      "id": "pr:8899@d6117d1",
+      "pr": 8899,
+      "title": "fix(flowchart): keep a trailing hex color in linkStyle from being entity-encoded",
+      "createdAt": "2026-11-24T05:34:47Z",
+      "diagramType": "unknown"
+    },
+    {
+      "id": "pr:8904@ebe3ab6",
+      "pr": 8904,
+      "title": "test(flowchart): cover <br> line breaks in tooltips",
+      "createdAt": "2026-11-25T00:15:49Z",
+      "diagramType": "flowchart"
+    },
+    {
+      "id": "pr:8923@2f964b2",
+      "pr": 8923,
+      "title": "fix(gantt): keep number-like section labels in declaration order",
+      "createdAt": "2026-11-27T22:36:30Z",
+      "diagramType": "gantt"
+    },
+    {
+      "id": "pr:8927@bae5143",
+      "pr": 8927,
+      "title": "fix(gantt): accept today as a task end date",
+      "createdAt": "2026-11-28T14:23:10Z",
+      "diagramType": "gantt"
+    }
+  ],
+  "refused": [],
+  "total": 40,
+  "readBack": {
+    "tickedRead": 3,
+    "ticksOffered": 26,
+    "tickTime": "23:12",
+    "merges": [],
+    "ticks": {
+      "prs": [],
+      "oneRunBox": true
+    },
+    "raiseCap": false,
+    "cap": 5,
+    "ownMergesTime": "23:12",
+    "retries": [],
+    "portAnyway": [
+      7035,
+      8010
+    ],
+    "answers": [
+      {
+        "pr": 7035,
+        "login": "AkashKumar7902",
+        "at": "2026-12-18T17:42:44Z",
+        "url": "https://github.com/AkashKumar7902/fresh-branch-scratch/issues/1",
+        "question": "the port changes v12 semantics (a fixed end in the chart's date format is no longer pushed by excludes) and needs maintainer sign-off on D953 (mermaid#7035 is unmerged)."
+      },
+      {
+        "pr": 8010,
+        "login": "AkashKumar7902",
+        "at": "2026-12-18T17:42:44Z",
+        "url": "https://github.com/AkashKumar7902/fresh-branch-scratch/issues/1",
+        "question": "the new fixture needs `pnpm capture:v12 class`, which runs longer than the 8-second shell limit, so the stale-capture specs still fail."
+      }
+    ],
+    "record": {
+      "runId": "2026-12-18",
+      "runDate": "2026-12-18",
+      "owner": "AkashKumar7902",
+      "offered": [
+        {
+          "marker": "2026-12-18:port-anyway:6100",
+          "kind": "port-anyway",
+          "pr": 6100,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:6882",
+          "kind": "port-anyway",
+          "pr": 6882,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:6970",
+          "kind": "port-anyway",
+          "pr": 6970,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:7035",
+          "kind": "port-anyway",
+          "pr": 7035,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:7106",
+          "kind": "port-anyway",
+          "pr": 7106,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:7155",
+          "kind": "port-anyway",
+          "pr": 7155,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:7513",
+          "kind": "port-anyway",
+          "pr": 7513,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:7537",
+          "kind": "port-anyway",
+          "pr": 7537,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:7610",
+          "kind": "port-anyway",
+          "pr": 7610,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:7611",
+          "kind": "port-anyway",
+          "pr": 7611,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:7733",
+          "kind": "port-anyway",
+          "pr": 7733,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:7798",
+          "kind": "port-anyway",
+          "pr": 7798,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:7998",
+          "kind": "port-anyway",
+          "pr": 7998,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8010",
+          "kind": "port-anyway",
+          "pr": 8010,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8183",
+          "kind": "port-anyway",
+          "pr": 8183,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8256",
+          "kind": "port-anyway",
+          "pr": 8256,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8378",
+          "kind": "port-anyway",
+          "pr": 8378,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8437",
+          "kind": "port-anyway",
+          "pr": 8437,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8524",
+          "kind": "port-anyway",
+          "pr": 8524,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8548",
+          "kind": "port-anyway",
+          "pr": 8548,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8578",
+          "kind": "port-anyway",
+          "pr": 8578,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8579",
+          "kind": "port-anyway",
+          "pr": 8579,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8797",
+          "kind": "port-anyway",
+          "pr": 8797,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8811",
+          "kind": "port-anyway",
+          "pr": 8811,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8831",
+          "kind": "port-anyway",
+          "pr": 8831,
+          "headSha": null
+        },
+        {
+          "marker": "2026-12-18:own-merges",
+          "kind": "own-merges",
+          "pr": null,
+          "headSha": null
+        }
+      ],
+      "ticked": [
+        {
+          "marker": "2026-12-18:port-anyway:7035",
+          "login": "AkashKumar7902",
+          "time": "2026-12-18T17:42:44Z"
+        },
+        {
+          "marker": "2026-12-18:own-merges",
+          "login": "AkashKumar7902",
+          "time": "2026-12-18T17:42:44Z"
+        },
+        {
+          "marker": "2026-12-18:port-anyway:8010",
+          "login": "AkashKumar7902",
+          "time": "2026-12-18T17:42:44Z"
+        }
+      ],
+      "ignored": [],
+      "actions": [
+        {
+          "action": "port-anyway",
+          "pr": 7035,
+          "taken": true,
+          "sentence": "7035: the port leg is queued although the verdict said otherwise."
+        },
+        {
+          "action": "port-anyway",
+          "pr": 8010,
+          "taken": true,
+          "sentence": "8010: the port leg is queued although the verdict said otherwise."
+        },
+        {
+          "action": "own-merges",
+          "pr": null,
+          "taken": true,
+          "sentence": "This run may merge up to 5 of its own ports whose proof is carried, with no fixture changed outside the diagram type and all three checks green. It ends with this run."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+ "legId": "pr:8362@9bf23ec/port",
+ "item": "pr:8362@9bf23ec",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8362@9bf23ec",
+   "pr": 8362,
+   "title": "fix(class): render generics with more than two type arguments",
+   "createdAt": "2026-10-02T14:34:49Z",
+   "diagramType": "class",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "v13's shared `parseGenericTypes` keeps v12's comma-rejoin logic, so `list~T1, T2, T3~` keeps its tildes and a method with two `Map~K, V~` parameters loses the first one. No decision, new syntax, option or API is involved, so the fix is portable with a recorded divergence from v12."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8362",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: Making the proof specs pass would change how `parseGenericTypes` reads `~T1, T2, T3~` and two comma-separated generics, which differs from v12.4.1's runtime result, and no decision file answers it.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: Making the proof specs pass would change how `parseGenericTypes` reads `~T1, T2, T3~` and two comma-separated generics, which differs from v12.4.1's runtime result, and no decision file answers it."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:30:50.144Z",
+ "omegaRuns": [
+  "workflow_run_ab15c94f-a3b0-41a3-8dd8-b61bc17ba717"
+ ]
+}

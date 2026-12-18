@@ -1,0 +1,42 @@
+{
+ "legId": "pr:7998@d96085c/verdict",
+ "item": "pr:7998@d96085c",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:7998@d96085c",
+   "pr": 7998,
+   "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+   "createdAt": "2026-07-25T18:47:48Z",
+   "diagramType": "sankey"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "v13's sankey lexer (`packages/diagram-sankey/src/parser/lexer.ts`, `isTextData`) still rejects non-ASCII unquoted names, so the bug reproduces. No D-id or listed NEEDS_DECISION category applies, and the departure from v12 is recorded as a divergence plus a migration note.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "v13's sankey lexer (`packages/diagram-sankey/src/parser/lexer.ts`, `isTextData`) still rejects non-ASCII unquoted names, so the bug reproduces. No D-id or listed NEEDS_DECISION category applies, and the departure from v12 is recorded as a divergence plus a migration note."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:23:17.205Z",
+ "omegaRuns": [
+  "workflow_run_0470fa39-acee-447c-9a59-2eac400f067f"
+ ]
+}

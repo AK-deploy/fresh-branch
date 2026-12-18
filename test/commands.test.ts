@@ -11,11 +11,11 @@ import { recordKills } from "../src/kills.js";
 import { readLedger, toIstIso } from "../src/ledger.js";
 import { readWitnesses } from "../src/timer.js";
 import type { RunContext } from "../src/report.js";
-import { summarise } from "../src/report.js";
+import { renderIssue, summarise } from "../src/report.js";
 import { ledgerWithLog, readJson, runPaths, writeJson } from "../src/runFolder.js";
 import type { RunInfo, SavedQueue } from "../src/runFolder.js";
 import type { ReadBack } from "../src/queue.js";
-import { readConsumed, markConsumed } from "../src/consumed.js";
+import { readConsumed, markConsumed, markUnread, readUnread } from "../src/consumed.js";
 import { lastReportPath, readLastReport, writeLastReport } from "../src/lastReport.js";
 import type { LastReport } from "../src/lastReport.js";
 import { fail, fakeIo, ok } from "./fakeIo.js";
@@ -506,10 +506,70 @@ describe("the worker", () => {
     expect(log).not.toContain("0 of 0");
   });
 
-  it("goes on with no ticks when the decision issue cannot be read", async () => {
+  it("goes on with no ticks when the decision issue cannot be read, says so in one line, and keeps the ticks for next night", async () => {
     const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "gh" && args[0] === "issue" ? fail(1, "no such issue") : quiet(file, args)) });
     expect(await workerCommand(cmd, io)).toBe(0);
-    expect(io.errs.join("\n")).toContain("no box counts as ticked");
+    expect(io.errs.join("\n")).toContain("The decision issue could not be read, so the night runs without ticks");
+    const paths = runPaths(root, DATE);
+    const line = readLedger(readFileSync(paths.ledger, "utf8")).find((l) => l.kind === "readback")!;
+    expect(line.sentence).toBe('Read back: The ticks on the 20 Dec report could not be read: The command "gh issue view 1" failed with code 1: no such issue. They count next night.');
+    expect(line.data).toMatchObject({ ticked_read: 0, prev: "20 Dec" });
+    // The report says it in one line, in place of "no earlier report".
+    const context = readJson<RunContext>(paths.context)!;
+    const report = renderIssue(summarise(readLedger(readFileSync(paths.ledger, "utf8")), context), { stripUrl: null }).body;
+    expect(report).toContain("**Read back:** The ticks on the 20 Dec report could not be read:");
+    expect(report).not.toContain("no earlier report");
+    // The report's ticks are not used up, and the report is kept for the next read-back.
+    expect(readConsumed(root)).not.toContain("2026-12-20");
+    expect(readUnread(root).map((r) => r.runId)).toEqual(["2026-12-20"]);
+    // A restart of the same night reuses what was saved, and still has no ticks.
+    expect(readJson<SavedQueue & { readBack: ReadBack }>(paths.queue)!.readBack).toMatchObject({ tickedRead: 0, unread: { runDate: "2026-12-20" } });
+  });
+
+  it("tries a read-back that fails on the network again, as start-up checks are, and then reads the ticks", async () => {
+    let calls = 0;
+    const io = fakeIo(root, {
+      env: ENV,
+      exec: (file, args) => {
+        if (file === "gh" && args[0] === "issue") {
+          calls += 1;
+          if (calls <= 2) return fail(1, "error connecting to api.github.com: connection reset by peer");
+        }
+        return quiet(file, args);
+      },
+    });
+    expect(await workerCommand(cmd, io)).toBe(0);
+    expect(calls).toBe(3);
+    expect(io.errs.filter((e) => e.startsWith("The read-back of the decision issue could not reach the network"))).toHaveLength(2);
+    const line = readLedger(readFileSync(runPaths(root, DATE).ledger, "utf8")).find((l) => l.kind === "readback")!;
+    expect(line.sentence).toBe("Read back: 3 of 5 ticked on the 20 Dec report at 08:12.");
+    expect(readConsumed(root)).toContain("2026-12-20");
+  });
+
+  it("gives up on the network after 10 minutes and runs the night without ticks", async () => {
+    const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "gh" && args[0] === "issue" ? fail(1, "error connecting to api.github.com: connection reset by peer") : quiet(file, args)) });
+    expect(await workerCommand(cmd, io)).toBe(0);
+    const line = readLedger(readFileSync(runPaths(root, DATE).ledger, "utf8")).find((l) => l.kind === "readback")!;
+    expect(line.sentence).toMatch(/^Read back: The ticks on the 20 Dec report could not be read: .*connection reset by peer\. They count next night\.$/);
+    expect(readUnread(root).map((r) => r.runId)).toEqual(["2026-12-20"]);
+  });
+
+  it("reads the next night the ticks of a report it could not read, from the issue's edit history, with the latest report's", async () => {
+    // The 20 Dec report could not be read on 21 Dec; the 21 Dec report then replaced the issue body.
+    markUnread(root, offered("2026-12-20"));
+    writeLastReport(root, offered("2026-12-21"));
+    const body21 = JSON.stringify({ body: "# Report, 21 Dec\n\n- [ ] Raise the merge cap from 5 to 8. <!-- fb:2026-12-21:cap -->\n" });
+    const io = fakeIo(root, { env: ENV, start: "2026-12-22T19:00:00+05:30", exec: (file, args) => (file === "gh" && args[0] === "issue" ? ok(body21) : quiet(file, args)) });
+    expect(await workerCommand({ ...cmd, date: "2026-12-22" }, io)).toBe(0);
+    const paths = runPaths(root, "2026-12-22");
+    const line = readLedger(readFileSync(paths.ledger, "utf8")).find((l) => l.kind === "readback")!;
+    // The owner's three ticks on the 20 Dec report count; helper-bob's does not.
+    expect(line.sentence).toBe("Read back: 3 of 10 ticked on the 21 Dec report at 08:12.");
+    const record = readJson<{ ticked: { marker: string }[]; alsoRead: string[] }>(paths.readback)!;
+    expect(record.ticked.map((t) => t.marker)).toEqual(["2026-12-20:merge:6970", "2026-12-20:own-merges", "2026-12-20:cap"]);
+    expect(record.alsoRead).toEqual(["2026-12-20"]);
+    expect(readConsumed(root)).toEqual(expect.arrayContaining(["2026-12-20", "2026-12-21"]));
+    expect(readUnread(root)).toEqual([]);
   });
 
   it("records a death the supervisor wrote down, as a kill line and the down time", async () => {

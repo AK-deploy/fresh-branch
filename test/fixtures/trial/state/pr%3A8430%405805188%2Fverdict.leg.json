@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8430@5805188/verdict",
+ "item": "pr:8430@5805188",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8430@5805188",
+   "pr": 8430,
+   "title": "fix(gantt): honor explicit end dates with custom formats",
+   "createdAt": "2026-10-12T18:55:25Z",
+   "diagramType": "gantt"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "v13's `schedule.ts` (line 203) still decides `manualEnd` with the hard-coded `YYYY-MM-DD` format, so explicit end dates in a custom `dateFormat` get extended under `excludes`. No D-id or migration note covers it, and the fix needs only a divergence entry.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "v13's `schedule.ts` (line 203) still decides `manualEnd` with the hard-coded `YYYY-MM-DD` format, so explicit end dates in a custom `dateFormat` get extended under `excludes`. No D-id or migration note covers it, and the fix needs only a divergence entry."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:53:46.228Z",
+ "omegaRuns": [
+  "workflow_run_5438ec41-8026-4519-9b83-db3c1c8f49bb"
+ ]
+}

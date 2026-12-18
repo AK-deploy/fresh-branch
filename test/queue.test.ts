@@ -389,6 +389,49 @@ describe("readBack", () => {
     expect(issueUrl(config)).toBe("https://github.com/fresh-branch/copy/issues/1");
   });
 
+  it("applies a tick only to the upstream head it answered, and says when the pull request changed since", async () => {
+    const body = "- [x] Port 6100 anyway. <!-- fb:2026-12-20:port-anyway:6100@08e038d -->\n- [x] Try 7610 again. <!-- fb:2026-12-20:retry:7610@1111111 -->\n- [x] Port 7234. <!-- fb:2026-12-20:sweep-port:7234@1111111 -->";
+    const history: IssueHistory = { issueEdits: async () => [{ ...ownerEdit, body }], repoOwner: async () => "fresh-branch" };
+    const offered: LastReport = {
+      ...last,
+      offered: [
+        { marker: "2026-12-20:port-anyway:6100@08e038d", kind: "port-anyway", pr: 6100, headSha: null },
+        { marker: "2026-12-20:retry:7610@1111111", kind: "retry", pr: 7610, headSha: null },
+        { marker: "2026-12-20:sweep-port:7234@1111111", kind: "sweep-port", pr: 7234, headSha: null },
+      ],
+    };
+    // Tonight's items carry the head 08e038d: 7610 and 7234 were pushed to after the report.
+    const back = await readBack(config, deps({}, "OK", JSON.stringify({ body }), portedBoth, { history, last: offered, items: queued(6100, 7234, 7610) }));
+    expect(back).toMatchObject({ tickedRead: 3, portAnyway: [6100], retries: [] });
+    expect(back.notes).toEqual(["7610 changed since you ticked it; its new head is judged first.", "7234 changed since you ticked it; its new head is judged first."]);
+    expect(back.record.actions.map((a) => [a.action, a.pr, a.taken])).toEqual([
+      ["port-anyway", 6100, true],
+      ["retry", 7610, false],
+      ["sweep-port", 7234, false],
+    ]);
+  });
+
+  it("reads the ticks of a report that could not be read, from the newest revision of the body that carries its boxes", async () => {
+    const old = "- [x] Try 7610 again. <!-- fb:2026-12-19:retry:7610@08e038d -->";
+    const unread: LastReport = { runId: "2026-12-19", runDate: "2026-12-19", mergeCap: 5, mergeCapNext: 8, offered: [{ marker: "2026-12-19:retry:7610@08e038d", kind: "retry", pr: 7610, headSha: null }] };
+    const edits: IssueEdit[] = [
+      // Newest first, as GitHub lists them: the 20 Dec report replaced the 19 Dec one, which the owner had ticked.
+      { login: "fresh-branch", editedAt: "2026-12-20T02:00:00Z", body: "- [ ] Raise it. <!-- fb:2026-12-20:cap -->" },
+      { login: "fresh-branch", editedAt: "2026-12-19T05:00:00Z", body: old },
+      { login: "fresh-branch", editedAt: "2026-12-19T02:00:00Z", body: old.replace("[x]", "[ ]") },
+    ];
+    const history: IssueHistory = { issueEdits: async () => edits, repoOwner: async () => "fresh-branch" };
+    const current = JSON.stringify({ body: "- [ ] Raise it. <!-- fb:2026-12-20:cap -->" });
+    const back = await readBack(config, deps({}, "OK", current, portedBoth, { history, last, unread: [unread], items: queued(7610) }));
+    expect(back).toMatchObject({ tickedRead: 1, retries: [7610] });
+    expect(back.record.alsoRead).toEqual(["2026-12-19"]);
+    expect(back.record.ticked).toEqual([{ marker: "2026-12-19:retry:7610@08e038d", login: "fresh-branch", time: "2026-12-19T05:00:00Z" }]);
+    // A report already used, or one with no revision left in the history, adds nothing.
+    expect((await readBack(config, deps({}, "OK", current, portedBoth, { history, last, unread: [unread], consumed: ["2026-12-19"], items: queued(7610) }))).retries).toEqual([]);
+    const none = await readBack(config, deps({}, "OK", current, portedBoth, { history, last, unread: [{ ...unread, runId: "2026-12-01" }], items: queued(7610) }));
+    expect(none).toMatchObject({ tickedRead: 0, record: { alsoRead: ["2026-12-01"] } });
+  });
+
   it("does not reset a retry for an item that is not in tonight's queue", async () => {
     const back = await readBack(config, deps({}, "OK", retryIssue, portedBoth, { history: ownerHistory, last: offeredAll, items: [] }));
     expect(back.retries).toEqual([]);

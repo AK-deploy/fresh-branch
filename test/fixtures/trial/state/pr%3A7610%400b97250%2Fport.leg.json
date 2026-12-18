@@ -1,0 +1,50 @@
+{
+ "legId": "pr:7610@0b97250/port",
+ "item": "pr:7610@0b97250",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:7610@0b97250",
+   "pr": 7610,
+   "title": "fix: support nested generic types in class diagram definitions",
+   "createdAt": "2026-04-12T02:15:18Z",
+   "diagramType": "class"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/7610",
+  "fixturesOutsideType": 0,
+  "checksGreen": true,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": true,
+  "downgraded": true,
+  "ready": false,
+  "reason": "The port changes v12 behaviour (upstream PR 7610 is still open, so the v12 oracle still reads only `List`) but adds no entry to `packages/conformance/divergences/class.json`, no decision for the changed v12 semantics and no `.mmd` fixture, and it edits the generated `v13/docs/MIGRATION.md` by hand instead of running `pnpm regen`.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "review": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:12:27.628Z",
+ "omegaRuns": [
+  "workflow_run_aecee6e9-a341-41ad-a6b6-c168b805dd9d"
+ ]
+}

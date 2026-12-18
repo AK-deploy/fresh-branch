@@ -1,0 +1,42 @@
+{
+ "legId": "pr:6970@f91e089/verdict",
+ "item": "pr:6970@f91e089",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:6970@f91e089",
+   "pr": 6970,
+   "title": "fix(sankey): prevent link thickness changes with showValues",
+   "createdAt": "2025-09-21T22:50:07Z",
+   "diagramType": "sankey"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The bug reproduces on v13 because it keeps v12's `showValues` padding of `nodePadding + 15`. The only fix changes the node layout of every default (`showValues: true`) sankey and drops the room v12 left for value labels, which is a change to a v12 default. I found no D-id covering this padding.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The bug reproduces on v13 because it keeps v12's `showValues` padding of `nodePadding + 15`. The only fix changes the node layout of every default (`showValues: true`) sankey and drops the room v12 left for value labels, which is a change to a v12 default. I found no D-id covering this padding."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T15:33:08.882Z",
+ "omegaRuns": [
+  "workflow_run_15d300c1-76a8-475f-bf49-0cd0dca2d79b"
+ ]
+}

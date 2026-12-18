@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8797@9005c03/verdict",
+ "item": "pr:8797@9005c03",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8797@9005c03",
+   "pr": 8797,
+   "title": "fix(parser): keep the railroad-abnf rule terminator out of comments",
+   "createdAt": "2026-11-14T15:00:38Z",
+   "diagramType": "unknown"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The ABNF `;`-comment lexing the PR changes still reproduces on v13, but D513 deliberately keeps it as a v12 lexer quirk, so the fix conflicts with a recorded decision and needs a superseding D<n>.md.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The ABNF `;`-comment lexing the PR changes still reproduces on v13, but D513 deliberately keeps it as a v12 lexer quirk, so the fix conflicts with a recorded decision and needs a superseding D<n>.md."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T17:12:45.757Z",
+ "omegaRuns": [
+  "workflow_run_2364fe6a-954a-4d1e-bdd6-03ebb7cdc3c3"
+ ]
+}

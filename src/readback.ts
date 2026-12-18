@@ -2,14 +2,19 @@
 // Product design: section 7 "Checkboxes and read-back".
 import type { IssueEdit } from "./github.js";
 import type { LastReport } from "./lastReport.js";
-import { BOX_KINDS, type BoxKind } from "./report.js";
+import { BOX_KINDS, HEAD_BOX_KINDS, type BoxKind } from "./report.js";
 
 export interface Tick {
-  /** What follows `fb:` in the hidden marker, such as `2026-12-21:merge:7311`. */
+  /** What follows `fb:` in the hidden marker, such as `2026-12-21:merge:7311` or `2026-12-21:retry:7035@6f071ef`. */
   id: string;
   kind: BoxKind;
   /** The pull request the box is about; null for the boxes that name none. */
   pr: number | null;
+  /**
+   * For a port-anyway, sweep-port or retry box: the head of the upstream pull request the report judged (the part of
+   * the item id after `@`). Null on a box that names none, as reports before it did.
+   */
+  head?: string;
   ticked: boolean;
 }
 
@@ -27,7 +32,7 @@ export interface NextRunActions {
 }
 
 // The run id is a date in a real report, but GitHub's own recorded fixtures use other words, so any word without a colon is read.
-const TASK_LINE = /^\s*[-*+]\s+\[([ xX])\]\s.*<!--\s*fb:([0-9A-Za-z][0-9A-Za-z._-]*):([a-z-]+)(?::([0-9]+))?\s*-->\s*$/;
+const TASK_LINE = /^\s*[-*+]\s+\[([ xX])\]\s.*<!--\s*fb:([0-9A-Za-z][0-9A-Za-z._-]*):([a-z-]+)(?::([0-9]+)(?:@([0-9a-f]{7,40}))?)?\s*-->\s*$/;
 const boxKinds: readonly string[] = BOX_KINDS;
 const NEEDS_PR: ReadonlySet<string> = new Set(["merge", "port-anyway", "sweep-port", "retry"]);
 
@@ -48,14 +53,16 @@ export function parseTicks(issueBody: string): Tick[] {
 function parseLine(raw: string): Tick | null {
   const m = TASK_LINE.exec(raw);
   if (!m) return null;
-  const [, mark, date, kind, pr] = m as unknown as [string, string, string, string, string | undefined];
+  const [, mark, date, kind, pr, head] = m as unknown as [string, string, string, string, string | undefined, string | undefined];
   if (!boxKinds.includes(kind)) return null;
   const needsPr = NEEDS_PR.has(kind);
   if (needsPr !== (pr !== undefined)) return null;
+  if (head !== undefined && !HEAD_BOX_KINDS.includes(kind)) return null;
   return {
-    id: `${date}:${kind}${pr === undefined ? "" : `:${pr}`}`,
+    id: `${date}:${kind}${pr === undefined ? "" : `:${pr}`}${head === undefined ? "" : `@${head}`}`,
     kind: kind as BoxKind,
     pr: pr === undefined ? null : Number(pr),
+    ...(head === undefined ? {} : { head }),
     ticked: mark !== " ",
   };
 }
@@ -105,6 +112,8 @@ export interface CountedTick {
   marker: string;
   kind: BoxKind;
   pr: number | null;
+  /** The upstream head the box was offered for, when its marker names one. */
+  head?: string;
   login: string;
   time: string;
 }
@@ -147,6 +156,7 @@ export function judgeTicks(input: JudgeInput): { counted: CountedTick[]; ignored
     seen.add(tick.id);
     const by = who.get(tick.id);
     const base = { marker: tick.id, kind: tick.kind, pr: tick.pr };
+    const head = tick.head === undefined ? {} : { head: tick.head };
     const skip = (reason: string): void => {
       ignored.push({ ...base, login: by?.login ?? null, time: by?.at ?? null, reason });
     };
@@ -163,7 +173,7 @@ export function judgeTicks(input: JudgeInput): { counted: CountedTick[]; ignored
     } else if (by.login.toLowerCase() !== input.owner.toLowerCase()) {
       skip(`${by.login} ticked it, and only ${input.owner} counts.`);
     } else {
-      counted.push({ ...base, login: by.login, time: by.at });
+      counted.push({ ...base, ...head, login: by.login, time: by.at });
     }
   }
   return { counted, ignored };

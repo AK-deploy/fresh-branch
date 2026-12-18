@@ -391,6 +391,37 @@ describe("nights that share one store", () => {
     expect(crew.count("push")).toBe(pushes + 2);
   });
 
+  it("reads next night the gate of a port the owner forced, whatever the verdict, even without tonight's tick", async () => {
+    const held = ITEMS.find((i) => i.pr === 6100)!; // its verdict says not to port
+    crew.scripts[held.pr] = { ...crew.scripts[held.pr]!, gates: [OK_GATE] };
+    crew.gateDelayMinutes = 600;
+    const first = await night({ items: [held], merges: [], portAnyway: [held.pr], endAt: new Date(Date.parse(START) + 100 * 60_000) });
+    expect(first.phases[held.id]).toBe("wait");
+
+    nextNight();
+    crew.gateDelayMinutes = 8;
+    const second = await night2({ items: [held], merges: [] });
+    expect(second.legsRun[0]).toBe(`${held.id}/gate-1`);
+    expect(second.phases[held.id]).toBe("done:passed");
+    expect(crew.calls.filter((c) => c === "port 6100")).toHaveLength(1);
+  });
+
+  it("ports again on a Try N again tick an item the owner forced on an earlier night", async () => {
+    const held = ITEMS.find((i) => i.pr === 6100)!;
+    crew.scripts[held.pr] = { ...crew.scripts[held.pr]!, greens: [false] };
+    const first = await night({ items: [held], merges: [], portAnyway: [held.pr] });
+    expect(first.phases[held.id]).toBe("done:parked");
+    const ports = crew.calls.filter((c) => c === "port 6100").length;
+
+    nextNight();
+    crew.scripts[held.pr] = { ...crew.scripts[held.pr]!, greens: [true] };
+    resetAttempts(store, held.pr);
+    const second = await night2({ items: [held], merges: [] });
+    expect(second.legsRun).toContain(`${held.id}/port`);
+    expect(crew.calls.filter((c) => c === "port 6100").length).toBeGreaterThan(ports);
+    expect(second.phases[held.id]).not.toBe("done:verdict");
+  });
+
   it("parks the item when the port branch on the copy has a commit that is not ours, and never forces", async () => {
     crew.pushForeign("port/6970", "f".repeat(40));
     const summary = await night({ items: [ITEMS[2]!], merges: [] });
@@ -593,7 +624,7 @@ describe("the merge path", () => {
     expect(conflict[0]!.sentence).toBe(`${MERGE_ITEM.pr}: not merged. port/${MERGE_ITEM.pr} conflicts with main in flowDb.ts. Port it again from the report.`);
     const context = JSON.parse(readFileSync(new URL("./fixtures/sample-night.context.json", import.meta.url), "utf8")) as RunContext;
     const body = renderIssue(summarise(readLedger(ledger.read()), context), { stripUrl: "s", pairUrl: "p" }).body;
-    expect(body).toContain(`- [ ] Port ${MERGE_ITEM.pr} again. It conflicts with main after an earlier merge. <!-- fb:${context.runId}:retry:${MERGE_ITEM.pr} -->`);
+    expect(body).toContain(`- [ ] Port ${MERGE_ITEM.pr} again. It conflicts with main after an earlier merge. <!-- fb:${context.runId}:retry:${MERGE_ITEM.id.replace(/^pr:/, "")} -->`);
     expect(body).not.toContain(`fb:${context.runId}:merge:${MERGE_ITEM.pr}`);
   });
 
@@ -684,10 +715,54 @@ describe("the merge path", () => {
     expect(second.legsRun).toEqual([`${MERGE_ITEM.id}/merge-2`]);
     expect(second.merged).toBe(1);
     expect(crew.count("merge")).toBe(1);
-    // Once merged, no later tick merges it again.
+    // Once merged, no later tick merges it again, and a merge an earlier night made is not one of tonight's.
     ledger = createMemoryStore();
     const third = await night({ items: [] });
     expect(third.legsRun).toEqual([]);
+    expect(third.merged).toBe(0);
+  });
+
+  it("counts tonight's merges from the store after a restart, so the cap holds whatever the order of the ticks", async () => {
+    crew.scripts[8001] = { verdict: "VALID_TO_PORT", reason: "", base: "fail" };
+    crew.seedPr(SECOND.prNumber, SECOND.headSha, "port/8001");
+    // Before the kill, only the second tick merged.
+    await runNight({ crew, store, ledger, clock }, options({ items: [], merges: [SECOND], ticks: { prs: [8001], oneRunBox: false }, mergeCap: 1 }));
+    expect(crew.count("merge")).toBe(1);
+    // The restart lists the first tick before it: the cap of 1 is already used, so nothing more merges.
+    const logs: string[] = [];
+    const restart = await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options({ items: [], merges: [MERGE_TICK, SECOND], ticks: { prs: [MERGE_ITEM.pr, 8001], oneRunBox: false }, mergeCap: 1 }));
+    expect(restart.merged).toBe(1);
+    expect(crew.count("merge")).toBe(1);
+    expect(lines("cap.reached").map((l) => l.sentence)).toEqual(["Merge cap 1 reached. 1 wait."]);
+  });
+
+  it("makes the next merge after a restart wait for SonarQube's analysis of main, whichever tick merged first", async () => {
+    crew.scripts[8001] = { verdict: "VALID_TO_PORT", reason: "", base: "fail" };
+    crew.seedPr(SECOND.prNumber, SECOND.headSha, "port/8001");
+    await runNight({ crew, store, ledger, clock }, options({ items: [], merges: [SECOND], ticks: { prs: [8001], oneRunBox: false } }));
+    const before = crew.calls.filter((c) => c === "main analysis").length;
+    const restart = await runNight({ crew, store, ledger, clock }, options({ items: [], merges: [MERGE_TICK, SECOND], ticks: { prs: [MERGE_ITEM.pr, 8001], oneRunBox: false } }));
+    expect(restart.merged).toBe(2);
+    expect(crew.calls.filter((c) => c === "main analysis").length).toBeGreaterThan(before);
+  });
+
+  it("closes a merge attempt an earlier night left unfinished, and judges the item again against tonight's tick and cap", async () => {
+    // Night 1 is killed as its ticked port is marked ready, before the merge.
+    crew.kill = { at: "ready", when: "before" };
+    await expect(night({ items: [] })).rejects.toThrow("simulated kill before ready");
+    expect(store.load(legId(MERGE_ITEM.id, "merge"))?.status).toBe("running");
+    // Night 2 has no tick for it: the old attempt is closed and nothing merges.
+    ledger = createMemoryStore();
+    const logs: string[] = [];
+    const second = await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options({ items: [], merges: [], ticks: { prs: [], oneRunBox: false } }));
+    expect(second.legsRun).toEqual([]);
+    expect(crew.count("merge")).toBe(0);
+    expect(store.load(legId(MERGE_ITEM.id, "merge"))).toMatchObject({ status: "finished", output: { merged: false, reason: "night_ended", sentence: "not merged: the night ended" } });
+    expect(logs.filter((l) => l.includes(`${MERGE_ITEM.pr}: merge not merged: the night ended`))).toHaveLength(1);
+    // Night 3 ticks it again: a new attempt runs under that night's cap.
+    ledger = createMemoryStore();
+    const third = await night({ items: [] });
+    expect(third.legsRun).toEqual([`${MERGE_ITEM.id}/merge-2`]);
     expect(third.merged).toBe(1);
   });
 
@@ -838,6 +913,19 @@ describe("port anyway", () => {
     const head = crew.remote.get("port/6970")!;
     expect(head).not.toBe(firstHead);
     expect(await crew.git.isAncestor(firstHead!, head)).toBe(true); // on top, never force-pushed
+  });
+
+  it("opens a new draft in the next round when the copy pull request was closed, and the ledger names the closed one", async () => {
+    await night({ items: [P6970], merges: [] });
+    const first = crew.prs.find((p) => p.url.endsWith("#port/6970"))!;
+    first.state = "CLOSED";
+    resetAttempts(store, P6970.pr);
+    ledger = createMemoryStore();
+    await night({ items: [P6970], merges: [] });
+    expect(crew.count("open_pr")).toBe(2);
+    const ready = lines("port.ready");
+    expect(ready.map((l) => l.sentence)).toEqual([`6970: pushed port/6970, opened #${crew.prs.at(-1)!.number} as a draft. #${first.number} was closed, so it was not reused.`]);
+    expect(ready[0]!.data).toMatchObject({ closed_pr: first.number });
   });
 
   it("2. starts round 2 when the owner ticks port-anyway on an item whose Porter said NEEDS_DECISION, and carries the owner's answer", async () => {

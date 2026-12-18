@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8275@c4f06b0/verdict",
+ "item": "pr:8275@c4f06b0",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8275@c4f06b0",
+   "pr": 8275,
+   "title": "fix(classDiagram): support nested generic types in class definitions (#7648)",
+   "createdAt": "2026-09-19T10:58:43Z",
+   "diagramType": "class"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "v13's class lexer still pops the `generic` state at the first inner `~`, so `class Foo~List~T~~` breaks as in v12, and no D-id or divergence covers it; the fix is a portable divergence and is not new syntax or a v12 default.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "v13's class lexer still pops the `generic` state at the first inner `~`, so `class Foo~List~T~~` breaks as in v12, and no D-id or divergence covers it; the fix is a portable divergence and is not new syntax or a v12 default."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:46:49.669Z",
+ "omegaRuns": [
+  "workflow_run_01d9a1ad-56e8-4bfd-8312-bc06eb6601cf"
+ ]
+}

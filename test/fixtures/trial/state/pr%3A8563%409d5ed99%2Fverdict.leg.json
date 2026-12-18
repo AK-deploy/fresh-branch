@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8563@9d5ed99/verdict",
+ "item": "pr:8563@9d5ed99",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8563@9d5ed99",
+   "pr": 8563,
+   "title": "fix(venn): remove lexer rule that swallowed single-char tokens before %%",
+   "createdAt": "2026-10-26T06:55:28Z",
+   "diagramType": "venn"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "The v13 venn lexer (`packages/diagram-venn/src/parser/lexer.ts` `step()`) deliberately copies the jison `[^\\}]\\%\\%[^\\n]*` rule, so `set A%% note` still loses `A` and the PR's bug reproduces on v13. No D-id, divergence entry or migration note covers it, and the fix needs none of the NEEDS_DECISION triggers. It would differ from v12, so the port records a venn divergence and a migration note.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "The v13 venn lexer (`packages/diagram-venn/src/parser/lexer.ts` `step()`) deliberately copies the jison `[^\\}]\\%\\%[^\\n]*` rule, so `set A%% note` still loses `A` and the PR's bug reproduces on v13. No D-id, divergence entry or migration note covers it, and the fix needs none of the NEEDS_DECISION triggers. It would differ from v12, so the port records a venn divergence and a migration note."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T17:08:40.754Z",
+ "omegaRuns": [
+  "workflow_run_77e8409f-5fa0-4853-876d-4d4cd6a12780"
+ ]
+}

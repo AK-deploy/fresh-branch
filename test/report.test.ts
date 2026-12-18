@@ -47,8 +47,9 @@ describe("summarise on the sample night", () => {
     expect(c.checked).toBe(t.checked);
     expect(c.ported).toBe(t.ported);
     expect(c.merged).toBe(t.merged);
-    expect(c.validToPort).toBe(t.valid_to_port);
-    expect(c.needsDecision).toBe(t.needs_decision);
+    // 7733's port was blocked by the Examiner: it keeps its VALID_TO_PORT verdict and is parked, not relabelled NEEDS_DECISION.
+    expect(c.validToPort).toBe(Number(t.valid_to_port) + 1);
+    expect(c.needsDecision).toBe(Number(t.needs_decision) - 1);
     expect(c.alreadyFixed).toBe(t.already_fixed);
     expect(c.obsolete).toBe(t.obsolete);
     expect(c.readingOnly).toBe(t.reading_only);
@@ -62,8 +63,21 @@ describe("summarise on the sample night", () => {
     expect(summary.runMinutes).toBe(expected.run_minutes);
   });
 
-  it("offers the boxes the design offers, and shows the same seven", () => {
-    expect(summary.boxes).toEqual(expected.totals.boxes);
+  it("offers the boxes the design offers, and shows the same seven, with a retry in place of a port-anyway for a blocked port", () => {
+    // 7733 was blocked by the Examiner: it is offered "Try again", never "Port anyway".
+    const designed = (expected.totals.boxes as { kind: string; pr: number | null; shown: boolean }[]).filter((b) => !(b.kind === "port-anyway" && b.pr === 7733));
+    const retryAt = designed.findIndex((b) => b.kind === "retry") + 1;
+    designed.splice(retryAt, 0, { kind: "retry", pr: 7733, shown: false });
+    expect(summary.boxes.map(({ head: _head, ...box }) => box).map((b) => `${b.kind}:${b.pr}`).sort()).toEqual(designed.map((b) => `${b.kind}:${b.pr}`).sort());
+    expect(summary.boxes.filter((b) => b.shown)).toHaveLength(7);
+  });
+
+  it("names the judged upstream head on each port-anyway, sweep-port and retry box, and on no other", () => {
+    for (const box of summary.boxes) {
+      const item = summary.items.find((i) => i.pr === box.pr);
+      if (box.kind === "port-anyway" || box.kind === "sweep-port" || box.kind === "retry") expect(box.head).toBe(item!.id.split("@")[1]);
+      else expect(box.head).toBeUndefined();
+    }
   });
 
   it("finds the oldest, the longest and the quickest", () => {
@@ -112,12 +126,13 @@ describe("renderIssue on the sample night", () => {
     expect(boxes).toContain(
       "- [ ] Merge 7311 (#6, flowchart). 5 of 6 values kept, expected node count 12 (was 5). SonarQube passed it on try 2. <!-- fb:2026-12-21:merge:7311 -->",
     );
-    expect(boxes).toContain('- [ ] Port 6100 (timeline) anyway. "Changes a default other diagrams read." (Reviewer) <!-- fb:2026-12-21:port-anyway:6100 -->');
-    expect(boxes).toContain("- [ ] Port 7733 (gantt) anyway. Held, below. <!-- fb:2026-12-21:port-anyway:7733 -->");
+    expect(boxes).toContain('- [ ] Port 6100 (timeline) anyway. "Changes a default other diagrams read." (Reviewer) <!-- fb:2026-12-21:port-anyway:6100@08e038d -->');
+    expect(boxes).toContain("- [ ] Try 7733 again. Parked, below. <!-- fb:2026-12-21:retry:7733@08e038d -->");
+    expect(boxes.some((b) => b.includes("Port 7733"))).toBe(false);
     expect(boxes).toContain(
-      '- [ ] Port 7234 (architecture). Mermaid\'s sweep says "no longer reproduces on Mermaid v13". The contributor\'s test still fails. <!-- fb:2026-12-21:sweep-port:7234 -->',
+      '- [ ] Port 7234 (architecture). Mermaid\'s sweep says "no longer reproduces on Mermaid v13". The contributor\'s test still fails. <!-- fb:2026-12-21:sweep-port:7234@08e038d -->',
     );
-    expect(boxes).toContain("- [ ] Try 7610 again. Parked, below. <!-- fb:2026-12-21:retry:7610 -->");
+    expect(boxes).toContain("- [ ] Try 7610 again. Parked, below. <!-- fb:2026-12-21:retry:7610@08e038d -->");
     expect(boxes).toContain("- [ ] Raise the merge cap from 5 to 8. 7838 (#11) passed and waited over the cap. <!-- fb:2026-12-21:cap -->");
   });
 
@@ -130,7 +145,7 @@ describe("renderIssue on the sample night", () => {
   it("admits the misreads, then lists what went wrong", () => {
     const at = bodyLines.indexOf("### Went wrong");
     expect(bodyLines[at + 2]).toBe("The first reading was wrong twice: it called 7234 and 7611 already fixed, and both contributors' tests still failed.");
-    expect(bodyLines).toContain("**Parked:** 7610 (#8). Its new-code coverage went 58.0%, 64.4%, 69.5% on 3 SonarQube scans. It needs 80%.");
+    expect(bodyLines).toContain("**Parked:** 7610 (#8). Its new-code coverage went 58.0%, 64.4%, 69.5% on 3 SonarQube scans. It needs 80%. 7733. 13 fixtures changed outside gantt.");
     expect(bodyLines).toContain("**Held:** 7733. Its port changed 13 fixtures outside gantt.");
     expect(bodyLines).toContain("**Rewritten:** 7311, its box shows the change.");
     expect(bodyLines).toContain("**Lost:** 8 Tirion minutes on 2 attempts that ended with nothing, and 18 min to the Claude window.");
@@ -172,11 +187,11 @@ describe("renderIssue on the sample night", () => {
     expect(summaries).toEqual([
       "3 more decisions",
       "Timeline, 12 lines, all times IST",
-      "VALID_TO_PORT (11): 9 ported, 8 passed SonarQube, 5 merged",
-      "NEEDS_DECISION (3)",
+      "VALID_TO_PORT (12): 9 ported, 8 passed SonarQube, 5 merged",
+      "NEEDS_DECISION (2)",
       "ALREADY_FIXED (2): both checked by the contributor's test",
       "OBSOLETE_IN_V13 (1): reading only",
-      "Parked (1) · Over the cap (1) · Refused (2) · After the pin (0) · Not reached (62)",
+      "Parked (2) · Over the cap (1) · Refused (2) · After the pin (0) · Not reached (62)",
       "SonarQube: 9 ports scanned, 6 passed first time, 2 new issues",
       "Where the 382 min went",
     ]);
@@ -189,15 +204,16 @@ describe("renderIssue on the sample night", () => {
     const unported = bodyLines.find((l) => l.startsWith("7234 not ported"));
     expect(unported).toContain("test fails on v13: \"Parse error on line 3 … Expecting 'EOF', 'NEWLINE', got 'ARROW_DIRECTION'\"");
     expect(unported).toContain("read as ALREADY_FIXED, the test said otherwise · the sweep says fixed, waits for a tick · values kept 4 of 4");
-    const decision = bodyLines.find((l) => l.startsWith("7733 ·"));
-    expect(decision).toContain("port changes 13 fixtures outside gantt, 9 in er, 4 in flowchart");
+    // A port the Examiner blocked is listed under the verdict it kept.
+    expect(bodyLines.find((l) => l.startsWith("7733 ·"))).toBeUndefined();
+    expect(bodyLines.find((l) => l.startsWith("7733 not ported"))).toContain("test fails on v13");
     expect(bodyLines.find((l) => l.startsWith("7304 ·"))).toContain('reading only, the test could not run · "Needs a browser to reproduce the CJK trimming; nothing here can run it." (Verdict)');
     expect(bodyLines.find((l) => l.startsWith("7776 ·"))).toContain("test passes on v13 · sweep agrees · values kept 8 of 8");
     expect(bodyLines.find((l) => l.startsWith("7490 ·"))).toContain("3 of 3 files it changes are gone");
   });
 
   it("writes the bucket, SonarQube and time folds", () => {
-    expect(bodyLines).toContain("Parked: 7610 (#8), parked at gate-3, 3 tries, new-code coverage");
+    expect(bodyLines).toContain("Parked: 7610 (#8), parked at gate-3, 3 tries, new-code coverage and 7733, parked at port");
     expect(bodyLines).toContain("Over the cap: 7838 (#11)");
     expect(bodyLines).toContain("Refused: 8306 and 8511, both change generated files");
     expect(bodyLines).toContain("After the pin: none");
@@ -285,8 +301,8 @@ describe("states and empty states", () => {
     expect(s.items.find((i) => i.pr === 8010)).toMatchObject({ verdict: "NEEDS_DECISION", quote: { role: "Porter" } });
     expect(s.items.find((i) => i.pr === 7513)).toMatchObject({ verdict: "NEEDS_DECISION", quote: { text: "It contradicts D401.", role: "Reviewer" } });
     const body = renderIssue(s, { stripUrl: null }).body;
-    expect(body).toContain("<!-- fb:2026-12-21:port-anyway:8010 -->");
-    expect(body).toContain("<!-- fb:2026-12-21:port-anyway:7513 -->");
+    expect(body).toContain("<!-- fb:2026-12-21:port-anyway:8010@08e038d -->");
+    expect(body).toContain("<!-- fb:2026-12-21:port-anyway:7513@08e038d -->");
   });
 
   it("shows an item no test could check under the buckets, with Tirion's reading", () => {

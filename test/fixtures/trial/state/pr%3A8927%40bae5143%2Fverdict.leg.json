@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8927@bae5143/verdict",
+ "item": "pr:8927@bae5143",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8927@bae5143",
+   "pr": 8927,
+   "title": "fix(gantt): accept today as a task end date",
+   "createdAt": "2026-11-28T14:23:10Z",
+   "diagramType": "gantt"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "v13's scheduler matches v12's runtime, where an end of `today` is a bad duration with a warning and a zero-length task, and the PR would give that accepted input a different result (a drawn bar, a fixed end). That is a change to v12 semantics with no D-id covering it, so it needs a maintainer's answer as a new `v13/docs/decisions/D<n>.md`.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "v13's scheduler matches v12's runtime, where an end of `today` is a bad duration with a warning and a zero-length task, and the PR would give that accepted input a different result (a drawn bar, a fixed end). That is a change to v12 semantics with no D-id covering it, so it needs a maintainer's answer as a new `v13/docs/decisions/D<n>.md`."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:44:52.743Z",
+ "omegaRuns": [
+  "workflow_run_3d439ce0-4dc4-41e9-acfa-245fdaea082c"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8892@9f020ce/verdict",
+ "item": "pr:8892@9f020ce",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8892@9f020ce",
+   "pr": 8892,
+   "title": "fix(architecture): allow ids that start with a direction letter",
+   "createdAt": "2026-11-24T04:59:58Z",
+   "diagramType": "architecture"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "v13 still rejects `service TH(disk)`, as v12's runtime does, because its architecture lexer deliberately copies v12's `ARROW_DIRECTION` token that splits an initial capital `L`/`R`/`T`/`B` (D508, D213); the PR would make v13 accept input v12 rejects, which \"v12 decides syntax\" says needs a maintainer's `D<n>.md`, and no existing decision allows it.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "v13 still rejects `service TH(disk)`, as v12's runtime does, because its architecture lexer deliberately copies v12's `ARROW_DIRECTION` token that splits an initial capital `L`/`R`/`T`/`B` (D508, D213); the PR would make v13 accept input v12 rejects, which \"v12 decides syntax\" says needs a maintainer's `D<n>.md`, and no existing decision allows it."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:39:40.909Z",
+ "omegaRuns": [
+  "workflow_run_13f52d3e-4aed-478a-bad3-266474e03858"
+ ]
+}

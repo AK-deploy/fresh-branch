@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8831@995f909/verdict",
+ "item": "pr:8831@995f909",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8831@995f909",
+   "pr": 8831,
+   "title": "fix(parser): ignore trailing whitespace in treemap lines",
+   "createdAt": "2026-11-17T23:42:00Z",
+   "diagramType": "unknown"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The trailing-whitespace behaviour is deliberately kept from v12 by D401 (\"accepting a superset is a later syntax decision\"), so accepting it would be new syntax in conflict with a recorded decision, and it needs a maintainer decision (a new `D<n>.md`) before any port.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The trailing-whitespace behaviour is deliberately kept from v12 by D401 (\"accepting a superset is a later syntax decision\"), so accepting it would be new syntax in conflict with a recorded decision, and it needs a maintainer decision (a new `D<n>.md`) before any port."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T17:15:33.936Z",
+ "omegaRuns": [
+  "workflow_run_2117e5d6-4cd3-4d69-b990-170be700312e"
+ ]
+}

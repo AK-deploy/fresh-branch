@@ -63,7 +63,8 @@ export function mergeLeg(n: number): "merge" | `merge-${number}` {
   return n <= 1 ? "merge" : `merge-${n}`;
 }
 
-function isMergeLeg(leg: string): boolean {
+/** True for `merge`, `merge-2`, `merge-3` and so on. */
+export function isMergeLeg(leg: string): boolean {
   return leg === "merge" || /^merge-\d+$/.test(leg);
 }
 
@@ -306,6 +307,8 @@ export interface PortOutput {
   decision?: string;
   /** The proof was written again after the Porter found it wrong, so the verdict worktree was made again. */
   proofRedone?: boolean;
+  /** The copy pull request an earlier round opened, closed or merged since, which this port did not reuse. */
+  closedPr?: number;
 }
 
 export interface GateOutput {
@@ -327,8 +330,11 @@ export interface GateOutput {
 
 export interface MergeOutput {
   merged: boolean;
-  /** `conflict`: the trial merge with main conflicted. `proof_failed`: the proof did not pass on the trial merge. */
-  reason: MergeAnswer["reason"] | "already_merged" | "conflict" | "proof_failed";
+  /**
+   * `conflict`: the trial merge with main conflicted. `proof_failed`: the proof did not pass on the trial merge.
+   * `night_ended`: an earlier night left the attempt unfinished, and a later night closed it without merging.
+   */
+  reason: MergeAnswer["reason"] | "already_merged" | "conflict" | "proof_failed" | "night_ended";
   sentence: string;
 }
 
@@ -821,7 +827,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
             title: cleanOutgoing(`Port ${it.pr}: ${it.title}`),
             body: cleanOutgoing(body),
           });
-          return { ...base, ready: true, reason: opened.sentence, headSha: sha, prNumber: opened.pr.number, prUrl: opened.pr.url };
+          return { ...base, ready: true, reason: opened.sentence, headSha: sha, prNumber: opened.pr.number, prUrl: opened.pr.url, ...(opened.closed ? { closedPr: opened.closed.number } : {}) };
         },
       },
     ];
