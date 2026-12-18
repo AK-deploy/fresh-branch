@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+import {
+  DIAGRAM_TYPES,
+  NETWORK_OFF_PROFILE,
+  canonicalType,
+  errorLines,
+  fixturesOutsideType,
+  generatedSteps,
+  isFixturePath,
+  lintErrorCount,
+  lintTargets,
+  networkOff,
+  newErrorLines,
+  newGeneratedSteps,
+  typeNamedBy,
+  usesTimers,
+} from "../src/examiner.js";
+
+describe("networkOff", () => {
+  it("runs the command under sandbox-exec with the profile on a Mac", () => {
+    expect(networkOff("darwin", "vitest", ["run", "a.spec.ts"])).toEqual({
+      command: "sandbox-exec",
+      args: ["-p", NETWORK_OFF_PROFILE, "vitest", "run", "a.spec.ts"],
+      wrapped: true,
+    });
+    expect(NETWORK_OFF_PROFILE).toBe("(version 1)(allow default)(deny network-outbound (remote ip))");
+  });
+
+  it("leaves the command as it is on any other system", () => {
+    expect(networkOff("linux", "vitest", ["run"])).toEqual({ command: "vitest", args: ["run"], wrapped: false });
+  });
+});
+
+describe("generated steps", () => {
+  const out = "Generated files are stale.\nRun `pnpm gen:grammar` and then `pnpm -r --filter \"./packages/language-service-*\" run gen`.\nAgain: `pnpm  gen:grammar`\n";
+
+  it("reads every step in backticks once, with spaces collapsed", () => {
+    expect(generatedSteps(out)).toEqual(["pnpm gen:grammar", 'pnpm -r --filter "./packages/language-service-*" run gen']);
+    expect(generatedSteps("All files are up to date.")).toEqual([]);
+    expect(generatedSteps("an empty `` pair only")).toEqual([]);
+  });
+
+  it("keeps only the steps the pin did not name", () => {
+    expect(newGeneratedSteps("`pnpm gen:grammar`", out)).toEqual(['pnpm -r --filter "./packages/language-service-*" run gen']);
+    expect(newGeneratedSteps(out, out)).toEqual([]);
+    expect(newGeneratedSteps("", "`a`")).toEqual(["a"]);
+  });
+});
+
+describe("type errors", () => {
+  it("reads error lines without their places and leaves summaries out", () => {
+    const text = "\u001B[31ma.ts(3,4): error TS2322: bad\u001B[0m\nsrc/b.ts:10:5 - error TS1: worse\nFound 2 errors in 2 files\n2 errors\n\nOK line\n";
+    expect(errorLines(text)).toEqual(["a.ts: error TS2322: bad", "src/b.ts - error TS1: worse"]);
+  });
+
+  it("gives the lines the port has more of than the pin", () => {
+    const pin = "a.ts(1,1): error TS1: x\na.ts(2,1): error TS1: x\n";
+    expect(newErrorLines(pin, "a.ts(5,1): error TS1: x\na.ts(6,1): error TS1: x\n")).toEqual([]);
+    expect(newErrorLines(pin, `${pin}a.ts(9,1): error TS1: x\nc.ts(1,1): error TS9: y\n`)).toEqual(["a.ts: error TS1: x", "c.ts: error TS9: y"]);
+    expect(newErrorLines("", "")).toEqual([]);
+  });
+});
+
+describe("lint", () => {
+  it("takes only the .ts files, once each", () => {
+    expect(lintTargets(["./a.ts", "a.ts", "README.md", "b.spec.ts", "c.json", "d.tsx"])).toEqual(["a.ts", "b.spec.ts"]);
+  });
+
+  it("reads the number of errors from the summary", () => {
+    expect(lintErrorCount("✖ 3 problems (2 errors, 1 warning)")).toBe(2);
+    expect(lintErrorCount("✖ 1 problem (1 error, 0 warnings)")).toBe(1);
+    expect(lintErrorCount("Oops")).toBeNull();
+  });
+});
+
+describe("usesTimers", () => {
+  it("finds fake timers, timeouts, intervals and Date.now", () => {
+    expect(usesTimers("vi.useFakeTimers()")).toBe(true);
+    expect(usesTimers("setTimeout(f, 1)")).toBe(true);
+    expect(usesTimers("setInterval(f, 1)")).toBe(true);
+    expect(usesTimers("const t = Date.now();")).toBe(true);
+    expect(usesTimers("it('a', () => expect(1).toBe(1))")).toBe(false);
+    expect(usesTimers("clearTimeout(x); Date.parse(y)")).toBe(false);
+  });
+});
+
+describe("diagram types", () => {
+  it("says one name for one type", () => {
+    expect(canonicalType("flowchart-v2")).toBe("flowchart");
+    expect(canonicalType("sequenceDiagram")).toBe("sequence");
+    expect(canonicalType("stateDiagram-v2")).toBe("state");
+    expect(canonicalType("flowchart-elk")).toBe("flowchart");
+    expect(canonicalType("quadrant-chart")).toBe("quadrantchart");
+    expect(DIAGRAM_TYPES.has(canonicalType("classDiagram"))).toBe(true);
+  });
+
+  it("knows the paths fixtures live under", () => {
+    for (const path of ["a/captured/x.svg", "a/__snapshots__/x.snap", "a/goldens/x.png", "a/fixtures/x.json", "packages/conformance/src/pie/x.ts", "a/b.goldens.json"]) {
+      expect(isFixturePath(path), path).toBe(true);
+    }
+    for (const path of ["packages/mermaid/src/a.ts", "packages/conformance/src/index.ts", "docs/readme.md"]) expect(isFixturePath(path), path).toBe(false);
+  });
+
+  it("reads the type a path names", () => {
+    expect(typeNamedBy("packages/conformance/src/sankey/a.ts")).toBe("sankey");
+    expect(typeNamedBy("packages/mermaid/src/diagrams/flowchart-v2/__snapshots__/a.snap")).toBe("flowchart");
+    expect(typeNamedBy("cypress/captured/gantt/a.svg")).toBe("gantt");
+    expect(typeNamedBy("e2e/goldens/pie-1.png")).toBe("pie");
+    expect(typeNamedBy("e2e\\goldens\\er.png")).toBe("er");
+    expect(typeNamedBy("e2e/goldens/misc.png")).toBeNull();
+  });
+
+  it("lists the fixtures that name another type, without repeats", () => {
+    const files = ["packages/conformance/src/flowchart/a.ts", "packages/conformance/src/sankey/a.ts", "packages/conformance/src/sankey/a.ts", "e2e/goldens/misc.png", "src/x.ts"];
+    expect(fixturesOutsideType(files, "flowchart")).toEqual(["packages/conformance/src/sankey/a.ts"]);
+    expect(fixturesOutsideType(files, "flowchart-v2")).toEqual(["packages/conformance/src/sankey/a.ts"]);
+    expect(fixturesOutsideType([], "flowchart")).toEqual([]);
+  });
+
+  it("counts every fixture that names a type when the item's own type is unknown", () => {
+    expect(fixturesOutsideType(["packages/conformance/src/flowchart/a.ts"], "unknown")).toEqual(["packages/conformance/src/flowchart/a.ts"]);
+  });
+});

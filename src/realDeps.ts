@@ -61,9 +61,9 @@ export function ghCommandRunner(tools: ToolRunner): CommandRunner {
 }
 
 export function shellFrom(exec: Exec): Shell {
-  return async (command, args, cwd) => {
-    const result = await exec(command, args, { cwd });
-    return { code: result.code, stdout: result.stdout };
+  return async (command, args, cwd, opts = {}) => {
+    const result = await exec(command, args, opts.timeoutMs === undefined ? { cwd } : { cwd, timeoutMs: opts.timeoutMs });
+    return { code: result.code, stdout: result.stdout, stderr: result.stderr };
   };
 }
 

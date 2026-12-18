@@ -15,7 +15,7 @@ export const ROLES = [
 export type Role = (typeof ROLES)[number];
 
 /** The kinds that appear only in the log and never on the strip: the four of the design, and the ticks the read-back ignored. */
-export const LOG_ONLY_KINDS = ["intake.refused", "port.ready", "tirion.wasted", "upstream.closed", "readback.ignored"] as const;
+export const LOG_ONLY_KINDS = ["intake.refused", "port.ready", "tirion.wasted", "upstream.closed", "readback.ignored", "examiner.check"] as const;
 
 export const EVENT_KINDS = [
   "readback",
@@ -121,6 +121,8 @@ function discriminator(line: LedgerLine): string {
   // lines differ by what they say, so only an identical repeat is dropped.
   if (line.kind === "state") return String(line.data.state ?? "");
   if (line.kind === "bar") return `${line.role}/${String(line.data.action ?? "")}`;
+  // One examination writes a line for each check.
+  if (line.kind === "examiner.check") return String(line.data.check ?? "");
   return "";
 }
 

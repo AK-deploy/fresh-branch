@@ -4,6 +4,8 @@
 import { dirname, join } from "node:path";
 import { valuesKept, valuesVerdict, weakened } from "./evidence.js";
 import type { SpecFile } from "./evidence.js";
+import { NETWORK_NOT_CUT, TIMER_RUNS, fixturesOutsideType, lintErrorCount, lintTargets, networkOff, newErrorLines, newGeneratedSteps, usesTimers } from "./examiner.js";
+import type { ExamCheck } from "./examiner.js";
 import { foreignPushSentence, gitOps, isOurCommit } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
 import { portBranch } from "./legs.js";
@@ -18,8 +20,11 @@ import type { Adoption } from "./orphans.js";
 import { runTirion, shellRules } from "./tirion.js";
 import type { TirionSpawn } from "./tirion.js";
 
-/** Runs a program in a folder and reports its exit code and standard output. A program that cannot start gives code 127. */
-export type Shell = (command: string, args: string[], cwd: string) => Promise<{ code: number; stdout: string }>;
+/**
+ * Runs a program in a folder and reports its exit code and standard output, and its error output when it has some.
+ * A program that cannot start gives code 127. `timeoutMs` stops a program that runs too long.
+ */
+export type Shell = (command: string, args: string[], cwd: string, opts?: { timeoutMs?: number }) => Promise<{ code: number; stdout: string; stderr?: string }>;
 
 export interface CrewConfig {
   /** The copy, written owner/name. */
@@ -35,6 +40,8 @@ export interface CrewConfig {
   worktrees: string;
   /** Where the prompt files are written. */
   prompts: string;
+  /** The night's run folder, where the Examiner keeps what it read at the pin. Default: the worktrees folder. */
+  runDir?: string;
   /** The remote git pushes to, fetches from and reads: a name or a URL. Default "origin". */
   remote?: string;
   /** The test command and its fixed arguments. The spec files are added at the end. */
@@ -57,7 +64,20 @@ export interface CrewDeps {
   /** The file's text, or null when it is not there. */
   readFile(path: string): string | null;
   makeDir(dir: string): void;
+  /** The operating system as `process.platform` names it. Default: this process's own. */
+  platform?: string;
+  /** One line for the run log. */
+  log?: (line: string) => void;
 }
+
+/** How long the type check may take, at the port and at the pin. */
+export const TYPECHECK_TIMEOUT_MS = 900_000;
+/** How long the generated-files check and the linter may take. */
+export const CHECK_TIMEOUT_MS = 300_000;
+export const TSX = "./node_modules/.bin/tsx";
+export const GENERATED_CHECK = "tools/workspace/check-generated-cli.ts";
+export const TYPECHECK = "tools/workspace/typecheck-cli.ts";
+export const ESLINT = "./node_modules/.bin/eslint";
 
 export const DEFAULT_TEST_COMMAND: readonly string[] = ["./node_modules/.bin/vitest", "run"];
 /** The test runner the base copy must hold after its install, relative to the clone. */
@@ -244,9 +264,25 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return [...new Set(all)];
   }
 
+  const platform = deps.platform ?? process.platform;
+  const clock = deps.now ?? (() => new Date());
+  const runDir = config.runDir ?? config.worktrees;
+  let saidNetworkOn = false;
+
+  /** Seconds to one decimal since `startedAt`. */
+  function secondsSince(startedAt: Date): number {
+    return Math.round((clock().getTime() - startedAt.getTime()) / 100) / 10;
+  }
+
+  /** Every test run is wrapped so the network is off. A system that cannot do it says so once, in the log. */
   async function runTests(dir: string, specs: string[]): Promise<"pass" | "fail" | "not_run"> {
     if (specs.length === 0) return "not_run";
-    const { code } = await shell(testProgram, [...testFixed, ...specs], dir);
+    const wrapped = networkOff(platform, testProgram, [...testFixed, ...specs]);
+    if (!wrapped.wrapped && !saidNetworkOn) {
+      saidNetworkOn = true;
+      deps.log?.(NETWORK_NOT_CUT);
+    }
+    const { code } = await shell(wrapped.command, wrapped.args, dir);
     if (code === 0) return "pass";
     // Program not found: the worktree is not set up, which is not a result about the item.
     if (code === 127) throw new ParkItem(RUNNER_MISSING);
@@ -299,6 +335,89 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   async function readInTree(dir: string, file: string): Promise<string | null> {
     const { code, stdout } = await shell("cat", [file], dir);
     return code === 0 ? stdout : null;
+  }
+
+  // ---- the Examiner's code checks ----
+
+  /** What one command printed, as the Examiner read it. */
+  interface Reading {
+    code: number;
+    output: string;
+    seconds: number;
+  }
+
+  async function reading(dir: string, program: string, args: string[], timeoutMs: number): Promise<Reading> {
+    const startedAt = clock();
+    const run = await shell(program, args, dir, { timeoutMs });
+    return { code: run.code, output: `${run.stdout}\n${run.stderr ?? ""}`, seconds: secondsSince(startedAt) };
+  }
+
+  /** The worktree at the pin where the Examiner reads the pin's own results, made fresh once. */
+  let pinReady: Promise<string> | null = null;
+  function pinTree(): Promise<string> {
+    pinReady ??= (async () => {
+      const dir = join(config.worktrees, "pin");
+      await addWorktree(dir);
+      await tools("git", ["-C", dir, "checkout", "--force", "--detach", pin]);
+      await scrub(dir);
+      await install(dir);
+      return dir;
+    })().catch((error: unknown) => {
+      pinReady = null;
+      throw error;
+    });
+    return pinReady;
+  }
+
+  const PIN_CHECKS = {
+    generated: { name: "generated files", args: [GENERATED_CHECK], timeoutMs: CHECK_TIMEOUT_MS },
+    types: { name: "types", args: [TYPECHECK], timeoutMs: TYPECHECK_TIMEOUT_MS },
+  } as const;
+
+  /** The check at the pin, once per night: its result is kept in the run folder and read from there afterwards. */
+  async function pinReading(kind: keyof typeof PIN_CHECKS, checks: ExamCheck[]): Promise<Reading> {
+    const file = join(runDir, `pin-${kind}.json`);
+    const saved = deps.readFile(file);
+    if (saved) return JSON.parse(saved) as Reading;
+    const spec = PIN_CHECKS[kind];
+    const result = await reading(await pinTree(), TSX, [...spec.args], spec.timeoutMs);
+    deps.makeDir(runDir);
+    deps.writeFile(file, `${JSON.stringify(result)}\n`);
+    const notRun = result.code === 127;
+    checks.push({
+      check: `${spec.name} at the pin`,
+      result: notRun ? "not_run" : "pass",
+      seconds: result.seconds,
+      sentence: notRun ? `The ${spec.name} check could not run at the pin.` : `The ${spec.name} check was read at the pin.`,
+    });
+    return result;
+  }
+
+  /** The check at the port against the pin's reading. Returns the new findings, or null when it could not run. */
+  async function compareWithPin(kind: keyof typeof PIN_CHECKS, dir: string, checks: ExamCheck[], fresh: (pinOutput: string, portOutput: string) => string[]): Promise<string[] | null> {
+    const spec = PIN_CHECKS[kind];
+    const atPin = await pinReading(kind, checks);
+    const atPort = await reading(dir, TSX, [...spec.args], spec.timeoutMs);
+    if (atPin.code === 127 || atPort.code === 127) {
+      checks.push({ check: spec.name, result: "not_run", seconds: atPort.seconds, sentence: `The ${spec.name} check could not run, so it blocks nothing.` });
+      return null;
+    }
+    const found = fresh(atPin.output, atPort.output);
+    checks.push({
+      check: spec.name,
+      result: found.length === 0 ? "pass" : "blocked",
+      seconds: atPort.seconds,
+      sentence: found.length === 0 ? `The ${spec.name} check found nothing the pin did not have.` : `The ${spec.name} check found ${found.length} that the pin did not have: ${found.join("; ")}.`,
+      data: { found },
+    });
+    return found;
+  }
+
+  /** The files that are still in the worktree. */
+  async function present(dir: string, files: readonly string[]): Promise<string[]> {
+    const kept: string[] = [];
+    for (const file of files) if ((await shell("test", ["-f", file], dir)).code === 0) kept.push(file);
+    return kept;
   }
 
   const crew: Crew = {
@@ -406,15 +525,89 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         problems.push({ check: "weakened spec", reason: `An existing spec was weakened (${kinds}).` });
       }
 
-      const result = await runTests(dir, files.filter(isSpec));
+      const checks: ExamCheck[] = [];
+      const specs = files.filter(isSpec);
+      const proofStart = clock();
+      const result = await runTests(dir, specs);
+      checks.push({
+        check: "proof run",
+        result: result === "pass" ? "pass" : result === "fail" ? "blocked" : "not_run",
+        seconds: secondsSince(proofStart),
+        sentence: result === "pass" ? "The proof passes on the port." : result === "fail" ? "The proof still fails on the port." : "The port has no spec file to run.",
+      });
       if (result !== "pass") {
         problems.push({ check: "proof run", reason: result === "fail" ? "The proof still fails on the port." : "The port has no spec file to run." });
       }
 
-      // The render-comparison report is not read here, so no fixture is counted as changed outside the type.
+      // A spec that uses timers or the clock is run three times: one failure in them is a flaky test.
+      if (result === "pass") {
+        const timerStart = clock();
+        const timed: string[] = [];
+        for (const spec of specs) {
+          const text = await readInTree(dir, spec);
+          if (text !== null && usesTimers(text)) timed.push(spec);
+        }
+        if (timed.length > 0) {
+          let failedRun = 0;
+          for (let run = 1; run <= TIMER_RUNS && failedRun === 0; run += 1) {
+            if ((await runTests(dir, timed)) !== "pass") failedRun = run;
+          }
+          checks.push({
+            check: "timer tests",
+            result: failedRun === 0 ? "pass" : "blocked",
+            seconds: secondsSince(timerStart),
+            sentence: failedRun === 0 ? `${timed.join(", ")} passed ${TIMER_RUNS} runs in a row.` : `${timed.join(", ")} failed on run ${failedRun} of ${TIMER_RUNS}.`,
+            data: { specs: timed, runs: TIMER_RUNS, failed_run: failedRun },
+          });
+          if (failedRun > 0) problems.push({ check: "flaky test", reason: `A spec that uses timers failed on run ${failedRun} of ${TIMER_RUNS}, so it is flaky: ${timed.join(", ")}.` });
+        }
+      }
+
+      // Generated files: a step the port names that the pin did not name blocks it.
+      const staleSteps = await compareWithPin("generated", dir, checks, newGeneratedSteps);
+      if (staleSteps !== null && staleSteps.length > 0) problems.push({ check: "generated files", reason: `Generated files are out of date: ${staleSteps.join(", ")}.` });
+
+      // Types: an error line the port has and the pin did not blocks it.
+      const typeErrors = await compareWithPin("types", dir, checks, newErrorLines);
+      if (typeErrors !== null && typeErrors.length > 0) {
+        const shown = typeErrors.slice(0, 3).join("; ");
+        problems.push({ check: "types", reason: `The port has ${typeErrors.length} type errors the pin did not have: ${shown}${typeErrors.length > 3 ? "; and more" : ""}.` });
+      }
+
+      // Lint: any error on the files the port changed blocks it. Warnings pass.
+      const lintStart = clock();
+      const toLint = await present(dir, lintTargets(files));
+      if (toLint.length === 0) {
+        checks.push({ check: "lint", result: "not_run", seconds: secondsSince(lintStart), sentence: "The port changed no TypeScript file to lint." });
+      } else {
+        const lint = await reading(dir, ESLINT, ["--no-cache", ...toLint], CHECK_TIMEOUT_MS);
+        if (lint.code === 127) {
+          checks.push({ check: "lint", result: "not_run", seconds: lint.seconds, sentence: "The linter could not run, so it blocks nothing." });
+        } else if (lint.code === 0) {
+          checks.push({ check: "lint", result: "pass", seconds: lint.seconds, sentence: `Lint found no error in ${toLint.length} changed files.` });
+        } else {
+          const count = lintErrorCount(lint.output);
+          const said = count === null ? "errors" : `${count} errors`;
+          checks.push({ check: "lint", result: "blocked", seconds: lint.seconds, sentence: `Lint found ${said} in the changed files.`, data: { errors: count, files: toLint } });
+          problems.push({ check: "lint", reason: `Lint found ${said} in the files the port changed.` });
+        }
+      }
+
+      // Fixtures changed outside the item's diagram type stop the port, and the ledger line names them.
+      const fixturesStart = clock();
+      const outside = fixturesOutsideType(files, item.diagramType);
+      checks.push({
+        check: "fixtures outside the type",
+        result: outside.length === 0 ? "pass" : "blocked",
+        seconds: secondsSince(fixturesStart),
+        sentence: outside.length === 0 ? `No fixture changed outside ${item.diagramType}.` : `${outside.length} fixtures changed outside ${item.diagramType}: ${outside.join(", ")}.`,
+        data: { count: outside.length, files: outside },
+      });
+      if (outside.length > 0) problems.push({ check: "fixtures outside the type", reason: `${outside.length} fixtures changed outside ${item.diagramType}: ${outside.join(", ")}.` });
+
       return problems.length === 0
-        ? { green: true, fixturesOutsideType: 0, sentence: "The proof passes and nothing was weakened." }
-        : { green: false, fixturesOutsideType: 0, check: problems.map((p) => p.check).join(" and "), sentence: problems.map((p) => p.reason).join(" ") };
+        ? { green: true, fixturesOutsideType: 0, sentence: "The proof passes and nothing was weakened.", checks }
+        : { green: false, fixturesOutsideType: outside.length, check: problems.map((p) => p.check).join(" and "), sentence: problems.map((p) => p.reason).join(" "), checks };
     },
 
     async review(item) {

@@ -173,6 +173,21 @@ describe("runNight", () => {
     expect(blocked.data).toMatchObject({ check: "render comparison", reason: "Two fixtures changed outside the diagram type." });
   });
 
+  it("writes one examiner.check line for each check the Examiner reports, with its result and seconds", async () => {
+    crew.scripts[7311] = {
+      ...crew.scripts[7311]!,
+      checks: [
+        { check: "types", result: "pass", seconds: 41.5, sentence: "The types check found nothing the pin did not have." },
+        { check: "fixtures outside the type", result: "blocked", seconds: 0, sentence: "1 fixtures changed outside flowchart: a.svg.", data: { count: 1, files: ["a.svg"] } },
+      ],
+    };
+    await night({ merges: [] });
+    const lines = readLedger(ledger.read()).filter((l) => l.kind === "examiner.check" && l.leg.endsWith("/port"));
+    expect(lines.map((l) => l.data.check)).toEqual(["types", "fixtures outside the type"]);
+    expect(lines[0]).toMatchObject({ role: "Examiner", loud: false, sentence: "7311: The types check found nothing the pin did not have. It took 41.5 seconds.", data: { result: "pass", seconds: 41.5 } });
+    expect(lines[1]!.data).toMatchObject({ result: "blocked", count: 1, files: ["a.svg"] });
+  });
+
   it("resumes a merge leg killed after the merge without merging again", async () => {
     crew.kill = { at: "merge", when: "after" };
     await expect(night({ items: [] })).rejects.toBeInstanceOf(LegStopped);

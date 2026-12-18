@@ -41,7 +41,7 @@ interface World {
   tools: (string | string[])[][];
   /** Where each pnpm call ran and its time limit. */
   installs: { cwd?: string; timeoutMs?: number }[];
-  shells: { command: string; args: string[]; cwd: string }[];
+  shells: { command: string; args: string[]; cwd: string; timeoutMs?: number }[];
   written: Record<string, string>;
   /** What each tool call answers, by a regex on "tool args". First match wins; a thrown string rejects. */
   answers: [RegExp, string | Error][];
@@ -68,8 +68,8 @@ function crewFor(w: World, extra: Partial<CrewDeps> = {}, crewConfig: CrewConfig
       }
       return "";
     },
-    shell: async (command, args, cwd) => {
-      w.shells.push({ command, args, cwd });
+    shell: async (command, args, cwd, opts) => {
+      w.shells.push({ command, args, cwd, ...(opts?.timeoutMs === undefined ? {} : { timeoutMs: opts.timeoutMs }) });
       return w.shellAnswer(command, args, cwd);
     },
     tirion: async () => ({ code: w.tirionCode, stdout: w.tirionOut }),
@@ -79,6 +79,8 @@ function crewFor(w: World, extra: Partial<CrewDeps> = {}, crewConfig: CrewConfig
     },
     readFile: (path) => w.written[path] ?? null,
     makeDir: () => undefined,
+    // The tests run as on a system without the network profile, so the commands they check stay as they are.
+    platform: "linux",
     ...extra,
   };
   return buildCrew(crewConfig, deps);
@@ -357,7 +359,7 @@ describe("the Porter and the Examiner", () => {
     expect((await crewFor(forbidden).examine(item)).sentence).toContain(".github/workflows/ci.yml");
     const weak = world({ answers: [[/diff --name-only/, `${SPEC}\n`], [/show/, twoTests]], shellAnswer: (c) => ({ code: 0, stdout: c === "cat" ? oneTest : "" }) });
     expect((await crewFor(weak).examine(item)).sentence).toContain("weakened");
-    const failing = world({ answers: [[/diff --name-only/, `${SPEC}\n`], [/show/, twoTests]], shellAnswer: (c) => ({ code: c === "cat" ? 0 : 1, stdout: twoTests }) });
+    const failing = world({ answers: [[/diff --name-only/, `${SPEC}\n`], [/show/, twoTests]], shellAnswer: (c) => ({ code: c.endsWith("vitest") ? 1 : 0, stdout: twoTests }) });
     expect((await crewFor(failing).examine(item)).sentence).toContain("still fails");
     expect((await crewFor(failing).examine(item)).check).toBe("proof run");
     expect((await crewFor(weak).examine(item)).check).toBe("weakened spec");
@@ -615,5 +617,233 @@ describe("reading SonarQube and the issue", () => {
     expect(await crew.readIssue()).toBe("Body");
     await crew.editIssue("New body");
     expect(ran(w, /issue edit 1 --repo fresh-branch\/copy --body New body/)).toBe(true);
+  });
+});
+
+describe("the Examiner's code checks", () => {
+  const twoTests = 'it("a", () => { expect(1).toBe(1); });\nit("b", () => { expect(2).toBe(2); });\n';
+  const timerTest = `vi.useFakeTimers();\n${twoTests}`;
+  const GENERATED_PIN = "Generated files are stale. Run:\n`pnpm gen:grammar`\n";
+  const GRAMMAR = "pnpm gen:grammar";
+  const LANGUAGE = 'pnpm -r --filter "./packages/language-service-*" run gen';
+  const GENERATED_BOTH = `${GENERATED_PIN}\`${LANGUAGE}\`\n`;
+  const RUN = "/run";
+
+  interface Script {
+    changed?: string[];
+    specText?: string;
+    generated?: { pin?: string; port?: string; code?: number };
+    types?: { pin?: string; port?: string; code?: number };
+    lint?: { code: number; stdout?: string };
+    /** The exit code of each vitest run in turn; the last repeats. */
+    vitest?: number[];
+  }
+
+  /** A world whose tools answer by cwd: the pin worktree gets the pin's words, any other the port's. */
+  function exam(script: Script = {}) {
+    const vitest = [...(script.vitest ?? [0])];
+    const w = world({
+      answers: [[/diff --name-only/, `${(script.changed ?? [SPEC]).join("\n")}\n`], [/show/, twoTests]],
+      shellAnswer: (command, args, cwd) => {
+        if (command === "cat") return { code: 0, stdout: script.specText ?? twoTests };
+        if (command === "test") return { code: 0, stdout: "" };
+        const atPin = cwd === "/wt/pin";
+        if (command.endsWith("/tsx")) {
+          const kind = args[0]!.includes("check-generated") ? script.generated : script.types;
+          return { code: kind?.code ?? 0, stdout: (atPin ? kind?.pin : kind?.port) ?? "" };
+        }
+        if (command.endsWith("/eslint")) return { code: script.lint?.code ?? 0, stdout: script.lint?.stdout ?? "" };
+        return { code: vitest.length > 1 ? vitest.shift()! : vitest[0]!, stdout: "" };
+      },
+    });
+    return w;
+  }
+
+  const crewWith = (w: World, extra: Partial<CrewDeps> = {}) => crewFor(w, extra, { ...config, runDir: RUN });
+  const ranOnTests = (w: World): number => w.shells.filter((s) => s.command.endsWith("vitest")).length;
+
+  it("1. wraps every test run in the sandbox profile that blocks outside network access on a Mac", async () => {
+    const w = exam();
+    await crewWith(w, { platform: "darwin" }).examine(item);
+    const run = w.shells.find((s) => s.command === "sandbox-exec")!;
+    expect(run.args[0]).toBe("-p");
+    expect(run.args[1]).toBe("(version 1)(allow default)(deny network-outbound (remote ip))");
+    expect(run.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC]);
+    expect(w.shells.some((s) => s.command === "./node_modules/.bin/vitest")).toBe(false);
+    // The contributor's test on the pin is wrapped too.
+    const base = exam({ changed: [SPEC] });
+    await crewWith(base, { platform: "darwin" }).baseRun(item);
+    expect(base.shells.find((s) => s.command === "sandbox-exec")?.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC]);
+  });
+
+  it("1. wraps the proof of a trial merge in the sandbox profile", async () => {
+    const w = world({ answers: [[/diff --name-only/, `${SPEC}\n`]] });
+    await crewFor(w, { platform: "darwin" }).trialMerge(item, "abc1234");
+    expect(w.shells.find((s) => s.command === "sandbox-exec")?.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC]);
+  });
+
+  it("1. runs without it elsewhere and says so once in the log", async () => {
+    const w = exam();
+    const log: string[] = [];
+    const crew = crewWith(w, { platform: "linux", log: (line) => log.push(line) });
+    await crew.examine(item);
+    await crew.baseRun(item);
+    expect(w.shells.some((s) => s.command === "sandbox-exec")).toBe(false);
+    expect(log).toEqual(["This system is not a Mac, so the tests run with the network on."]);
+  });
+
+  it("2. blocks a port that names a generated-files step the pin did not name", async () => {
+    const w = exam({ generated: { pin: GENERATED_PIN, port: GENERATED_BOTH } });
+    const out = await crewWith(w).examine(item);
+    expect(out).toMatchObject({ green: false, check: "generated files" });
+    expect(out.sentence).toBe(`Generated files are out of date: ${LANGUAGE}.`);
+    expect(out.sentence).not.toContain(GRAMMAR);
+    expect(out.checks?.find((c) => c.check === "generated files")).toMatchObject({ result: "blocked", data: { found: [LANGUAGE] } });
+  });
+
+  it("2. lets a port through when the only stale step is one the pin already names", async () => {
+    const w = exam({ generated: { pin: GENERATED_PIN, port: GENERATED_PIN } });
+    const out = await crewWith(w).examine(item);
+    expect(out.green).toBe(true);
+    expect(out.checks?.find((c) => c.check === "generated files")?.result).toBe("pass");
+  });
+
+  it("2. reads the pin once per night: the run folder keeps it, and a later item or a restart reads it from there", async () => {
+    const w = exam({ generated: { pin: GENERATED_PIN, port: GENERATED_PIN } });
+    const crew = crewWith(w);
+    const first = await crew.examine(item);
+    await crew.examine({ ...item, pr: 7312, id: "pr:7312@08e038d" });
+    const atPin = (): number => w.shells.filter((s) => s.cwd === "/wt/pin" && s.command.endsWith("/tsx") && s.args[0]!.includes("check-generated")).length;
+    expect(atPin()).toBe(1);
+    expect(w.written[`${RUN}/pin-generated.json`]).toContain("pnpm gen:grammar");
+    expect(first.checks?.some((c) => c.check === "generated files at the pin")).toBe(true);
+    // The pin's worktree is made at the pin, once, with its dependencies.
+    expect(w.tools.filter(([tool, args]) => tool === "git" && (args as string[]).join(" ").includes("worktree add --detach /wt/pin 1234567"))).toHaveLength(1);
+    expect(w.installs.filter((i) => i.cwd === "/wt/pin")).toHaveLength(1);
+    // A new crew in the same run folder (the worker restarted) does not read the pin again.
+    await crewWith(w).examine(item);
+    expect(atPin()).toBe(1);
+  });
+
+  it("2. does not block when the generated-files check cannot run", async () => {
+    const w = exam({ generated: { code: 127 } });
+    const out = await crewWith(w).examine(item);
+    expect(out.green).toBe(true);
+    expect(out.checks?.find((c) => c.check === "generated files")?.result).toBe("not_run");
+  });
+
+  it("3. blocks a port with a type error line the pin did not have, within 900 seconds", async () => {
+    const pin = "a.ts(3,4): error TS2322: Type x is not assignable.\nFound 1 error in a.ts\n";
+    const port = "a.ts(9,4): error TS2322: Type x is not assignable.\nb.ts(1,1): error TS2304: Cannot find name y.\nFound 2 errors in 2 files\n";
+    const w = exam({ types: { pin, port, code: 2 } });
+    const out = await crewWith(w).examine(item);
+    expect(out).toMatchObject({ green: false, check: "types" });
+    expect(out.sentence).toContain("Cannot find name y");
+    expect(out.sentence).not.toContain("not assignable");
+    expect(w.shells.filter((s) => s.command === "./node_modules/.bin/tsx" && s.args[0] === "tools/workspace/typecheck-cli.ts").map((s) => [s.cwd, s.timeoutMs])).toEqual([
+      ["/wt/pin", 900_000],
+      ["/wt/pr-7311", 900_000],
+    ]);
+  });
+
+  it("3. passes a port whose error lines are the pin's, even when they moved", async () => {
+    const pin = "a.ts(3,4): error TS2322: Type x is not assignable.\n";
+    const w = exam({ types: { pin, port: "a.ts(30,4): error TS2322: Type x is not assignable.\n", code: 2 } });
+    expect((await crewWith(w).examine(item)).green).toBe(true);
+    // The same line twice is one more than the pin had.
+    const twice = exam({ types: { pin, port: `${pin}${pin}`, code: 2 } });
+    expect((await crewWith(twice).examine(item)).check).toBe("types");
+  });
+
+  it("4. lints the changed .ts files with the cache off, and blocks on an error", async () => {
+    const w = exam({ changed: [SPEC, "README.md", "packages/mermaid/src/a.ts"], lint: { code: 1, stdout: "✖ 3 problems (2 errors, 1 warning)\n" } });
+    const out = await crewWith(w).examine(item);
+    const lint = w.shells.find((s) => s.command === "./node_modules/.bin/eslint")!;
+    expect(lint.args).toEqual(["--no-cache", SPEC, "packages/mermaid/src/a.ts"]);
+    expect(lint.cwd).toBe("/wt/pr-7311");
+    expect(out).toMatchObject({ green: false, check: "lint" });
+    expect(out.sentence).toContain("2 errors");
+    expect(out.checks?.find((c) => c.check === "lint")).toMatchObject({ result: "blocked", data: { errors: 2 } });
+  });
+
+  it("4. lets warnings pass, and skips lint when no .ts file changed or the linter is missing", async () => {
+    const warn = exam({ lint: { code: 0, stdout: "✖ 1 problem (0 errors, 1 warning)\n" } });
+    expect((await crewWith(warn).examine(item)).green).toBe(true);
+    const none = exam({ changed: ["README.md"] });
+    const out = await crewWith(none).examine(item);
+    expect(none.shells.some((s) => s.command.endsWith("eslint"))).toBe(false);
+    expect(out.checks?.find((c) => c.check === "lint")?.result).toBe("not_run");
+    const missing = exam({ lint: { code: 127 } });
+    expect((await crewWith(missing).examine(item)).green).toBe(true);
+  });
+
+  it("5. counts changed fixtures that name another diagram type, and carries the count and the files", async () => {
+    const other = ["packages/conformance/src/sankey/a.ts", "cypress/platform/captured/gantt/b.svg", "packages/mermaid/src/diagrams/class/__snapshots__/c.snap", "packages/mermaid/src/diagrams/pie/goldens/pie-1.png"];
+    const own = ["packages/conformance/src/flowchart/a.ts", "packages/mermaid/src/diagrams/flowchart/__snapshots__/d.snap", "packages/mermaid/src/diagrams/sankey/sankeyDb.ts"];
+    const w = exam({ changed: [SPEC, ...other, ...own] });
+    const out = await crewWith(w).examine(item);
+    expect(out).toMatchObject({ green: false, fixturesOutsideType: 4, check: "fixtures outside the type" });
+    for (const file of other) expect(out.sentence).toContain(file);
+    for (const file of own) expect(out.sentence).not.toContain(file);
+    expect(out.checks?.find((c) => c.check === "fixtures outside the type")).toMatchObject({ result: "blocked", data: { count: 4, files: other } });
+  });
+
+  it("5. counts nothing when every changed fixture is the item's own", async () => {
+    const w = exam({ changed: [SPEC, "packages/conformance/src/flowchart/a.ts"] });
+    expect(await crewWith(w).examine(item)).toMatchObject({ green: true, fixturesOutsideType: 0 });
+  });
+
+  it("6. runs a spec that uses timers three times and blocks it as flaky when one run fails", async () => {
+    const w = exam({ specText: timerTest, vitest: [0, 0, 1] });
+    const out = await crewWith(w).examine(item);
+    expect(ranOnTests(w)).toBe(3);
+    expect(out).toMatchObject({ green: false, check: "flaky test" });
+    expect(out.sentence).toContain(SPEC);
+    expect(out.checks?.find((c) => c.check === "timer tests")).toMatchObject({ result: "blocked", data: { runs: 3, failed_run: 2 } });
+  });
+
+  it("6. passes a timer spec that holds on every run, and runs other specs once", async () => {
+    for (const text of ["setTimeout(() => {}, 1);", "setInterval(f, 1);", "const t = Date.now();", timerTest]) {
+      const w = exam({ specText: `${text}\n${twoTests}` });
+      expect((await crewWith(w).examine(item)).green).toBe(true);
+      expect(ranOnTests(w)).toBe(4);
+    }
+    const plain = exam();
+    await crewWith(plain).examine(item);
+    expect(ranOnTests(plain)).toBe(1);
+  });
+
+  it("6. does not rerun when the proof already fails", async () => {
+    // The spec text is the same as the saved one, so only the proof run fails.
+    const w = exam({ specText: timerTest, vitest: [1] });
+    expect((await crewWith(w).examine(item)).check).toContain("proof run");
+    expect(w.shells.filter((s) => s.cwd === "/wt/pr-7311" && s.command.endsWith("vitest"))).toHaveLength(1);
+    expect(ranOnTests(w)).toBe(1);
+  });
+
+  it("writes a line for each check with its result and seconds", async () => {
+    let ms = 0;
+    const w = exam();
+    const out = await crewWith(w, { now: () => new Date((ms += 2000)) }).examine(item);
+    expect(out.checks?.map((c) => c.check)).toEqual([
+      "proof run",
+      "generated files at the pin",
+      "generated files",
+      "types at the pin",
+      "types",
+      "lint",
+      "fixtures outside the type",
+    ]);
+    expect(out.checks?.every((c) => c.result === "pass")).toBe(true);
+    expect(out.checks?.find((c) => c.check === "fixtures outside the type")?.seconds).toBe(2);
+    expect(out.checks?.every((c) => typeof c.seconds === "number" && c.sentence !== "")).toBe(true);
+  });
+
+  it("puts every problem in the answer when several checks block", async () => {
+    const w = exam({ generated: { pin: "", port: `\`${GRAMMAR}\`` }, lint: { code: 1 } });
+    const out = await crewWith(w).examine(item);
+    expect(out.check).toBe("generated files and lint");
+    expect(out.sentence).toContain("Generated files are out of date");
+    expect(out.sentence).toContain("Lint found");
   });
 });

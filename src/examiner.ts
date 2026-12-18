@@ -1,0 +1,204 @@
+// The Examiner's code checks, as pure functions: the network-off wrapper, the generated-files and type-error readers,
+// the fixtures-outside-the-type counter, the timer-test finder and the lint targets. The crew runs the commands; this
+// module only reads what they print. Product design: section 5 "What counts as evidence".
+import { normalizePath } from "./paths.js";
+import { diagramTypeOf } from "./queue.js";
+
+/** One check's line for the ledger: what it was, how it came out and how long it took. */
+export interface ExamCheck {
+  /** The check's name, as the ledger line shows it. */
+  check: string;
+  result: "pass" | "blocked" | "not_run";
+  /** Seconds, to one decimal. */
+  seconds: number;
+  /** One plain sentence about the result. */
+  sentence: string;
+  /** Extra facts for the ledger line, such as the count and the files. */
+  data?: Record<string, unknown>;
+}
+
+/** The macOS sandbox profile that lets everything through except outbound network traffic. */
+export const NETWORK_OFF_PROFILE = "(version 1)(allow default)(deny network-outbound (remote ip))";
+
+/**
+ * The command that runs a test with the network off. On macOS the program runs under `sandbox-exec`; on any other
+ * system it is run as it is and `wrapped` is false, so the caller can say so once.
+ */
+export function networkOff(platform: string, command: string, args: readonly string[]): { command: string; args: string[]; wrapped: boolean } {
+  if (platform !== "darwin") return { command, args: [...args], wrapped: false };
+  return { command: "sandbox-exec", args: ["-p", NETWORK_OFF_PROFILE, command, ...args], wrapped: true };
+}
+
+/** The sentence written once to the log when tests cannot be run with the network off. */
+export const NETWORK_NOT_CUT = "This system is not a Mac, so the tests run with the network on.";
+
+// ---- generated files ----
+
+/** The steps a generated-files check names: every piece of text in backticks, spaces collapsed, without repeats. */
+export function generatedSteps(output: string): string[] {
+  const steps: string[] = [];
+  for (const match of output.matchAll(/`([^`\n]+)`/g)) {
+    const step = (match[1] ?? "").trim().replaceAll(/\s+/g, " ");
+    if (step !== "" && !steps.includes(step)) steps.push(step);
+  }
+  return steps;
+}
+
+/** The steps the port names that the pin did not name. A step that is stale at the pin already is not the port's fault. */
+export function newGeneratedSteps(pinOutput: string, portOutput: string): string[] {
+  const atPin = new Set(generatedSteps(pinOutput));
+  return generatedSteps(portOutput).filter((step) => !atPin.has(step));
+}
+
+// ---- types ----
+
+const ANSI = /\u001B\[[0-9;]*[A-Za-z]/g;
+
+/** An error line with its place taken out, so that a line that only moved is the same line. */
+function normalizeErrorLine(line: string): string {
+  return line
+    .replaceAll(ANSI, "")
+    .replaceAll(/\(\d+,\d+\)/g, "")
+    .replaceAll(/(\.[cm]?[jt]sx?):\d+(?::\d+)?/g, "$1")
+    .trim()
+    .replaceAll(/\s+/g, " ");
+}
+
+/** The error lines of a type check's output, in order and without their line numbers. Summary lines are left out. */
+export function errorLines(output: string): string[] {
+  const lines: string[] = [];
+  for (const raw of output.split(/\r?\n/)) {
+    const line = normalizeErrorLine(raw);
+    if (line === "" || !/\berror\b/i.test(line)) continue;
+    if (/^(?:found\s+)?\d+\s+errors?\b/i.test(line)) continue;
+    lines.push(line);
+  }
+  return lines;
+}
+
+/** The error lines the port has more of than the pin: a line counts once for each time it appears beyond the pin's count. */
+export function newErrorLines(pinOutput: string, portOutput: string): string[] {
+  const left = new Map<string, number>();
+  for (const line of errorLines(pinOutput)) left.set(line, (left.get(line) ?? 0) + 1);
+  const fresh: string[] = [];
+  for (const line of errorLines(portOutput)) {
+    const have = left.get(line) ?? 0;
+    if (have > 0) left.set(line, have - 1);
+    else fresh.push(line);
+  }
+  return fresh;
+}
+
+// ---- lint ----
+
+/** The changed files that lint looks at: TypeScript files. */
+export function lintTargets(files: readonly string[]): string[] {
+  return [...new Set(files.map(normalizePath).filter((file) => /\.ts$/.test(file)))];
+}
+
+/** The number of errors in ESLint's summary line, or null when the output has none. */
+export function lintErrorCount(output: string): number | null {
+  const match = /\((\d+)\s+errors?\b/.exec(output.replaceAll(ANSI, ""));
+  return match ? Number(match[1]) : null;
+}
+
+// ---- timer tests ----
+
+const TIMER_WORDS = /\b(?:useFakeTimers|setTimeout|setInterval)\b|\bDate\.now\b/;
+
+/** Whether a spec's text uses timers or the clock, which is when one run proves little. */
+export function usesTimers(text: string): boolean {
+  return TIMER_WORDS.test(text);
+}
+
+/** How many times a spec that uses timers is run. */
+export const TIMER_RUNS = 3;
+
+// ---- fixtures outside the type ----
+
+/** The diagram types of the project, by the name its folders and files use (see `canonicalType`). */
+export const DIAGRAM_TYPES: ReadonlySet<string> = new Set([
+  "flowchart",
+  "sequence",
+  "class",
+  "state",
+  "er",
+  "gantt",
+  "pie",
+  "sankey",
+  "xychart",
+  "mindmap",
+  "timeline",
+  "journey",
+  "git",
+  "gitgraph",
+  "c4",
+  "quadrantchart",
+  "requirement",
+  "block",
+  "kanban",
+  "architecture",
+  "packet",
+  "radar",
+  "treemap",
+]);
+
+/** A diagram type's name in one form: lower case, without a `-v2`, `-elk` or `diagram` ending or any punctuation. */
+export function canonicalType(name: string): string {
+  let text = name.toLowerCase();
+  for (;;) {
+    const next = text.replace(/[-_ ]?(?:v\d+|elk|diagram)$/, "");
+    if (next === text) break;
+    text = next;
+  }
+  return text.replaceAll(/[^a-z0-9]/g, "");
+}
+
+function isFixtureSegment(segment: string): boolean {
+  return segment === "captured" || segment === "__snapshots__" || segment === "fixtures" || /goldens?/i.test(segment);
+}
+
+/** The folder name after `packages/conformance/src/`, when the file is inside one. */
+function conformanceType(segments: readonly string[]): string | null {
+  if (segments.length < 5) return null;
+  return segments[0] === "packages" && segments[1] === "conformance" && segments[2] === "src" ? (segments[3] ?? null) : null;
+}
+
+/** Whether the path is one a fixture lives under. */
+export function isFixturePath(path: string): boolean {
+  const segments = normalizePath(path).split("/");
+  return conformanceType(segments) !== null || segments.some(isFixtureSegment);
+}
+
+/** The diagram type a path names, or null. A folder named for a type, the folder after `diagrams/`, or the first word of the file name. */
+export function typeNamedBy(path: string): string | null {
+  const clean = normalizePath(path);
+  const segments = clean.split("/");
+  const conformance = conformanceType(segments);
+  if (conformance !== null) return canonicalType(conformance);
+  const viaDiagrams = diagramTypeOf([clean]);
+  if (viaDiagrams !== "unknown") return canonicalType(viaDiagrams);
+  for (const folder of segments.slice(0, -1)) {
+    const type = canonicalType(folder);
+    if (DIAGRAM_TYPES.has(type)) return type;
+  }
+  const first = canonicalType((segments.at(-1) ?? "").split(/[-_.]/)[0] ?? "");
+  return DIAGRAM_TYPES.has(first) ? first : null;
+}
+
+/**
+ * The changed files under fixture-like paths (`captured/`, `__snapshots__/`, `goldens`, `fixtures/`,
+ * `packages/conformance/src/<type>/`) whose path names a diagram type other than the item's. When the item's type is
+ * not known, every such file that names a type counts, so that a person decides.
+ */
+export function fixturesOutsideType(files: readonly string[], diagramType: string): string[] {
+  const own = canonicalType(diagramType);
+  const outside: string[] = [];
+  for (const file of files) {
+    if (!isFixturePath(file)) continue;
+    const named = typeNamedBy(file);
+    if (named === null || named === own) continue;
+    outside.push(normalizePath(file));
+  }
+  return [...new Set(outside)];
+}

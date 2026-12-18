@@ -24,6 +24,7 @@ import type { Decision, MergeAnswer, MergeCandidate, Ticks } from "./gate.js";
 import { mergeOnce, openDraftPrOnce, pushOnce, readyOnce } from "./gitOps.js";
 import type { GitOps } from "./gitOps.js";
 import type { Role } from "./ledger.js";
+import type { ExamCheck } from "./examiner.js";
 import type { GateResult, NewIssue, UncoveredFile } from "./sonar.js";
 import type { TimeState } from "./timeStates.js";
 import { ParkItem } from "./failures.js";
@@ -109,7 +110,7 @@ export interface Crew {
    */
   port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource, tree?: PortTree): Promise<void>;
   /** The Examiner's checks on the port. */
-  examine(item: Item): Promise<{ green: boolean; fixturesOutsideType: number; sentence: string; check?: string }>;
+  examine(item: Item): Promise<{ green: boolean; fixturesOutsideType: number; sentence: string; check?: string; checks?: ExamCheck[] }>;
   /** The Reviewer passes the port or downgrades it to NEEDS_DECISION. */
   review(item: Item): Promise<{ outcome: "pass" | "downgraded"; note: string }>;
   /** The commit on the local branch whose message carries `marker`, or null. */
@@ -377,9 +378,13 @@ interface ToolSpec {
   run: (args: Args) => Promise<unknown> | unknown;
 }
 
-type Exam = { green: boolean; fixturesOutsideType: number; sentence: string; check?: string } | { skipped: true };
+type Exam = { green: boolean; fixturesOutsideType: number; sentence: string; check?: string; checks?: ExamCheck[] } | { skipped: true };
 type Review = { outcome: "pass" | "downgraded" | "blocked" | "skipped"; note: string };
 type SendBack = { sent: boolean; note: string };
+
+function withoutChecks(exam: Exam): Exam {
+  return "skipped" in exam ? exam : { ...exam, checks: [] };
+}
 
 function isGreen(exam: Exam): exam is Exclude<Exam, { skipped: true }> & { green: true } {
   return !("skipped" in exam) && exam.green;
@@ -409,7 +414,8 @@ function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) =>
         return { sent: true, note: review.note };
       },
     },
-    { name: "re_examine", run: async (a) => ((a.send_back as SendBack).sent ? crew.examine(item(a)) : a.examine) },
+    // Without a send-back the first examination stands; its check lines were written once already.
+    { name: "re_examine", run: async (a) => ((a.send_back as SendBack).sent ? crew.examine(item(a)) : withoutChecks(a.examine as Exam)) },
     { name: "re_review", run: (a) => ((a.send_back as SendBack).sent ? look(a, a.re_examine as Exam) : a.review) },
   ];
 }

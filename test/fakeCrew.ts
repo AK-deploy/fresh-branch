@@ -1,6 +1,7 @@
 // A fake crew and a fake clock for the leg and worker tests. Every side effect is counted in `effects`.
 import { NightStopped } from "../src/failures.js";
 import type { DraftPrRequest, GitOps, PrInfo, PrState } from "../src/gitOps.js";
+import type { ExamCheck } from "../src/examiner.js";
 import type { Crew, GateReading, Item, PortTree, RepairSource, TirionCall, TrialMerge, Verdict } from "../src/legs.js";
 import type { Clock } from "../src/worker.js";
 
@@ -64,6 +65,8 @@ export interface ItemScript {
   green?: boolean;
   /** The Examiner's answers in turn; the last one repeats. Overrides `green`. */
   greens?: boolean[];
+  /** The check lines the Examiner reports with its answer. */
+  checks?: ExamCheck[];
   /** What the trial merge with main finds. Default clean, with the proof passing. */
   trial?: "clean" | "conflict" | "proof_fails";
 }
@@ -270,9 +273,10 @@ export class FakeCrew implements Crew {
     this.maybeFail(`examine ${item.pr}`);
     const script = this.scripts[item.pr]!;
     const green = this.turn(`examine ${item.pr}`, script.greens, script.green ?? true);
+    const checks = script.checks ? { checks: script.checks } : {};
     return green
-      ? { green, fixturesOutsideType: 0, sentence: "All checks are green." }
-      : { green, fixturesOutsideType: 2, check: "render comparison", sentence: "Two fixtures changed outside the diagram type." };
+      ? { green, fixturesOutsideType: 0, sentence: "All checks are green.", ...checks }
+      : { green, fixturesOutsideType: 2, check: "render comparison", sentence: "Two fixtures changed outside the diagram type.", ...checks };
   }
   async review(item: Item) {
     this.check("review");

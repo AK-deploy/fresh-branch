@@ -395,12 +395,13 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         workDir,
         worktrees: io.env["FRESH_BRANCH_WORKTREES"] ?? join(homedir(), "fresh-branch-worktrees"),
         prompts: paths.prompts,
+        runDir: paths.dir,
         remote,
         testCommand: [...DEFAULT_TEST_COMMAND],
         model: io.env["FRESH_BRANCH_MODEL"] ?? DEFAULT_MODEL,
         timeoutSec: 1800,
       },
-      { tools, shell: shellFrom(io.exec), tirion: io.tirion ?? tirionSpawnFrom(io.exec), journal, adopted: orphans.adopted, now: () => io.now(), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), readFile: (path) => readText(path) || null, makeDir: mkdirp },
+      { tools, shell: shellFrom(io.exec), tirion: io.tirion ?? tirionSpawnFrom(io.exec), journal, adopted: orphans.adopted, now: () => io.now(), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), readFile: (path) => readText(path) || null, makeDir: mkdirp, platform: io.platform, log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8") },
     );
     const back = saved.readBack;
     const mergeConfig = { copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin };

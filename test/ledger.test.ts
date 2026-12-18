@@ -30,7 +30,8 @@ const fixture = readFileSync(new URL("./fixtures/sample-night.ledger.jsonl", imp
 
 describe("event kinds", () => {
   it("lists every kind from the design plus state and bar", () => {
-    expect(EVENT_KINDS).toHaveLength(29);
+    expect(EVENT_KINDS).toHaveLength(30);
+    expect(EVENT_KINDS).toContain("examiner.check");
     expect(EVENT_KINDS).toContain("network.wait");
     expect(EVENT_KINDS).toContain("readback.ignored");
     expect(EVENT_KINDS).toContain("item.parked");
@@ -160,6 +161,13 @@ describe("readLedger", () => {
     expect(readLedger(text)).toHaveLength(3);
   });
 
+  it("keeps one examiner.check line for each check of the same step", () => {
+    const check = (name: string, extra: Partial<LedgerLine> = {}): LedgerLine =>
+      line({ kind: "examiner.check", role: "Examiner", loud: false, data: { check: name }, ...extra });
+    const text = [check("types"), check("lint"), check("types", { t: "2026-12-21T19:09:00+05:30" })].map((l) => JSON.stringify(l)).join("\n");
+    expect(readLedger(text).map((l) => l.data.check)).toEqual(["types", "lint"]);
+  });
+
   it("reads the sample night: every line valid, in time order, no repeats", () => {
     const lines = readLedger(fixture);
     const rows = fixture.trim().split("\n");
@@ -200,7 +208,7 @@ describe("loudDefault", () => {
   });
 
   it("never makes the log-only kinds loud", () => {
-    for (const kind of ["intake.refused", "port.ready", "tirion.wasted", "upstream.closed", "readback.ignored"] as const) {
+    for (const kind of ["intake.refused", "port.ready", "tirion.wasted", "upstream.closed", "readback.ignored", "examiner.check"] as const) {
       expect(loudDefault(kind)).toBe(false);
     }
   });
@@ -220,6 +228,7 @@ describe("loudDefault", () => {
       "tirion.wasted",
       "upstream.closed",
       "readback.ignored",
+      "examiner.check",
       "state",
       "bar",
     ]);

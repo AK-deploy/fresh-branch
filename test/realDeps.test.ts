@@ -56,8 +56,12 @@ describe("the wrappers around exec", () => {
     expect(exec.calls[0]![0]).toBe("gh");
   });
 
-  it("shellFrom gives only code and output", async () => {
-    expect(await shellFrom(fake(2, "x"))("vitest", ["run"], "/w")).toEqual({ code: 2, stdout: "x" });
+  it("shellFrom gives the code, the output and the error output, and passes the time limit on", async () => {
+    const exec = fake(2, "x");
+    expect(await shellFrom(exec)("vitest", ["run"], "/w")).toMatchObject({ code: 2, stdout: "x" });
+    await shellFrom(exec)("tsx", ["a.ts"], "/w", { timeoutMs: 5 });
+    expect(exec.calls[0]).toEqual(["vitest", ["run"], { cwd: "/w" }]);
+    expect(exec.calls[1]).toEqual(["tsx", ["a.ts"], { cwd: "/w", timeoutMs: 5 }]);
   });
 
   it("tirionSpawnFrom splits the command line into program and arguments, and refuses an empty one", async () => {
