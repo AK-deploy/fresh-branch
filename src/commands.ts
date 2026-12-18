@@ -1,0 +1,462 @@
+// The subcommands. Each one takes the parsed command and an `Io` holding every outside effect, so tests pass fakes.
+// Product design: section 9 "Judge experience" (the commands) and section 6 "Setup" and "The run".
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+import { KILL_STEPS, USAGE, UsageError, parseArgs } from "./args.js";
+import type { Command, RunOptions } from "./args.js";
+import { DEFAULT_MODEL, DEFAULT_TEST_COMMAND, buildCrew } from "./crew.js";
+import { fileCheckpointStore } from "./checkpoints.js";
+import { gitOps } from "./gitOps.js";
+import { ghReader } from "./github.js";
+import { formatJudge, judgeReplay } from "./judge.js";
+import { recordKills } from "./kills.js";
+import { appendLine, readLedger, toIstIso } from "./ledger.js";
+import type { LedgerLine } from "./ledger.js";
+import { buildQueue, readBack, refusalSentence } from "./queue.js";
+import type { ReadBack } from "./queue.js";
+import { ghCommandRunner, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "./realDeps.js";
+import type { Io } from "./realDeps.js";
+import { renderIssue, summarise } from "./report.js";
+import type { ItemFacts, RunContext } from "./report.js";
+import { ledgerWithLog, mkdirp, readJson, runPaths, runPathsIn, writeJson } from "./runFolder.js";
+import type { RunInfo, RunPaths, SavedQueue } from "./runFolder.js";
+import { sonarClient } from "./sonar.js";
+import { renderStrip } from "./strip.js";
+import { stripSummaryFrom } from "./stripData.js";
+import { supervise } from "./supervisor.js";
+import { killAtStep } from "./timer.js";
+import { runNight } from "./worker.js";
+
+export const DEFAULT_UPSTREAM = "mermaid-js/mermaid";
+const BASE_MERGE_CAP = 5;
+const CAP_STEP = 3;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const IST_MS = 330 * 60_000;
+const DAY_MS = 86_400_000;
+
+function readText(path: string): string {
+  try {
+    return readFileSync(path, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return "";
+    throw error;
+  }
+}
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** `2026-12-21` shifted by `days`, written `21 Dec`. */
+export function dayLabel(date: string, days = 0): string {
+  const d = new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
+/** The first moment after `now` that reads `hm` on the IST clock, starting from the run's own date. */
+export function endTime(date: string, hm: string, now: Date): Date {
+  let end = Date.parse(`${date}T${hm}:00+05:30`);
+  if (end <= now.getTime()) end += DAY_MS;
+  return new Date(end);
+}
+
+/** The IST date and HH:MM of a moment. */
+export function istParts(date: Date): { date: string; hm: string } {
+  const iso = toIstIso(date);
+  return { date: iso.slice(0, 10), hm: iso.slice(11, 16) };
+}
+
+// ---- What a night runs with ----
+
+type InfoFlags = Pick<RunOptions, "copy" | "upstream" | "project" | "issue" | "pin">;
+
+/** Flags first, then the environment, then what an earlier start of the same night saved. */
+export function resolveInfo(io: Io, paths: RunPaths, date: string, flags: InfoFlags): RunInfo {
+  const saved = readJson<Partial<RunInfo>>(paths.info) ?? {};
+  const env = io.env;
+  const copy = flags.copy ?? env["FRESH_BRANCH_COPY"] ?? saved.copy;
+  if (!copy) throw new UsageError("The copy is not named. Give --copy owner/repo or set FRESH_BRANCH_COPY.");
+  const issue = flags.issue ?? (env["FRESH_BRANCH_ISSUE"] ? Number(env["FRESH_BRANCH_ISSUE"]) : saved.issue);
+  if (!issue || !Number.isInteger(issue)) throw new UsageError("The decision issue is not named. Give --issue <number> or set FRESH_BRANCH_ISSUE.");
+  const pin = flags.pin ?? env["FRESH_BRANCH_PIN"] ?? saved.pin;
+  if (!pin || !/^[0-9a-f]{7}$/.test(pin)) throw new UsageError("The pin is not named. Give --pin <seven characters of the commit> or set FRESH_BRANCH_PIN.");
+  return {
+    date,
+    copy,
+    upstream: flags.upstream ?? env["FRESH_BRANCH_UPSTREAM"] ?? saved.upstream ?? DEFAULT_UPSTREAM,
+    project: flags.project ?? env["FRESH_BRANCH_PROJECT"] ?? saved.project ?? copy.replace("/", "_"),
+    issue,
+    pin,
+  };
+}
+
+function itemFacts(queue: SavedQueue): ItemFacts[] {
+  return queue.items.map((item) => ({ pr: item.pr, title: item.title, diagramType: item.diagramType, openedDate: item.createdAt.slice(0, 10) }));
+}
+
+/** The facts the report needs that the ledger lacks, from what the worker saved at its first start. */
+export function contextFor(date: string, queue: SavedQueue | null, back: ReadBack | null): RunContext {
+  const cap = back?.raiseCap ? BASE_MERGE_CAP + CAP_STEP : BASE_MERGE_CAP;
+  return {
+    runId: date,
+    queueTotal: queue?.total ?? 0,
+    mergeCap: cap,
+    mergeCapNext: cap + CAP_STEP,
+    nextStartHm: "19:00",
+    nextDate: dayLabel(date, 1),
+    prevDate: dayLabel(date, -1),
+    afterPin: 0,
+    items: queue ? itemFacts(queue) : [],
+  };
+}
+
+type SavedNight = SavedQueue & { readBack: ReadBack };
+
+// ---- report ----
+
+export function writeReport(paths: RunPaths, date: string): { reportPath: string; stripPath: string; lines: number } {
+  const lines = readLedger(readText(paths.ledger));
+  if (lines.length === 0) throw new UsageError(`There is no ledger for ${date} at ${paths.ledger}, so there is nothing to report.`);
+  const saved = readJson<SavedNight>(paths.queue);
+  const context = readJson<RunContext>(paths.context) ?? contextFor(date, saved, saved?.readBack ?? null);
+  const summary = summarise(lines, context);
+  const issue = renderIssue(summary, { stripUrl: "strip.png" });
+  writeFileSync(paths.report, `# ${issue.title}\n\n${issue.body}\n`, "utf8");
+  writeFileSync(paths.strip, renderStrip(stripSummaryFrom(lines, summary), { width: 1280, ruler: true, footer: true }), "utf8");
+  return { reportPath: paths.report, stripPath: paths.strip, lines: lines.length };
+}
+
+export async function reportCommand(cmd: Extract<Command, { name: "report" }>, io: Io): Promise<number> {
+  const paths = runPaths(io.root, cmd.date);
+  const done = writeReport(paths, cmd.date);
+  io.out(`Wrote ${done.reportPath} and ${done.stripPath} from ${done.lines} ledger lines.`);
+  return 0;
+}
+
+// ---- judge-replay ----
+
+export async function judgeCommand(cmd: Extract<Command, { name: "judge-replay" }>, io: Io): Promise<number> {
+  const dir = resolve(io.root, cmd.dir);
+  const paths = runPathsIn(dir);
+  const date = basename(dir);
+  const lines = readLedger(readText(paths.ledger));
+  if (lines.length === 0) throw new UsageError(`The folder ${cmd.dir} holds no ledger, so there is nothing to replay.`);
+  const saved = readJson<Partial<RunInfo>>(paths.info) ?? {};
+  const copy = cmd.copy ?? saved.copy;
+  if (!copy) throw new UsageError("The copy is not named. Give --copy owner/repo, or keep run.json in the run folder.");
+  const project = cmd.project ?? saved.project ?? copy.replace("/", "_");
+  const queue = readJson<SavedNight>(paths.queue);
+  const context = readJson<RunContext>(paths.context) ?? contextFor(date, queue, queue?.readBack ?? null);
+  const report = await judgeReplay({ lines, context, copy, project }, io.getJson, sonarFetchJson(io.getJson));
+  io.out(formatJudge(report));
+  return report.mismatches > 0 ? 1 : 0;
+}
+
+// ---- verify ----
+
+/** The newest run folder's saved settings, or null when no night has run. */
+export function latestInfo(root: string): RunInfo | null {
+  const runs = join(root, "runs");
+  if (!existsSync(runs)) return null;
+  const dates = readdirSync(runs).filter((name) => /^\d{4}-\d{2}-\d{2}$/.test(name)).sort().reverse();
+  for (const date of dates) {
+    const info = readJson<RunInfo>(runPaths(root, date).info);
+    if (info) return info;
+  }
+  return null;
+}
+
+function workDirOf(io: Io): string {
+  return io.env["FRESH_BRANCH_WORKDIR"] ?? join(io.env["FRESH_BRANCH_ROOT"] ?? io.root, "copy");
+}
+
+export async function verifyCommand(cmd: Extract<Command, { name: "verify" }>, io: Io): Promise<number> {
+  const info = latestInfo(io.root);
+  if (!info) throw new UsageError("No run folder holds a run.json, so there is no pin to test against.");
+  const workDir = workDirOf(io);
+  const branch = `port/${cmd.pr}`;
+  const git = async (cwd: string, ...args: string[]): Promise<string> => {
+    const result = await io.exec("git", args, { cwd });
+    if (result.code !== 0) throw new Error(`git ${args.slice(0, 2).join(" ")} failed: ${result.stderr.trim().split("\n")[0] ?? ""}`.trim());
+    return result.stdout;
+  };
+
+  const changed = (await git(workDir, "diff", "--name-only", info.pin, branch)).split("\n").map((p) => p.trim());
+  const specs = changed.filter((path) => /\.spec\.ts$/.test(path));
+  if (specs.length === 0) {
+    io.err(`The branch ${branch} changes no spec file against the pin ${info.pin}, so there is no test to run.`);
+    return 1;
+  }
+  const portSha = (await git(workDir, "rev-parse", branch)).trim();
+  const [program = "vitest", ...fixed] = DEFAULT_TEST_COMMAND;
+  const base = mkdtempSync(join(tmpdir(), "fresh-branch-verify-"));
+  const pinDir = join(base, "pin");
+  const portDir = join(base, "port");
+  try {
+    await git(workDir, "worktree", "add", "--detach", pinDir, info.pin);
+    await git(workDir, "worktree", "add", "--detach", portDir, portSha);
+    // The proof is the port's spec files laid over the untouched pin.
+    for (const spec of specs) {
+      const text = await git(workDir, "show", `${branch}:${spec}`);
+      mkdirSync(dirname(join(pinDir, spec)), { recursive: true });
+      writeFileSync(join(pinDir, spec), text, "utf8");
+    }
+    const onPin = await io.exec(program, [...fixed, ...specs], { cwd: pinDir });
+    const onPort = await io.exec(program, [...fixed, ...specs], { cwd: portDir });
+    const word = (code: number): string => (code === 0 ? "passes" : code === 127 ? "could not run" : "fails");
+    io.out(`Pull request ${cmd.pr}: ${specs.length} spec ${specs.length === 1 ? "file" : "files"} run through the injected runner.`);
+    io.out(`On the pin ${info.pin}: the test ${word(onPin.code)} (exit code ${onPin.code}).`);
+    io.out(`On ${branch} at ${portSha.slice(0, 7)}: the test ${word(onPort.code)} (exit code ${onPort.code}).`);
+    const expected = onPin.code !== 0 && onPin.code !== 127 && onPort.code === 0;
+    io.out(expected ? "It fails on the pin and passes on the port, as recorded." : "It does not fail on the pin and pass on the port.");
+    return expected ? 0 : 1;
+  } finally {
+    for (const dir of [pinDir, portDir]) await io.exec("git", ["worktree", "remove", "--force", dir], { cwd: workDir });
+    rmSync(base, { recursive: true, force: true });
+  }
+}
+
+// ---- the worker ----
+
+function ledgerLine(t: string, superstep: number, kind: LedgerLine["kind"], role: LedgerLine["role"], sentence: string, data: Record<string, unknown>): LedgerLine {
+  return { t, leg: "run", superstep, kind, role, item: null, sentence, loud: kind === "readback", data };
+}
+
+/** Intake's first lines of the night: the read-back and each refusal. Written once. */
+function writeIntakeLines(ledger: ReturnType<typeof ledgerWithLog>, date: string, saved: SavedNight, now: Date): void {
+  const earlier = readLedger(ledger.read());
+  if (earlier.some((line) => line.kind === "readback")) return;
+  const t = toIstIso(now);
+  const back = saved.readBack;
+  let step = Math.max(0, ...earlier.filter((l) => l.leg === "run").map((l) => l.superstep));
+  appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", `Read back: ${back.tickedRead} of ${back.ticksOffered} ticked on the ${dayLabel(date, -1)} report at ${back.tickTime}.`, { ticked_read: back.tickedRead, ticks_offered: back.ticksOffered, tick_time: back.tickTime }));
+  for (const refused of saved.refused) {
+    appendLine(ledger, ledgerLine(t, (step += 1), "intake.refused", "Intake", `${refused.pr}: refused. ${refusalSentence(refused.reason)}`, { pr: refused.pr, reason: refused.reason }));
+  }
+}
+
+const EMPTY_BACK: ReadBack = { tickedRead: 0, ticksOffered: 0, tickTime: "00:00", merges: [], ticks: { prs: [], oneRunBox: false }, raiseCap: false };
+
+/** What the supervisor starts: one run of the worker, which ends when the queue is done or the end time passes. */
+export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, io: Io): Promise<number> {
+  const root = io.env["FRESH_BRANCH_ROOT"] ?? io.root;
+  const paths = runPaths(root, cmd.date);
+  mkdirp(paths.dir);
+  const info = resolveInfo(io, paths, cmd.date, cmd);
+  writeJson(paths.info, info);
+  const ledger = ledgerWithLog(paths);
+  recordKills(ledger, readText(paths.deaths), readText(paths.witness), io.now());
+
+  const workDir = workDirOf(io);
+  const tools = toolRunner(io.exec, workDir);
+  const reader = ghReader(ghCommandRunner(tools));
+  const git = gitOps(tools, { repo: info.copy });
+  const token = io.env["SONAR_TOKEN"];
+  if (!token) io.err("SONAR_TOKEN is not set, so SonarQube is read without a token.");
+  const sonar = sonarClient(sonarFetchJson(io.getJson, token));
+
+  try {
+    let saved = readJson<SavedNight>(paths.queue);
+    if (!saved) {
+      const rule = { pinDate: io.env["FRESH_BRANCH_PIN_DATE"] ?? `${cmd.date}T00:00:00+05:30`, sweepLogins: (io.env["FRESH_BRANCH_SWEEP_LOGINS"] ?? "").split(",").filter((s) => s !== "") };
+      const queue = await buildQueue(reader, info.upstream, info.pin, rule, cmd.onlyPr);
+      let back = EMPTY_BACK;
+      try {
+        back = await readBack({ copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin }, { tools, reader, git, sonar });
+      } catch (error) {
+        io.err(`The decision issue could not be read, so no box counts as ticked: ${message(error)}`);
+      }
+      saved = { ...queue, readBack: back };
+      writeJson(paths.queue, saved);
+    }
+    if (!existsSync(paths.context)) writeJson(paths.context, contextFor(cmd.date, saved, saved.readBack));
+    writeIntakeLines(ledger, cmd.date, saved, io.now());
+
+    const crew = buildCrew(
+      {
+        copy: info.copy,
+        upstream: info.upstream,
+        project: info.project,
+        issue: info.issue,
+        pin: info.pin,
+        workDir,
+        worktrees: io.env["FRESH_BRANCH_WORKTREES"] ?? join(homedir(), "fresh-branch-worktrees"),
+        prompts: paths.prompts,
+        testCommand: [...DEFAULT_TEST_COMMAND],
+        model: io.env["FRESH_BRANCH_MODEL"] ?? DEFAULT_MODEL,
+        timeoutSec: 1800,
+      },
+      { tools, shell: shellFrom(io.exec), tirion: tirionSpawnFrom(io.exec), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), makeDir: mkdirp },
+    );
+    const cap = saved.readBack.raiseCap ? BASE_MERGE_CAP + CAP_STEP : BASE_MERGE_CAP;
+    const summary = await runNight(
+      { crew, store: fileCheckpointStore(paths.checkpoints), ledger, clock: { now: () => io.now(), sleep: (ms) => io.sleep(ms) } },
+      { items: saved.items, merges: saved.readBack.merges, ticks: saved.readBack.ticks, mergeCap: cap, endAt: endTime(cmd.date, cmd.end, io.now()), stopNewPortsMin: 30 },
+    );
+    const context = readJson<RunContext>(paths.context) ?? contextFor(cmd.date, saved, saved.readBack);
+    const notReached = summary.notReached.map((id) => saved.items.find((item) => item.id === id)?.pr).filter((pr): pr is number => pr !== undefined);
+    writeJson(paths.context, { ...context, notReached });
+    io.out(`The night ended: ${summary.legsRun.length} legs run, ${summary.merged} merged, ${notReached.length} not reached.`);
+    return 0;
+  } catch (error) {
+    io.err(`The worker stopped: ${message(error)}`);
+    return 1;
+  }
+}
+
+// ---- run ----
+
+function workerArgs(cmd: Extract<Command, { name: "run" }>, info: RunInfo): string[] {
+  const args = ["worker", "--date", cmd.date, "--end", cmd.end, "--copy", info.copy, "--upstream", info.upstream, "--project", info.project, "--issue", String(info.issue), "--pin", info.pin];
+  if (cmd.onlyPr !== undefined) args.push("--only-pr", String(cmd.onlyPr));
+  return args;
+}
+
+/** The supervisor: starts the worker and starts it again each time it dies, then writes the report. */
+export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io): Promise<number> {
+  const paths = runPaths(io.root, cmd.date);
+  mkdirp(paths.dir);
+  const info = resolveInfo(io, paths, cmd.date, cmd);
+  writeJson(paths.info, info);
+  const args = workerArgs(cmd, info);
+  const result = await supervise(
+    {
+      start: () => io.startWorker(args, {}),
+      now: () => io.now(),
+      sleep: (ms) => io.sleep(ms),
+      log: (line) => {
+        appendFileSync(paths.supervisorLog, `${line}\n`, "utf8");
+        io.out(line);
+      },
+      recordDeath: (death) => appendFileSync(paths.deaths, `${JSON.stringify(death)}\n`, "utf8"),
+    },
+    { maxRestarts: 20, restartDelayMs: 2000 },
+  );
+  if (existsSync(paths.ledger)) writeReport(paths, cmd.date);
+  io.out(result.finished ? `The night ended after ${result.restarts.length} restarts. The report is in ${paths.report}.` : "The worker kept dying, so the night did not finish.");
+  return result.finished ? 0 : 1;
+}
+
+// ---- pull-the-plug ----
+
+export interface PlugCounts {
+  branches: number;
+  pullRequests: number;
+  merged: number;
+  repeatedBranches: number;
+  repeatedPullRequests: number;
+  repeatedMerges: number;
+}
+
+/** Counts read from GitHub for the drill repo: port branches, pull requests and merges, and how many were repeated. */
+export async function readPlugCounts(io: Io, target: string): Promise<PlugCounts> {
+  const run = async (args: string[]): Promise<string> => {
+    const result = await io.exec("gh", args, {});
+    if (result.code !== 0) throw new Error(`GitHub could not be read: ${result.stderr.trim().split("\n")[0] ?? "gh failed"}`);
+    return result.stdout;
+  };
+  const branchNames = (await run(["api", `repos/${target}/branches?per_page=100`, "--jq", ".[].name"])).split("\n").map((s) => s.trim()).filter((s) => s !== "");
+  const branches = branchNames.filter((name) => name.startsWith("port/"));
+  const prs = JSON.parse(await run(["pr", "list", "--repo", target, "--state", "all", "--limit", "100", "--json", "number,headRefName,state"])) as { headRefName: string; state: string }[];
+  const heads = prs.map((pr) => pr.headRefName);
+  const mergedHeads = prs.filter((pr) => pr.state === "MERGED").map((pr) => pr.headRefName);
+  return {
+    branches: branches.length,
+    pullRequests: prs.length,
+    merged: mergedHeads.length,
+    repeatedBranches: branches.length - new Set(branches).size,
+    repeatedPullRequests: heads.length - new Set(heads).size,
+    repeatedMerges: mergedHeads.length - new Set(mergedHeads).size,
+  };
+}
+
+export async function plugCommand(cmd: Extract<Command, { name: "pull-the-plug" }>, io: Io): Promise<number> {
+  const steps = KILL_STEPS[cmd.killAt]!;
+  const start = io.now();
+  const { date } = istParts(start);
+  const plugRoot = join(io.root, "plug");
+  const paths = runPaths(plugRoot, date);
+  mkdirp(paths.dir);
+  const end = istParts(new Date(start.getTime() + cmd.minutes * 60_000)).hm;
+  const info = resolveInfo(io, paths, date, { copy: cmd.target, issue: 1 });
+  writeJson(paths.info, info);
+  const args = ["worker", "--date", date, "--end", end, "--copy", info.copy, "--upstream", info.upstream, "--project", info.project, "--issue", String(info.issue), "--pin", info.pin];
+  if (cmd.pr !== undefined) args.push("--only-pr", String(cmd.pr));
+
+  let supervisorDone = false;
+  let timer: Promise<Awaited<ReturnType<typeof killAtStep>>> = Promise.resolve(null);
+  const result = await supervise(
+    {
+      start: () => io.startWorker(args, { FRESH_BRANCH_ROOT: plugRoot, FRESH_BRANCH_WORKDIR: workDirOf(io) }),
+      now: () => io.now(),
+      sleep: (ms) => io.sleep(ms),
+      log: (line) => {
+        appendFileSync(paths.supervisorLog, `${line}\n`, "utf8");
+        io.out(line);
+      },
+      recordDeath: (death) => appendFileSync(paths.deaths, `${JSON.stringify(death)}\n`, "utf8"),
+      started: (handle, restarts) => {
+        if (restarts > 0) return;
+        timer = killAtStep(
+          { kill: (pid, signal) => io.kill(pid, signal), append: (path, text) => appendFileSync(path, text, "utf8"), now: () => io.now(), readLedger: () => readText(paths.ledger), sleep: (ms) => io.sleep(ms) },
+          paths.witness,
+          handle.pid,
+          steps,
+          { pollMs: 500, timeoutMs: cmd.minutes * 60_000, cancelled: () => supervisorDone },
+        );
+      },
+    },
+    { maxRestarts: 3, restartDelayMs: 1000 },
+  );
+  supervisorDone = true;
+  const witness = await timer;
+
+  if (!witness) {
+    io.out(`The step ${cmd.killAt} did not start within ${cmd.minutes} minutes, so nothing was killed.`);
+    return 1;
+  }
+  const counts = await readPlugCounts(io, cmd.target);
+  const back = result.restarts[0];
+  io.out(`Killed at ${witness.step} at ${witness.kill_hms} IST. The timer wrote its own record in ${paths.witness} first.`);
+  io.out(back ? `The worker was back after ${back.downSeconds} seconds.` : "The worker was not started again.");
+  io.out(`Read from GitHub for ${cmd.target}: ${counts.branches} port branches, ${counts.pullRequests} pull requests, ${counts.merged} merged.`);
+  io.out(`Repeated after the resume: branches ${counts.repeatedBranches}, pull requests ${counts.repeatedPullRequests}, merges ${counts.repeatedMerges}. Expected 0.`);
+  io.out("No SonarQube step runs in this drill.");
+  const repeated = counts.repeatedBranches + counts.repeatedPullRequests + counts.repeatedMerges;
+  return repeated === 0 && back !== undefined ? 0 : 1;
+}
+
+// ---- the program ----
+
+/** Parses the arguments and runs the command. A mistake in the arguments prints the usage and gives 2. */
+export async function runCli(argv: readonly string[], io: Io): Promise<number> {
+  try {
+    const cmd = parseArgs(argv);
+    switch (cmd.name) {
+      case "help":
+        io.out(USAGE);
+        return 0;
+      case "run":
+        return await runCommand(cmd, io);
+      case "worker":
+        return await workerCommand(cmd, io);
+      case "report":
+        return await reportCommand(cmd, io);
+      case "judge-replay":
+        return await judgeCommand(cmd, io);
+      case "verify":
+        return await verifyCommand(cmd, io);
+      case "pull-the-plug":
+        return await plugCommand(cmd, io);
+    }
+  } catch (error) {
+    if (error instanceof UsageError) {
+      io.err(error.message);
+      io.err(USAGE);
+      return 2;
+    }
+    io.err(message(error));
+    return 1;
+  }
+}

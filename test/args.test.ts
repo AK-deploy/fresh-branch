@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { UsageError, parseArgs, validDate } from "../src/args.js";
+
+const bad = (argv: string[]): string => {
+  try {
+    parseArgs(argv);
+  } catch (error) {
+    expect(error).toBeInstanceOf(UsageError);
+    return (error as Error).message;
+  }
+  throw new Error("expected a usage error");
+};
+
+describe("parseArgs", () => {
+  it("gives help for no command and for the help words", () => {
+    for (const argv of [[], ["help"], ["--help"], ["-h"]]) expect(parseArgs(argv)).toEqual({ name: "help" });
+  });
+
+  it("reads run with a date and an end time", () => {
+    expect(parseArgs(["run", "--date", "2026-12-21", "--end", "02:00"])).toEqual({ name: "run", date: "2026-12-21", end: "02:00" });
+  });
+
+  it("reads every optional run flag, in both spellings", () => {
+    const cmd = parseArgs(["run", "--date=2026-12-21", "--end", "02:00", "--copy", "a/b", "--upstream", "c/d", "--project", "p", "--issue", "3", "--only-pr", "7", "--pin", "08e038d"]);
+    expect(cmd).toEqual({ name: "run", date: "2026-12-21", end: "02:00", copy: "a/b", upstream: "c/d", project: "p", issue: 3, onlyPr: 7, pin: "08e038d" });
+  });
+
+  it("reads the worker the supervisor starts with the same flags", () => {
+    expect(parseArgs(["worker", "--date", "2026-12-21", "--end", "23:30"])).toMatchObject({ name: "worker", end: "23:30" });
+  });
+
+  it("reads report, judge-replay and verify", () => {
+    expect(parseArgs(["report", "--date", "2026-12-21"])).toEqual({ name: "report", date: "2026-12-21" });
+    expect(parseArgs(["judge-replay", "runs/2026-12-21/"])).toEqual({ name: "judge-replay", dir: "runs/2026-12-21" });
+    expect(parseArgs(["judge-replay", "runs/x", "--copy", "a/b", "--project", "k"])).toEqual({ name: "judge-replay", dir: "runs/x", copy: "a/b", project: "k" });
+    expect(parseArgs(["verify", "7311"])).toEqual({ name: "verify", pr: 7311 });
+    expect(parseArgs(["verify", "#7311"])).toEqual({ name: "verify", pr: 7311 });
+  });
+
+  it("reads pull-the-plug with its default minutes, and with a pull request", () => {
+    expect(parseArgs(["pull-the-plug", "--kill-at", "push", "--target", "me/empty"])).toEqual({ name: "pull-the-plug", killAt: "push", target: "me/empty", minutes: 30 });
+    expect(parseArgs(["pull-the-plug", "--kill-at", "open-pr", "--target", "me/empty", "--pr", "7311", "--minutes", "10"])).toMatchObject({ pr: 7311, minutes: 10 });
+  });
+
+  it("says what is wrong with a command that does not exist", () => {
+    expect(bad(["dance"])).toContain("not one this program has");
+  });
+
+  it("refuses a missing, repeated or unknown option", () => {
+    expect(bad(["run", "--end", "02:00"])).toContain("--date is required");
+    expect(bad(["run", "--date"])).toContain("needs a value");
+    expect(bad(["run", "--date", "--end", "02:00"])).toContain("needs a value");
+    expect(bad(["run", "--date", "2026-12-21", "--date", "2026-12-22", "--end", "02:00"])).toContain("given twice");
+    expect(bad(["run", "--date", "2026-12-21", "--end", "02:00", "--nope", "1"])).toContain("not one this command takes");
+    expect(bad(["run", "stray", "--date", "2026-12-21", "--end", "02:00"])).toContain("takes no argument without a name");
+  });
+
+  it("refuses a date or time that is not real", () => {
+    expect(bad(["run", "--date", "21-12-2026", "--end", "02:00"])).toContain("yyyy-mm-dd");
+    expect(bad(["run", "--date", "2026-02-30", "--end", "02:00"])).toContain("yyyy-mm-dd");
+    expect(bad(["run", "--date", "2026-12-21", "--end", "25:00"])).toContain("HH:MM");
+    expect(bad(["run", "--date", "2026-12-21", "--end", "2am"])).toContain("HH:MM");
+    expect(bad(["report", "--date", "tomorrow"])).toContain("yyyy-mm-dd");
+  });
+
+  it("refuses repos, numbers and pins that are written wrong", () => {
+    const base = ["run", "--date", "2026-12-21", "--end", "02:00"];
+    expect(bad([...base, "--copy", "nowhere"])).toContain("owner/repo");
+    expect(bad([...base, "--upstream", "a b/c"])).toContain("owner/repo");
+    expect(bad([...base, "--issue", "0"])).toContain("whole number above zero");
+    expect(bad([...base, "--issue", "x"])).toContain("whole number above zero");
+    expect(bad([...base, "--pin", "xyz"])).toContain("seven hexadecimal");
+  });
+
+  it("needs a folder for judge-replay and a number for verify", () => {
+    expect(bad(["judge-replay"])).toContain("needs a run folder");
+    expect(bad(["judge-replay", "a", "b"])).toContain("one run folder");
+    expect(bad(["verify"])).toContain("needs a pull request number");
+    expect(bad(["verify", "abc"])).toContain("not a pull request number");
+    expect(bad(["verify", "1", "2"])).toContain("one pull request number");
+  });
+
+  it("needs a known step and a target for pull-the-plug", () => {
+    expect(bad(["pull-the-plug", "--target", "a/b"])).toContain("--kill-at is required");
+    expect(bad(["pull-the-plug", "--kill-at", "lunch", "--target", "a/b"])).toContain("is not one of");
+    expect(bad(["pull-the-plug", "--kill-at", "push"])).toContain("--target is required");
+    expect(bad(["pull-the-plug", "--kill-at", "push", "--target", "ab"])).toContain("owner/repo");
+    expect(bad(["pull-the-plug", "extra", "--kill-at", "push", "--target", "a/b"])).toContain("takes no argument");
+  });
+});
+
+describe("validDate", () => {
+  it("accepts real days and refuses the rest", () => {
+    expect(validDate("2026-12-21")).toBe(true);
+    expect(validDate("2028-02-29")).toBe(true);
+    expect(validDate("2026-02-29")).toBe(false);
+    expect(validDate("2026-13-01")).toBe(false);
+    expect(validDate("")).toBe(false);
+  });
+});

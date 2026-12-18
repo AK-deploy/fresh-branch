@@ -1,0 +1,70 @@
+// A fake outside world for the command tests: a clock that moves only when someone sleeps, scripted programs,
+// and a worker starter whose processes end when the test says so.
+import type { Exec, ExecResult, Io } from "../src/realDeps.js";
+import type { WorkerExit, WorkerHandle } from "../src/supervisor.js";
+
+export const ok = (stdout = ""): ExecResult => ({ code: 0, stdout, stderr: "" });
+export const fail = (code: number, stderr = "failed"): ExecResult => ({ code, stdout: "", stderr });
+
+export interface FakeIo extends Io {
+  outs: string[];
+  errs: string[];
+  execCalls: { file: string; args: string[]; cwd?: string }[];
+  killed: { pid: number; signal: string }[];
+  started: { args: string[]; env: Record<string, string> }[];
+  advance(ms: number): void;
+}
+
+export interface FakeIoOptions {
+  env?: Record<string, string | undefined>;
+  start?: string;
+  exec?: (file: string, args: string[], cwd: string | undefined) => ExecResult | Promise<ExecResult>;
+  getJson?: Io["getJson"];
+  /** Called for each worker start with its number (from 1); returns that worker's exit. */
+  worker?: (n: number, args: string[], io: FakeIo) => Promise<WorkerExit> | WorkerExit;
+  onSleep?: (calls: number, io: FakeIo) => void;
+  onKill?: (pid: number, io: FakeIo) => void;
+}
+
+export function fakeIo(root: string, o: FakeIoOptions = {}): FakeIo {
+  let ms = Date.parse(o.start ?? "2026-12-21T19:00:00+05:30");
+  let sleeps = 0;
+  let workers = 0;
+  const exec: Exec = async (file, args, opts) => {
+    io.execCalls.push({ file, args, cwd: opts?.cwd });
+    return o.exec ? o.exec(file, args, opts?.cwd) : ok();
+  };
+  const io: FakeIo = {
+    root,
+    env: o.env ?? {},
+    outs: [],
+    errs: [],
+    execCalls: [],
+    killed: [],
+    started: [],
+    out: (line) => void io.outs.push(line),
+    err: (line) => void io.errs.push(line),
+    now: () => new Date(ms),
+    sleep: async (n) => {
+      sleeps += 1;
+      ms += n;
+      o.onSleep?.(sleeps, io);
+    },
+    advance: (n) => {
+      ms += n;
+    },
+    exec,
+    getJson: o.getJson ?? (async () => ({})),
+    startWorker: (args, env): WorkerHandle => {
+      workers += 1;
+      io.started.push({ args, env });
+      const exit = o.worker ? o.worker(workers, args, io) : { code: 0, signal: null };
+      return { pid: 1000 + workers, exited: Promise.resolve(exit) };
+    },
+    kill: (pid, signal) => {
+      io.killed.push({ pid, signal });
+      o.onKill?.(pid, io);
+    },
+  };
+  return io;
+}

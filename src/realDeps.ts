@@ -1,0 +1,136 @@
+// The real adapters: processes and HTTP behind the small interfaces the rest of the program uses.
+// Each is a thin wrapper around a primitive that tests can replace (an exec function, a fetch function).
+import { execFile, spawn } from "node:child_process";
+import type { Shell } from "./crew.js";
+import type { ToolRunner } from "./gitOps.js";
+import type { CommandRunner } from "./github.js";
+import type { FetchJson } from "./sonar.js";
+import type { TirionSpawn } from "./tirion.js";
+import type { WorkerHandle } from "./supervisor.js";
+
+export interface ExecResult {
+  code: number;
+  stdout: string;
+  stderr: string;
+}
+
+export interface ExecOptions {
+  cwd?: string;
+  env?: Record<string, string | undefined>;
+}
+
+/** Runs a program to its end. It never rejects: a program that cannot start gives code 127. */
+export type Exec = (file: string, args: string[], opts?: ExecOptions) => Promise<ExecResult>;
+
+const MAX_BUFFER = 256 * 1024 * 1024;
+
+export const nodeExec: Exec = (file, args, opts = {}) =>
+  new Promise((resolve) => {
+    execFile(file, args, { cwd: opts.cwd, env: opts.env ? { ...process.env, ...opts.env } : process.env, maxBuffer: MAX_BUFFER, encoding: "utf8" }, (error, stdout, stderr) => {
+      if (!error) return resolve({ code: 0, stdout, stderr });
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "ENOENT") return resolve({ code: 127, stdout, stderr: `${file} was not found.` });
+      resolve({ code: typeof code === "number" ? code : 1, stdout, stderr: stderr || error.message });
+    });
+  });
+
+/** `git` and `gh` as one function. A command that fails rejects, with the program's own words. */
+export function toolRunner(exec: Exec, cwd?: string): ToolRunner {
+  return async (tool, args) => {
+    const result = await exec(tool, args, cwd ? { cwd } : {});
+    if (result.code !== 0) {
+      throw new Error(`The command "${tool} ${args.slice(0, 3).join(" ")}" failed with code ${result.code}: ${result.stderr.trim().split("\n")[0] ?? ""}`.trim());
+    }
+    return result.stdout;
+  };
+}
+
+/** `gh` alone, for the read-only GitHub reader. */
+export function ghCommandRunner(tools: ToolRunner): CommandRunner {
+  return (args) => tools("gh", args);
+}
+
+export function shellFrom(exec: Exec): Shell {
+  return async (command, args, cwd) => {
+    const result = await exec(command, args, { cwd });
+    return { code: result.code, stdout: result.stdout };
+  };
+}
+
+/** Tirion's own command line, run to its end. Its exit code and its standard output come back as they are. */
+export function tirionSpawnFrom(exec: Exec): TirionSpawn {
+  return async (argv, env, cwd) => {
+    const [file, ...rest] = argv;
+    if (!file) throw new Error("The Tirion command line is empty.");
+    const result = await exec(file, rest, { cwd, env });
+    return { code: result.code, stdout: result.stdout };
+  };
+}
+
+/** A public read: a URL in, parsed JSON out. A reply that is not a success rejects with a plain sentence. */
+export type GetJson = (url: string, headers?: Record<string, string>) => Promise<unknown>;
+
+export type FetchFn = (url: string, init?: { headers?: Record<string, string> }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+
+export function httpGetJson(fetchFn: FetchFn): GetJson {
+  return async (url, headers = {}) => {
+    const response = await fetchFn(url, { headers: { accept: "application/json", ...headers } });
+    if (!response.ok) throw new Error(`${new URL(url).host} answered ${response.status} for ${new URL(url).pathname}.`);
+    return response.json();
+  };
+}
+
+export const SONAR_BASE = "https://sonarcloud.io";
+
+/** SonarQube's Web API. A token is sent only when given; the judge's reads need none. */
+export function sonarFetchJson(getJson: GetJson, token?: string, base: string = SONAR_BASE): FetchJson {
+  return (path, params) => {
+    const url = new URL(`${base}/${path}`);
+    for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+    return getJson(url.toString(), token ? { authorization: `Bearer ${token}` } : {});
+  };
+}
+
+/** Everything the commands touch outside the run folder. The program wires real ones; tests pass fakes. */
+export interface Io {
+  /** The folder that holds `runs/`. */
+  root: string;
+  env: Record<string, string | undefined>;
+  out(line: string): void;
+  err(line: string): void;
+  now(): Date;
+  sleep(ms: number): Promise<void>;
+  exec: Exec;
+  getJson: GetJson;
+  /** Starts the worker as its own process with these arguments of the program. */
+  startWorker(args: string[], env: Record<string, string>): WorkerHandle;
+  kill(pid: number, signal: "SIGKILL"): void;
+}
+
+type SpawnFn = typeof spawn;
+
+/** The real Io: the process's own streams, clock, child processes and network. */
+export function realIo(root: string, env: Record<string, string | undefined>, program: string): Io {
+  return {
+    root,
+    env,
+    out: (line) => void process.stdout.write(`${line}\n`),
+    err: (line) => void process.stderr.write(`${line}\n`),
+    now: () => new Date(),
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    exec: nodeExec,
+    getJson: httpGetJson((url, init) => fetch(url, init)),
+    startWorker: (args, extra) => nodeWorker(process.execPath, [program, ...args], extra),
+    kill: (pid, signal) => void process.kill(pid, signal),
+  };
+}
+
+/** Starts a long-lived worker process. Its output goes to the parent's own streams. */
+export function nodeWorker(file: string, args: string[], env: Record<string, string>, spawnFn: SpawnFn = spawn): WorkerHandle {
+  const child = spawnFn(file, args, { env: { ...process.env, ...env }, stdio: ["ignore", "inherit", "inherit"] });
+  const exited = new Promise<{ code: number | null; signal: string | null }>((resolve) => {
+    child.once("error", () => resolve({ code: 127, signal: null }));
+    child.once("exit", (code, signal) => resolve({ code, signal }));
+  });
+  return { pid: child.pid ?? -1, exited };
+}
