@@ -1,5 +1,6 @@
 // The Tirion worker wrapper. It runs Tirion headless and reads what came back; it never decides anything itself.
 // Product design: section 5 (Verdict, Proof and Porter rows) and "Tirion is journaled".
+import type { JournalCall, JournalEntry, JournalStore } from "./journal.js";
 
 export interface TirionJob {
   mode: "ask" | "build";
@@ -39,13 +40,30 @@ export interface TirionRun {
   code: number;
 }
 
+/** What a spawn that keeps a journal is given: where to write Tirion's output, and a way to say Tirion's process id. */
+export interface TirionSpawnHooks {
+  logPath: string;
+  timeoutSec: number;
+  /** Called once, as soon as the process exists. */
+  started(pid: number): void;
+}
+
 export interface TirionSpawn {
-  (argv: string[], env: Record<string, string>, cwd: string): Promise<{ code: number; stdout: string }>;
+  /** `timedOut` is true when the watchdog stopped the run. */
+  (argv: string[], env: Record<string, string>, cwd: string, hooks?: TirionSpawnHooks): Promise<{ code: number; stdout: string; timedOut?: boolean }>;
+}
+
+/** The journal a Tirion call is written to: before it starts, when its process exists, and when it ends. */
+export interface TirionJournal {
+  store: JournalStore;
+  call: JournalCall;
+  now(): Date;
 }
 
 export interface TirionDeps {
   spawn: TirionSpawn;
   cwd: string;
+  journal?: TirionJournal;
 }
 
 /** The command line and the environment additions for one headless Tirion call. */
@@ -112,6 +130,7 @@ export function resetTimeOf(data: Record<string, unknown>): number | null {
 
 function outcomeOf(status: string): TirionOutcome {
   switch (status.toLowerCase()) {
+    case "ok":
     case "completed":
     case "complete":
     case "success":
@@ -233,10 +252,46 @@ export function adoptable(result: Pick<TirionResult, "outcome" | "failure">, wor
   return worktreeIntact && result.outcome === "completed" && result.failure === null;
 }
 
-/** Runs Tirion through the injected spawn and reads the result. */
+/**
+ * Runs Tirion through the injected spawn and reads the result. With a journal, the entry is written before the call
+ * starts, again with the process id, and a last time with the end time, exit code and classification.
+ */
 export async function runTirion(job: TirionJob, deps: TirionDeps): Promise<TirionRun> {
   const { argv, env } = buildArgs(job);
-  const { code, stdout } = await deps.spawn(argv, env, deps.cwd);
-  const result = parseJsonl(stdout);
-  return { result, classification: classify(result), code };
+  const journal = deps.journal;
+  let entry: JournalEntry | null = null;
+  let hooks: TirionSpawnHooks | undefined;
+  if (journal) {
+    const { item, leg, step, attempt } = journal.call;
+    const logPath = journal.store.logPath(journal.call);
+    entry = { key: journalKey(item, `${leg}/${step}`, attempt), item, leg, step, attempt, pid: null, startedAt: journal.now().toISOString(), worktree: deps.cwd, logPath, model: job.model, promptFile: job.promptFile };
+    journal.store.write(entry);
+    hooks = {
+      logPath,
+      timeoutSec: job.timeoutSec,
+      started(pid) {
+        entry = { ...entry!, pid };
+        journal.store.write(entry);
+      },
+    };
+  }
+  const end = (fields: Pick<JournalEntry, "exitCode" | "classification">): void => {
+    if (journal && entry) journal.store.write({ ...entry, endedAt: journal.now().toISOString(), ...fields });
+  };
+  let spawned: Awaited<ReturnType<TirionSpawn>>;
+  try {
+    spawned = await deps.spawn(argv, env, deps.cwd, hooks);
+  } catch (error) {
+    end({ exitCode: null, classification: "failed" });
+    throw error;
+  }
+  const result = parseJsonl(spawned.stdout);
+  let classification = classify(result);
+  if (spawned.timedOut) {
+    // The watchdog stopped it, whatever the log says.
+    classification = "timed_out";
+    result.failure ??= "Tirion timed out and was stopped.";
+  }
+  end({ exitCode: spawned.code, classification });
+  return { result, classification, code: spawned.code };
 }

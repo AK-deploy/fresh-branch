@@ -7,6 +7,9 @@ import { KILL_STEPS, USAGE, UsageError, parseArgs } from "./args.js";
 import type { Command, RunOptions } from "./args.js";
 import { DEFAULT_MODEL, DEFAULT_TEST_COMMAND, buildCrew, prepareBaseCopy } from "./crew.js";
 import { fileCheckpointStore, stateDir } from "./checkpoints.js";
+import { fileJournal } from "./journal.js";
+import { orphanWaitMin, resolveOrphans } from "./orphans.js";
+import { nodeProcessTable } from "./processes.js";
 import { gitOps } from "./gitOps.js";
 import { ghReader } from "./github.js";
 import { formatJudge, judgeReplay } from "./judge.js";
@@ -289,6 +292,22 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
     if (!existsSync(paths.context)) writeJson(paths.context, contextFor(cmd.date, saved, saved.readBack));
     writeIntakeLines(ledger, cmd.date, saved, io.now());
 
+    // A Tirion call the killed worker left behind is waited for before any new call starts, then adopted or counted as lost.
+    const checkpoints = fileCheckpointStore(stateDir(root));
+    const journal = fileJournal(join(stateDir(root), "tirion"));
+    const clock = { now: () => io.now(), sleep: (ms: number) => io.sleep(ms) };
+    const orphans = await resolveOrphans({
+      journal,
+      checkpoints,
+      ledger,
+      table: io.processes ?? nodeProcessTable(),
+      clock,
+      exists: existsSync,
+      readFile: (path) => readText(path) || null,
+      log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8"),
+      waitMin: orphanWaitMin(io.env),
+    });
+
     const crew = buildCrew(
       {
         copy: info.copy,
@@ -303,15 +322,15 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         model: io.env["FRESH_BRANCH_MODEL"] ?? DEFAULT_MODEL,
         timeoutSec: 1800,
       },
-      { tools, shell: shellFrom(io.exec), tirion: tirionSpawnFrom(io.exec), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), readFile: (path) => readText(path) || null, makeDir: mkdirp },
+      { tools, shell: shellFrom(io.exec), tirion: io.tirion ?? tirionSpawnFrom(io.exec), journal, adopted: orphans.adopted, now: () => io.now(), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), readFile: (path) => readText(path) || null, makeDir: mkdirp },
     );
     const cap = saved.readBack.raiseCap ? BASE_MERGE_CAP + CAP_STEP : BASE_MERGE_CAP;
     const summary = await runNight(
       {
         crew,
-        store: fileCheckpointStore(stateDir(root)),
+        store: checkpoints,
         ledger,
-        clock: { now: () => io.now(), sleep: (ms) => io.sleep(ms) },
+        clock,
         log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8"),
       },
       { items: saved.items, merges: saved.readBack.merges, ticks: saved.readBack.ticks, mergeCap: cap, endAt: endTime(cmd.date, cmd.end, io.now()), stopNewPortsMin: 30 },

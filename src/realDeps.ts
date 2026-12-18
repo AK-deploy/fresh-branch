@@ -1,6 +1,10 @@
 // The real adapters: processes and HTTP behind the small interfaces the rest of the program uses.
 // Each is a thin wrapper around a primitive that tests can replace (an exec function, a fetch function).
 import { execFile, spawn } from "node:child_process";
+import { closeSync, mkdirSync, openSync, readFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { nodeProcessTable, nodeTimers, watchRun } from "./processes.js";
+import type { ProcessExit, ProcessTable, Timers } from "./processes.js";
 import type { Shell } from "./crew.js";
 import type { ToolRunner } from "./gitOps.js";
 import type { CommandRunner } from "./github.js";
@@ -73,6 +77,66 @@ export function tirionSpawnFrom(exec: Exec): TirionSpawn {
   };
 }
 
+/** The part of a child process that the detached Tirion spawn uses. */
+export interface ChildLike {
+  pid?: number;
+  once(event: string, listener: (...args: any[]) => void): unknown;
+}
+
+export interface DetachedDeps {
+  spawnFn(file: string, args: string[], opts: { cwd: string; env: Record<string, string | undefined>; detached: true; stdio: ["ignore", number, number] }): ChildLike;
+  openLog(path: string): number;
+  closeLog(fd: number): void;
+  readLog(path: string): string;
+  makeDir(dir: string): void;
+  table: ProcessTable;
+  timers: Timers;
+}
+
+function realDetached(): DetachedDeps {
+  return {
+    spawnFn: (file, args, opts) => spawn(file, args, opts),
+    openLog: (path) => openSync(path, "w"),
+    closeLog: (fd) => closeSync(fd),
+    readLog: (path) => readFileSync(path, "utf8"),
+    makeDir: (dir) => void mkdirSync(dir, { recursive: true }),
+    table: nodeProcessTable(),
+    timers: nodeTimers,
+  };
+}
+
+/**
+ * Tirion as a process of its own, in its own process group, so it outlives a worker that is killed. Its output goes to
+ * the log file the journal names, and the file is read once the process has ended. The watchdog stops a run that passes
+ * its `--timeout` plus 120 seconds.
+ */
+export function detachedTirionSpawn(over: Partial<DetachedDeps> = {}): TirionSpawn {
+  const d = { ...realDetached(), ...over };
+  return async (argv, env, cwd, hooks) => {
+    const [file, ...rest] = argv;
+    if (!file) throw new Error("The Tirion command line is empty.");
+    if (!hooks) throw new Error("A detached Tirion run needs a log file, and none was given.");
+    d.makeDir(dirname(hooks.logPath));
+    const out = d.openLog(hooks.logPath);
+    const err = d.openLog(`${hooks.logPath}.err`);
+    let child: ChildLike;
+    try {
+      child = d.spawnFn(file, rest, { cwd, env: { ...process.env, ...env }, detached: true, stdio: ["ignore", out, err] });
+    } finally {
+      d.closeLog(out);
+      d.closeLog(err);
+    }
+    const exited = new Promise<ProcessExit>((resolve) => {
+      child.once("error", () => resolve({ code: 127, signal: null }));
+      child.once("exit", (code: number | null, signal: string | null) => resolve({ code, signal }));
+    });
+    if (child.pid === undefined) return { code: (await exited).code ?? 127, stdout: "" };
+    hooks.started(child.pid);
+    const done = await watchRun({ pid: child.pid, exited }, hooks.timeoutSec, { table: d.table, timers: d.timers });
+    return { code: done.code, stdout: d.readLog(hooks.logPath), timedOut: done.timedOut };
+  };
+}
+
 /** A public read: a URL in, parsed JSON out. A reply that is not a success rejects with a plain sentence. */
 export type GetJson = (url: string, headers?: Record<string, string>) => Promise<unknown>;
 
@@ -111,6 +175,10 @@ export interface Io {
   /** Starts the worker as its own process with these arguments of the program. */
   startWorker(args: string[], env: Record<string, string>): WorkerHandle;
   kill(pid: number, signal: "SIGKILL"): void;
+  /** Starts Tirion detached, with a log file. Without it, Tirion runs through `exec` and is not journaled in a process group. */
+  tirion?: TirionSpawn;
+  /** The process table, to see whether a Tirion from a killed worker still runs. */
+  processes?: ProcessTable;
 }
 
 type SpawnFn = typeof spawn;
@@ -128,6 +196,8 @@ export function realIo(root: string, env: Record<string, string | undefined>, pr
     getJson: httpGetJson((url, init) => fetch(url, init)),
     startWorker: (args, extra) => nodeWorker(process.execPath, [program, ...args], extra),
     kill: (pid, signal) => void process.kill(pid, signal),
+    tirion: detachedTirionSpawn(),
+    processes: nodeProcessTable(),
   };
 }
 

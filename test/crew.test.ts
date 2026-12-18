@@ -4,6 +4,8 @@ import { INSTALL_TIMEOUT_MS, RUNNER_MISSING, buildCrew, cleanOutgoing, parseRevi
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
 import { commitMarker, commitOnce } from "../src/legs.js";
 import type { Item, TirionCall } from "../src/legs.js";
+import type { JournalEntry, JournalStore } from "../src/journal.js";
+import type { Adoption } from "../src/orphans.js";
 import type { SonarClient } from "../src/sonar.js";
 import { NightStopped, ParkItem, TirionStopped } from "../src/failures.js";
 
@@ -53,7 +55,7 @@ function world(over: Partial<World> = {}): World {
   return { tools: [], installs: [], shells: [], written: {}, answers: [], shellAnswer: () => ({ code: 0, stdout: "" }), tirionOut: completed("VERDICT: VALID_TO_PORT\nREASON: The bug survives."), tirionCode: 0, sonar: {}, ...over };
 }
 
-function crewFor(w: World) {
+function crewFor(w: World, extra: Partial<CrewDeps> = {}) {
   const deps: CrewDeps = {
     tools: async (tool, args, opts) => {
       w.tools.push([tool, args]);
@@ -77,6 +79,7 @@ function crewFor(w: World) {
     },
     readFile: (path) => w.written[path] ?? null,
     makeDir: () => undefined,
+    ...extra,
   };
   return buildCrew(config, deps);
 }
@@ -166,6 +169,66 @@ describe("the Verdict and the worktree", () => {
     };
     await buildCrew(config, spy).proposeVerdict(item, call("propose"));
     expect(argv[argv.indexOf("--shell-sandbox") + 1]).toBe("off");
+  });
+});
+
+describe("a Tirion call that a killed worker left finished", () => {
+  const never: CrewDeps["tirion"] = async () => {
+    throw new Error("Tirion must not be called for an adopted result.");
+  };
+  const adoption = (leg: string, step: string, finalText: string): Map<string, Adoption> =>
+    new Map([[`${item.id}/${leg}/${step}`, { item: item.id, leg, step, finalText, minutesSaved: 9 }]]);
+  const touched = (w: World): boolean => ran(w, /worktree|checkout|clean|pnpm install/);
+
+  it("gives the adopted verdict text, calls no Tirion and leaves the worktree as the dead call left it", async () => {
+    const w = world();
+    const adopted = adoption("verdict", "propose", "VERDICT: ALREADY_FIXED\nREASON: Fixed in the rewrite.");
+    const out = await crewFor(w, { tirion: never, adopted }).proposeVerdict(item, call("propose"));
+    expect(out).toEqual({ verdict: "ALREADY_FIXED", reason: "Fixed in the rewrite." });
+    expect(touched(w)).toBe(false);
+    expect(adopted.size).toBe(0);
+  });
+
+  it("takes an adopted result once: the next attempt at the step is a new call in a fresh worktree", async () => {
+    const w = world();
+    const crew = crewFor(w, { adopted: adoption("verdict", "propose", "VERDICT: ALREADY_FIXED\nREASON: r") });
+    await crew.proposeVerdict(item, call("propose"));
+    expect((await crew.proposeVerdict(item, call("propose"))).verdict).toBe("VALID_TO_PORT");
+    expect(ran(w, /clean -fdx/)).toBe(true);
+  });
+
+  it("goes on from the dead call's worktree for the proof", async () => {
+    const w = world({ answers: [[/pr diff/, diff], [/diff --name-only/, `${SPEC}\n`]], shellAnswer: () => ({ code: 0, stdout: diff }) });
+    const out = await crewFor(w, { tirion: never, adopted: adoption("verdict", "proof", "done") }).writeProof(item, { ...call("proof") });
+    expect(out).toMatchObject({ carried: true });
+    expect(ran(w, /worktree add|clean -fdx|pnpm install/)).toBe(false);
+    expect(ran(w, /-C \/wt\/pr-7311-verdict diff --name-only/)).toBe(true);
+  });
+
+  it("goes on from the dead call's port worktree", async () => {
+    const w = world();
+    await crewFor(w, { tirion: never, adopted: adoption("port", "port", "done") }).port(item, { ...call("port"), leg: "port" }, []);
+    expect(w.tools).toEqual([]);
+  });
+});
+
+describe("the Tirion journal in the crew", () => {
+  it("journals each Tirion call with its worktree, prompt file and model, and its end", async () => {
+    const writes: JournalEntry[] = [];
+    const journal: JournalStore = { write: (e) => void writes.push(e), list: () => [], logPath: () => "/state/tirion/x.jsonl" };
+    const w = world();
+    await crewFor(w, {
+      journal,
+      now: () => new Date("2026-12-21T13:30:00Z"),
+      tirion: async (_argv, _env, _cwd, hooks) => {
+        hooks?.started(31);
+        return { code: 0, stdout: w.tirionOut };
+      },
+    }).proposeVerdict(item, call("propose"));
+    expect(writes.map((e) => e.pid)).toEqual([null, 31, 31]);
+    expect(writes[0]).toMatchObject({ item: item.id, leg: "verdict", step: "propose", attempt: 1, worktree: "/wt/pr-7311-verdict", model: "claude-sonnet-5-5", logPath: "/state/tirion/x.jsonl" });
+    expect(writes[0]!.promptFile).toMatch(/^\/prompts\/.*\.md$/);
+    expect(writes[2]).toMatchObject({ classification: "ok", exitCode: 0 });
   });
 });
 

@@ -1,8 +1,11 @@
 import { EventEmitter } from "node:events";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { spawn } from "node:child_process";
-import { ghCommandRunner, httpGetJson, nodeExec, nodeWorker, realIo, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "../src/realDeps.js";
-import type { Exec } from "../src/realDeps.js";
+import { detachedTirionSpawn, ghCommandRunner, httpGetJson, nodeExec, nodeWorker, realIo, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "../src/realDeps.js";
+import type { DetachedDeps, Exec } from "../src/realDeps.js";
 
 describe("nodeExec", () => {
   it("runs a program and gives its output", async () => {
@@ -127,8 +130,87 @@ describe("nodeWorker", () => {
   });
 });
 
+describe("detachedTirionSpawn", () => {
+  const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+  function fakes(logText = "{}") {
+    const child = Object.assign(new EventEmitter(), { pid: 777 as number | undefined });
+    const spawned: { file: string; args: string[]; opts: Record<string, unknown> }[] = [];
+    const opened: string[] = [];
+    const closed: number[] = [];
+    const dirs: string[] = [];
+    const signals: string[] = [];
+    const timers: { ms: number; fire: () => void }[] = [];
+    const deps: Partial<DetachedDeps> = {
+      spawnFn: (file, args, opts) => {
+        spawned.push({ file, args, opts });
+        return child;
+      },
+      openLog: (path) => (opened.push(path), 10 + opened.length),
+      closeLog: (fd) => void closed.push(fd),
+      readLog: () => logText,
+      makeDir: (dir) => void dirs.push(dir),
+      table: { alive: () => true, killGroup: (_pid, signal) => void (signals.push(signal), signal === "SIGTERM" && child.emit("exit", null, "SIGTERM")) },
+      timers: { after: (ms, fire) => (timers.push({ ms, fire }), () => undefined) },
+    };
+    return { child, spawned, opened, closed, dirs, signals, timers, deps };
+  }
+
+  it("starts Tirion in its own process group with its output in the log file, tells the journal the pid and gives the log back", async () => {
+    const f = fakes('{"type":"run_outcome"}');
+    const started: number[] = [];
+    const run = detachedTirionSpawn(f.deps)(["tirion", "--prompt", "@p"], { A: "1" }, "/wt/x", { logPath: "/state/tirion/a.jsonl", timeoutSec: 60, started: (pid) => void started.push(pid) });
+    await flush();
+    expect(f.spawned).toHaveLength(1);
+    expect(f.spawned[0]).toMatchObject({ file: "tirion", args: ["--prompt", "@p"], opts: { cwd: "/wt/x", detached: true, stdio: ["ignore", 11, 12] } });
+    expect((f.spawned[0]!.opts.env as Record<string, string>).A).toBe("1");
+    expect(f.dirs).toEqual(["/state/tirion"]);
+    expect(f.opened).toEqual(["/state/tirion/a.jsonl", "/state/tirion/a.jsonl.err"]);
+    expect(f.closed).toEqual([11, 12]);
+    expect(started).toEqual([777]);
+    expect(f.timers[0]!.ms).toBe((60 + 120) * 1000);
+    f.child.emit("exit", 0, null);
+    expect(await run).toEqual({ code: 0, stdout: '{"type":"run_outcome"}', timedOut: false });
+  });
+
+  it("stops a run that passes its timeout plus 120 seconds, and says it timed out", async () => {
+    const f = fakes();
+    const run = detachedTirionSpawn(f.deps)(["tirion"], {}, "/w", { logPath: "/l.jsonl", timeoutSec: 10, started: () => undefined });
+    await flush();
+    f.timers[0]!.fire();
+    expect(await run).toMatchObject({ timedOut: true });
+    expect(f.signals).toEqual(["SIGTERM"]);
+  });
+
+  it("gives code 127 when the program cannot start, and refuses an empty command line or no log", async () => {
+    const f = fakes();
+    f.child.pid = undefined;
+    const run = detachedTirionSpawn(f.deps)(["nope"], {}, "/w", { logPath: "/l.jsonl", timeoutSec: 1, started: () => undefined });
+    await flush();
+    f.child.emit("error", new Error("ENOENT"));
+    expect(await run).toEqual({ code: 127, stdout: "" });
+    await expect(detachedTirionSpawn(f.deps)([], {}, "/w", { logPath: "/l", timeoutSec: 1, started: () => undefined })).rejects.toThrow("empty");
+    await expect(detachedTirionSpawn(f.deps)(["tirion"], {}, "/w")).rejects.toThrow("needs a log file");
+  });
+
+  it("runs a real program detached and reads what it wrote", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "fb-detached-"));
+    try {
+      let pid = 0;
+      const run = await detachedTirionSpawn()([process.execPath, "-e", "process.stdout.write('{\"type\":\"ok\"}\\n');process.exit(3)"], {}, dir, { logPath: join(dir, "state", "a.jsonl"), timeoutSec: 30, started: (p) => void (pid = p) });
+      expect(run).toEqual({ code: 3, stdout: '{"type":"ok"}\n', timedOut: false });
+      expect(pid).toBeGreaterThan(0);
+      expect(readFileSync(join(dir, "state", "a.jsonl"), "utf8")).toBe('{"type":"ok"}\n');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("realIo", () => {
   it("wires the real clock, streams and worker starter", async () => {
+    expect(typeof realIo("/r", {}, "/c.js").tirion).toBe("function");
+    expect(realIo("/r", {}, "/c.js").processes?.alive(process.pid)).toBe(true);
     const io = realIo("/root", { A: "1" }, "/path/cli.js");
     expect(io.root).toBe("/root");
     expect(io.env).toEqual({ A: "1" });

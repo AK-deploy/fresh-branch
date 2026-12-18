@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { USAGE } from "../src/args.js";
 import { contextFor, dayLabel, endTime, istParts, judgeCommand, latestInfo, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, workerCommand, writeReport } from "../src/commands.js";
+import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
+import { fileJournal } from "../src/journal.js";
 import { readLedger } from "../src/ledger.js";
 import type { RunContext } from "../src/report.js";
 import { summarise } from "../src/report.js";
@@ -308,6 +310,53 @@ describe("the worker", () => {
     const verdict = readLedger(readFileSync(paths.ledger, "utf8")).find((l) => l.kind === "verdict")!;
     expect(verdict.sentence).toBe("7311: NEEDS_DECISION. Public API.");
     expect(io.outs.at(-1)).toContain("1 legs run");
+  });
+
+  describe("after a kill that left Tirion running", () => {
+    const item = { id: "pr:7311@08e038d", pr: 7311, title: "Fix", createdAt: "2025-01-01T00:00:00Z", diagramType: "flowchart" };
+    const call = { item: item.id, leg: "verdict", step: "propose", attempt: 1 };
+
+    /** A night with one item whose verdict leg was cut short in `propose`, and one Tirion call in the journal with no end. */
+    function leftBehind(log: string | null): { paths: ReturnType<typeof runPaths>; wt: string } {
+      const paths = runPaths(root, DATE);
+      mkdirSync(paths.dir, { recursive: true });
+      writeJson(paths.queue, { items: [item], refused: [], total: 1, readBack: { tickedRead: 0, ticksOffered: 0, tickTime: "00:00", merges: [], ticks: { prs: [], oneRunBox: false }, raiseCap: false } });
+      const wt = join(root, "wt");
+      mkdirSync(join(wt, "pr-7311-verdict"), { recursive: true });
+      fileCheckpointStore(stateDir(root)).save({ legId: `${item.id}/verdict`, item: item.id, leg: "verdict", status: "running", input: { item }, checkpoint: null, output: null, starts: { propose: 1 }, inflightStep: "propose", updatedAt: "2026-12-21T13:00:00.000Z" });
+      const journal = fileJournal(join(stateDir(root), "tirion"));
+      const logPath = journal.logPath(call);
+      if (log !== null) writeFileSync(logPath, log);
+      journal.write({ ...call, key: `${item.id}/verdict/propose/1`, pid: 4242, startedAt: "2026-12-21T13:00:00.000Z", worktree: join(wt, "pr-7311-verdict"), logPath, model: "claude-sonnet-5-5", promptFile: "/p.md" });
+      return { paths, wt };
+    }
+
+    it("takes the finished result as it stands and starts no new Tirion", async () => {
+      const { paths, wt } = leftBehind(completed("VERDICT: NEEDS_DECISION\nREASON: Public API."));
+      const io = fakeIo(root, { env: { ...ENV, FRESH_BRANCH_WORKTREES: wt }, exec: (file) => (file === "tirion" ? fail(1, "Tirion must not run.") : ok()) });
+      io.processes = { alive: () => false, killGroup: () => undefined };
+      expect(await workerCommand(cmd, io)).toBe(0);
+      expect(io.execCalls.some((c) => c.file === "tirion")).toBe(false);
+      const lines = readLedger(readFileSync(paths.ledger, "utf8"));
+      expect(lines.filter((l) => l.kind === "tirion.adopted")).toHaveLength(1);
+      expect(lines.find((l) => l.kind === "verdict")!.sentence).toBe("7311: NEEDS_DECISION. Public API.");
+    });
+
+    it("waits for a Tirion that still runs, stops it after the wait, and then runs a new attempt", async () => {
+      const { paths, wt } = leftBehind(null);
+      let stopped = false;
+      const signals: string[] = [];
+      const io = fakeIo(root, { env: { ...ENV, FRESH_BRANCH_WORKTREES: wt, FRESH_BRANCH_ORPHAN_WAIT_MIN: "1" }, exec: (file) => (file === "tirion" ? ok(completed("VERDICT: NEEDS_DECISION\nREASON: Public API.")) : ok()), onSleep: () => undefined });
+      io.processes = { alive: () => !stopped, killGroup: (_pid, signal) => void (signals.push(signal), (stopped = true)) };
+      expect(await workerCommand(cmd, io)).toBe(0);
+      expect(signals).toEqual(["SIGTERM"]);
+      const lines = readLedger(readFileSync(paths.ledger, "utf8"));
+      expect(lines.filter((l) => l.kind === "state").slice(0, 2).map((l) => l.data.state)).toEqual(["down", "idle"]);
+      expect(lines.filter((l) => l.kind === "tirion.wasted")).toHaveLength(1);
+      expect(lines.find((l) => l.kind === "verdict")).toBeDefined();
+      expect(io.execCalls.filter((c) => c.file === "tirion")).toHaveLength(1);
+      expect(readFileSync(paths.log, "utf8")).toContain("still running, so no new call starts");
+    });
   });
 
   it("parks an item whose leg cannot finish and still ends the night with exit code 0", async () => {

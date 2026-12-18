@@ -12,6 +12,7 @@ import {
   type TirionJob,
   type TirionResult,
 } from "../src/tirion.js";
+import type { JournalEntry, JournalStore } from "../src/journal.js";
 
 const job: TirionJob = {
   mode: "build",
@@ -205,6 +206,51 @@ describe("runTirion", () => {
     expect(run.classification).toBe("ok");
     expect(run.code).toBe(0);
     expect(run.result.sessionId).toBe("ses_ok02");
+  });
+
+  it("writes the journal before the call, with the process id, and with the end when it is over", async () => {
+    const writes: JournalEntry[] = [];
+    const store: JournalStore = { write: (e) => void writes.push(e), list: () => [], logPath: () => "/state/tirion/x.jsonl" };
+    const seen: Array<{ logPath: string | undefined; timeoutSec: number | undefined }> = [];
+    const run = await runTirion(job, {
+      cwd: "/work/tree",
+      journal: { store, call: { item: "pr:1@abc", leg: "verdict", step: "propose", attempt: 2 }, now: () => new Date("2026-12-21T13:30:00Z") },
+      spawn: async (_argv, _env, _cwd, hooks) => {
+        seen.push({ logPath: hooks?.logPath, timeoutSec: hooks?.timeoutSec });
+        expect(writes).toHaveLength(1);
+        hooks?.started(4242);
+        return { code: 0, stdout: fixture("tirion-completed.jsonl") };
+      },
+    });
+    expect(run.classification).toBe("ok");
+    expect(seen).toEqual([{ logPath: "/state/tirion/x.jsonl", timeoutSec: 1800 }]);
+    expect(writes).toHaveLength(3);
+    expect(writes[0]).toEqual({ key: "pr:1@abc/verdict/propose/2", item: "pr:1@abc", leg: "verdict", step: "propose", attempt: 2, pid: null, startedAt: "2026-12-21T13:30:00.000Z", worktree: "/work/tree", logPath: "/state/tirion/x.jsonl", model: "claude-sonnet-5-5", promptFile: "/tmp/prompt.md" });
+    expect(writes[1]).toMatchObject({ pid: 4242 });
+    expect(writes[1]!.endedAt).toBeUndefined();
+    expect(writes[2]).toMatchObject({ pid: 4242, endedAt: "2026-12-21T13:30:00.000Z", exitCode: 0, classification: "ok" });
+  });
+
+  it("ends the journal entry as failed when Tirion cannot be started, and says why", async () => {
+    const writes: JournalEntry[] = [];
+    const store: JournalStore = { write: (e) => void writes.push(e), list: () => [], logPath: () => "/l" };
+    const journal = { store, call: { item: "i", leg: "port", step: "port", attempt: 1 }, now: () => new Date(0) };
+    await expect(runTirion(job, { cwd: "/w", journal, spawn: async () => { throw new Error("no tirion"); } })).rejects.toThrow("no tirion");
+    expect(writes.at(-1)).toMatchObject({ classification: "failed", exitCode: null });
+    expect(writes.at(-1)!.endedAt).toBeDefined();
+  });
+
+  it("calls a run the watchdog stopped timed out, whatever its log says", async () => {
+    const stopped = await runTirion(job, { cwd: "/w", spawn: async () => ({ code: 143, stdout: "", timedOut: true }) });
+    expect(stopped.classification).toBe("timed_out");
+    expect(stopped.result.failure).toContain("timed out");
+    const cut = await runTirion(job, { cwd: "/w", spawn: async () => ({ code: 143, stdout: fixture("tirion-completed.jsonl"), timedOut: true }) });
+    expect(cut.classification).toBe("timed_out");
+  });
+
+  it("reads a run_outcome with status ok as a completed run", () => {
+    const text = JSON.stringify({ type: "run_outcome", data: { outcome: { status: "ok" } } });
+    expect(parseJsonl(text).outcome).toBe("completed");
   });
 
   it("reports a dropped provider", async () => {

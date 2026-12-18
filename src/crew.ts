@@ -12,6 +12,9 @@ import { gateForbidden, proofPathsOk } from "./paths.js";
 import type { SonarClient } from "./sonar.js";
 import { NightStopped, ParkItem, TirionStopped } from "./failures.js";
 import { cleanOutgoing } from "./textLint.js";
+import { adoptionKey } from "./journal.js";
+import type { JournalStore } from "./journal.js";
+import type { Adoption } from "./orphans.js";
 import { runTirion, shellRules } from "./tirion.js";
 import type { TirionSpawn } from "./tirion.js";
 
@@ -42,6 +45,11 @@ export interface CrewDeps {
   tools: ToolRunner;
   shell: Shell;
   tirion: TirionSpawn;
+  /** Where each Tirion call is journaled. Without it, nothing is written. */
+  journal?: JournalStore;
+  /** Results of Tirion calls that a killed worker left finished. A step takes its own and calls no Tirion. */
+  adopted?: Map<string, Adoption>;
+  now?: () => Date;
   sonar: SonarClient;
   writeFile(path: string, text: string): void;
   /** The file's text, or null when it is not there. */
@@ -221,7 +229,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     deps.writeFile(promptFile, `${prompt}\n\n${shellRules()}\n`);
     const run = await runTirion(
       { mode, promptFile, model: config.model, timeoutSec: config.timeoutSec, sandbox: "off" },
-      { spawn: deps.tirion, cwd: dir },
+      { spawn: deps.tirion, cwd: dir, ...(deps.journal ? { journal: { store: deps.journal, call, now: deps.now ?? (() => new Date()) } } : {}) },
     );
     if (run.classification !== "ok") {
       throw new TirionStopped(
@@ -233,15 +241,30 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return run.result.finalText;
   }
 
+  /**
+   * One Tirion step. A result adopted after a kill is taken as it stands, in the worktree the dead call left; no
+   * worktree is made fresh and no Tirion starts. Otherwise the worktree is made fresh and Tirion runs in it.
+   */
+  async function tirionStep(mode: "ask" | "build", call: TirionCall, existingDir: string, prepare: () => Promise<string>, prompt: string): Promise<{ dir: string; text: string }> {
+    const key = adoptionKey(call);
+    const adopted = deps.adopted?.get(key);
+    if (adopted) {
+      deps.adopted!.delete(key);
+      return { dir: existingDir, text: adopted.finalText };
+    }
+    const dir = await prepare();
+    return { dir, text: await ask(mode, call, dir, prompt) };
+  }
+
   const crew: Crew = {
     git,
 
     async proposeVerdict(item, call) {
-      const dir = await freshVerdictTree(item, false);
-      const text = await ask(
+      const { text } = await tirionStep(
         "ask",
         call,
-        dir,
+        verdictTreeOf(item.pr),
+        () => freshVerdictTree(item, false),
         [
           `Read pull request ${item.pr} of ${config.upstream}: "${item.title}". You may read only. Say whether the change is still needed on this tree.`,
           "Finish with two lines: `VERDICT: <ALREADY_FIXED|VALID_TO_PORT|NEEDS_DECISION|OBSOLETE_IN_V13>` and `REASON: <one sentence>`.",
@@ -252,15 +275,15 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     },
 
     async writeProof(item, call) {
-      const dir = await freshVerdictTree(item, false);
       const diff = await tools("gh", ["pr", "diff", String(item.pr), "--repo", config.upstream]);
       const diffFile = join(config.prompts, `pr-${item.pr}.diff`);
       deps.makeDir(config.prompts);
       deps.writeFile(diffFile, diff);
-      await ask(
+      const { dir } = await tirionStep(
         "build",
         call,
-        dir,
+        verdictTreeOf(item.pr),
+        () => freshVerdictTree(item, false),
         [
           `Write the contributor's test from pull request ${item.pr} in this tree's layout. Their diff is in ${diffFile}.`,
           `Write only spec files, or files under packages/conformance/src/${item.diagramType}/ or e2e/diagrams/${item.diagramType}/nightly-check/.`,
@@ -289,12 +312,12 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     },
 
     async port(item, call, notes) {
-      const dir = await freshPortTree(item);
       const repair = notes.length > 0 ? `\nSonarQube handed the port back. Fix exactly this, in the same files:\n${notes.map((n) => `- ${n}`).join("\n")}` : "";
-      await ask(
+      await tirionStep(
         "build",
         call,
-        dir,
+        worktreeOf(item.pr),
+        () => freshPortTree(item),
         [
           `Port pull request ${item.pr} ("${item.title}") onto this tree so that the proof spec passes. Do not edit the proof, generated files, CI or Sonar settings. Do not rebase, merge or cherry-pick.`,
           repair,
