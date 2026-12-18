@@ -1,16 +1,16 @@
 // The real crew: the legs' `Crew` interface wired to git, gh, SonarQube, Tirion and the project's test command.
 // Every side effect goes through one injected function per kind (tools, shell, Tirion spawn, SonarQube client),
 // so tests replace them. Product design: section 5, the roles table and "What counts as evidence".
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { valuesKept, valuesVerdict, weakened } from "./evidence.js";
 import type { SpecFile } from "./evidence.js";
-import { gitOps } from "./gitOps.js";
+import { foreignPushSentence, gitOps, isOurCommit } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
 import { portBranch } from "./legs.js";
 import type { Crew, GateReading, Item, TirionCall, Verdict } from "./legs.js";
 import { gateForbidden, proofPathsOk } from "./paths.js";
 import type { SonarClient } from "./sonar.js";
-import { TirionStopped } from "./failures.js";
+import { NightStopped, ParkItem, TirionStopped } from "./failures.js";
 import { cleanOutgoing } from "./textLint.js";
 import { runTirion, shellRules } from "./tirion.js";
 import type { TirionSpawn } from "./tirion.js";
@@ -44,10 +44,34 @@ export interface CrewDeps {
   tirion: TirionSpawn;
   sonar: SonarClient;
   writeFile(path: string, text: string): void;
+  /** The file's text, or null when it is not there. */
+  readFile(path: string): string | null;
   makeDir(dir: string): void;
 }
 
 export const DEFAULT_TEST_COMMAND: readonly string[] = ["./node_modules/.bin/vitest", "run"];
+/** The test runner the base copy must hold after its install, relative to the clone. */
+export const TEST_RUNNER = "./node_modules/.bin/vitest";
+/** How long one `pnpm install` may take. */
+export const INSTALL_TIMEOUT_MS = 600_000;
+/** The sentence an item is parked with when its test command exits 127. */
+export const RUNNER_MISSING = "The test runner was not found in the worktree.";
+
+/**
+ * At start-up: installs the base copy clone's dependencies from its lockfile and checks that the test runner is
+ * there. Either failing stops the night (`NightStopped`), before any item is touched.
+ */
+export async function prepareBaseCopy(tools: ToolRunner, workDir: string, exists: (path: string) => boolean): Promise<void> {
+  try {
+    await tools("pnpm", ["install", "--frozen-lockfile"], { cwd: workDir, timeoutMs: INSTALL_TIMEOUT_MS });
+  } catch (error) {
+    const why = error instanceof Error ? error.message : String(error);
+    throw new NightStopped(`The dependencies of the base copy could not be installed, so the night cannot run. ${why}`);
+  }
+  if (!exists(join(workDir, TEST_RUNNER))) {
+    throw new NightStopped(`The test runner ${TEST_RUNNER} was not found in the base copy, so the night cannot run.`);
+  }
+}
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 
 const VERDICTS: readonly string[] = ["ALREADY_FIXED", "VALID_TO_PORT", "NEEDS_DECISION", "OBSOLETE_IN_V13"];
@@ -74,8 +98,8 @@ export function parseReview(code: number, stdout: string): { outcome: "pass" | "
 /** Text that goes out to GitHub: `@name` becomes `name`, `#1234` and `owner/repo#1234` become `PR 1234`. */
 export { cleanOutgoing };
 
-function pinOf(item: Item, fallback: string): string {
-  return /@([0-9a-f]{7})$/.exec(item.id)?.[1] ?? fallback;
+interface SavedProof {
+  files: { path: string; text: string }[];
 }
 
 function isSpec(path: string): boolean {
@@ -85,33 +109,98 @@ function isSpec(path: string): boolean {
 export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   const git = gitOps(deps.tools, { repo: config.copy });
   const { tools, shell } = deps;
+  /** The port worktree, on the branch `port/<pr>`. Commits are made here. */
   const worktreeOf = (pr: number): string => join(config.worktrees, `pr-${pr}`);
+  /** The verdict worktree, detached at the pin: the proof is written and run on the untouched pin here. */
+  const verdictTreeOf = (pr: number): string => join(config.worktrees, `pr-${pr}-verdict`);
+  /** The proof the verdict leg wrote, kept outside every worktree so a fresh port worktree can carry it. */
+  const proofFileOf = (pr: number): string => join(config.worktrees, `pr-${pr}.proof.json`);
   const [testProgram = "vitest", ...testFixed] = config.testCommand;
+  const pin = config.pin;
 
-  async function branchExists(branch: string): Promise<boolean> {
-    try {
-      await tools("git", ["-C", config.workDir, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]);
-      return true;
-    } catch {
-      return false;
+  async function hasWorktree(dir: string): Promise<boolean> {
+    const listing = await tools("git", ["-C", config.workDir, "worktree", "list", "--porcelain"]);
+    return listing.split("\n").some((line) => line === `worktree ${dir}`);
+  }
+
+  /** Makes the worktree when it is missing, detached at the pin. */
+  async function addWorktree(dir: string): Promise<void> {
+    if (await hasWorktree(dir)) return;
+    deps.makeDir(config.worktrees);
+    await tools("git", ["-C", config.workDir, "worktree", "add", "--detach", dir, pin]);
+  }
+
+  /** Drops everything an earlier attempt left in the worktree except installed dependencies. */
+  async function scrub(dir: string): Promise<void> {
+    await tools("git", ["-C", dir, "clean", "-fdx", "-e", "node_modules"]);
+    await tools("git", ["-C", dir, "checkout", "--", "."]);
+  }
+
+  async function install(dir: string): Promise<void> {
+    await tools("pnpm", ["install", "--frozen-lockfile", "--prefer-offline"], { cwd: dir, timeoutMs: INSTALL_TIMEOUT_MS });
+  }
+
+  function savedProof(pr: number): SavedProof {
+    const text = deps.readFile(proofFileOf(pr));
+    return text ? (JSON.parse(text) as SavedProof) : { files: [] };
+  }
+
+  function layProof(pr: number, dir: string): void {
+    for (const file of savedProof(pr).files) {
+      deps.makeDir(dirname(join(dir, file.path)));
+      deps.writeFile(join(dir, file.path), file.text);
     }
   }
 
-  /** The item's worktree under the home folder, made fresh on the pin the first time and reused after a restart. */
-  async function ensureWorktree(item: Item): Promise<string> {
-    const dir = worktreeOf(item.pr);
-    const listing = await tools("git", ["-C", config.workDir, "worktree", "list", "--porcelain"]);
-    if (listing.split("\n").some((line) => line === `worktree ${dir}`)) return dir;
-    deps.makeDir(config.worktrees);
-    const branch = portBranch(item);
-    if (await branchExists(branch)) await tools("git", ["-C", config.workDir, "worktree", "add", dir, branch]);
-    else await tools("git", ["-C", config.workDir, "worktree", "add", "-b", branch, dir, pinOf(item, config.pin)]);
+  /** A fresh verdict worktree for a Tirion attempt: detached at the pin, scrubbed, dependencies installed. */
+  async function freshVerdictTree(item: Item, withProof: boolean): Promise<string> {
+    const dir = verdictTreeOf(item.pr);
+    await addWorktree(dir);
+    await tools("git", ["-C", dir, "checkout", "--force", "--detach", pin]);
+    await scrub(dir);
+    if (withProof) layProof(item.pr, dir);
+    await install(dir);
     return dir;
   }
 
+  /**
+   * A fresh port worktree for a Tirion attempt. When the copy has `port/<pr>`, it is fetched and the worktree is put
+   * at its head; otherwise at the pin. The branch is never put behind its remote head, and a remote commit that is
+   * not ours parks the item. Then the worktree is scrubbed, the proof laid over it and the dependencies installed.
+   */
+  async function freshPortTree(item: Item): Promise<string> {
+    const dir = worktreeOf(item.pr);
+    const branch = portBranch(item);
+    const remote = await git.lsRemoteBranch(branch);
+    let target = pin;
+    if (remote !== null) {
+      await git.fetchBranch(branch);
+      const commits = await git.commitsBetween(pin, remote);
+      if (commits.some((commit) => !isOurCommit(commit.message))) throw new ParkItem(foreignPushSentence(branch));
+      target = remote;
+    }
+    await addWorktree(dir);
+    await tools("git", ["-C", dir, "checkout", "--force", "-B", branch, target]);
+    await scrub(dir);
+    layProof(item.pr, dir);
+    await install(dir);
+    return dir;
+  }
+
+  /** The worktree as the last attempt left it; made fresh only when it is missing. */
+  async function verdictTree(item: Item): Promise<string> {
+    const dir = verdictTreeOf(item.pr);
+    return (await hasWorktree(dir)) ? dir : freshVerdictTree(item, true);
+  }
+
+  async function portTree(item: Item): Promise<string> {
+    const dir = worktreeOf(item.pr);
+    return (await hasWorktree(dir)) ? dir : freshPortTree(item);
+  }
+
   /** Files that differ from the pin in the worktree, new files included. */
-  async function changedFiles(item: Item, dir: string): Promise<string[]> {
-    const tracked = await tools("git", ["-C", dir, "diff", "--name-only", pinOf(item, config.pin)]);
+  async function changedFiles(dir: string): Promise<string[]> {
+    const tracked = await tools("git", ["-C", dir, "diff", "--name-only", pin]);
     const untracked = await tools("git", ["-C", dir, "ls-files", "--others", "--exclude-standard"]);
     const all = `${tracked}\n${untracked}`.split("\n").map((p) => p.trim()).filter((p) => p !== "");
     return [...new Set(all)];
@@ -121,7 +210,8 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     if (specs.length === 0) return "not_run";
     const { code } = await shell(testProgram, [...testFixed, ...specs], dir);
     if (code === 0) return "pass";
-    if (code === 127) return "not_run";
+    // Program not found: the worktree is not set up, which is not a result about the item.
+    if (code === 127) throw new ParkItem(RUNNER_MISSING);
     return "fail";
   }
 
@@ -147,7 +237,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     git,
 
     async proposeVerdict(item, call) {
-      const dir = await ensureWorktree(item);
+      const dir = await freshVerdictTree(item, false);
       const text = await ask(
         "ask",
         call,
@@ -162,7 +252,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     },
 
     async writeProof(item, call) {
-      const dir = await ensureWorktree(item);
+      const dir = await freshVerdictTree(item, false);
       const diff = await tools("gh", ["pr", "diff", String(item.pr), "--repo", config.upstream]);
       const diffFile = join(config.prompts, `pr-${item.pr}.diff`);
       deps.makeDir(config.prompts);
@@ -177,25 +267,29 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           "Keep every string and number the contributor added. Do not change the product code.",
         ].join("\n"),
       );
-      const files = await changedFiles(item, dir);
+      const files = await changedFiles(dir);
+      deps.makeDir(config.worktrees);
       if (!proofPathsOk(files, item.diagramType)) {
-        await tools("git", ["-C", dir, "reset", "--hard", pinOf(item, config.pin)]);
-        await tools("git", ["-C", dir, "clean", "-fd"]);
+        // The verdict worktree is detached at the pin, so throwing the work away moves no branch.
+        await scrub(dir);
+        deps.writeFile(proofFileOf(item.pr), `${JSON.stringify({ files: [] } satisfies SavedProof)}\n`);
         return { carried: false, kept: 0, values: 0 };
       }
-      const specText: string[] = [];
-      for (const file of files.filter(isSpec)) specText.push((await shell("cat", [file], dir)).stdout);
+      const proof: SavedProof = { files: [] };
+      for (const file of files) proof.files.push({ path: file, text: (await shell("cat", [file], dir)).stdout });
+      deps.writeFile(proofFileOf(item.pr), `${JSON.stringify(proof)}\n`);
+      const specText = proof.files.filter((f) => isSpec(f.path)).map((f) => f.text);
       const kept = valuesKept(diff, specText.join("\n"));
       return { carried: valuesVerdict(kept) === "carried", kept: kept.kept, values: kept.total };
     },
 
     async baseRun(item) {
-      const dir = await ensureWorktree(item);
-      return runTests(dir, (await changedFiles(item, dir)).filter(isSpec));
+      const dir = await verdictTree(item);
+      return runTests(dir, (await changedFiles(dir)).filter(isSpec));
     },
 
     async port(item, call, notes) {
-      const dir = await ensureWorktree(item);
+      const dir = await freshPortTree(item);
       const repair = notes.length > 0 ? `\nSonarQube handed the port back. Fix exactly this, in the same files:\n${notes.map((n) => `- ${n}`).join("\n")}` : "";
       await ask(
         "build",
@@ -209,9 +303,8 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     },
 
     async examine(item) {
-      const dir = await ensureWorktree(item);
-      const pin = pinOf(item, config.pin);
-      const files = await changedFiles(item, dir);
+      const dir = await portTree(item);
+      const files = await changedFiles(dir);
       const problems: { check: string; reason: string }[] = [];
       const forbidden = gateForbidden(files);
       if (forbidden.length > 0) problems.push({ check: "allowed files", reason: `The port changes files it may not: ${forbidden.join(", ")}.` });
@@ -233,7 +326,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
 
       const result = await runTests(dir, files.filter(isSpec));
       if (result !== "pass") {
-        problems.push({ check: "proof run", reason: result === "fail" ? "The proof still fails on the port." : "The proof could not run on the port." });
+        problems.push({ check: "proof run", reason: result === "fail" ? "The proof still fails on the port." : "The port has no spec file to run." });
       }
 
       // The render-comparison report is not read here, so no fixture is counted as changed outside the type.
@@ -243,9 +336,9 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     },
 
     async review(item) {
-      const dir = await ensureWorktree(item);
+      const dir = await portTree(item);
       const prompt = [
-        `You review a port of pull request ${item.pr}. Read the diff against the pin with git diff ${pinOf(item, config.pin)}.`,
+        `You review a port of pull request ${item.pr}. Read the diff against the pin with git diff ${pin}.`,
         "You may read only. Reply with one line: PASS, or DOWNGRADE: <reason in one sentence>.",
       ].join("\n");
       const { code, stdout } = await shell("claude", ["-p", prompt, "--allowedTools", "Read,Grep,Glob"], dir);

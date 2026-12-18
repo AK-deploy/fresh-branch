@@ -81,6 +81,11 @@ export class FakeCrew implements Crew {
   readonly commits = new Map<string, { sha: string; message: string }[]>();
   readonly pushedAt = new Map<string, number>();
   readonly shaItem = new Map<string, number>();
+  /** Each commit's parent and message, ours and foreign alike. */
+  readonly parents = new Map<string, string | null>();
+  readonly messages = new Map<string, string>();
+  /** Branches fetched from the copy, in order. */
+  readonly fetched: string[] = [];
   private seen = new Map<string, number>();
   private gateTry = new Map<number, number>();
   private shaTry = new Map<string, number>();
@@ -122,7 +127,26 @@ export class FakeCrew implements Crew {
           self.pushedAt.set(sha, self.clock.ms);
         });
       },
+      async fetchBranch(branch) {
+        self.fetched.push(branch);
+      },
+      async isAncestor(ancestor, tip) {
+        for (let at: string | null | undefined = tip; at; at = self.parents.get(at)) if (at === ancestor) return true;
+        return false;
+      },
+      async commitsBetween(base, tip) {
+        const out: { sha: string; message: string }[] = [];
+        for (let at: string | null | undefined = tip; at && at !== base; at = self.parents.get(at)) out.push({ sha: at, message: self.messages.get(at) ?? "" });
+        return out;
+      },
     };
+  }
+
+  /** Someone else pushes a commit without our trailer to the branch on the copy. */
+  pushForeign(branch: string, sha: string, message = "A fix pushed by hand."): void {
+    this.parents.set(sha, this.remote.get(branch) ?? null);
+    this.messages.set(sha, message);
+    this.remote.set(branch, sha);
   }
 
   private maybeKill(at: Kill["at"], when: Kill["when"]): void {
@@ -211,6 +235,8 @@ export class FakeCrew implements Crew {
       this.shaCount += 1;
       const sha = `${String(this.shaCount).padStart(7, "0")}${"a".repeat(33)}`;
       const list = this.commits.get(branch) ?? [];
+      this.parents.set(sha, list.at(-1)?.sha ?? null);
+      this.messages.set(sha, message);
       list.push({ sha, message });
       this.commits.set(branch, list);
       this.shaItem.set(sha, Number(branch.replace("port/", "")));

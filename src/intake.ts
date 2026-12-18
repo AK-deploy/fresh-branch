@@ -29,6 +29,8 @@ export interface PullRecord {
   files: string[];
   linkedIssues: LinkedIssue[];
   isMaintainer: boolean;
+  /** The commit the pull request's branch points at upstream. Leg ids carry its first seven characters. */
+  headSha?: string;
   /** Left out by listOpenPulls callers that already know the PR is open. A missing state counts as open. */
   state?: PullState;
 }
@@ -156,6 +158,11 @@ export function orderQueue<T extends Pick<PullRecord, "number" | "createdAt">>(p
   });
 }
 
-export function itemId(pr: Pick<PullRecord, "number">, pinSha7: string): string {
-  return `pr:${pr.number}@${pinSha7}`;
+/**
+ * `pr:<number>@<sha7>`, where sha7 is the upstream pull request's head, so a new upstream head gives new legs and an
+ * unchanged one keeps its finished legs. The fallback is used only when the head is not known.
+ */
+export function itemId(pr: Pick<PullRecord, "number" | "headSha">, fallbackSha7: string): string {
+  const head = pr.headSha && /^[0-9a-f]{7,}$/.test(pr.headSha) ? pr.headSha.slice(0, 7) : fallbackSha7;
+  return `pr:${pr.number}@${head}`;
 }

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { ParkItem } from "../src/failures.js";
 import {
   gitOps,
   itemMarker,
   mergeOnce,
   openDraftPrOnce,
   pushOnce,
+  isOurCommit,
+  type CommitInfo,
   type DraftPrRequest,
   type GitOps,
   type PrInfo,
@@ -15,7 +18,7 @@ const SHA = "2913d57e5e3c3304c41c316d4841dba613925408";
 const OTHER = "0000000000000000000000000000000000000001";
 
 interface Call {
-  tool: "git" | "gh";
+  tool: "git" | "gh" | "pnpm";
   args: string[];
 }
 
@@ -119,10 +122,36 @@ describe("gitOps over a command runner", () => {
     expect(calls).toEqual([{ tool: "git", args: ["push", "origin", `${SHA}:refs/heads/port/6970`] }]);
     expect(calls[0]!.args.join(" ")).not.toMatch(/force|-f\b|\+/);
   });
+
+  it("fetches one branch, tells ancestry from a count and lists the commits between two heads", async () => {
+    const { run, calls } = fakeRunner((call) => {
+      if (call.args[0] === "rev-list") return call.args[2] === SHA ? "0\n" : "2\n";
+      if (call.args[0] === "log") return `${OTHER}\x1fForeign fix\n\x1e\n${SHA}\x1fPort 1\n\nFresh-Branch-Leg: 1-abc-port\n\x1e\n`;
+      return "";
+    });
+    const ops = gitOps(run, config);
+    await ops.fetchBranch("port/1");
+    expect(calls[0]).toEqual({ tool: "git", args: ["fetch", "origin", "refs/heads/port/1"] });
+    expect(await ops.isAncestor(SHA, OTHER)).toBe(true);
+    expect(await ops.isAncestor(OTHER, SHA)).toBe(false);
+    expect(calls[1]!.args).toEqual(["rev-list", "--count", SHA, `^${OTHER}`]);
+    const commits = await ops.commitsBetween(SHA, OTHER);
+    expect(calls.at(-1)!.args.slice(-2)).toEqual([OTHER, `^${SHA}`]);
+    expect(commits.map((c) => c.sha)).toEqual([OTHER, SHA]);
+    expect(commits.map((c) => isOurCommit(c.message))).toEqual([false, true]);
+  });
 });
 
 /** An in-memory GitOps that counts what was done, for the look-before-act helpers. */
-function fakeOps(state: { remote?: string | null; pr?: PrInfo | null; prState?: PrInfo["state"] }) {
+function fakeOps(state: {
+  remote?: string | null;
+  pr?: PrInfo | null;
+  prState?: PrInfo["state"];
+  /** Pairs written `ancestor>tip`. */
+  ancestry?: string[];
+  /** What commitsBetween answers. */
+  between?: CommitInfo[];
+}) {
   const done: string[] = [];
   const ops: GitOps = {
     async lsRemoteBranch() {
@@ -144,17 +173,47 @@ function fakeOps(state: { remote?: string | null; pr?: PrInfo | null; prState?: 
     async push(branch, sha) {
       done.push(`push:${branch}:${sha}`);
     },
+    async fetchBranch(branch) {
+      done.push(`fetch:${branch}`);
+    },
+    async isAncestor(ancestor, tip) {
+      return ancestor === tip || (state.ancestry ?? []).includes(`${ancestor}>${tip}`);
+    },
+    async commitsBetween() {
+      return state.between ?? [];
+    },
   };
   return { ops, done };
 }
 
 describe("pushOnce", () => {
-  it("pushes when the branch is missing or at another commit", async () => {
+  const ours: CommitInfo = { sha: OTHER, message: "Port 1\n\nFresh-Branch-Leg: 1-abc-port" };
+  const foreign: CommitInfo = { sha: OTHER, message: "A fix by hand" };
+
+  it("pushes when the branch is missing, or fast-forward when the remote is behind our commit", async () => {
     const missing = fakeOps({ remote: null });
     expect(await pushOnce(missing.ops, "port/1", SHA)).toMatchObject({ pushed: true });
     expect(missing.done).toEqual([`push:port/1:${SHA}`]);
-    const behind = fakeOps({ remote: OTHER });
+    const behind = fakeOps({ remote: OTHER, ancestry: [`${OTHER}>${SHA}`] });
     expect((await pushOnce(behind.ops, "port/1", SHA)).pushed).toBe(true);
+    expect(behind.done).toEqual(["fetch:port/1", `push:port/1:${SHA}`]);
+  });
+
+  it("parks the item when the remote has a commit that is not ours, and never forces", async () => {
+    const other = fakeOps({ remote: OTHER, between: [foreign] });
+    const error = await pushOnce(other.ops, "port/1", SHA).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ParkItem);
+    expect((error as Error).message).toBe("Someone else pushed to port/1.");
+    expect(other.done).toEqual(["fetch:port/1"]);
+  });
+
+  it("does nothing when the remote already holds our commit, and refuses a remote that went another way", async () => {
+    const ahead = fakeOps({ remote: OTHER, between: [ours], ancestry: [`${SHA}>${OTHER}`] });
+    expect(await pushOnce(ahead.ops, "port/1", SHA)).toMatchObject({ pushed: false });
+    expect(ahead.done).toEqual(["fetch:port/1"]);
+    const split = fakeOps({ remote: OTHER, between: [ours] });
+    await expect(pushOnce(split.ops, "port/1", SHA)).rejects.toThrow(/nothing was forced/);
+    expect(split.done).toEqual(["fetch:port/1"]);
   });
 
   it("does nothing when the branch is already at the same commit", async () => {

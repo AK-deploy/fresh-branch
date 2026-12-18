@@ -27,6 +27,7 @@ const PULL_FIELDS = `
   state
   isDraft
   createdAt
+  headRefOid
   mergeable
   additions
   deletions
@@ -84,6 +85,7 @@ interface PullNode {
   state?: string;
   isDraft: boolean;
   createdAt: string;
+  headRefOid?: string | null;
   mergeable: string;
   additions: number;
   deletions: number;
@@ -144,6 +146,7 @@ export function mapPull(node: PullNode, files: string[]): PullRecord {
     isMaintainer: MAINTAINER_ASSOCIATIONS.has(node.authorAssociation ?? ""),
   };
   if (state) record.state = state;
+  if (node.headRefOid) record.headSha = node.headRefOid;
   return record;
 }
 

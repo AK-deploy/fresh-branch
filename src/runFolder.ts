@@ -26,7 +26,6 @@ export interface RunPaths {
   /** The kill timer's own witness file. */
   witness: string;
   supervisorLog: string;
-  checkpoints: string;
   prompts: string;
 }
 
@@ -49,7 +48,6 @@ export function runPathsIn(dir: string): RunPaths {
     deaths: join(dir, "deaths.jsonl"),
     witness: join(dir, "witness.jsonl"),
     supervisorLog: join(dir, "supervisor.log"),
-    checkpoints: join(dir, "checkpoints"),
     prompts: join(dir, "prompts"),
   };
 }

@@ -1,6 +1,7 @@
-// The checkpoint store: one JSON file per leg under runs/<date>/checkpoints/, each written atomically.
-// The worker rebuilds its queue from these files at every start, and a leg that was cut short resumes
-// from the last checkpoint saved here. Product design: section 5 "Legs, resume and the ledger".
+// The checkpoint store: one JSON file per leg under <root>/state/, each written atomically. Every night shares it, so
+// a leg finished on one night (a verdict, a pushed port, a gate try) is never run again on the next, and a gate wait
+// left open is picked up. Attempt counts live in the same records. The worker rebuilds its queue from these files at
+// every start, and a leg that was cut short resumes from the last checkpoint saved here. Product design: section 5 "Legs, resume and the ledger".
 import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -45,10 +46,9 @@ export interface CheckpointStore {
   list(): LegRecord[];
 }
 
-/** The folder for one run's checkpoints: `<root>/runs/<date>/checkpoints`. */
-export function checkpointDir(root: string, date: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`The run date ${JSON.stringify(date)} is not written as YYYY-MM-DD.`);
-  return join(root, "runs", date, "checkpoints");
+/** The one folder every night shares for leg checkpoints, attempt counts and gate waits: `<root>/state`. */
+export function stateDir(root: string): string {
+  return join(root, "state");
 }
 
 /** Writes the whole text to a temporary file next to the target, then renames it into place. */

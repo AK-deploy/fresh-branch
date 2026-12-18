@@ -41,6 +41,12 @@ describe("the wrappers around exec", () => {
     await expect(toolRunner(fake(1))("gh", ["pr", "list", "--repo", "x"])).rejects.toThrow('"gh pr list --repo" failed with code 1: oops');
   });
 
+  it("toolRunner runs a tool in another folder with a time limit when asked", async () => {
+    const exec = fake(0);
+    await toolRunner(exec, "/work")("pnpm", ["install"], { cwd: "/wt/pr-1", timeoutMs: 600_000 });
+    expect(exec.calls[0]).toEqual(["pnpm", ["install"], { cwd: "/wt/pr-1", timeoutMs: 600_000 }]);
+  });
+
   it("ghCommandRunner runs gh", async () => {
     const exec = fake(0);
     await ghCommandRunner(toolRunner(exec))(["api", "x"]);

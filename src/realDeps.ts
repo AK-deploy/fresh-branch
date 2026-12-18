@@ -17,6 +17,8 @@ export interface ExecResult {
 export interface ExecOptions {
   cwd?: string;
   env?: Record<string, string | undefined>;
+  /** The program is stopped after this long and the run fails. Default: no limit. */
+  timeoutMs?: number;
 }
 
 /** Runs a program to its end. It never rejects: a program that cannot start gives code 127. */
@@ -26,7 +28,7 @@ const MAX_BUFFER = 256 * 1024 * 1024;
 
 export const nodeExec: Exec = (file, args, opts = {}) =>
   new Promise((resolve) => {
-    execFile(file, args, { cwd: opts.cwd, env: opts.env ? { ...process.env, ...opts.env } : process.env, maxBuffer: MAX_BUFFER, encoding: "utf8" }, (error, stdout, stderr) => {
+    execFile(file, args, { cwd: opts.cwd, env: opts.env ? { ...process.env, ...opts.env } : process.env, maxBuffer: MAX_BUFFER, encoding: "utf8", timeout: opts.timeoutMs ?? 0 }, (error, stdout, stderr) => {
       if (!error) return resolve({ code: 0, stdout, stderr });
       const code = (error as NodeJS.ErrnoException).code;
       if (code === "ENOENT") return resolve({ code: 127, stdout, stderr: `${file} was not found.` });
@@ -34,10 +36,14 @@ export const nodeExec: Exec = (file, args, opts = {}) =>
     });
   });
 
-/** `git` and `gh` as one function. A command that fails rejects, with the program's own words. */
+/** `git`, `gh` and `pnpm` as one function. A command that fails rejects, with the program's own words. */
 export function toolRunner(exec: Exec, cwd?: string): ToolRunner {
-  return async (tool, args) => {
-    const result = await exec(tool, args, cwd ? { cwd } : {});
+  return async (tool, args, opts = {}) => {
+    const where = opts.cwd ?? cwd;
+    const options: ExecOptions = {};
+    if (where) options.cwd = where;
+    if (opts.timeoutMs !== undefined) options.timeoutMs = opts.timeoutMs;
+    const result = await exec(tool, args, options);
     if (result.code !== 0) {
       throw new Error(`The command "${tool} ${args.slice(0, 3).join(" ")}" failed with code ${result.code}: ${result.stderr.trim().split("\n")[0] ?? ""}`.trim());
     }

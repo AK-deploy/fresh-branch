@@ -7,7 +7,7 @@
 // run again in a new session. Only a whole-night cause (`NightStopped`) leaves `runNight` as an error.
 // Product design: section 5 "Legs, resume and the ledger" and section 6 "Order".
 import type { CheckpointStore, LegRecord } from "./checkpoints.js";
-import { NightStopped, TirionStopped, firstSentence, isTransient } from "./failures.js";
+import { NightStopped, ParkItem, TirionStopped, firstSentence, isTransient } from "./failures.js";
 import { MAX_ATTEMPTS } from "./gate.js";
 import type { MergeCandidate, Ticks } from "./gate.js";
 import { appendLine, loudDefault, readLedger, toIstIso } from "./ledger.js";
@@ -283,6 +283,11 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       const step = error instanceof LegStopped ? error.step : record.inflightStep;
       const now = clock.now().getTime();
 
+      if (failure instanceof ParkItem) {
+        park(record, item, step, failure.message);
+        return { kind: "parked" };
+      }
+
       if (failure instanceof TirionStopped && failure.classification === "window_limit") {
         const resetAt = failure.resetAt !== null && failure.resetAt > now ? failure.resetAt : now + WINDOW_WAIT_MS;
         const until = Math.min(resetAt, endAt);
@@ -352,8 +357,23 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   summary.merged = mergedSoFar;
   if (overCap > 0) write({ kind: "cap.reached", role: "Gate", item: null, sentence: `Merge cap ${cap} reached. ${overCap} wait.`, data: { merge_cap: cap, over_cap: overCap } });
 
-  // 3. The queue, rebuilt from the store.
-  const phases = new Map<string, ItemPhase>(items.map((item) => [item.id, phaseFromStore(store, item, clock.now().getTime(), pollMs)]));
+  // 3. The queue, rebuilt from the store. A gate wait an earlier night left open is read first, even when tonight's
+  // queue no longer lists its item.
+  const queued = new Set(items.map((item) => item.id));
+  const startNow = clock.now().getTime();
+  for (const record of store.list()) {
+    if (record.leg !== "port" || record.status !== "finished" || queued.has(record.item)) continue;
+    const item = (record.input as { item?: Item }).item;
+    if (!item || phaseFromStore(store, item, startNow, pollMs).kind !== "wait") continue;
+    queued.add(item.id);
+    items.unshift(item);
+  }
+  const phases = new Map<string, ItemPhase>(
+    items.map((item) => {
+      const phase = phaseFromStore(store, item, startNow, pollMs);
+      return [item.id, phase.kind === "wait" ? { ...phase, nextPoll: startNow } : phase];
+    }),
+  );
   const refresh = (item: Item): void => {
     phases.set(item.id, phaseFromStore(store, item, clock.now().getTime(), pollMs));
   };

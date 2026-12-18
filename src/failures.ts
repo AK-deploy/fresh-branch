@@ -24,6 +24,17 @@ export class TirionStopped extends Error {
   }
 }
 
+/**
+ * The item cannot go on this night and is parked at once, without the two tries again: someone else pushed to its
+ * port branch, or its worktree has no test runner. The message is the sentence the ledger shows.
+ */
+export class ParkItem extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ParkItem";
+  }
+}
+
 /** A network failure, a time-out or a 5xx answer from GitHub or SonarQube: worth trying again later. */
 export class TransientError extends Error {
   constructor(message: string) {
@@ -38,7 +49,7 @@ const TRANSIENT_WORDS =
 /** True for a failure that a later try may not see: the network, a time-out or a 5xx answer. */
 export function isTransient(error: unknown): boolean {
   if (error instanceof TransientError) return true;
-  if (error instanceof NightStopped || error instanceof TirionStopped) return false;
+  if (error instanceof NightStopped || error instanceof TirionStopped || error instanceof ParkItem) return false;
   const text = error instanceof Error ? `${error.name} ${error.message} ${String((error as { code?: unknown }).code ?? "")}` : String(error);
   return TRANSIENT_WORDS.test(text);
 }

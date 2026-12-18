@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildCrew, cleanOutgoing, parseReview, parseVerdict } from "../src/crew.js";
+import { INSTALL_TIMEOUT_MS, RUNNER_MISSING, buildCrew, cleanOutgoing, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
 import { commitMarker, commitOnce } from "../src/legs.js";
 import type { Item, TirionCall } from "../src/legs.js";
 import type { SonarClient } from "../src/sonar.js";
-import { TirionStopped } from "../src/failures.js";
+import { NightStopped, ParkItem, TirionStopped } from "../src/failures.js";
 
 const diff = readFileSync(new URL("./fixtures/pr8514.diff", import.meta.url), "utf8");
 
@@ -37,6 +37,8 @@ function completed(text: string): string {
 
 interface World {
   tools: (string | string[])[][];
+  /** Where each pnpm call ran and its time limit. */
+  installs: { cwd?: string; timeoutMs?: number }[];
   shells: { command: string; args: string[]; cwd: string }[];
   written: Record<string, string>;
   /** What each tool call answers, by a regex on "tool args". First match wins; a thrown string rejects. */
@@ -48,13 +50,14 @@ interface World {
 }
 
 function world(over: Partial<World> = {}): World {
-  return { tools: [], shells: [], written: {}, answers: [], shellAnswer: () => ({ code: 0, stdout: "" }), tirionOut: completed("VERDICT: VALID_TO_PORT\nREASON: The bug survives."), tirionCode: 0, sonar: {}, ...over };
+  return { tools: [], installs: [], shells: [], written: {}, answers: [], shellAnswer: () => ({ code: 0, stdout: "" }), tirionOut: completed("VERDICT: VALID_TO_PORT\nREASON: The bug survives."), tirionCode: 0, sonar: {}, ...over };
 }
 
 function crewFor(w: World) {
   const deps: CrewDeps = {
-    tools: async (tool, args) => {
+    tools: async (tool, args, opts) => {
       w.tools.push([tool, args]);
+      if (tool === "pnpm") w.installs.push({ ...opts });
       const line = `${tool} ${args.join(" ")}`;
       for (const [pattern, answer] of w.answers) {
         if (!pattern.test(line)) continue;
@@ -72,6 +75,7 @@ function crewFor(w: World) {
     writeFile: (path, text) => {
       w.written[path] = text;
     },
+    readFile: (path) => w.written[path] ?? null,
     makeDir: () => undefined,
   };
   return buildCrew(config, deps);
@@ -113,23 +117,29 @@ describe("the small readers", () => {
 });
 
 describe("the Verdict and the worktree", () => {
-  it("makes a fresh worktree on the pin, asks Tirion in ask mode and reads the verdict", async () => {
-    const w = world({ answers: [[/rev-parse --verify/, new Error("no branch")]] });
+  it("makes a fresh verdict worktree detached at the pin, installs its dependencies, then asks Tirion", async () => {
+    const w = world();
     const out = await crewFor(w).proposeVerdict(item, call("propose"));
     expect(out).toEqual({ verdict: "VALID_TO_PORT", reason: "The bug survives." });
-    expect(ran(w, /worktree add -b port\/7311 \/wt\/pr-7311 08e038d/)).toBe(true);
+    // The pin comes from the settings, never from the item id, whose seven characters are the upstream head.
+    expect(ran(w, /worktree add --detach \/wt\/pr-7311-verdict 1234567/)).toBe(true);
+    expect(ran(w, /-C \/wt\/pr-7311-verdict checkout --force --detach 1234567/)).toBe(true);
+    expect(ran(w, /-C \/wt\/pr-7311-verdict clean -fdx -e node_modules/)).toBe(true);
+    expect(ran(w, /-C \/wt\/pr-7311-verdict checkout -- \./)).toBe(true);
+    expect(ran(w, /pnpm install --frozen-lockfile --prefer-offline/)).toBe(true);
+    expect(w.installs).toEqual([{ cwd: "/wt/pr-7311-verdict", timeoutMs: INSTALL_TIMEOUT_MS }]);
+    expect(ran(w, /08e038d|reset --hard|port\/7311/)).toBe(false);
     const prompt = Object.values(w.written)[0]!;
     expect(prompt).toContain("Shell rules:");
     expect(prompt).toContain("7311");
   });
 
-  it("reuses a worktree that is already there after a restart, and the branch if it exists", async () => {
-    const w = world({ answers: [[/worktree list/, "worktree /wt/pr-7311\nHEAD abc\n"]] });
+  it("scrubs a worktree that is already there instead of reusing what an earlier attempt left", async () => {
+    const w = world({ answers: [[/worktree list/, "worktree /wt/pr-7311-verdict\nHEAD abc\n"]] });
     await crewFor(w).proposeVerdict(item, call("propose"));
     expect(ran(w, /worktree add/)).toBe(false);
-    const w2 = world({ answers: [[/worktree list/, ""], [/rev-parse --verify/, "abc"]] });
-    await crewFor(w2).proposeVerdict(item, call("propose"));
-    expect(ran(w2, /worktree add \/wt\/pr-7311 port\/7311/)).toBe(true);
+    expect(ran(w, /clean -fdx -e node_modules/)).toBe(true);
+    expect(w.installs).toHaveLength(1);
   });
 
   it("throws when Tirion does not finish", async () => {
@@ -151,16 +161,11 @@ describe("the Verdict and the worktree", () => {
       tirion: async (a) => ((argv = a), { code: 0, stdout: completed("VERDICT: VALID_TO_PORT\nREASON: r") }),
       sonar: {} as SonarClient,
       writeFile: () => undefined,
+      readFile: () => null,
       makeDir: () => undefined,
     };
     await buildCrew(config, spy).proposeVerdict(item, call("propose"));
     expect(argv[argv.indexOf("--shell-sandbox") + 1]).toBe("off");
-  });
-
-  it("falls back to the item's own pin when the id has none", async () => {
-    const w = world({ answers: [[/rev-parse --verify/, new Error("no")]] });
-    await crewFor(w).proposeVerdict({ ...item, id: "weird" }, call("propose"));
-    expect(ran(w, /worktree add -b port\/7311 \/wt\/pr-7311 1234567/)).toBe(true);
   });
 });
 
@@ -173,6 +178,8 @@ describe("the Proof", () => {
     expect(out.values).toBeGreaterThan(0);
     expect(out).toMatchObject({ carried: true, kept: out.values });
     expect(Object.keys(w.written).some((p) => p.endsWith("pr-7311.diff"))).toBe(true);
+    // The proof is kept outside every worktree, so a fresh port worktree can carry it.
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: diff }] });
   });
 
   it("says it was rewritten when a value is missing from the spec", async () => {
@@ -185,20 +192,37 @@ describe("the Proof", () => {
   it("throws the work away when Tirion wrote outside the proof's paths", async () => {
     const w = world({ answers: [[/pr diff/, diff], ...files("packages/mermaid/src/diagrams/flowchart/flowDb.ts\n")], tirionOut: completed("done") });
     expect(await crewFor(w).writeProof(item, call("proof"))).toEqual({ carried: false, kept: 0, values: 0 });
-    expect(ran(w, /reset --hard 08e038d/)).toBe(true);
-    expect(ran(w, /clean -fd/)).toBe(true);
+    expect(ran(w, /reset --hard/)).toBe(false);
+    expect(w.tools.filter(([, args]) => (args as string[]).includes("clean"))).toHaveLength(2);
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [] });
   });
 });
 
 describe("the base run", () => {
   const spec: [RegExp, string][] = [[/diff --name-only/, `${SPEC}\n`]];
 
-  it("reads pass, fail and could-not-run from the test's exit code", async () => {
-    for (const [code, expected] of [[0, "pass"], [1, "fail"], [127, "not_run"]] as const) {
-      const w = world({ answers: spec, shellAnswer: () => ({ code, stdout: "" }) });
+  it("reads pass and fail from the test's exit code, in the verdict worktree as the proof left it", async () => {
+    for (const [code, expected] of [[0, "pass"], [1, "fail"]] as const) {
+      const w = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code, stdout: "" }) });
       expect(await crewFor(w).baseRun(item)).toBe(expected);
-      expect(w.shells[0]).toMatchObject({ command: "./node_modules/.bin/vitest", args: ["run", SPEC], cwd: "/wt/pr-7311" });
+      expect(w.shells[0]).toMatchObject({ command: "./node_modules/.bin/vitest", args: ["run", SPEC], cwd: "/wt/pr-7311-verdict" });
+      expect(ran(w, /clean/)).toBe(false);
     }
+  });
+
+  it("parks the item when the test runner is not found in the worktree (exit 127), not a not-checked result", async () => {
+    const w = world({ answers: spec, shellAnswer: () => ({ code: 127, stdout: "" }) });
+    const error = await crewFor(w).baseRun(item).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ParkItem);
+    expect((error as Error).message).toBe(RUNNER_MISSING);
+  });
+
+  it("remakes a missing verdict worktree with the saved proof laid over the pin", async () => {
+    const w = world({ answers: spec });
+    w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [{ path: SPEC, text: "proof text" }] });
+    await crewFor(w).baseRun(item);
+    expect(ran(w, /worktree add --detach \/wt\/pr-7311-verdict 1234567/)).toBe(true);
+    expect(w.written[`/wt/pr-7311-verdict/${SPEC}`]).toBe("proof text");
   });
 
   it("does not run when no spec file changed", async () => {
@@ -223,6 +247,42 @@ describe("the Porter and the Examiner", () => {
     expect(Object.values(w2.written)[0]!).not.toContain("Fix exactly this");
   });
 
+  const REMOTE = "feedfacefeedfacefeedfacefeedfacefeedface";
+  const remoteAnswers = (message: string): [RegExp, string][] => [
+    [/ls-remote/, `${REMOTE}\trefs/heads/port/7311\n`],
+    [/log --format/, `${REMOTE}\x1f${message}\n\x1e\n`],
+  ];
+
+  it("puts a fresh port worktree at the pin when the copy has no port branch, with the proof laid over it", async () => {
+    const w = world({ tirionOut: completed("done") });
+    w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [{ path: SPEC, text: "proof text" }] });
+    await crewFor(w).port(item, call("port"), []);
+    expect(ran(w, /fetch/)).toBe(false);
+    expect(ran(w, /-C \/wt\/pr-7311 checkout --force -B port\/7311 1234567/)).toBe(true);
+    expect(ran(w, /-C \/wt\/pr-7311 clean -fdx -e node_modules/)).toBe(true);
+    expect(w.written[`/wt/pr-7311/${SPEC}`]).toBe("proof text");
+    expect(w.installs).toEqual([{ cwd: "/wt/pr-7311", timeoutMs: INSTALL_TIMEOUT_MS }]);
+    expect(ran(w, /reset --hard|--force-with-lease|push/)).toBe(false);
+  });
+
+  it("fetches the copy's port branch and puts the worktree at its head, never behind it", async () => {
+    const w = world({ tirionOut: completed("done"), answers: remoteAnswers("Port 7311\n\nFresh-Branch-Leg: 7311-abc1234-port") });
+    await crewFor(w).port(item, call("repair"), ["new issues: 1"]);
+    expect(ran(w, /git fetch origin refs\/heads\/port\/7311/)).toBe(true);
+    expect(ran(w, new RegExp(`log --format=\\S+ ${REMOTE} \\^1234567`))).toBe(true);
+    expect(ran(w, new RegExp(`checkout --force -B port/7311 ${REMOTE}`))).toBe(true);
+    expect(ran(w, /reset --hard/)).toBe(false);
+  });
+
+  it("parks the item before Tirion runs when the port branch holds a commit that is not ours", async () => {
+    const w = world({ tirionOut: completed("done"), answers: remoteAnswers("A fix pushed by hand.") });
+    const error = await crewFor(w).port(item, call("port"), []).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ParkItem);
+    expect((error as Error).message).toBe("Someone else pushed to port/7311.");
+    expect(ran(w, /checkout/)).toBe(false);
+    expect(Object.keys(w.written)).toEqual([]);
+  });
+
   it("is green when the proof passes and nothing was weakened", async () => {
     const w = world({ answers: [[/diff --name-only/, `${SPEC}\n`], [/show/, twoTests]], shellAnswer: (c) => ({ code: 0, stdout: c === "cat" ? twoTests : "" }) });
     expect(await crewFor(w).examine(item)).toMatchObject({ green: true, fixturesOutsideType: 0 });
@@ -239,12 +299,38 @@ describe("the Porter and the Examiner", () => {
     expect((await crewFor(failing).examine(item)).check).toBe("proof run");
     expect((await crewFor(weak).examine(item)).check).toBe("weakened spec");
     const noRun = world({ answers: [[/diff --name-only/, `${SPEC}\n`], [/show/, twoTests]], shellAnswer: (c) => ({ code: c === "cat" ? 0 : 127, stdout: twoTests }) });
-    expect((await crewFor(noRun).examine(item)).sentence).toContain("could not run");
+    await expect(crewFor(noRun).examine(item)).rejects.toThrow(RUNNER_MISSING);
+    const noSpec = world({ answers: [[/diff --name-only/, "packages/mermaid/src/a.ts\n"]] });
+    expect((await crewFor(noSpec).examine(item)).sentence).toContain("no spec file");
   });
 
   it("does not count a new spec file as weakened", async () => {
     const w = world({ answers: [[/diff --name-only/, `${SPEC}\n`], [/show/, new Error("no such path")]], shellAnswer: () => ({ code: 0, stdout: oneTest }) });
     expect((await crewFor(w).examine(item)).green).toBe(true);
+  });
+});
+
+describe("the base copy at start-up", () => {
+  const calls: { args: string[]; cwd?: string; timeoutMs?: number }[] = [];
+  const tools = (fail: boolean) => async (_tool: string, args: string[], opts?: { cwd?: string; timeoutMs?: number }) => {
+    calls.push({ args, ...opts });
+    if (fail) throw new Error("ERR_PNPM_OUTDATED_LOCKFILE Cannot install with frozen-lockfile.");
+    return "";
+  };
+
+  it("installs from the lockfile in the clone and finds the test runner there", async () => {
+    calls.length = 0;
+    const seen: string[] = [];
+    await prepareBaseCopy(tools(false), "/work", (p) => (seen.push(p), true));
+    expect(calls).toEqual([{ args: ["install", "--frozen-lockfile"], cwd: "/work", timeoutMs: INSTALL_TIMEOUT_MS }]);
+    expect(seen).toEqual(["/work/node_modules/.bin/vitest"]);
+  });
+
+  it("stops the night when the test runner is missing or the install fails", async () => {
+    const missing = await prepareBaseCopy(tools(false), "/work", () => false).catch((e: unknown) => e);
+    expect(missing).toBeInstanceOf(NightStopped);
+    expect((missing as Error).message).toBe("The test runner ./node_modules/.bin/vitest was not found in the base copy, so the night cannot run.");
+    await expect(prepareBaseCopy(tools(true), "/work", () => true)).rejects.toThrow(/could not be installed/);
   });
 });
 
@@ -294,6 +380,7 @@ describe("commits", () => {
       tirion: async () => ({ code: 0, stdout: "" }),
       sonar: {} as SonarClient,
       writeFile: () => undefined,
+      readFile: () => null,
       makeDir: () => undefined,
     };
     const crew = buildCrew(config, deps);

@@ -209,7 +209,12 @@ describe("orderQueue", () => {
 });
 
 describe("itemId", () => {
-  it("joins the number and the pin", () => {
+  it("joins the number and the pin when the upstream head is not known", () => {
     expect(itemId(pr({ number: 6970 }), "08e038d")).toBe("pr:6970@08e038d");
+  });
+
+  it("uses seven characters of the upstream pull request's head, so a new head gives new legs", () => {
+    expect(itemId(pr({ number: 6970, headSha: "1a2b3c4d5e6f" }), "08e038d")).toBe("pr:6970@1a2b3c4");
+    expect(itemId(pr({ number: 6970, headSha: "not-a-sha" }), "08e038d")).toBe("pr:6970@08e038d");
   });
 });

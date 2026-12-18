@@ -239,6 +239,23 @@ describe("the worker", () => {
     return ok();
   };
   const cmd = { name: "worker" as const, date: DATE, end: "02:00" };
+  // The base copy clone (the default <root>/copy) holds its test runner once `pnpm install` has run.
+  beforeEach(() => {
+    mkdirSync(join(root, "copy", "node_modules", ".bin"), { recursive: true });
+    writeFileSync(join(root, "copy", "node_modules", ".bin", "vitest"), "");
+  });
+
+  it("installs the base copy's dependencies at start-up and stops the night when its test runner is missing", async () => {
+    rmSync(join(root, "copy"), { recursive: true, force: true });
+    const io = fakeIo(root, { env: ENV, exec: quiet });
+    expect(await workerCommand(cmd, io)).toBe(1);
+    const install = io.execCalls.find((c) => c.file === "pnpm")!;
+    expect(install).toMatchObject({ args: ["install", "--frozen-lockfile"], cwd: join(root, "copy") });
+    expect(io.errs.join("\n")).toContain("The test runner ./node_modules/.bin/vitest was not found in the base copy, so the night cannot run.");
+    // Nothing of the night ran: no queue was read and no ledger line was written by the worker loop.
+    expect(existsSync(runPaths(root, DATE).queue)).toBe(false);
+    expect(io.execCalls.some((c) => c.file === "tirion")).toBe(false);
+  });
 
   it("reads the queue and the ticks, writes the first lines and ends the night with a run.end line", async () => {
     const io = fakeIo(root, { env: ENV, exec: quiet });

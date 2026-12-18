@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { checkpointDir, fileCheckpointStore } from "../src/checkpoints.js";
+import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import type { CheckpointStore } from "../src/checkpoints.js";
 import { createMemoryStore, readLedger } from "../src/ledger.js";
 import type { LedgerStore } from "../src/ledger.js";
@@ -10,7 +10,7 @@ import { LegStopped } from "../src/legs.js";
 import { accountTime } from "../src/timeStates.js";
 import { oldestFirst, runNight } from "../src/worker.js";
 import type { NightOptions } from "../src/worker.js";
-import { TirionStopped } from "../src/failures.js";
+import { ParkItem, TirionStopped } from "../src/failures.js";
 import { legId } from "../src/legs.js";
 import { FakeClock, FakeCrew, SimulatedKill } from "./fakeCrew.js";
 import { END, ITEMS, MERGE_ITEM, MERGE_TICK, START, scripts } from "./nightFixture.js";
@@ -22,7 +22,7 @@ let clock: FakeClock;
 let crew: FakeCrew;
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "fresh-branch-worker-"));
-  store = fileCheckpointStore(checkpointDir(root, "2026-12-21"));
+  store = fileCheckpointStore(stateDir(root));
   ledger = createMemoryStore();
   clock = new FakeClock(START);
   crew = new FakeCrew(clock, { ...scripts(), [MERGE_ITEM.pr]: { verdict: "VALID_TO_PORT", reason: "", base: "fail" } });
@@ -222,6 +222,85 @@ describe("item failures", () => {
     crew.kill = { at: "baseRun", when: "before" };
     await expect(night({ merges: [] })).rejects.toBeInstanceOf(LegStopped);
     expect(lines("item.parked")).toEqual([]);
+  });
+});
+
+describe("nights that share one store", () => {
+  const DAY = 24 * 60 * 60_000;
+  /** The next night: the same store and world, a new ledger, the clock at the next evening. */
+  const nextNight = (): void => {
+    ledger = createMemoryStore();
+    clock.ms = Date.parse(START) + DAY;
+  };
+  const night2 = (more: Partial<NightOptions> = {}) => night({ endAt: new Date(Date.parse(END) + DAY), ...more });
+
+  it("night 2 neither redoes a finished verdict nor touches a pushed port", async () => {
+    const first = await night();
+    expect(Object.values(first.phases)).toEqual(["done:verdict", "done:passed", "done:passed"]);
+    const effects = [...crew.effects];
+    const tirion = crew.tirionCalls.length;
+    const calls = crew.calls.length;
+    const remote = new Map(crew.remote);
+
+    nextNight();
+    const second = await night2();
+    expect(second.legsRun).toEqual([]);
+    expect(second.phases).toEqual(first.phases);
+    expect(crew.tirionCalls).toHaveLength(tirion);
+    expect(crew.calls.slice(calls)).toEqual([]);
+    expect(crew.effects).toEqual(effects); // no commit, push, pull request, merge or issue edit
+    expect(crew.remote).toEqual(remote);
+    expect(kinds()).toEqual(["run.end -"]);
+  });
+
+  it("gives an item new legs when its upstream head changed, and keeps the old ones", async () => {
+    const item = ITEMS.find((i) => i.pr === 6100)!;
+    await night({ items: [item], merges: [] });
+    nextNight();
+    const moved = { ...item, id: "pr:6100@1111111" };
+    const second = await night2({ items: [moved], merges: [] });
+    expect(second.legsRun).toEqual(["pr:6100@1111111/verdict"]);
+    expect(store.load("pr:6100@08e038d/verdict")?.status).toBe("finished");
+  });
+
+  it("picks up first a gate wait that night 1 left open, even when the queue no longer lists it", async () => {
+    crew.gateDelayMinutes = 600;
+    const first = await night({ items: [ITEMS[2]!], merges: [] });
+    expect(first.phases["pr:6970@08e038d"]).toBe("wait");
+    const pushes = crew.count("push");
+
+    nextNight();
+    crew.gateDelayMinutes = 8;
+    const second = await night2({ items: ITEMS.filter((i) => i.pr !== 6970), merges: [] });
+    expect(second.legsRun[0]).toBe("pr:6970@08e038d/gate-1");
+    expect(second.phases["pr:6970@08e038d"]).toBe("done:passed");
+    expect(second.notReached).toEqual([]);
+    expect(crew.calls.filter((c) => c === "propose 6970")).toHaveLength(1);
+    expect(crew.calls.filter((c) => c === "port 6970")).toHaveLength(1);
+    // Only 7311's port and its repair; 6970's pushed port is left as it is.
+    expect(crew.effects.filter((e) => e.kind === "push").slice(pushes).every((e) => e.detail.startsWith("port/7311@"))).toBe(true);
+    expect(crew.count("push")).toBe(pushes + 2);
+  });
+
+  it("parks the item when the port branch on the copy has a commit that is not ours, and never forces", async () => {
+    crew.pushForeign("port/6970", "f".repeat(40));
+    const summary = await night({ items: [ITEMS[2]!], merges: [] });
+    expect(summary.phases["pr:6970@08e038d"]).toBe("done:parked");
+    expect(crew.count("push")).toBe(0);
+    expect(crew.count("open_pr")).toBe(0);
+    expect(crew.remote.get("port/6970")).toBe("f".repeat(40));
+    const parked = lines("item.parked");
+    expect(parked).toHaveLength(1);
+    expect(parked[0]!.sentence).toBe("6970: parked at port (push). Someone else pushed to port/6970.");
+    expect(store.load("pr:6970@08e038d/port")?.failures).toBeUndefined(); // parked at once, not tried again
+  });
+
+  it("parks an item at once when its test runner is not found in the worktree", async () => {
+    crew.failures = [{ call: "examine 6970", error: () => new ParkItem("The test runner was not found in the worktree."), times: 99 }];
+    const summary = await night({ items: [ITEMS[2]!], merges: [] });
+    expect(summary.phases["pr:6970@08e038d"]).toBe("done:parked");
+    expect(crew.calls.filter((c) => c === "examine 6970")).toHaveLength(1);
+    expect(lines("item.parked")[0]!.data).toMatchObject({ reason: "The test runner was not found in the worktree." });
   });
 });
 

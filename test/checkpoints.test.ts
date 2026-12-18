@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { checkpointDir, fileCheckpointStore, legFileName, writeAtomic } from "../src/checkpoints.js";
+import { fileCheckpointStore, legFileName, stateDir, writeAtomic } from "../src/checkpoints.js";
 import type { LegRecord } from "../src/checkpoints.js";
 
 let root = "";
@@ -18,12 +18,9 @@ function record(legId: string, updatedAt: string, status: LegRecord["status"] = 
   return { legId, item, leg, status, input: { n: 1 }, checkpoint: null, output: null, starts: {}, inflightStep: null, updatedAt };
 }
 
-describe("checkpointDir", () => {
-  it("puts checkpoints under runs/<date>/checkpoints", () => {
-    expect(checkpointDir("/lab", "2026-12-21")).toBe(join("/lab", "runs", "2026-12-21", "checkpoints"));
-  });
-  it("refuses a date not written as YYYY-MM-DD", () => {
-    expect(() => checkpointDir("/lab", "21 Dec")).toThrow(/YYYY-MM-DD/);
+describe("stateDir", () => {
+  it("puts checkpoints in one state folder that every night shares, outside runs/<date>", () => {
+    expect(stateDir("/lab")).toBe(join("/lab", "state"));
   });
 });
 
@@ -38,7 +35,7 @@ describe("writeAtomic", () => {
 
 describe("fileCheckpointStore", () => {
   it("makes its folder, saves, loads and lists leg records", () => {
-    const dir = checkpointDir(root, "2026-12-21");
+    const dir = stateDir(root);
     const store = fileCheckpointStore(dir);
     expect(store.journalPath).toBe(join(dir, "tool-journal.jsonl"));
     expect(store.load("pr:1@abc1234/verdict")).toBeNull();

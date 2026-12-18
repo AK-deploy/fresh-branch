@@ -5,8 +5,8 @@ import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { KILL_STEPS, USAGE, UsageError, parseArgs } from "./args.js";
 import type { Command, RunOptions } from "./args.js";
-import { DEFAULT_MODEL, DEFAULT_TEST_COMMAND, buildCrew } from "./crew.js";
-import { fileCheckpointStore } from "./checkpoints.js";
+import { DEFAULT_MODEL, DEFAULT_TEST_COMMAND, buildCrew, prepareBaseCopy } from "./crew.js";
+import { fileCheckpointStore, stateDir } from "./checkpoints.js";
 import { gitOps } from "./gitOps.js";
 import { ghReader } from "./github.js";
 import { formatJudge, judgeReplay } from "./judge.js";
@@ -264,6 +264,13 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
     io.err(`GitHub or git could not be used at start-up, so the night cannot run: ${message(error)}`);
     return 1;
   }
+  // The base copy's dependencies are installed and its test runner checked before any item is touched.
+  try {
+    await prepareBaseCopy(tools, workDir, existsSync);
+  } catch (error) {
+    io.err(message(error));
+    return 1;
+  }
 
   try {
     let saved = readJson<SavedNight>(paths.queue);
@@ -296,13 +303,13 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         model: io.env["FRESH_BRANCH_MODEL"] ?? DEFAULT_MODEL,
         timeoutSec: 1800,
       },
-      { tools, shell: shellFrom(io.exec), tirion: tirionSpawnFrom(io.exec), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), makeDir: mkdirp },
+      { tools, shell: shellFrom(io.exec), tirion: tirionSpawnFrom(io.exec), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), readFile: (path) => readText(path) || null, makeDir: mkdirp },
     );
     const cap = saved.readBack.raiseCap ? BASE_MERGE_CAP + CAP_STEP : BASE_MERGE_CAP;
     const summary = await runNight(
       {
         crew,
-        store: fileCheckpointStore(paths.checkpoints),
+        store: fileCheckpointStore(stateDir(root)),
         ledger,
         clock: { now: () => io.now(), sleep: (ms) => io.sleep(ms) },
         log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8"),

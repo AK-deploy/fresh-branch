@@ -22,7 +22,7 @@ describe("runPaths", () => {
     expect(paths.report.endsWith("report.md")).toBe(true);
     expect(paths.strip.endsWith("strip.svg")).toBe(true);
     expect(paths.witness.endsWith("witness.jsonl")).toBe(true);
-    expect(paths.checkpoints.endsWith("checkpoints")).toBe(true);
+    expect(Object.values(paths).some((p) => p.endsWith("checkpoints"))).toBe(false); // checkpoints live in <root>/state
   });
 
   it("names the same files for a folder that is already named", () => {

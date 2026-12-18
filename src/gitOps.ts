@@ -1,10 +1,29 @@
 // The Gate's side effects on the copy: push, draft pull request, merge. Each sits behind one small interface.
 // Every `...Once` helper checks whether the step already happened and then does nothing, so a resumed step is safe.
 // Product design: section 5, "Legs, resume and the ledger" (side effects look before they act).
+import { ParkItem } from "./failures.js";
 import { lintOutgoing } from "./textLint.js";
 
-/** Runs `git` or `gh` with these arguments and returns its standard output. A failed command rejects. */
-export type ToolRunner = (tool: "git" | "gh", args: string[]) => Promise<string>;
+/** Where a tool runs and how long it may take. Default: the runner's own folder, no time limit. */
+export interface ToolOptions {
+  cwd?: string;
+  timeoutMs?: number;
+}
+
+/** Runs `git`, `gh` or `pnpm` with these arguments and returns its standard output. A failed command rejects. */
+export type ToolRunner = (tool: "git" | "gh" | "pnpm", args: string[], opts?: ToolOptions) => Promise<string>;
+
+/** The trailer every commit of this program carries. A commit without it is someone else's. */
+export const LEG_TRAILER = "Fresh-Branch-Leg:";
+
+export function isOurCommit(message: string): boolean {
+  return message.split("\n").some((line) => line.trim().startsWith(LEG_TRAILER));
+}
+
+export interface CommitInfo {
+  sha: string;
+  message: string;
+}
 
 export type PrState = "OPEN" | "CLOSED" | "MERGED";
 
@@ -35,6 +54,12 @@ export interface GitOps {
   mergeSquash(number: number, headSha: string): Promise<void>;
   /** Pushes `sha` to the branch on the copy. Never forces. */
   push(branch: string, sha: string): Promise<void>;
+  /** Fetches the branch from the copy, so its commits can be read here. */
+  fetchBranch(branch: string): Promise<void>;
+  /** Whether `ancestor` is `tip` or comes before it. */
+  isAncestor(ancestor: string, tip: string): Promise<boolean>;
+  /** The commits reachable from `tip` but not from `base`, newest first. */
+  commitsBetween(base: string, tip: string): Promise<CommitInfo[]>;
 }
 
 export interface GitOpsConfig {
@@ -121,14 +146,54 @@ export function gitOps(run: ToolRunner, config: GitOpsConfig): GitOps {
     async push(branch, sha) {
       await run("git", ["push", remote, `${sha}:refs/heads/${branch}`]);
     },
+
+    async fetchBranch(branch) {
+      await run("git", ["fetch", remote, `refs/heads/${branch}`]);
+    },
+
+    async isAncestor(ancestor, tip) {
+      // Counting the commits of `ancestor` that `tip` lacks never exits non-zero, unlike `merge-base --is-ancestor`.
+      const out = await run("git", ["rev-list", "--count", ancestor, `^${tip}`]);
+      return out.trim() === "0";
+    },
+
+    async commitsBetween(base, tip) {
+      const out = await run("git", ["log", "--format=%H%x1f%B%x1e", tip, `^${base}`]);
+      const commits: CommitInfo[] = [];
+      for (const entry of out.split("\x1e")) {
+        const [sha = "", message = ""] = entry.split("\x1f");
+        if (sha.trim() !== "") commits.push({ sha: sha.trim(), message: message.trim() });
+      }
+      return commits;
+    },
   };
 }
 
-/** Push `sha` to `branch` unless the branch is already there at that commit. */
+/** The sentence an item is parked with when its port branch carries a commit that is not ours. */
+export function foreignPushSentence(branch: string): string {
+  return `Someone else pushed to ${branch}.`;
+}
+
+/**
+ * Pushes `sha` to `branch`, looking first, and never forces. The remote at `sha`: done. No remote branch, or the
+ * remote behind `sha`: a fast-forward push. A remote commit `sha` lacks that is not ours: the item is parked
+ * (`ParkItem`). The remote already past `sha` with our own commits: done, nothing pushed. Anything else rejects.
+ */
 export async function pushOnce(ops: GitOps, branch: string, sha: string): Promise<{ pushed: boolean; sentence: string }> {
   const remoteSha = await ops.lsRemoteBranch(branch);
   if (remoteSha === sha) {
     return { pushed: false, sentence: `The branch ${branch} is already on the copy at this commit, so nothing was pushed.` };
+  }
+  if (remoteSha !== null) {
+    await ops.fetchBranch(branch);
+    if (!(await ops.isAncestor(remoteSha, sha))) {
+      const missing = await ops.commitsBetween(sha, remoteSha);
+      if (missing.some((commit) => !isOurCommit(commit.message))) throw new ParkItem(foreignPushSentence(branch));
+      if (await ops.isAncestor(sha, remoteSha)) {
+        return { pushed: false, sentence: `The branch ${branch} on the copy already holds this commit, so nothing was pushed.` };
+      }
+      throw new Error(`The branch ${branch} on the copy went another way from this commit, so nothing was pushed and nothing was forced.`);
+    }
   }
   await ops.push(branch, sha);
   return { pushed: true, sentence: `Pushed the branch ${branch} to the copy.` };
