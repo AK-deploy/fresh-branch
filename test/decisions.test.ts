@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addedEntries,
   checkDecisionFile,
+  chooseDecisionId,
   decidedSentence,
   decisionIdsIn,
   decisionLine,
@@ -32,6 +33,16 @@ describe("the decision id", () => {
     expect(nextDecisionId([952], [{ pr: 8579, id: 953, merged: false }, { pr: 8010, id: 954, merged: false }], 8579)).toBe(953);
     // The tree now has that id (another port merged it), so a new one is given.
     expect(nextDecisionId([953], [{ pr: 8579, id: 953, merged: false }], 8579)).toBe(954);
+  });
+
+  it("keeps D953 for the 7035 send-back and says why an id moved", () => {
+    // Base highest D952; the port's own D953.md is not among the ids taken.
+    expect(chooseDecisionId([950, 952], [{ pr: 7035, id: 953, merged: false }], 7035)).toEqual({ id: 953, had: 953, kept: true, reason: null });
+    expect(chooseDecisionId([950, 952], [], 7035)).toEqual({ id: 953, had: null, kept: false, reason: null });
+    expect(chooseDecisionId([952, 953], [{ pr: 7035, id: 953, merged: false }], 7035).reason).toBe("The decision id of pull request 7035 moved from D953 to D954: D953 is now taken on the port's base or on main.");
+    expect(chooseDecisionId([952], [{ pr: 7035, id: 953, merged: false }, { pr: 8010, id: 953, merged: false }], 7035)).toMatchObject({ id: 954, had: 953, kept: false });
+    // A merged earlier id of the same pull request is no longer its own.
+    expect(chooseDecisionId([952], [{ pr: 7035, id: 953, merged: true }], 7035)).toMatchObject({ id: 953, had: null });
   });
 });
 

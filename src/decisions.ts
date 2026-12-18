@@ -43,17 +43,38 @@ export function decisionIdsIn(names: readonly string[]): number[] {
   return ids;
 }
 
+/** What `nextDecisionId` decided: the id, the id the item had before when it moved, and the sentence saying why. */
+export interface DecisionIdChoice {
+  id: number;
+  /** The id the item was given earlier, when it had one that is not merged. */
+  had: number | null;
+  /** True when the item keeps the id it had. */
+  kept: boolean;
+  /** One sentence for the ledger when an id the item had was replaced; null otherwise. */
+  reason: string | null;
+}
+
 /**
- * The id for this pull request's decision: one more than the highest id taken in the tree (and on main) and than any id
- * this program gave another port that is not merged yet. The pull request keeps the id it was given earlier while that id
- * is still above everything taken, so a send-back or a restart does not move it.
+ * Decides the id for this pull request's decision, in this one place. `taken` is every id on the port's base commit and on
+ * main, never the port's own worktree. The pull request keeps the id it was given earlier, for every later Porter call,
+ * while that id is above everything taken and no other unmerged port holds it. Otherwise it gets one more than the highest
+ * id taken and than any id given to another unmerged port, and the reason says which id it had and why it moved.
  */
-export function nextDecisionId(taken: readonly number[], given: readonly { pr: number; id: number; merged: boolean }[], pr: number): number {
+export function chooseDecisionId(taken: readonly number[], given: readonly { pr: number; id: number; merged: boolean }[], pr: number): DecisionIdChoice {
   const highest = Math.max(0, ...taken);
-  const others = given.filter((g) => g.pr !== pr && !g.merged).map((g) => g.id);
+  const others = given.filter((g) => g.pr !== pr && !g.merged);
   const own = given.find((g) => g.pr === pr && !g.merged);
-  if (own && own.id > highest && !others.includes(own.id)) return own.id;
-  return Math.max(highest, ...others) + 1;
+  if (own && own.id > highest && !others.some((g) => g.id === own.id)) return { id: own.id, had: own.id, kept: true, reason: null };
+  const id = Math.max(highest, ...others.map((g) => g.id)) + 1;
+  if (!own) return { id, had: null, kept: false, reason: null };
+  const holder = others.find((g) => g.id === own.id);
+  const why = own.id <= highest ? `D${own.id} is now taken on the port's base or on main` : `D${own.id} is held by the port of pull request ${holder?.pr}`;
+  return { id, had: own.id, kept: false, reason: `The decision id of pull request ${pr} moved from D${own.id} to D${id}: ${why}.` };
+}
+
+/** The id for this pull request's decision; see `chooseDecisionId`. */
+export function nextDecisionId(taken: readonly number[], given: readonly { pr: number; id: number; merged: boolean }[], pr: number): number {
+  return chooseDecisionId(taken, given, pr).id;
 }
 
 /** `2026-12-20T20:12:00Z` as `2026-12-21`: the date on the IST clock the ledger uses. */

@@ -926,9 +926,18 @@ describe("the owner's decision (point 2)", () => {
   const treeWorld = () =>
     world({
       tirionOut: completed("done"),
-      answers: [[/ls-tree --name-only refs\/remotes\/origin\/main/, "v13/docs/decisions/D952.md\nv13/docs/decisions/README.md\n"]],
-      shellAnswer: (c) => ({ code: 0, stdout: c === "ls" ? "D950.md\nD951.md\nREADME.md\n" : "" }),
+      answers: [
+        [/ls-tree --name-only refs\/remotes\/origin\/main/, "v13/docs/decisions/D952.md\nv13/docs/decisions/README.md\n"],
+        [/ls-tree --name-only 1234567 v13\/docs\/decisions\//, "v13/docs/decisions/D950.md\nv13/docs/decisions/D951.md\nv13/docs/decisions/README.md\n"],
+      ],
+      // The port worktree holds the port's own decision file; it is never read for ids.
+      shellAnswer: (c) => ({ code: 0, stdout: c === "ls" ? "D950.md\nD951.md\nD953.md\nD960.md\nREADME.md\n" : "" }),
     });
+  const stored = (w: World): { pr: number; id: number }[] => JSON.parse(w.written["/wt/decisions.json"]!).given;
+  const writesOf = (w: World, ctx: { count: number }) => (path: string, text: string) => {
+    if (path === "/wt/decisions.json") ctx.count += 1;
+    w.written[path] = text;
+  };
 
   it("gives the port one more than the tree, main and any other port's id, and tells the Porter how to record it", async () => {
     const w = treeWorld();
@@ -956,6 +965,57 @@ describe("the owner's decision (point 2)", () => {
     await crewFor(plain).port(item, call("port"), []);
     expect(promptOf(plain)).not.toContain("The owner answered");
     expect(plain.written["/wt/decisions.json"]).toBeUndefined();
+  });
+
+  it("keeps the id across send-backs although the port worktree now holds its own decision file (pull request 7035)", async () => {
+    const w = treeWorld();
+    w.answers.shift(); // main has nothing above D951
+    w.answers.unshift([/ls-tree --name-only refs\/remotes\/origin\/main/, "v13/docs/decisions/D951.md\n"]);
+    w.answers[1] = [/ls-tree --name-only 1234567 v13\/docs\/decisions\//, "v13/docs/decisions/D951.md\nv13/docs/decisions/D952.md\n"];
+    const ctx = { count: 0 };
+    const crew = crewFor(w, { writeFile: writesOf(w, ctx) });
+    const first = { ...item, ownerAnswer: answer };
+    await crew.port(first, call("port"), []);
+    expect(stored(w).map((g) => g.id)).toEqual([953]);
+    expect(ctx.count).toBe(1);
+    // The worktree's `ls` now lists D953.md and D960.md; the send-back, a repair and a new round still read 953.
+    for (const from of ["reviewer", "examiner", "sonar"] as const) {
+      w.written = { ...w.written, "/prompts/old": "" };
+      await crew.port(first, call("port"), ["Fix the stale code comment."], from);
+      expect(promptOf(w)).toContain("`v13/docs/decisions/D953.md`");
+      expect(stored(w).map((g) => g.id)).toEqual([953]);
+    }
+    await crew.port(first, call("port"), [], "sonar", "main");
+    expect(stored(w).map((g) => g.id)).toEqual([953]);
+    expect(ctx.count).toBe(1);
+    expect(ran(w, /ls-tree --name-only 1234567 v13\/docs\/decisions\//)).toBe(true);
+  });
+
+  it("moves the item to the next free id, and says which id it had and why, when the base gains its id", async () => {
+    const w = treeWorld();
+    w.written["/wt/decisions.json"] = JSON.stringify({ given: [given(953)] });
+    const logs: string[] = [];
+    const ctx = { count: 0 };
+    const crew = crewFor(w, { writeFile: writesOf(w, ctx), log: (l) => logs.push(l) });
+    // Main now has D953.md, so the item's old id is taken.
+    w.answers[0] = [/ls-tree --name-only refs\/remotes\/origin\/main/, "v13/docs/decisions/D953.md\n"];
+    await crew.port({ ...item, ownerAnswer: answer }, call("port"), []);
+    expect(stored(w).map((g) => g.id)).toEqual([954]);
+    expect(ctx.count).toBe(1);
+    const sentence = "The decision id of pull request 7311 moved from D953 to D954: D953 is now taken on the port's base or on main.";
+    expect(logs).toContain(`7311: ${sentence}`);
+    expect(promptOf(w)).toContain("`v13/docs/decisions/D954.md`");
+  });
+
+  it("never gives two items the same id", async () => {
+    const w = treeWorld();
+    w.written["/wt/decisions.json"] = JSON.stringify({ given: [given(953), given(953, 8010)] });
+    const logs: string[] = [];
+    await crewFor(w, { log: (l) => logs.push(l) }).port({ ...item, ownerAnswer: answer }, call("port"), []);
+    const ids = stored(w);
+    expect(ids.map((g) => g.id)).toEqual([953, 954]);
+    expect(new Set(ids.map((g) => g.id)).size).toBe(ids.length);
+    expect(logs.some((l) => l.includes("moved from D953 to D954: D953 is held by the port of pull request 8010."))).toBe(true);
   });
 
   it("names the decision for the commit message and the copy pull request body", async () => {

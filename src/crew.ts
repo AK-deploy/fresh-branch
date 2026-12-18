@@ -34,7 +34,7 @@ import type { JournalStore } from "./journal.js";
 import type { Adoption } from "./orphans.js";
 import { cleanTirionStorage, runTirion, shellRules, stoppedByOwnCheck } from "./tirion.js";
 import type { TirionSpawn } from "./tirion.js";
-import { DECISIONS_DIR, DIVERGENCES, addedEntries, checkDecisionFile, decidedSentence, decisionIdsIn, decisionLine, decisionPath, nextDecisionId, ownerAnswerText, readGiven, writeGiven } from "./decisions.js";
+import { DECISIONS_DIR, DIVERGENCES, addedEntries, checkDecisionFile, decidedSentence, chooseDecisionId, decisionIdsIn, decisionLine, decisionPath, ownerAnswerText, readGiven, writeGiven } from "./decisions.js";
 import type { GivenDecision } from "./decisions.js";
 import { NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, REVIEW_MODEL, REVIEW_TOOLS, parseReview, reviewPrompt } from "./reviewer.js";
 import type { FileMapRow } from "./fileMap.js";
@@ -473,12 +473,14 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   }
 
   /**
-   * Gives the owner's answer its decision id: one more than the highest `D<n>.md` in the worktree (and on the copy's main
-   * as last fetched) and than any id given to another port that is not merged yet. Kept in the state store.
+   * Gives the owner's answer its decision id. The ids taken are read from the port's base commit (the same base the
+   * Reviewer's diff uses) and from the copy's main as last fetched, never from the port worktree, which holds the port's
+   * own decision file after the first call. `chooseDecisionId` decides; the state store is written only when the id changes,
+   * and the ledger says which id the item had and why it moved.
    */
-  async function giveDecision(item: Item, dir: string): Promise<GivenDecision> {
+  async function giveDecision(item: Item): Promise<GivenDecision> {
     const answer = item.ownerAnswer!;
-    const inTree = (await shell("ls", [DECISIONS_DIR], dir)).stdout.split("\n");
+    const onBase = await tools("git", ["-C", config.workDir, "ls-tree", "--name-only", baseOf(item.pr), `${DECISIONS_DIR}/`]);
     let onMain = "";
     try {
       onMain = await tools("git", ["-C", config.workDir, "ls-tree", "--name-only", "refs/remotes/origin/main", `${DECISIONS_DIR}/`]);
@@ -487,11 +489,19 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     }
     const list = givenDecisions();
     const merged = (g: GivenDecision): boolean => deps.merged?.(g.item) ?? false;
-    const id = nextDecisionId([...decisionIdsIn(inTree), ...decisionIdsIn(onMain.split("\n"))], list.map((g) => ({ pr: g.pr, id: g.id, merged: merged(g) })), item.pr);
-    const entry: GivenDecision = { ...answer, item: item.id, id };
+    const choice = chooseDecisionId([...decisionIdsIn(onBase.split("\n")), ...decisionIdsIn(onMain.split("\n"))], list.map((g) => ({ pr: g.pr, id: g.id, merged: merged(g) })), item.pr);
+    if (choice.kept) {
+      const own = list.find((g) => g.pr === item.pr && g.id === choice.id);
+      if (own) return own;
+    }
+    const entry: GivenDecision = { ...answer, item: item.id, id: choice.id };
     deps.makeDir(dirname(decisionsFile));
     deps.writeFile(decisionsFile, writeGiven(list, entry));
-    deps.log?.(`${item.pr}: the owner's answer becomes ${decisionPath(id)}.`);
+    if (choice.reason !== null) {
+      deps.log?.(`${item.pr}: ${choice.reason}`);
+      unreported.push({ check: "decision id", result: "pass", seconds: 0, sentence: choice.reason, data: { had: `D${choice.had}`, now: `D${choice.id}` } });
+    }
+    deps.log?.(`${item.pr}: the owner's answer becomes ${decisionPath(choice.id)}.`);
     return entry;
   }
 
@@ -874,7 +884,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           const { descriptionFile, diffFile } = await pullRequestFiles(item);
           // The owner's tick on this leg answers the item's question: it gets its decision id now. A repair or a
           // send-back carries the decision the port was given.
-          const decision = item.ownerAnswer ? await giveDecision(item, tree) : givenFor(item.pr);
+          const decision = item.ownerAnswer ? await giveDecision(item) : givenFor(item.pr);
           return [
             `Port pull request ${item.pr} ("${item.title}") onto this tree so that the proof spec passes. You have no network, so the pull request's description is in ${descriptionFile} and its diff is in ${diffFile}. Do not edit the proof, generated files, CI or Sonar settings. Do not rebase, merge or cherry-pick.`,
             ...PORTING_STEPS,
