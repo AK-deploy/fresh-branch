@@ -1,0 +1,156 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { addedLiterals, valuesKept, valuesVerdict, weakened } from "../src/evidence.js";
+
+const pr8514 = readFileSync(new URL("./fixtures/pr8514.diff", import.meta.url), "utf8");
+
+function diffOf(file: string, added: string[]): string {
+  return [`diff --git a/${file} b/${file}`, `--- a/${file}`, `+++ b/${file}`, "@@ -1,1 +1,2 @@", " context", ...added.map((l) => `+${l}`)].join("\n");
+}
+
+describe("addedLiterals", () => {
+  it("finds the values the PR 8514 test added", () => {
+    const literals = addedLiterals(pr8514);
+    for (const value of ["1.0", "0.5", "1.00", "[1.05, 0.5]", "[1.2, 0.5]", "[0.5, 1.2]"]) {
+      expect(literals).toContain(value);
+    }
+  });
+
+  it("ignores added lines outside test files", () => {
+    const literals = addedLiterals(pr8514);
+    expect(literals).not.toContain("mermaid");
+    expect(literals).not.toContain("patch");
+  });
+
+  it("reads single, double and backtick strings and numbers, once each, in order", () => {
+    const diff = diffOf("src/a.test.ts", ["expect(f('one', \"two\", `three`, 42, 'one')).toBe(3.5);"]);
+    expect(addedLiterals(diff)).toEqual(["one", "two", "three", "42", "3.5"]);
+  });
+
+  it("skips template literals with interpolation and empty strings", () => {
+    const diff = diffOf("a.spec.ts", ["const s = `x ${y}`; const e = '';", "const t = `plain`;"]);
+    expect(addedLiterals(diff)).toEqual(["plain"]);
+  });
+
+  it("does not read digits inside names as numbers", () => {
+    const diff = diffOf("a.spec.ts", ["point1.x2 = obj.y3 + 7;"]);
+    expect(addedLiterals(diff)).toEqual(["7"]);
+  });
+
+  it("handles escapes, comments, hex, exponents and leading dots", () => {
+    const diff = diffOf("a.spec.ts", ["f('it\\'s', 0xFF, 1e3, .5); // 'ignored' 99"]);
+    expect(addedLiterals(diff)).toEqual(["it\\'s", "0xFF", "1e3", ".5"]);
+  });
+
+  it("stops at an unterminated quote", () => {
+    expect(addedLiterals(diffOf("a.spec.ts", ["f('ok', 'open"]))).toEqual(["ok"]);
+  });
+
+  it("ignores removed and context lines, deleted files and non-test files", () => {
+    const diff = [
+      "diff --git a/a.spec.ts b/a.spec.ts",
+      "--- a/a.spec.ts",
+      "+++ b/a.spec.ts",
+      "-removed('x')",
+      " context('y')",
+      "diff --git a/b.spec.ts b/b.spec.ts",
+      "--- a/b.spec.ts",
+      "+++ /dev/null",
+      "+gone('z')",
+      diffOf("src/real.ts", ["code('w')"]),
+      diffOf("x/y.jison.spec.ts", ["jison('v')"]),
+    ].join("\r\n");
+    expect(addedLiterals(diff)).toEqual(["v"]);
+  });
+
+  it("returns nothing for an empty diff", () => {
+    expect(addedLiterals("")).toEqual([]);
+  });
+});
+
+describe("valuesKept", () => {
+  it("counts every value as kept when the port repeats them", () => {
+    const ported = "const a = '1.0'; const b = '0.5'; ['1.00', '[1.05, 0.5]', '[1.2, 0.5]', '[0.5, 1.2]']";
+    const result = valuesKept(pr8514, ported);
+    expect(result.missing.filter((m) => ["1.0", "0.5", "1.00"].includes(m))).toEqual([]);
+    expect(result.kept).toBeLessThan(result.total);
+    expect(valuesVerdict(result)).toBe("rewritten");
+  });
+
+  it("is carried when the ported spec holds the whole diff's added test lines", () => {
+    const added = pr8514
+      .split("\n")
+      .filter((l) => l.startsWith("+") && !l.startsWith("+++"))
+      .join("\n");
+    const result = valuesKept(pr8514, added);
+    expect(result).toEqual({ kept: result.total, total: result.total, missing: [] });
+    expect(result.total).toBeGreaterThan(6);
+    expect(valuesVerdict(result)).toBe("carried");
+  });
+
+  it("lists what is missing", () => {
+    const diff = diffOf("a.spec.ts", ["f('alpha', 'beta', 1, 2)"]);
+    const result = valuesKept(diff, "f('alpha', 12)");
+    expect(result).toEqual({ kept: 1, total: 4, missing: ["beta", "1", "2"] });
+    expect(valuesVerdict(result)).toBe("rewritten");
+  });
+
+  it("finds a number only as a whole number", () => {
+    const diff = diffOf("a.spec.ts", ["f(1)"]);
+    expect(valuesKept(diff, "x = 1.05; y = 10; z = v1").missing).toEqual(["1"]);
+    expect(valuesKept(diff, "x = [1, 2]").missing).toEqual([]);
+  });
+
+  it("is carried when the diff added no values", () => {
+    expect(valuesVerdict(valuesKept("", "anything"))).toBe("carried");
+  });
+});
+
+describe("weakened", () => {
+  const spec = (path: string, text: string) => ({ path, text });
+  const base = "describe('d', () => {\n  it('a', () => {\n    expect(1).toBe(1);\n    expect(2).toBe(2);\n  });\n  test('b', () => {\n    expect(3).toBe(3);\n  });\n});\n";
+
+  it("passes an unchanged or stronger spec", () => {
+    expect(weakened([spec("a.spec.ts", base)], [spec("a.spec.ts", base)])).toEqual([]);
+    expect(weakened([spec("a.spec.ts", base)], [spec("a.spec.ts", `${base}it('c', () => { expect(4).toBe(4); });\n`)])).toEqual([]);
+  });
+
+  it("finds a dropped test and a dropped expect", () => {
+    const after = "describe('d', () => {\n  it('a', () => {\n    expect(1).toBe(1);\n  });\n});\n";
+    const findings = weakened([spec("a.spec.ts", base)], [spec("a.spec.ts", after)]);
+    expect(findings.map((f) => f.kind)).toEqual(["tests-dropped", "expects-dropped"]);
+    expect(findings[0]).toMatchObject({ path: "a.spec.ts", before: 2, after: 1 });
+    expect(findings[1]).toMatchObject({ before: 3, after: 1 });
+  });
+
+  it("finds a removed spec file", () => {
+    const findings = weakened([spec("a.spec.ts", base)], []);
+    expect(findings).toMatchObject([{ kind: "file-removed", path: "a.spec.ts" }]);
+  });
+
+  it("counts commented-out tests as dropped", () => {
+    const after = base.replace("  it('a'", "  // it('a'").replace("expect(1)", "/* expect(1) */");
+    const kinds = weakened([spec("a.spec.ts", base)], [spec("a.spec.ts", after)]).map((f) => f.kind);
+    expect(kinds).toEqual(["tests-dropped", "expects-dropped"]);
+  });
+
+  it("finds .skip, .only and .todo added to an old or a new spec", () => {
+    const old = spec("a.spec.ts", base);
+    const after = [
+      spec("a.spec.ts", base.replace("it('a'", "it.skip('a'")),
+      spec("new.spec.ts", "it.only('x', () => { expect(1).toBe(1); });\ntest.todo('later');\n"),
+    ];
+    const kinds = weakened([old], after).map((f) => `${f.kind}:${f.path}`);
+    expect(kinds).toEqual(["skip-added:a.spec.ts", "only-added:new.spec.ts", "todo-added:new.spec.ts"]);
+  });
+
+  it("does not flag a skip that was already there", () => {
+    const text = "it.skip('a', () => { expect(1).toBe(1); });\n";
+    expect(weakened([spec("a.spec.ts", text)], [spec("a.spec.ts", text)])).toEqual([]);
+  });
+
+  it("counts it.each and expect.assertions once as written", () => {
+    const text = "it.each([1, 2])('n', (n) => { expect.assertions(1); expect(n).toBe(n); });\n";
+    expect(weakened([spec("a.spec.ts", text)], [spec("a.spec.ts", text.replace("expect(n).toBe(n);", ""))]).map((f) => f.kind)).toEqual(["expects-dropped"]);
+  });
+});
