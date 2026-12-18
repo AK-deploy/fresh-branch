@@ -66,7 +66,7 @@ describe("the wrappers around exec", () => {
 
   it("tirionSpawnFrom splits the command line into program and arguments, and refuses an empty one", async () => {
     const exec = fake(0, "{}");
-    expect(await tirionSpawnFrom(exec)(["tirion", "--prompt", "@p"], { A: "1" }, "/w")).toEqual({ code: 0, stdout: "{}" });
+    expect(await tirionSpawnFrom(exec)(["tirion", "--prompt", "@p"], { A: "1" }, "/w")).toMatchObject({ code: 0, stdout: "{}" });
     expect(exec.calls[0]).toEqual(["tirion", ["--prompt", "@p"], { cwd: "/w", env: { A: "1" } }]);
     await expect(tirionSpawnFrom(exec)([], {}, "/w")).rejects.toThrow("empty");
   });
@@ -137,7 +137,7 @@ describe("nodeWorker", () => {
 describe("detachedTirionSpawn", () => {
   const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
 
-  function fakes(logText = "{}") {
+  function fakes(logText = "{}", errText: string | null = "") {
     const child = Object.assign(new EventEmitter(), { pid: 777 as number | undefined });
     const spawned: { file: string; args: string[]; opts: Record<string, unknown> }[] = [];
     const opened: string[] = [];
@@ -152,7 +152,11 @@ describe("detachedTirionSpawn", () => {
       },
       openLog: (path) => (opened.push(path), 10 + opened.length),
       closeLog: (fd) => void closed.push(fd),
-      readLog: () => logText,
+      readLog: (path) => {
+        if (!path.endsWith(".err")) return logText;
+        if (errText === null) throw new Error("ENOENT");
+        return errText;
+      },
       makeDir: (dir) => void dirs.push(dir),
       table: { alive: () => true, killGroup: (_pid, signal) => void (signals.push(signal), signal === "SIGTERM" && child.emit("exit", null, "SIGTERM")) },
       timers: { after: (ms, fire) => (timers.push({ ms, fire }), () => undefined) },
@@ -174,7 +178,17 @@ describe("detachedTirionSpawn", () => {
     expect(started).toEqual([777]);
     expect(f.timers[0]!.ms).toBe((60 + 120) * 1000);
     f.child.emit("exit", 0, null);
-    expect(await run).toEqual({ code: 0, stdout: '{"type":"run_outcome"}', timedOut: false });
+    expect(await run).toEqual({ code: 0, stdout: '{"type":"run_outcome"}', stderr: "", timedOut: false });
+  });
+
+  it("gives back Tirion's error output from the .err file, and none when that file cannot be read", async () => {
+    for (const [errText, said] of [["warning: stopped early", "warning: stopped early"], [null, ""]] as const) {
+      const f = fakes("{}", errText);
+      const run = detachedTirionSpawn(f.deps)(["tirion"], {}, "/w", { logPath: "/l.jsonl", timeoutSec: 10, started: () => undefined });
+      await flush();
+      f.child.emit("exit", 1, null);
+      expect(await run).toMatchObject({ code: 1, stderr: said });
+    }
   });
 
   it("stops a run that passes its timeout plus 120 seconds, and says it timed out", async () => {
@@ -201,8 +215,8 @@ describe("detachedTirionSpawn", () => {
     const dir = mkdtempSync(join(tmpdir(), "fb-detached-"));
     try {
       let pid = 0;
-      const run = await detachedTirionSpawn()([process.execPath, "-e", "process.stdout.write('{\"type\":\"ok\"}\\n');process.exit(3)"], {}, dir, { logPath: join(dir, "state", "a.jsonl"), timeoutSec: 30, started: (p) => void (pid = p) });
-      expect(run).toEqual({ code: 3, stdout: '{"type":"ok"}\n', timedOut: false });
+      const run = await detachedTirionSpawn()([process.execPath, "-e", "process.stdout.write('{\"type\":\"ok\"}\\n');process.stderr.write('warn');process.exit(3)"], {}, dir, { logPath: join(dir, "state", "a.jsonl"), timeoutSec: 30, started: (p) => void (pid = p) });
+      expect(run).toEqual({ code: 3, stdout: '{"type":"ok"}\n', stderr: "warn", timedOut: false });
       expect(pid).toBeGreaterThan(0);
       expect(readFileSync(join(dir, "state", "a.jsonl"), "utf8")).toBe('{"type":"ok"}\n');
     } finally {

@@ -242,6 +242,43 @@ describe("states and empty states", () => {
     expect(out.body).not.toContain("![7611");
   });
 
+  it("lists a proof.disagree item under NEEDS_DECISION with both facts, and offers to port it anyway", () => {
+    const item = "pr:6970@f91e089";
+    const reason = "The contributor's test and a rewritten test both pass on v13, but the code reading says the bug is still there: Padding still changes thickness.";
+    const s = summarise(
+      [
+        line("base.run", { item, role: "Examiner", sentence: "6970: the contributor's test passes on v13 untouched.", data: { test_said: "passes" } }),
+        line("proof.disagree", { item, role: "Verdict", sentence: "6970: the contributor's test passes on v13, but the code reading says the bug is still there.", data: { test_said: "passes", proposed: "VALID_TO_PORT", reason: "Padding still changes thickness." } }),
+        line("base.run", { item, role: "Examiner", sentence: "6970: the rewritten test passes on v13 untouched.", data: { test_said: "passes", rewritten: true } }),
+        line("verdict", { item, role: "Verdict", sentence: `6970: NEEDS_DECISION. ${reason}`, data: { verdict: "NEEDS_DECISION", checked: false, proposed: "VALID_TO_PORT", rewritten: true } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      plain(),
+    );
+    const it6970 = s.items.find((i) => i.pr === 6970)!;
+    expect(it6970).toMatchObject({ verdict: "NEEDS_DECISION", disagree: { reading: "Padding still changes thickness." }, proofRewritten: true });
+    expect(s.boxes.map((b) => `${b.kind}:${b.pr}`)).toContain("port-anyway:6970");
+    const body = renderIssue(s, { stripUrl: null }).body;
+    expect(body).toContain("<details><summary>NEEDS_DECISION (1)</summary>");
+    expect(body).toContain('6970 · the contributor\'s test and a rewritten test pass on v13 · the code reading says the bug is still there: "Padding still changes thickness." (Verdict)');
+    expect(body).toContain(`Port 6970 anyway. "${reason}" (Verdict)`);
+  });
+
+  it("shows an item no test could check under the buckets, with Tirion's reading", () => {
+    const s = summarise(
+      [
+        line("verdict", { item: "pr:7155@f91e089", role: "Verdict", sentence: "7155: not checked. No test could run. Tirion's reading: VALID_TO_PORT, the parser still drops the label.", data: { verdict: null, checked: false } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      plain(),
+    );
+    expect(s.items.find((i) => i.pr === 7155)).toMatchObject({ notChecked: "No test could run. Tirion's reading: VALID_TO_PORT, the parser still drops the label." });
+    expect(s.counts.checked).toBe(0);
+    const body = renderIssue(s, { stripUrl: null }).body;
+    expect(body).toContain("Not reached (0) · Not checked (1)</summary>");
+    expect(body).toContain("Not checked: 7155. No test could run. Tirion's reading: VALID_TO_PORT, the parser still drops the label.");
+  });
+
   it("says did not finish when no run.end line was written", () => {
     const s = summarise([line("readback", { t: "2026-12-21T19:02:11+05:30", data: { ticked_read: 0, ticks_offered: 2, tick_time: "08:00" }, sentence: "Read back: 0 of 2 ticked on the 20 Dec report at 08:00." }), line("verdict", { t: "2026-12-21T20:30:00+05:30", item: "pr:1@abc1234", role: "Verdict", data: { verdict: "OBSOLETE_IN_V13" }, sentence: "1: OBSOLETE_IN_V13. Gone." })], plain());
     const out = renderIssue(s, { stripUrl: "s.png" });

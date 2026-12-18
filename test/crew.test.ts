@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { INSTALL_TIMEOUT_MS, RUNNER_MISSING, buildCrew, cleanOutgoing, descriptionText, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
+import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, cleanOutgoing, descriptionText, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
 import { commitMarker, commitOnce } from "../src/legs.js";
 import type { Item, TirionCall } from "../src/legs.js";
@@ -48,6 +48,8 @@ interface World {
   shellAnswer: (command: string, args: string[], cwd: string) => { code: number; stdout: string };
   tirionOut: string;
   tirionCode: number;
+  /** What Tirion wrote to its error output. */
+  tirionErr?: string;
   sonar: Partial<SonarClient>;
 }
 
@@ -72,7 +74,7 @@ function crewFor(w: World, extra: Partial<CrewDeps> = {}, crewConfig: CrewConfig
       w.shells.push({ command, args, cwd, ...(opts?.timeoutMs === undefined ? {} : { timeoutMs: opts.timeoutMs }) });
       return w.shellAnswer(command, args, cwd);
     },
-    tirion: async () => ({ code: w.tirionCode, stdout: w.tirionOut }),
+    tirion: async () => ({ code: w.tirionCode, stdout: w.tirionOut, ...(w.tirionErr === undefined ? {} : { stderr: w.tirionErr }) }),
     sonar: w.sonar as SonarClient,
     writeFile: (path, text) => {
       w.written[path] = text;
@@ -186,19 +188,82 @@ describe("the Verdict and the worktree", () => {
     expect(prompt).toMatch(/`REASON: <one sentence>`/);
   });
 
-  it("tells the Proof and Porter steps to follow the skill's porting steps and keeps the pnpm rule", async () => {
-    const proofWorld = world({ answers: [[/pr diff/, diff], [/diff --name-only/, `${SPEC}\n`]], tirionOut: completed("done") });
-    await crewFor(proofWorld).writeProof(item, call("proof"));
+  it("tells the Porter to follow the skill's porting steps and keeps the pnpm rule", async () => {
     const portWorld = world({ tirionOut: completed("done"), answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
     await crewFor(portWorld).port(item, call("port"), []);
-    for (const prompt of [promptOf(proofWorld), promptOf(portWorld)]) {
-      expect(prompt).toContain(".agents/skills/migrate-pr-v13/SKILL.md");
-      expect(prompt).toContain("porting steps come after Step 2");
-      expect(prompt).toContain("conformance and divergence step");
-      expect(prompt).toContain("packages/conformance/divergences/<type>.json");
-      expect(prompt).toContain("Do not run `pnpm regen`");
-      expect(prompt).toContain("./node_modules/.bin/<tool>");
+    const prompt = promptOf(portWorld);
+    expect(prompt).toContain(".agents/skills/migrate-pr-v13/SKILL.md");
+    expect(prompt).toContain("porting steps come after Step 2");
+    expect(prompt).toContain("conformance and divergence step");
+    expect(prompt).toContain("packages/conformance/divergences/<type>.json");
+    expect(prompt).toContain("Do not run `pnpm regen`");
+    expect(prompt).toContain("./node_modules/.bin/<tool>");
+  });
+
+  it("tells the Proof step only to write the test: no porting steps, and not to run the spec", async () => {
+    const w = world({ answers: [[/pr diff/, diff], [/diff --name-only/, `${SPEC}\n`]], tirionOut: completed("done") });
+    await crewFor(w).writeProof(item, call("proof"));
+    const prompt = promptOf(w);
+    expect(prompt).toContain("/prompts/pr-7311.diff");
+    expect(prompt).toContain("Write only spec files, or files under packages/conformance/src/flowchart/ or e2e/diagrams/flowchart/nightly-check/.");
+    expect(prompt).toContain("Keep every string and number the contributor added. Do not change the product code.");
+    expect(prompt).toContain(DO_NOT_RUN_PROOF);
+    expect(prompt).toContain("Shell rules:");
+    expect(prompt).not.toContain("SKILL.md");
+    expect(prompt).not.toContain("Steps 3 to 5");
+    expect(prompt).not.toContain("divergences");
+    expect(prompt).not.toContain("v13/docs/migration");
+  });
+
+  it("has the Reproduce step write a failing spec over the contributor's proof, and keeps it as the proof", async () => {
+    const w = world({ answers: [[/pr diff/, diff], [/diff --name-only/, `${SPEC}\n`]], tirionOut: completed("done") });
+    w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [{ path: SPEC, text: "it('passes', () => {});" }] });
+    w.shellAnswer = (command) => (command === "cat" ? { code: 0, stdout: "it('shows the bug', () => { expect(1).toBe(2); });" } : { code: 0, stdout: "" });
+    const out = await crewFor(w).reproduceProof(item, call("reproduce"));
+    expect(out).toEqual({ kept: expect.any(Number), values: expect.any(Number) });
+    const prompt = promptOf(w);
+    expect(prompt).toContain(REPRODUCE_TASK);
+    expect(prompt).toContain(DO_NOT_RUN_PROOF);
+    expect(prompt).toContain(`The contributor's test is already in this tree, in ${SPEC}.`);
+    expect(prompt).toContain("/prompts/pr-7311.diff");
+    expect(prompt).not.toContain("SKILL.md");
+    // A fresh worktree at the pin, with the contributor's proof laid over it before Tirion starts.
+    expect(ran(w, /-C \/wt\/pr-7311-verdict checkout --force --detach 1234567/)).toBe(true);
+    expect(w.written[`/wt/pr-7311-verdict/${SPEC}`]).toBe("it('passes', () => {});");
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: "it('shows the bug', () => { expect(1).toBe(2); });" }] });
+  });
+
+  it("throws a Reproduce step's spec away when it is outside the allowed paths", async () => {
+    const w = world({ answers: [[/pr diff/, diff], [/diff --name-only/, "packages/mermaid/src/flowDb.ts\n"]], tirionOut: completed("done") });
+    expect(await crewFor(w).reproduceProof(item, call("reproduce"))).toEqual({ kept: 0, values: 0 });
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [] });
+  });
+
+  it("takes a proof whose run Tirion's own completion check stopped, when the spec was written (the real .err of PR 7513)", async () => {
+    const stopped = readFileSync(new URL("./fixtures/tirion-proof-check-stopped.err", import.meta.url), "utf8");
+    const incomplete = JSON.stringify({ type: "run_outcome", data: { outcome: { status: "incomplete", reason: "recovery_exhausted" } }, ts_unix_ms: 1797601441483 });
+    const logs: string[] = [];
+    for (const step of ["proof", "reproduce"] as const) {
+      const w = world({ answers: [[/pr diff/, diff], [/diff --name-only/, `${SPEC}\n`]], tirionOut: incomplete, tirionCode: 1, tirionErr: stopped });
+      const crew = crewFor(w, { log: (line) => void logs.push(line) });
+      const out = step === "proof" ? await crew.writeProof(item, call(step)) : await crew.reproduceProof(item, call(step));
+      expect(out).toMatchObject({ kept: expect.any(Number) });
+      expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!).files).toHaveLength(1);
     }
+    expect(logs).toEqual([
+      `7311: Tirion's own check stopped the proof step after it wrote ${SPEC}, so the program runs the spec on the untouched tree itself.`,
+      `7311: Tirion's own check stopped the reproduce step after it wrote ${SPEC}, so the program runs the spec on the untouched tree itself.`,
+    ]);
+
+    // Without a spec written, it is the failure it looked like.
+    const none = world({ answers: [[/pr diff/, diff]], tirionOut: incomplete, tirionCode: 1, tirionErr: stopped });
+    await expect(crewFor(none).writeProof(item, call("proof"))).rejects.toThrow("Its own check stopped it before it wrote a spec.");
+    // Without the warning, a failed proof step is a failure as before.
+    const plain = world({ answers: [[/pr diff/, diff], [/diff --name-only/, `${SPEC}\n`]], tirionOut: incomplete, tirionCode: 1, tirionErr: "warning: something else" });
+    await expect(crewFor(plain).writeProof(item, call("proof"))).rejects.toBeInstanceOf(TirionStopped);
+    // The Verdict step never takes the warning as an answer.
+    const verdict = world({ answers: [[/pr view/, "{}"], [/pr diff/, diff]], tirionOut: incomplete, tirionCode: 1, tirionErr: stopped });
+    await expect(crewFor(verdict).proposeVerdict(item, call("propose"))).rejects.toBeInstanceOf(TirionStopped);
   });
 
   it("gives the Porter the same files", async () => {

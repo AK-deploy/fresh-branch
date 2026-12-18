@@ -14,11 +14,11 @@ import { MAX_ATTEMPTS } from "./gate.js";
 import type { MergeCandidate, Ticks } from "./gate.js";
 import { appendLine, loudDefault, readLedger, toIstIso } from "./ledger.js";
 import type { EventKind, LedgerStore, Role } from "./ledger.js";
-import { LegStopped, STEP_INFO, legId, mergeLeg, runLeg } from "./legs.js";
+import { DISAGREE_SENTENCE, LegStopped, STEP_INFO, legId, mergeLeg, runLeg } from "./legs.js";
 import { LONG_OUTAGE_MS, nextNetworkWait, outageMinutes, waitSentence } from "./network.js";
 import type { ExamCheck } from "./examiner.js";
 import { formatLogLine } from "./runLog.js";
-import type { Crew, GateOutput, Item, LegName, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
+import type { CompareOutput, Crew, GateOutput, Item, LegName, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
 import type { TimeState } from "./timeStates.js";
 
 export interface Clock {
@@ -133,6 +133,16 @@ export function phaseFromStore(store: CheckpointStore, item: Item, now: number, 
   return { kind: "done", why: "parked" };
 }
 
+/** How the loud rule names a verdict line that carries no verdict. */
+const NOT_CHECKED_KEY = "not checked";
+
+/** The line for an item no test could check, such as `7155: not checked. No test could run. Tirion's reading: VALID_TO_PORT, <reason>.` */
+export function notCheckedSentence(item: Pick<Item, "pr">, v: Pick<VerdictOutput, "reading">): string {
+  const reason = v.reading?.reason.trim().replace(/[.\s]+$/, "") ?? "";
+  const reading = v.reading ? ` Tirion's reading: ${v.reading.verdict}${reason === "" ? "" : `, ${reason}`}.` : "";
+  return `${item.pr}: not checked. No test could run.${reading}`;
+}
+
 /** The item's round: 1, and one more for each "Port N again" tick. It is kept on the verdict leg's record. */
 export function itemRound(store: Pick<CheckpointStore, "load">, item: Item): number {
   return store.load(legId(item.id, "verdict"))?.round ?? 1;
@@ -166,7 +176,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   // What earlier lines already said, so a restart neither repeats a run superstep nor re-marks a first verdict as loud.
   const earlier = readLedger(ledger.read());
   let runSuperstep = Math.max(0, ...earlier.filter((l) => l.leg === "run").map((l) => l.superstep));
-  const verdictsSeen = new Set(earlier.filter((l) => l.kind === "verdict").map((l) => String(l.data.verdict)));
+  const verdictsSeen = new Set(earlier.filter((l) => l.kind === "verdict").map((l) => (l.data.verdict === null ? NOT_CHECKED_KEY : String(l.data.verdict))));
   let passesSeen = earlier.filter((l) => l.kind === "base.run" && l.data.test_said === "passes").length;
   let failsSeen = earlier.filter((l) => l.kind === "base.run" && l.data.test_said === "fails").length;
   let state: TimeState | null = null;
@@ -212,18 +222,33 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     const at = { item, leg, superstep };
     if (step === "decide") {
       const v = output as VerdictOutput;
-      if (v.verdict === null) return;
-      const loud = loudDefault("verdict", { verdict: v.verdict, verdictsSeen: [...verdictsSeen] });
-      verdictsSeen.add(v.verdict);
-      write({ ...at, kind: "verdict", role: "Verdict", sentence: `${item.pr}: ${v.verdict}. ${v.reason}`, data: { verdict: v.verdict, checked: v.checked }, loud });
-    } else if (step === "base_run") {
+      const said = v.verdict ?? NOT_CHECKED_KEY;
+      const loud = loudDefault("verdict", { verdict: said, verdictsSeen: [...verdictsSeen] });
+      verdictsSeen.add(said);
+      if (v.verdict === null) {
+        const sentence = notCheckedSentence(item, v);
+        log("Verdict", item, sentence);
+        const reading = v.reading ? { proposed: v.reading.verdict, reason: v.reading.reason } : {};
+        write({ ...at, kind: "verdict", role: "Verdict", sentence, data: { verdict: null, checked: false, ...reading }, loud });
+        return;
+      }
+      const differs = v.reading !== undefined && v.reading.verdict !== v.verdict ? { proposed: v.reading.verdict } : {};
+      const rewritten = v.rewritten ? { rewritten: true } : {};
+      write({ ...at, kind: "verdict", role: "Verdict", sentence: `${item.pr}: ${v.verdict}. ${v.reason}`, data: { verdict: v.verdict, checked: v.checked, ...differs, ...rewritten }, loud });
+    } else if (step === "compare") {
+      const compare = output as CompareOutput;
+      if (!compare.disagree) return;
+      write({ ...at, kind: "proof.disagree", role: "Verdict", sentence: `${item.pr}: ${DISAGREE_SENTENCE}.`, data: { test_said: "passes", proposed: "VALID_TO_PORT", reason: compare.reason } });
+    } else if (step === "base_run" || step === "reproduce_run") {
       const result = (output as { result: string }).result;
       if (result !== "pass" && result !== "fail") return;
       const testSaid = result === "pass" ? "passes" : "fails";
       const loud = loudDefault("base.run", { result, passesSeen, failsSeen });
       if (result === "pass") passesSeen += 1;
       else failsSeen += 1;
-      write({ ...at, kind: "base.run", role: "Examiner", sentence: `${item.pr}: the contributor's test ${testSaid} on v13 untouched.`, data: { test_said: testSaid }, loud });
+      const whose = step === "base_run" ? "the contributor's test" : "the rewritten test";
+      const rewritten = step === "reproduce_run" ? { rewritten: true } : {};
+      write({ ...at, kind: "base.run", role: "Examiner", sentence: `${item.pr}: ${whose} ${testSaid} on v13 untouched.`, data: { test_said: testSaid, ...rewritten }, loud });
     } else if (step === "open_pr") {
       const port = output as PortOutput;
       if (port.ready) {
@@ -615,7 +640,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
    */
   const portInput = (item: Item): Record<string, unknown> => {
     const verdict = store.load(legId(item.id, "verdict"))?.output as VerdictOutput | null | undefined;
-    const proofFirst = forcePort.has(item.pr) && verdict?.verdict != null && NO_PROOF_VERDICTS.has(verdict.verdict);
+    // A disagreement whose rewritten test ran already has its proof: the port uses it as it is.
+    const proofFirst = forcePort.has(item.pr) && verdict?.verdict != null && NO_PROOF_VERDICTS.has(verdict.verdict) && verdict.rewritten !== true;
     return { round: itemRound(store, item), ...(proofFirst ? { proofFirst: true } : {}) };
   };
   const refresh = (item: Item): void => {

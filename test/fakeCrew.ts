@@ -56,6 +56,8 @@ export interface ItemScript {
   verdict: Verdict;
   reason: string;
   base: "pass" | "fail" | "not_run";
+  /** The base run's answers in turn: the contributor's test, then the rewritten one. The last repeats. Overrides `base`. */
+  bases?: ("pass" | "fail" | "not_run")[];
   carried?: boolean;
   /** One reading per gate try, in order. */
   gates?: GateReading[];
@@ -254,11 +256,17 @@ export class FakeCrew implements Crew {
     this.tirion(call, `proof ${item.pr}`);
     return { carried: this.scripts[item.pr]!.carried ?? true, kept: 5, values: 5 };
   }
+  async reproduceProof(item: Item, call: TirionCall) {
+    this.calls.push(`reproduce ${item.pr}`);
+    this.tirion(call, `reproduce ${item.pr}`);
+    return { kept: 4, values: 5 };
+  }
   async baseRun(item: Item) {
     this.check("baseRun");
     this.calls.push(`base ${item.pr}`);
     this.clock.advance(2);
-    return this.scripts[item.pr]!.base;
+    const script = this.scripts[item.pr]!;
+    return this.turn(`base ${item.pr}`, script.bases, script.base);
   }
   async port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource, tree?: PortTree) {
     const name = `${notes.length === 0 ? "port" : from === "reviewer" ? "send_back" : "repair"} ${item.pr}`;

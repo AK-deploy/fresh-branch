@@ -17,7 +17,7 @@ import { cleanOutgoing } from "./textLint.js";
 import { adoptionKey } from "./journal.js";
 import type { JournalStore } from "./journal.js";
 import type { Adoption } from "./orphans.js";
-import { cleanTirionStorage, runTirion, shellRules } from "./tirion.js";
+import { cleanTirionStorage, runTirion, shellRules, stoppedByOwnCheck } from "./tirion.js";
 import type { TirionSpawn } from "./tirion.js";
 
 /**
@@ -107,7 +107,15 @@ export const DEFAULT_MODEL = "claude-sonnet-5-5";
 /** Mermaid's own migration skill. It is in every worktree at this path. */
 export const MIGRATE_SKILL = ".agents/skills/migrate-pr-v13/SKILL.md";
 
-/** What the Proof and Porter prompts say about the skill's porting steps. */
+/** What the Proof and Reproduce prompts say about running the spec. Tirion's own completion check would fight it otherwise. */
+export const DO_NOT_RUN_PROOF =
+  "Do not run the spec you write. It is meant to fail on this tree, and the program runs it for you on the untouched tree. You may run the type checker on it.";
+
+/** What the Reproduce prompt opens with. */
+export const REPRODUCE_TASK =
+  "The contributor's test passes on this tree, so it does not show the bug. Write a spec that fails on this tree because of the bug this pull request fixes. Keep every string and number the contributor added in their tests. Do not change product code.";
+
+/** What the Porter prompts say about the skill's porting steps. Only the port and repair prompts carry them. */
 const PORTING_STEPS = [
   `Follow Mermaid's own skill in ${MIGRATE_SKILL}: its porting steps come after Step 2 (Steps 3 to 5), including the conformance and divergence step.`,
   "When the port intentionally differs from v12, record a one-sentence entry in `packages/conformance/divergences/<type>.json` and a note in `v13/docs/migration/`, as the skill says.",
@@ -330,7 +338,11 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return "fail";
   }
 
-  async function ask(mode: "ask" | "build", call: TirionCall, dir: string, prompt: string): Promise<string> {
+  /**
+   * One Tirion call. `proof`: the call writes a proof, so Tirion's own completion check stopping it because the spec
+   * still fails is not a failure; `checkStopped` says it happened, and the caller decides from the files written.
+   */
+  async function ask(mode: "ask" | "build", call: TirionCall, dir: string, prompt: string, proof = false): Promise<{ text: string; checkStopped: boolean }> {
     deps.makeDir(config.prompts);
     const promptFile = join(config.prompts, `${call.key.replace(/[^\w.-]+/g, "_")}.md`);
     deps.writeFile(promptFile, `${prompt}\n\n${shellRules()}\n`);
@@ -338,6 +350,9 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       { mode, promptFile, model: config.model, timeoutSec: config.timeoutSec, sandbox: "off" },
       { spawn: deps.tirion, cwd: dir, ...(deps.journal ? { journal: { store: deps.journal, call, now: deps.now ?? (() => new Date()) } } : {}) },
     );
+    if (proof && run.classification === "failed" && stoppedByOwnCheck(run.stderr)) {
+      return { text: run.result.finalText, checkStopped: true };
+    }
     if (run.classification !== "ok") {
       throw new TirionStopped(
         run.classification,
@@ -345,24 +360,67 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         run.result.resetAt ?? null,
       );
     }
-    return run.result.finalText;
+    return { text: run.result.finalText, checkStopped: false };
   }
 
   /**
    * One Tirion step. A result adopted after a kill is taken as it stands, in the worktree the dead call left; no
    * worktree is made fresh and no Tirion starts. Otherwise the worktree is made fresh and Tirion runs in it.
    */
-  async function tirionStep(mode: "ask" | "build", call: TirionCall, existingDir: string, prepare: () => Promise<string>, prompt: string | (() => Promise<string>)): Promise<{ dir: string; text: string }> {
+  async function tirionStep(
+    mode: "ask" | "build",
+    call: TirionCall,
+    existingDir: string,
+    prepare: () => Promise<string>,
+    prompt: string | (() => Promise<string>),
+    proof = false,
+  ): Promise<{ dir: string; text: string; checkStopped: boolean }> {
     const key = adoptionKey(call);
     const adopted = deps.adopted?.get(key);
     if (adopted) {
       deps.adopted!.delete(key);
-      return { dir: existingDir, text: adopted.finalText };
+      return { dir: existingDir, text: adopted.finalText, checkStopped: false };
     }
     const dir = await prepare();
     // A prompt that needs the pull request is built only now, so an adopted result fetches nothing.
     const text = typeof prompt === "string" ? prompt : await prompt();
-    return { dir, text: await ask(mode, call, dir, text) };
+    return { dir, ...(await ask(mode, call, dir, text, proof)) };
+  }
+
+  /** Where a proof may be written, as the Proof and Reproduce prompts say it. */
+  function proofPlaces(item: Item): string {
+    return `Write only spec files, or files under packages/conformance/src/${item.diagramType}/ or e2e/diagrams/${item.diagramType}/nightly-check/.`;
+  }
+
+  /**
+   * After Tirion's own completion check stopped a proof step: when spec files were written the program runs them
+   * itself, so the step stands; with none written it is the failure it looked like.
+   */
+  async function acceptCheckStop(item: Item, call: TirionCall, dir: string): Promise<void> {
+    const specs = (await changedFiles(dir)).filter(isSpec);
+    if (specs.length === 0) {
+      throw new TirionStopped("failed", `Tirion did not finish the ${call.step} step of ${call.item} (failed). Its own check stopped it before it wrote a spec.`);
+    }
+    deps.log?.(`${item.pr}: Tirion's own check stopped the ${call.step} step after it wrote ${specs.join(", ")}, so the program runs the spec on the untouched tree itself.`);
+  }
+
+  /**
+   * Keeps the spec files the worktree changed as the item's proof, outside every worktree. A proof outside the allowed
+   * paths is thrown away and an empty proof is saved. Returns the spec texts, or null when the proof was thrown away.
+   */
+  async function saveProof(item: Item, dir: string): Promise<string[] | null> {
+    const files = await changedFiles(dir);
+    deps.makeDir(config.worktrees);
+    if (!proofPathsOk(files, item.diagramType)) {
+      // The verdict worktree is detached at the pin, so throwing the work away moves no branch.
+      await scrub(dir);
+      deps.writeFile(proofFileOf(item.pr), `${JSON.stringify({ files: [] } satisfies SavedProof)}\n`);
+      return null;
+    }
+    const proof: SavedProof = { files: [] };
+    for (const file of files) proof.files.push({ path: file, text: (await shell("cat", [file], dir)).stdout });
+    deps.writeFile(proofFileOf(item.pr), `${JSON.stringify(proof)}\n`);
+    return proof.files.filter((f) => isSpec(f.path)).map((f) => f.text);
   }
 
   /**
@@ -505,32 +563,53 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const diffFile = join(config.prompts, `pr-${item.pr}.diff`);
       deps.makeDir(config.prompts);
       deps.writeFile(diffFile, diff);
-      const { dir } = await tirionStep(
+      // The proof prompt only writes the test: the porting steps belong to the port and repair prompts.
+      const { dir, checkStopped } = await tirionStep(
         "build",
         call,
         verdictTreeOf(item.pr),
         () => freshVerdictTree(item, false),
         [
           `Write the contributor's test from pull request ${item.pr} in this tree's layout. Their diff is in ${diffFile}.`,
-          `Write only spec files, or files under packages/conformance/src/${item.diagramType}/ or e2e/diagrams/${item.diagramType}/nightly-check/.`,
+          proofPlaces(item),
           "Keep every string and number the contributor added. Do not change the product code.",
-          ...PORTING_STEPS,
+          DO_NOT_RUN_PROOF,
         ].join("\n"),
+        true,
       );
-      const files = await changedFiles(dir);
-      deps.makeDir(config.worktrees);
-      if (!proofPathsOk(files, item.diagramType)) {
-        // The verdict worktree is detached at the pin, so throwing the work away moves no branch.
-        await scrub(dir);
-        deps.writeFile(proofFileOf(item.pr), `${JSON.stringify({ files: [] } satisfies SavedProof)}\n`);
-        return { carried: false, kept: 0, values: 0 };
-      }
-      const proof: SavedProof = { files: [] };
-      for (const file of files) proof.files.push({ path: file, text: (await shell("cat", [file], dir)).stdout });
-      deps.writeFile(proofFileOf(item.pr), `${JSON.stringify(proof)}\n`);
-      const specText = proof.files.filter((f) => isSpec(f.path)).map((f) => f.text);
+      if (checkStopped) await acceptCheckStop(item, call, dir);
+      const specText = await saveProof(item, dir);
+      if (specText === null) return { carried: false, kept: 0, values: 0 };
       const kept = valuesKept(diff, specText.join("\n"));
       return { carried: valuesVerdict(kept) === "carried", kept: kept.kept, values: kept.total };
+    },
+
+    async reproduceProof(item, call) {
+      const diff = await tools("gh", ["pr", "diff", String(item.pr), "--repo", config.upstream]);
+      const diffFile = join(config.prompts, `pr-${item.pr}.diff`);
+      deps.makeDir(config.prompts);
+      deps.writeFile(diffFile, diff);
+      const contributors = savedProof(item.pr).files.filter((f) => isSpec(f.path)).map((f) => f.path);
+      const where = contributors.length > 0 ? ` The contributor's test is already in this tree, in ${contributors.join(", ")}.` : "";
+      // A fresh worktree at the pin with the contributor's proof laid over it, so a second attempt starts clean.
+      const { dir, checkStopped } = await tirionStep(
+        "build",
+        call,
+        verdictTreeOf(item.pr),
+        () => freshVerdictTree(item, true),
+        [
+          REPRODUCE_TASK,
+          `The pull request is ${item.pr} ("${item.title}"). Its diff is in ${diffFile}.${where}`,
+          proofPlaces(item),
+          DO_NOT_RUN_PROOF,
+        ].join("\n"),
+        true,
+      );
+      if (checkStopped) await acceptCheckStop(item, call, dir);
+      const specText = await saveProof(item, dir);
+      if (specText === null) return { kept: 0, values: 0 };
+      const kept = valuesKept(diff, specText.join("\n"));
+      return { kept: kept.kept, values: kept.total };
     },
 
     async baseRun(item) {

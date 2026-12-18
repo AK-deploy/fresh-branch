@@ -24,6 +24,7 @@ export const EVENT_KINDS = [
   "merge.conflict", // a ticked port conflicts with main after an earlier merge, so it waits to be ported again
   "verdict",
   "proof.rewritten",
+  "proof.disagree", // the contributor's test passes on the pin, but the code reading says the bug is still there
   "base.run",
   "sweep.disagree",
   "examiner.blocked",

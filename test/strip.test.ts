@@ -209,6 +209,23 @@ describe("decisions", () => {
     expect(placed.find((d) => d.box.kind === "retry")?.role).toBe("Gate");
   });
 
+  it("places a port-anyway box at the proof.disagree line that raised it, on the Verdict row", () => {
+    const t = "2026-12-21T20:10:00+05:30";
+    const raised: StripSummary = {
+      ...night,
+      items: [{ id: "pr:6970@f91e089", pr: 6970, verdict: "NEEDS_DECISION" }],
+      events: [
+        { t, hm: "20:10", role: "Verdict", item: "pr:6970@f91e089", kind: "proof.disagree", loud: true, sentence: "6970: the contributor's test passes on v13, but the code reading says the bug is still there." },
+        { t: "2026-12-21T20:30:00+05:30", hm: "20:30", role: "Verdict", item: "pr:6970@f91e089", kind: "verdict", loud: true, sentence: "6970: NEEDS_DECISION. Both pass." },
+      ],
+      totals: { boxes: [{ kind: "port-anyway", pr: 6970 }] },
+    };
+    const placed = decisions(raised);
+    expect(placed).toHaveLength(1);
+    expect(placed[0]).toMatchObject({ role: "Verdict", t: Date.parse(t) });
+    expect(placed[0]!.event.kind).toBe("proof.disagree");
+  });
+
   it("skips a box that no event raised", () => {
     const orphan: StripSummary = { ...night, totals: { boxes: [{ kind: "cap", pr: 1 }, { kind: "mystery", pr: null }] } };
     expect(decisions({ ...orphan, events: [] })).toEqual([]);

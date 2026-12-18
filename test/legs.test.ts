@@ -53,9 +53,75 @@ describe("settleVerdict", () => {
     expect(settleVerdict(proposed, { ran: false }, "not_run").verdict).toBeNull();
     expect(settleVerdict(proposed, { ran: true, carried: true }, "not_run").verdict).toBeNull();
   });
-  it("turns a passing base run into ALREADY_FIXED and a failing one into a port", () => {
-    expect(settleVerdict(proposed, { ran: true, carried: true }, "pass")).toMatchObject({ verdict: "ALREADY_FIXED", checked: true, toPort: false, testSaid: "passes" });
-    expect(settleVerdict(proposed, { ran: true, carried: false }, "fail")).toMatchObject({ verdict: "VALID_TO_PORT", checked: false, toPort: true, testSaid: "fails" });
+  it("turns a passing base run into ALREADY_FIXED when Tirion read it so, and a failing one into a port", () => {
+    const fixed = { verdict: "ALREADY_FIXED" as const, reason: "Fixed in the rewrite." };
+    expect(settleVerdict(fixed, { ran: true, carried: true }, "pass")).toMatchObject({ verdict: "ALREADY_FIXED", reason: "Fixed in the rewrite.", checked: true, toPort: false, testSaid: "passes" });
+    expect(settleVerdict(proposed, { ran: true, carried: false }, "fail")).toMatchObject({ verdict: "VALID_TO_PORT", reason: "r", checked: false, toPort: true, testSaid: "fails" });
+  });
+  it("never lets the reason contradict the verdict: a failing test over an ALREADY_FIXED reading says what the test showed first", () => {
+    const out = settleVerdict({ verdict: "ALREADY_FIXED", reason: "v13 no longer pads the links." }, { ran: true, carried: true }, "fail");
+    expect(out).toMatchObject({ verdict: "VALID_TO_PORT", toPort: true, reading: { verdict: "ALREADY_FIXED" } });
+    expect(out.reason).toBe("The contributor's test fails on v13 untouched, so the bug is still there. Tirion's reading: v13 no longer pads the links.");
+  });
+  it("ports with a rewritten proof when the contributor's test passes but the rewritten one fails", () => {
+    const out = settleVerdict(proposed, { ran: true, carried: true }, "pass", { ran: true, result: "fail" });
+    expect(out).toMatchObject({ verdict: "VALID_TO_PORT", reason: "r", toPort: true, testSaid: "fails", carried: false, checked: false, disagree: true, rewritten: true });
+  });
+  it("leaves it to a person when both tests pass but the reading says the bug is still there", () => {
+    const out = settleVerdict({ verdict: "VALID_TO_PORT", reason: "Padding still changes thickness." }, { ran: true, carried: true }, "pass", { ran: true, result: "pass" });
+    expect(out).toMatchObject({ verdict: "NEEDS_DECISION", toPort: false, testSaid: "passes", carried: false, disagree: true, rewritten: true });
+    expect(out.reason).toBe("The contributor's test and a rewritten test both pass on v13, but the code reading says the bug is still there: Padding still changes thickness.");
+  });
+  it("leaves it to a person when the rewritten test could not run", () => {
+    const out = settleVerdict(proposed, { ran: true }, "pass", { ran: false, result: "not_run" });
+    expect(out).toMatchObject({ verdict: "NEEDS_DECISION", disagree: true, rewritten: false });
+    expect(out.reason).toBe("The contributor's test passes on v13 and no rewritten test could run, but the code reading says the bug is still there: r");
+    expect(settleVerdict({ verdict: "VALID_TO_PORT", reason: "" }, { ran: true }, "pass").reason).toMatch(/still there\.$/);
+  });
+  it("keeps Tirion's reading on every verdict", () => {
+    expect(settleVerdict(proposed, { ran: false }, "not_run").reading).toEqual({ verdict: "VALID_TO_PORT", reason: "r" });
+    expect(settleVerdict({ verdict: "ALREADY_FIXED", reason: "" }, { ran: true }, "fail").reason).toBe("The contributor's test fails on v13 untouched, so the bug is still there.");
+  });
+});
+
+describe("the verdict leg's decide step, with a fake crew", () => {
+  const steps = (c: FakeCrew) => c.calls.filter((x) => !x.startsWith("propose"));
+  it("base run passes and Tirion proposed ALREADY_FIXED: ALREADY_FIXED, with no Reproduce step", async () => {
+    const c = crew({ verdict: "ALREADY_FIXED", reason: "Fixed in v13.", base: "pass" });
+    const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
+    expect(out).toMatchObject({ verdict: "ALREADY_FIXED", reason: "Fixed in v13.", toPort: false, testSaid: "passes" });
+    expect(steps(c)).toEqual(["proof 6970", "base 6970"]);
+  });
+  it("base run fails: VALID_TO_PORT, with no Reproduce step", async () => {
+    const c = crew({ base: "fail" });
+    const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
+    expect(out).toMatchObject({ verdict: "VALID_TO_PORT", toPort: true, carried: true });
+    expect(steps(c)).toEqual(["proof 6970", "base 6970"]);
+  });
+  it("base run passes, Tirion proposed VALID_TO_PORT, the rewritten test fails: VALID_TO_PORT with a rewritten proof", async () => {
+    const c = crew({ bases: ["pass", "fail"] });
+    const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
+    expect(out).toMatchObject({ verdict: "VALID_TO_PORT", toPort: true, carried: false, rewritten: true, disagree: true });
+    expect(steps(c)).toEqual(["proof 6970", "base 6970", "reproduce 6970", "base 6970"]);
+    expect(c.tirionCalls.map((t) => t.key)).toContain("pr:6970@08e038d/verdict/reproduce/1");
+  });
+  it("base run passes, Tirion proposed VALID_TO_PORT, the rewritten test passes too: NEEDS_DECISION", async () => {
+    const c = crew({ base: "pass" });
+    const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
+    expect(out).toMatchObject({ verdict: "NEEDS_DECISION", toPort: false, rewritten: true, disagree: true });
+    expect(out.reason).toBe(`The contributor's test and a rewritten test both pass on v13, but the code reading says the bug is still there: ${SCRIPT.reason}`);
+    expect(steps(c)).toEqual(["proof 6970", "base 6970", "reproduce 6970", "base 6970"]);
+  });
+  it("base run passes, the rewritten test cannot run: NEEDS_DECISION", async () => {
+    const c = crew({ bases: ["pass", "not_run"] });
+    const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
+    expect(out).toMatchObject({ verdict: "NEEDS_DECISION", rewritten: false, disagree: true });
+  });
+  it("no test could run: no verdict, with Tirion's reading kept", async () => {
+    const c = crew({ base: "not_run" });
+    const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
+    expect(out).toMatchObject({ verdict: null, checked: false, reading: { verdict: "VALID_TO_PORT", reason: SCRIPT.reason } });
+    expect(steps(c)).toEqual(["proof 6970", "base 6970"]);
   });
 });
 

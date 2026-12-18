@@ -153,6 +153,7 @@ const PRIO: Record<string, number> = {
   "run.end": 2,
   "window.wait": 3,
   "sweep.disagree": 4,
+  "proof.disagree": 4,
   "reviewer.downgraded": 5,
   "proof.rewritten": 6,
   "examiner.blocked": 7,
@@ -160,14 +161,14 @@ const PRIO: Record<string, number> = {
   "cap.reached": 9,
   readback: 10,
 };
-const NEED = new Set(["sweep.disagree", "proof.rewritten", "reviewer.downgraded", "examiner.blocked", "cap.reached"]);
+const NEED = new Set(["sweep.disagree", "proof.disagree", "proof.rewritten", "reviewer.downgraded", "examiner.blocked", "cap.reached"]);
 // The words in a label that say "needs you"; they take the hue, the time beside them stays ink.
 const NEED_WORDS = /yours\sto\sdecide|waits\sfor\sa\stick/;
 
 // Which events raise each kind of box in the report.
 const RAISED_BY: Record<string, string[]> = {
   merge: ["proof.rewritten"],
-  "port-anyway": ["reviewer.downgraded", "examiner.blocked", "verdict"],
+  "port-anyway": ["proof.disagree", "reviewer.downgraded", "examiner.blocked", "verdict"],
   "sweep-port": ["sweep.disagree"],
   retry: ["gate.parked", "merge.conflict"],
   cap: ["cap.reached"],

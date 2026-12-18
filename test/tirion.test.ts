@@ -10,6 +10,7 @@ import {
   resetTimeOf,
   runTirion,
   shellRules,
+  stoppedByOwnCheck,
   storageCleanArgs,
   TIRION_PROGRAM,
   type TirionJob,
@@ -216,6 +217,23 @@ describe("classify", () => {
     expect(classify(result({ outcome: "incomplete" }))).toBe("failed");
     expect(classify(result({ outcome: "unknown" }))).toBe("failed");
     expect(classify(result({ outcome: "completed", failure: "Late error." }))).toBe("failed");
+  });
+});
+
+describe("stoppedByOwnCheck", () => {
+  it("recognises the completion-recovery warning in Tirion's real error output, and nothing else", () => {
+    expect(stoppedByOwnCheck(fixture("tirion-proof-check-stopped.err"))).toBe(true);
+    expect(stoppedByOwnCheck("warning: stopped early because the model did not produce a usable result after retrying.")).toBe(false);
+    expect(stoppedByOwnCheck("")).toBe(false);
+  });
+
+  it("comes back from runTirion with the error output the spawn kept", async () => {
+    const job: TirionJob = { mode: "build", promptFile: "/p.md", model: "m", timeoutSec: 60, sandbox: "off" };
+    const run = await runTirion(job, { cwd: "/w", spawn: async () => ({ code: 1, stdout: '{"type":"run_outcome","data":{"outcome":{"status":"incomplete","reason":"recovery_exhausted"}}}', stderr: fixture("tirion-proof-check-stopped.err") }) });
+    expect(run.classification).toBe("failed");
+    expect(stoppedByOwnCheck(run.stderr)).toBe(true);
+    const bare = await runTirion(job, { cwd: "/w", spawn: async () => ({ code: 0, stdout: "" }) });
+    expect(bare.stderr).toBe("");
   });
 });
 

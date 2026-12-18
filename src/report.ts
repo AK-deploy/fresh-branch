@@ -71,6 +71,10 @@ export interface SummaryItem {
   pathsTouched?: number;
   /** True when the verdict came from reading alone because no test could run. */
   readingOnly: boolean;
+  /** The contributor's test passed on v13 while the code reading said the bug is still there; the reading's reason. */
+  disagree?: { reading: string };
+  /** No test could run, so the item got no verdict. The sentence says what Tirion read. */
+  notChecked?: string;
   tirionMin?: number;
   /** Whole minutes the item took, from the time-state lines that name it. */
   minutes?: number;
@@ -281,6 +285,7 @@ const TIMELINE_RANK = [
   "merged",
   "merge.conflict",
   "sweep.disagree",
+  "proof.disagree",
   "gate.failed",
   "proof.rewritten",
   "reviewer.sent_back",
@@ -364,6 +369,8 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
     switch (line.kind) {
       case "verdict": {
         const verdict = str(data.verdict);
+        if (w && data.verdict === null) w.item.notChecked = line.sentence.replace(/^\d+: (?:not checked\. )?/, "");
+        if (w && data.rewritten === true) w.item.proofRewritten = true;
         if (w && isVerdict(verdict)) {
           w.item.verdictRead = verdict;
           const reason = verdictReason(line.sentence, verdict);
@@ -390,6 +397,9 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext): Le
       }
       case "sweep.disagree":
         if (w) w.item.sweep = { result: "disagree" };
+        break;
+      case "proof.disagree":
+        if (w) w.item.disagree = { reading: str(data.reason) ?? "" };
         break;
       case "proof.rewritten":
         if (w) {
@@ -1097,6 +1107,12 @@ function unportedRow(i: SummaryItem): string {
 }
 
 function decisionRow(i: SummaryItem): string {
+  if (i.disagree) {
+    // Both facts: what the tests showed, and what the code reading says.
+    const rewritten = i.proofRewritten ? "the contributor's test and a rewritten test pass on v13" : "the contributor's test passes on v13";
+    const reading = i.disagree.reading === "" ? "the code reading says the bug is still there" : `the code reading says the bug is still there: "${esc(i.disagree.reading)}" (Verdict)`;
+    return joinParts([String(i.pr), titleOf(i), rewritten, reading, link("receipt", i.receiptUrl), link("upstream", i.upstreamUrl)]);
+  }
   const test = i.testSaid === "fails" ? "test fails on v13" : i.readingOnly ? "reading only, the test could not run" : undefined;
   let detail: string | undefined;
   if (i.quote) detail = `"${esc(i.quote.text)}" (${i.quote.role})`;
@@ -1157,7 +1173,11 @@ function bucketFold(s: LedgerSummary): string[] {
   const lastCondition = (i: SummaryItem): string => i.gate.filter((g) => g.status === "failed").pop()?.condition ?? "gate";
   const generated = s.refused.length > 0 && s.refused.every((r) => r.reason === "generated_file");
   const generatedClause = generated ? (s.refused.length === 1 ? ", it changes generated files" : s.refused.length === 2 ? ", both change generated files" : ", each changes generated files") : "";
-  return fold(heads, [
+  const notChecked = s.items.filter((i) => i.notChecked !== undefined && i.verdict === undefined);
+  const notCheckedHead = notChecked.length > 0 ? ` · Not checked (${notChecked.length})` : "";
+  const notCheckedRows = notChecked.map((i) => `Not checked: ${i.pr}. ${esc(i.notChecked ?? "")}`);
+  return fold(`${heads}${notCheckedHead}`, [
+    ...notCheckedRows,
     `Parked: ${parked.length ? list(parked.map((i) => `${copyLabel(i)}, ${i.gateTries} tries, ${lastCondition(i)}`)) : "none"}`,
     `Over the cap: ${over.length ? list(over.map(copyLabel)) : "none"}`,
     `Refused: ${s.refused.length ? `${list(s.refused.map((r) => String(r.pr)))}${generatedClause}` : "none"}`,

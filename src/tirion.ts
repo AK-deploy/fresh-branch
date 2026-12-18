@@ -41,6 +41,19 @@ export interface TirionRun {
   result: TirionResult;
   classification: TirionClass;
   code: number;
+  /** What Tirion wrote to its error output, when the spawn kept it. */
+  stderr: string;
+}
+
+/**
+ * Tirion's own completion check stopped the run because a check it ran still fails. A proof is meant to fail on the
+ * untouched tree, so for the Proof and Reproduce steps this is not a failure of the work.
+ */
+const CHECK_STOPPED = /Completion recovery stopped: the check still fails/i;
+
+/** True when Tirion's error output says its own completion check stopped it. */
+export function stoppedByOwnCheck(stderr: string): boolean {
+  return CHECK_STOPPED.test(stderr);
 }
 
 /** What a spawn that keeps a journal is given: where to write Tirion's output, and a way to say Tirion's process id. */
@@ -52,8 +65,8 @@ export interface TirionSpawnHooks {
 }
 
 export interface TirionSpawn {
-  /** `timedOut` is true when the watchdog stopped the run. */
-  (argv: string[], env: Record<string, string>, cwd: string, hooks?: TirionSpawnHooks): Promise<{ code: number; stdout: string; timedOut?: boolean }>;
+  /** `timedOut` is true when the watchdog stopped the run. `stderr` is Tirion's error output, when it was kept. */
+  (argv: string[], env: Record<string, string>, cwd: string, hooks?: TirionSpawnHooks): Promise<{ code: number; stdout: string; stderr?: string; timedOut?: boolean }>;
 }
 
 /** The journal a Tirion call is written to: before it starts, when its process exists, and when it ends. */
@@ -326,5 +339,5 @@ export async function runTirion(job: TirionJob, deps: TirionDeps): Promise<Tirio
     result.failure ??= "Tirion timed out and was stopped.";
   }
   end({ exitCode: spawned.code, classification });
-  return { result, classification, code: spawned.code };
+  return { result, classification, code: spawned.code, stderr: spawned.stderr ?? "" };
 }

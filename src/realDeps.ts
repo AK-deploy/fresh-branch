@@ -73,7 +73,7 @@ export function tirionSpawnFrom(exec: Exec): TirionSpawn {
     const [file, ...rest] = argv;
     if (!file) throw new Error("The Tirion command line is empty.");
     const result = await exec(file, rest, { cwd, env });
-    return { code: result.code, stdout: result.stdout };
+    return { code: result.code, stdout: result.stdout, stderr: result.stderr };
   };
 }
 
@@ -133,7 +133,13 @@ export function detachedTirionSpawn(over: Partial<DetachedDeps> = {}): TirionSpa
     if (child.pid === undefined) return { code: (await exited).code ?? 127, stdout: "" };
     hooks.started(child.pid);
     const done = await watchRun({ pid: child.pid, exited }, hooks.timeoutSec, { table: d.table, timers: d.timers });
-    return { code: done.code, stdout: d.readLog(hooks.logPath), timedOut: done.timedOut };
+    let stderr = "";
+    try {
+      stderr = d.readLog(`${hooks.logPath}.err`);
+    } catch {
+      // Without the error output the run is read from its standard output alone.
+    }
+    return { code: done.code, stdout: d.readLog(hooks.logPath), stderr, timedOut: done.timedOut };
   };
 }
 

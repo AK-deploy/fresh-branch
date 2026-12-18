@@ -103,6 +103,11 @@ export interface Crew {
   proposeVerdict(item: Item, call: TirionCall): Promise<{ verdict: Verdict; reason: string }>;
   /** Tirion in build mode writes the contributor's test in the v13 layout. */
   writeProof(item: Item, call: TirionCall): Promise<{ carried: boolean; kept: number; values: number }>;
+  /**
+   * Tirion in build mode writes a spec that fails on the untouched pin because of the bug, when the contributor's test
+   * passes there but the code reading says the bug is still there. The spec it writes becomes the item's proof.
+   */
+  reproduceProof(item: Item, call: TirionCall): Promise<{ kept: number; values: number }>;
   /** The Examiner runs the proof on the untouched pin. */
   baseRun(item: Item): Promise<"pass" | "fail" | "not_run">;
   /**
@@ -139,6 +144,9 @@ export const STEP_INFO: Readonly<Record<string, { role: Role; state?: TimeState;
   propose: { role: "Verdict", state: "tirion" },
   proof: { role: "Proof", state: "tirion" },
   base_run: { role: "Examiner", state: "tests" },
+  compare: { role: "Verdict" },
+  reproduce: { role: "Proof", state: "tirion" },
+  reproduce_run: { role: "Examiner", state: "tests" },
   decide: { role: "Verdict" },
   port: { role: "Porter", state: "tirion" },
   examine: { role: "Examiner", state: "tests" },
@@ -210,6 +218,19 @@ export interface VerdictOutput {
   toPort: boolean;
   testSaid: "passes" | "fails" | null;
   carried: boolean;
+  /** What Tirion proposed from reading the code, before any test ran. */
+  reading?: { verdict: Verdict; reason: string };
+  /** The contributor's test passed on the pin while the code reading said the bug is still there. */
+  disagree?: boolean;
+  /** The proof is a spec the Reproduce step wrote, and it ran on the pin. A port-anyway ports with it. */
+  rewritten?: boolean;
+}
+
+/** What the compare step says: whether the contributor's test and the code reading disagree. */
+export interface CompareOutput {
+  disagree: boolean;
+  /** Tirion's reason for its proposal. */
+  reason: string;
 }
 
 export interface PortOutput {
@@ -315,7 +336,10 @@ function workflowFor(leg: LegName, options: LegOptions): AgentWorkflow {
         step("propose", ITEM),
         step("proof", { ...ITEM, proposed: "{{nodes.propose.content}}" }),
         step("base_run", { ...ITEM, proof: "{{nodes.proof.content}}" }),
-        step("decide", { proposed: "{{nodes.propose.content}}", proof: "{{nodes.proof.content}}", base: "{{nodes.base_run.content}}" }),
+        step("compare", { proposed: node("propose"), proof: node("proof"), base: node("base_run") }),
+        step("reproduce", { ...ITEM, compare: node("compare") }),
+        step("reproduce_run", { ...ITEM, reproduce: node("reproduce") }),
+        step("decide", { proposed: node("propose"), proof: node("proof"), base: node("base_run"), reproduce: node("reproduce"), rerun: node("reproduce_run") }),
       ];
     }
     if (leg === "port") {
@@ -360,23 +384,70 @@ function workflowFor(leg: LegName, options: LegOptions): AgentWorkflow {
 
 const PROVABLE: ReadonlySet<Verdict> = new Set(["ALREADY_FIXED", "VALID_TO_PORT"]);
 
-/** The verdict that stands once the proof and the base run are in. Pure. */
+export type BaseResult = "pass" | "fail" | "not_run";
+
+/** The sentence a not-checked item's verdict line carries. */
+export const NOT_CHECKED = "No test could run, so the item is not checked.";
+
+/** The ledger sentence when the contributor's test passes on the pin but the code reading says the bug is still there. */
+export const DISAGREE_SENTENCE = "the contributor's test passes on v13, but the code reading says the bug is still there";
+
+/** True when the contributor's test passed on the pin while Tirion read the bug as still there. Pure. */
+export function disagrees(proposed: { verdict: Verdict }, proof: { ran: boolean }, base: BaseResult): boolean {
+  return proposed.verdict === "VALID_TO_PORT" && proof.ran && base === "pass";
+}
+
+/** The reason a verdict carries when it differs from Tirion's proposal: what the tests showed, then Tirion's reading. */
+function overruled(shown: string, proposed: { reason: string }): string {
+  return proposed.reason === "" ? shown : `${shown} Tirion's reading: ${proposed.reason}`;
+}
+
+/**
+ * The verdict that stands once the proof and the base run are in, and, when the two disagreed, the rewritten test and
+ * its own base run. The reason never contradicts the verdict: when the verdict is not the one Tirion proposed, it is
+ * the program's own sentence about what the tests showed, followed by Tirion's reading. Pure.
+ */
 export function settleVerdict(
   proposed: { verdict: Verdict; reason: string },
   proof: { ran: boolean; carried?: boolean },
-  base: "pass" | "fail" | "not_run",
+  base: BaseResult,
+  rewrite: { ran: boolean; result: BaseResult } = { ran: false, result: "not_run" },
 ): VerdictOutput {
+  const reading = { verdict: proposed.verdict, reason: proposed.reason };
   if (!PROVABLE.has(proposed.verdict)) {
-    return { verdict: proposed.verdict, reason: proposed.reason, checked: false, toPort: false, testSaid: null, carried: false };
+    return { verdict: proposed.verdict, reason: proposed.reason, checked: false, toPort: false, testSaid: null, carried: false, reading };
   }
   const carried = proof.carried === true;
   if (!proof.ran || base === "not_run") {
-    return { verdict: null, reason: "No test could run, so the item is not checked.", checked: false, toPort: false, testSaid: null, carried };
+    return { verdict: null, reason: NOT_CHECKED, checked: false, toPort: false, testSaid: null, carried, reading };
   }
-  if (base === "pass") {
-    return { verdict: "ALREADY_FIXED", reason: proposed.reason, checked: carried, toPort: false, testSaid: "passes", carried };
+  if (base === "fail") {
+    const reason = proposed.verdict === "VALID_TO_PORT" ? proposed.reason : overruled("The contributor's test fails on v13 untouched, so the bug is still there.", proposed);
+    return { verdict: "VALID_TO_PORT", reason, checked: carried, toPort: true, testSaid: "fails", carried, reading };
   }
-  return { verdict: "VALID_TO_PORT", reason: proposed.reason, checked: carried, toPort: true, testSaid: "fails", carried };
+  if (!disagrees(proposed, proof, base)) {
+    return { verdict: "ALREADY_FIXED", reason: proposed.reason, checked: carried, toPort: false, testSaid: "passes", carried, reading };
+  }
+  // The contributor's test passes on the pin, but Tirion read the bug as still there.
+  if (rewrite.ran && rewrite.result === "fail") {
+    // The rewritten proof is not the contributor's own, so the port waits for its own tick.
+    return { verdict: "VALID_TO_PORT", reason: proposed.reason, checked: false, toPort: true, testSaid: "fails", carried: false, reading, disagree: true, rewritten: true };
+  }
+  const rewritten = rewrite.ran && rewrite.result === "pass";
+  const shown = rewritten
+    ? "The contributor's test and a rewritten test both pass on v13, but the code reading says the bug is still there"
+    : "The contributor's test passes on v13 and no rewritten test could run, but the code reading says the bug is still there";
+  return {
+    verdict: "NEEDS_DECISION",
+    reason: proposed.reason === "" ? `${shown}.` : `${shown}: ${proposed.reason}`,
+    checked: false,
+    toPort: false,
+    testSaid: "passes",
+    carried: false,
+    reading,
+    disagree: true,
+    rewritten,
+  };
 }
 
 interface ToolSpec {
@@ -444,13 +515,33 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         run: async (a) => ({ result: (a.proof as { ran: boolean }).ran ? await crew.baseRun(item(a)) : "not_run" }),
       },
       {
+        name: "compare",
+        run: (a): CompareOutput => {
+          const proposed = a.proposed as { verdict: Verdict; reason: string };
+          return { disagree: disagrees(proposed, a.proof as { ran: boolean }, (a.base as { result: BaseResult }).result), reason: proposed.reason };
+        },
+      },
+      {
+        // Only when the two disagree: Tirion writes a spec that shows the bug on the pin.
+        name: "reproduce",
+        run: async (a) => ((a.compare as CompareOutput).disagree ? { ran: true, ...(await crew.reproduceProof(item(a), call("reproduce"))) } : { ran: false }),
+      },
+      {
+        name: "reproduce_run",
+        run: async (a) => ({ result: (a.reproduce as { ran: boolean }).ran ? await crew.baseRun(item(a)) : "not_run" }),
+      },
+      {
         name: "decide",
-        run: (a) =>
-          settleVerdict(
+        run: (a) => {
+          const reproduce = a.reproduce as { ran: boolean };
+          const rerun = (a.rerun as { result: BaseResult }).result;
+          return settleVerdict(
             a.proposed as { verdict: Verdict; reason: string },
             a.proof as { ran: boolean; carried?: boolean },
-            (a.base as { result: "pass" | "fail" | "not_run" }).result,
-          ),
+            (a.base as { result: BaseResult }).result,
+            { ran: reproduce.ran && rerun !== "not_run", result: rerun },
+          );
+        },
       },
     ];
   }

@@ -782,6 +782,47 @@ describe("port anyway", () => {
     expect(await crew.git.isAncestor(firstHead!, head)).toBe(true); // on top, never force-pushed
   });
 
+  it("writes proof.disagree, runs Reproduce, and on a port-anyway ports with the rewritten proof instead of writing a new one", async () => {
+    const held = byPr(6100);
+    crew.scripts[held.pr] = { verdict: "VALID_TO_PORT", reason: "Padding still changes thickness.", base: "pass" };
+    const first = await night({ items: [held], merges: [] });
+    expect(first.phases[held.id]).toBe("done:verdict");
+    expect(lines("proof.disagree").map((l) => [l.sentence, l.data])).toEqual([
+      ["6100: the contributor's test passes on v13, but the code reading says the bug is still there.", { test_said: "passes", proposed: "VALID_TO_PORT", reason: "Padding still changes thickness." }],
+    ]);
+    expect(lines("base.run").map((l) => l.sentence)).toEqual(["6100: the contributor's test passes on v13 untouched.", "6100: the rewritten test passes on v13 untouched."]);
+    const verdict = lines("verdict")[0]!;
+    expect(verdict.sentence).toBe("6100: NEEDS_DECISION. The contributor's test and a rewritten test both pass on v13, but the code reading says the bug is still there: Padding still changes thickness.");
+    expect(verdict.data).toEqual({ verdict: "NEEDS_DECISION", checked: false, proposed: "VALID_TO_PORT", rewritten: true });
+    expect(crew.calls.filter((c) => c.endsWith(" 6100"))).toEqual(["propose 6100", "proof 6100", "base 6100", "reproduce 6100", "base 6100"]);
+
+    const forced = await night({ items: [held], merges: [], portAnyway: [held.pr] });
+    expect(forced.legsRun).toContain(`${held.id}/port`);
+    expect(store.load(legId(held.id, "port"))?.input).not.toHaveProperty("proofFirst");
+    expect(crew.calls.filter((c) => c.endsWith(" 6100")).slice(5, 6)).toEqual(["port 6100"]);
+    expect(crew.count("open_pr")).toBe(1);
+  });
+
+  it("ports with a rewritten proof when the rewritten test fails on the pin, and leaves the merge to its own tick", async () => {
+    const held = byPr(6100);
+    crew.scripts[held.pr] = { verdict: "VALID_TO_PORT", reason: "Padding still changes thickness.", base: "pass", bases: ["pass", "fail"] };
+    await night({ items: [held], merges: [] });
+    expect(lines("base.run").map((l) => l.data)).toEqual([{ test_said: "passes" }, { test_said: "fails", rewritten: true }]);
+    expect(lines("verdict")[0]).toMatchObject({ sentence: "6100: VALID_TO_PORT. Padding still changes thickness.", data: { verdict: "VALID_TO_PORT", checked: false, rewritten: true } });
+    expect(store.load(legId(held.id, "verdict"))?.output).toMatchObject({ carried: false, toPort: true });
+    expect(crew.count("open_pr")).toBe(1);
+  });
+
+  it("writes a verdict line and a log line for an item no test could check", async () => {
+    const held = byPr(6100);
+    crew.scripts[held.pr] = { verdict: "VALID_TO_PORT", reason: "The parser still drops the label.", base: "not_run" };
+    const logs: string[] = [];
+    await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options({ items: [held], merges: [] }));
+    const sentence = "6100: not checked. No test could run. Tirion's reading: VALID_TO_PORT, The parser still drops the label.";
+    expect(lines("verdict").map((l) => [l.sentence, l.data, l.loud])).toEqual([[sentence, { verdict: null, checked: false, proposed: "VALID_TO_PORT", reason: "The parser still drops the label." }, true]]);
+    expect(logs.filter((l) => l.includes(sentence))).toHaveLength(1);
+  });
+
   it("leaves the other items to their verdicts", async () => {
     const summary = await night({ items: ITEMS, merges: [], portAnyway: [6100] });
     expect(summary.legsRun).toContain(`${byPr(6100).id}/port`);
