@@ -190,8 +190,26 @@ describe("whoTicked", () => {
     expect(who.get("2026-12-21:retry:2")?.login).toBeNull();
   });
 
-  it("counts a box listed twice as ticked when either line is", () => {
-    expect(whoTicked([edit("owner", "2026-12-21T01:00:00Z", OPEN_MERGE, MERGE)]).get("2026-12-21:merge:6970")?.login).toBe("owner");
+  it("counts a box listed twice as ticked only when every line is, so a line added by someone else cannot tick it", () => {
+    expect(whoTicked([edit("owner", "2026-12-21T01:00:00Z", OPEN_MERGE, MERGE)]).get("2026-12-21:merge:6970")).toBeUndefined();
+    expect(whoTicked([edit("owner", "2026-12-21T01:00:00Z", MERGE, MERGE)]).get("2026-12-21:merge:6970")?.login).toBe("owner");
+  });
+});
+
+describe("a line that is not a box line by itself", () => {
+  const OPEN_OWN = "- [ ] Let the next run merge up to 5 of its own ports. <!-- fb:2026-12-21:own-merges -->";
+
+  it("reads a box only from a line that is `- [x] ... <!-- fb:... -->` on its own", () => {
+    // A comment mark inside the text, a second id on the line or a marker on a line of its own is not a box line.
+    expect(parseTicks("- [x] ok <!-- hidden --> text <!-- fb:2026-12-21:own-merges -->")).toEqual([]);
+    expect(parseTicks("- [x] ok\n<!-- fb:2026-12-21:own-merges -->")).toEqual([]);
+    expect(parseTicks("- [x] ok <!-- fb:2026-12-21:cap --> and then --> <!-- fb:2026-12-21:own-merges -->")).toEqual([]);
+    expect(parseTicks("- [x] ok\r- [x] x <!-- fb:2026-12-21:own-merges -->")).toEqual([]);
+  });
+
+  it("does not let a ticked line planted beside an unticked box tick it", () => {
+    const planted = `${OPEN_OWN}\n- [x] ok <!-- fb:2026-12-21:own-merges -->`;
+    expect(whoTicked([edit("owner", "2026-12-21T01:00:00Z", planted)]).size).toBe(0);
   });
 });
 

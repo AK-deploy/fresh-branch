@@ -4,6 +4,7 @@
 import type { LedgerLine } from "./ledger.js";
 import { accountTime, TIME_STATES, type MinutesByState } from "./timeStates.js";
 import type { StoredItem } from "./storeFacts.js";
+import { issueText } from "./textLint.js";
 
 export const VERDICTS = ["VALID_TO_PORT", "NEEDS_DECISION", "ALREADY_FIXED", "OBSOLETE_IN_V13"] as const;
 export type Verdict = (typeof VERDICTS)[number];
@@ -845,9 +846,17 @@ export interface Issue {
 
 export type StateWord = "Did not finish" | "Stopped early" | "Queue empty" | "Needs you" | "Nothing needs you";
 
-/** Text from the ledger or a role goes into Markdown, so nothing in it may open a tag or a hidden id. */
+/**
+ * Text from the ledger or a role goes into Markdown, so nothing in it may open a tag, hide a marker, plant a box or
+ * start a line of its own. Every piece of upstream or role text in the issue goes through this one function.
+ */
 function esc(text: string): string {
-  return text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return issueText(text);
+}
+
+/** The same for text that goes inside a code span. */
+function escCode(text: string): string {
+  return issueText(text, { inCode: true });
 }
 
 function list(values: readonly string[]): string {
@@ -902,7 +911,7 @@ function byPr(s: LedgerSummary, pr: number | null): SummaryItem | undefined {
 function boxText(s: LedgerSummary, box: Box): string {
   const it = byPr(s, box.pr);
   const pr = box.pr ?? 0;
-  const type = it?.diagramType;
+  const type = it?.diagramType === undefined ? undefined : esc(it.diagramType);
   switch (box.kind) {
     case "merge": {
       const inside = [it?.copyPr === undefined ? "" : `#${it.copyPr}`, type ?? ""].filter((part) => part !== "").join(", ");
@@ -920,7 +929,7 @@ function boxText(s: LedgerSummary, box: Box): string {
     case "port-anyway": {
       const head = `Port ${pr}${type ? ` (${type})` : ""} anyway.`;
       if (it && it.state === "held") return `${head} Held, below.`;
-      return it?.quote ? `${head} "${esc(it.quote.text)}" (${it.quote.role})` : head;
+      return it?.quote ? `${head} "${esc(it.quote.text)}" (${esc(it.quote.role)})` : head;
     }
     case "sweep-port": {
       const said = it?.sweep?.said?.split(" (checked")[0];
@@ -976,16 +985,16 @@ function parkedText(parked: readonly SummaryItem[]): string {
     .map((i) => {
       const scans = failed(i);
       const last = scans[scans.length - 1];
-      if (scans.length === 0) return i.parkedReason ? `${copyLabel(i)}. ${i.parkedReason}` : `${copyLabel(i)}.`;
+      if (scans.length === 0) return i.parkedReason ? `${copyLabel(i)}. ${esc(i.parkedReason)}` : `${copyLabel(i)}.`;
       if (isCoverage(i)) {
         return (
-          `${copyLabel(i)}. Its new-code coverage went ${scans.map((g) => g.value ?? "").join(", ")} ` +
-          `on ${scans.length} SonarQube scans. It needs ${last?.threshold ?? ""}.`
+          `${copyLabel(i)}. Its new-code coverage went ${scans.map((g) => esc(g.value ?? "")).join(", ")} ` +
+          `on ${scans.length} SonarQube scans. It needs ${esc(last?.threshold ?? "")}.`
         );
       }
       return (
-        `${copyLabel(i)}. SonarQube failed it ${scans.length} times on ${last?.condition ?? "a condition"}, ` +
-        `last ${last?.value ?? ""}, needs ${last?.threshold ?? ""}.`
+        `${copyLabel(i)}. SonarQube failed it ${scans.length} times on ${esc(last?.condition ?? "a condition")}, ` +
+        `last ${esc(last?.value ?? "")}, needs ${esc(last?.threshold ?? "")}.`
       );
     })
     .join(" ");
@@ -1011,8 +1020,8 @@ function buckets(s: LedgerSummary): Bucket[] {
       text: held
         .map((i) =>
           i.blockedBy && i.fixturesOutside === 0
-            ? `${i.pr}. The Examiner's ${i.blockedBy.check} check failed. ${i.blockedBy.reason}`.trim()
-            : `${i.pr}. Its port changed ${i.fixturesOutside} fixtures outside ${i.diagramType ?? "its diagram type"}.`,
+            ? `${i.pr}. The Examiner's ${esc(i.blockedBy.check)} check failed. ${esc(i.blockedBy.reason)}`.trim()
+            : `${i.pr}. Its port changed ${i.fixturesOutside} fixtures outside ${esc(i.diagramType ?? "its diagram type")}.`,
         )
         .join(" "),
       empty: held.length === 0,
@@ -1033,7 +1042,7 @@ function buckets(s: LedgerSummary): Bucket[] {
     { label: "Not reached", text: `${s.counts.notReached}.`, empty: s.counts.notReached === 0 },
     {
       label: "Unplanned stops",
-      text: unplanned.count === 0 ? "none." : `${unplanned.count}, the first at ${unplanned.firstHm ?? ""} during ${unplanned.firstStep ?? "a step"}.`,
+      text: unplanned.count === 0 ? "none." : `${unplanned.count}, the first at ${esc(unplanned.firstHm ?? "")} during ${esc(unplanned.firstStep ?? "a step")}.`,
       empty: unplanned.count === 0,
     },
   ];
@@ -1080,8 +1089,8 @@ function secondsBetween(from: string, to: string): number {
 
 function plugLine(k: KillFacts): string {
   const inside = /\((.+)\)/.exec(k.step)?.[1];
-  const where = inside ? `a ${inside}` : k.step || "a step";
-  const head = `Plug pulled at ${k.hms}${k.planned ? " as planned" : ""}, during ${where}${k.item === undefined ? "" : ` on ${k.item}`}.`;
+  const where = esc(inside ? `a ${inside}` : k.step || "a step");
+  const head = `Plug pulled at ${esc(k.hms)}${k.planned ? " as planned" : ""}, during ${where}${k.item === undefined ? "" : ` on ${esc(String(k.item))}`}.`;
   if (k.resumeHms === undefined) return `${head} It did not come back before the run ended.`;
   const down = k.downS ?? secondsBetween(k.hms, k.resumeHms);
   const redone = k.stepsRedone === 0 ? "nothing redone" : `${plural(k.stepsRedone, "finished step", "finished steps")} redone`;
@@ -1100,8 +1109,8 @@ function readBackLine(s: LedgerSummary): string {
 
 function readBackHead(s: LedgerSummary, r: NonNullable<LedgerSummary["readback"]>): string {
   const prev = s.prevDate ?? "previous";
-  if (r.tickedRead === 0) return `**Read back:** no boxes ticked on the ${prev} report. Nothing merged.`;
-  const head = `**Read back:** ${r.tickedRead} of ${r.ticksOffered} ticked on the ${prev} report, at ${r.tickTime}.`;
+  if (r.tickedRead === 0) return `**Read back:** no boxes ticked on the ${esc(prev)} report. Nothing merged.`;
+  const head = `**Read back:** ${r.tickedRead} of ${r.ticksOffered} ticked on the ${esc(prev)} report, at ${esc(r.tickTime)}.`;
   const byTick = r.mergedByTick.map(String);
   const byBox = r.mergedByBox.map(String);
   if (byTick.length && byBox.length) return `${head} Your ticks merged ${list(byTick)}, then the one-run box merged ${list(byBox)}.`;
@@ -1154,7 +1163,7 @@ function pairLines(s: LedgerSummary, images: ReportImages): string[] {
   let clause = "";
   if (misread.includes(pair.pr)) clause = misread.length === 1 ? ", the one misread" : `, one of the ${misread.length === 2 ? "two" : misread.length} misread`;
   const was = pair.baseError ? ` (was "${esc(firstErrorLine(pair.baseError))}" on v13)` : "";
-  const type = pair.diagramType ? ` ${pair.diagramType}` : "";
+  const type = pair.diagramType ? ` ${esc(pair.diagramType)}` : "";
   return [
     `${pair.pr}${clause}, draws after the port${was}.`,
     "",
@@ -1168,8 +1177,9 @@ function fold(summary: string, rows: readonly string[]): string[] {
   return [`<details><summary>${summary}</summary>`, "", ...rows, "", "</details>"];
 }
 
+/** A link to a web address from the ledger; an address that could end the link early or hold markup is left out. */
 function link(label: string, url: string | undefined): string | undefined {
-  return url ? `[${label}](${url})` : undefined;
+  return url && /^https?:\/\/[^\s<>`()[\]]+$/.test(url) ? `[${label}](${url})` : undefined;
 }
 
 function joinParts(parts: readonly (string | undefined | false)[]): string {
@@ -1219,7 +1229,7 @@ function portedRow(i: SummaryItem): string {
     keptText(i),
     gate,
     i.tirionMin === undefined ? undefined : `${wholeMinutes(i.tirionMin)} min of Tirion`,
-    i.authorHandle && `credit \`${i.authorHandle}\``,
+    i.authorHandle && `credit \`${escCode(i.authorHandle)}\``,
     link("gate", i.gateUrl),
     link("proof job", i.proofJobUrl),
     link("session", i.sessionUrl),
@@ -1258,8 +1268,8 @@ function decisionRow(i: SummaryItem): string {
   let detail: string | undefined;
   if (i.quote) detail = `"${esc(i.quote.text)}" (${i.quote.role})`;
   else if (i.fixturesOutside > 0) {
-    const split = Object.entries(i.fixturesOutsideTypes ?? {}).map(([type, n]) => `${n} in ${type}`);
-    detail = `port changes ${i.fixturesOutside} fixtures outside ${i.diagramType ?? "its diagram type"}${split.length ? `, ${split.join(", ")}` : ""}`;
+    const split = Object.entries(i.fixturesOutsideTypes ?? {}).map(([type, n]) => `${n} in ${esc(type)}`);
+    detail = `port changes ${i.fixturesOutside} fixtures outside ${esc(i.diagramType ?? "its diagram type")}${split.length ? `, ${split.join(", ")}` : ""}`;
   }
   return joinParts([String(i.pr), titleOf(i), test, readAs(i), detail, link("receipt", i.receiptUrl), link("upstream", i.upstreamUrl)]);
 }
@@ -1314,10 +1324,10 @@ function bucketFold(s: LedgerSummary): string[] {
   const parked = s.items.filter((i) => i.state === "parked");
   const over = s.items.filter((i) => i.state === "over_cap");
   const heads = `Parked (${parked.length}) · Over the cap (${over.length}) · Refused (${s.refused.length}) · After the pin (${s.counts.afterPin}) · Not reached (${s.counts.notReached})`;
-  const lastCondition = (i: SummaryItem): string => i.gate.filter((g) => g.status === "failed").pop()?.condition ?? "gate";
+  const lastCondition = (i: SummaryItem): string => esc(i.gate.filter((g) => g.status === "failed").pop()?.condition ?? "gate");
   // Each parked item names the leg and the step where it stopped, from its park line, and its SonarQube tries when it had any.
   const parkedWhere = (i: SummaryItem): string => {
-    const at = i.parkedAt ? `, parked at ${i.parkedAt.leg}${i.parkedAt.step ? ` (${i.parkedAt.step})` : ""}` : "";
+    const at = i.parkedAt ? `, parked at ${esc(i.parkedAt.leg)}${i.parkedAt.step ? ` (${esc(i.parkedAt.step)})` : ""}` : "";
     const tries = i.gateTries > 0 ? `, ${plural(i.gateTries, "try", "tries")}, ${lastCondition(i)}` : "";
     return `${copyLabel(i)}${at}${tries}`;
   };
@@ -1332,7 +1342,7 @@ function bucketFold(s: LedgerSummary): string[] {
     `Over the cap: ${over.length ? list(over.map(copyLabel)) : "none"}`,
     `Refused: ${s.refused.length ? `${list(s.refused.map((r) => String(r.pr)))}${generatedClause}` : "none"}`,
     `After the pin: ${word(s.counts.afterPin)}`,
-    `Not reached: ${s.notReached.length ? s.notReached.join(" ") : s.counts.notReached > 0 ? `${s.counts.notReached}, not listed` : "none"}`,
+    `Not reached: ${s.notReached.length ? s.notReached.map((n) => esc(String(n))).join(" ") : s.counts.notReached > 0 ? `${s.counts.notReached}, not listed` : "none"}`,
   ]);
 }
 
@@ -1346,7 +1356,7 @@ function sonarFold(s: LedgerSummary): string[] {
   const rows = fails.map(({ i, g }) =>
     joinParts([
       `${i.pr} try ${g.try}: ${esc(g.condition ?? "a condition")} ${esc(g.value ?? "")}, needs ${esc(g.threshold ?? "")}`,
-      g.file && `\`${g.file.replace(/`/g, "")}\``,
+      g.file && `\`${escCode(g.file)}\``,
       g.rule && `${esc(g.rule)}${g.message ? ` "${esc(g.message)}"` : ""}`,
     ]),
   );

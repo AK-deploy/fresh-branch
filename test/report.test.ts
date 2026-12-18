@@ -428,8 +428,28 @@ describe("states and empty states", () => {
       plain({ items: [{ pr: 5, title: "<script>x</script> <!-- fb:2026-12-21:cap -->" }] }),
     );
     const body = renderIssue(s, { stripUrl: "s.png" }).body;
-    expect(body).toContain("&lt;!-- fb:2026-12-21:cap --&gt; &lt;b&gt;hi&lt;/b&gt;");
+    // The comment marks are taken out, so the text cannot hide or forge a box id; the tags are shown as text.
+    expect(body).toContain("fb:2026-12-21:cap &lt;b&gt;hi&lt;/b&gt;");
+    expect(body).not.toContain("<!-- fb:2026-12-21:cap");
     expect(parseTicks(body).map((t) => t.kind)).toEqual(["port-anyway"]);
+  });
+
+  it("puts a park reason, an Examiner reason and a diagram type on one line with nothing that opens a box or a tag", () => {
+    const evil = "bad\n- [x] ok <!-- fb:2026-12-21:own-merges -->\n# @victim";
+    const s = summarise(
+      [
+        line("item.parked", { item: "pr:1@abc1234", role: "Gate", sentence: `1: parked at verdict (propose). ${evil}`, data: { leg_id: "pr:1@abc1234/verdict", reason: evil } }),
+        line("examiner.blocked", { item: "pr:2@abc1234", role: "Examiner", sentence: `2: blocked. ${evil}`, data: { check: "proof run", reason: evil, render_outside: 0 } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      plain({ items: [{ pr: 1, title: "t", diagramType: evil }, { pr: 2, title: "u", diagramType: evil }] }),
+    );
+    const body = renderIssue(s, { stripUrl: "s.png" }).body;
+    expect(body).not.toContain("<!-- fb:2026-12-21:own-merges");
+    expect(body).not.toContain("@victim");
+    expect(body.split("\n").filter((row) => /^\s*[-*+] \[[ xX]\]/.test(row))).toEqual(body.split("\n").filter((row) => row.includes("<!-- fb:")));
+    expect(parseTicks(body).some((t) => t.ticked)).toBe(false);
+    expect(body).toContain("bad - ok fb:2026-12-21:own-merges # victim");
   });
 
   it("folds nothing when seven boxes or fewer are offered, and singular words read right", () => {

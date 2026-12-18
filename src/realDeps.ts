@@ -7,6 +7,8 @@ import { nodeProcessTable, nodeTimers, watchRun } from "./processes.js";
 import type { ProcessExit, ProcessTable, Timers } from "./processes.js";
 import type { Shell } from "./crew.js";
 import { withoutHookOptions } from "./gitOps.js";
+import { scrubLocal } from "./localPaths.js";
+import type { LocalRoots } from "./localPaths.js";
 import type { ToolRunner } from "./gitOps.js";
 import type { CommandRunner } from "./github.js";
 import type { FetchJson } from "./sonar.js";
@@ -60,7 +62,7 @@ export const nodeExec: Exec = (file, args, opts = {}) =>
   });
 
 /** `git`, `gh` and `pnpm` as one function. A command that fails rejects, with the program's own words. */
-export function toolRunner(exec: Exec, cwd?: string): ToolRunner {
+export function toolRunner(exec: Exec, cwd?: string, roots?: LocalRoots): ToolRunner {
   return async (tool, args, opts = {}) => {
     const where = opts.cwd ?? cwd;
     const options: ExecOptions = {};
@@ -68,7 +70,9 @@ export function toolRunner(exec: Exec, cwd?: string): ToolRunner {
     if (opts.timeoutMs !== undefined) options.timeoutMs = opts.timeoutMs;
     const result = await exec(tool, args, options);
     if (result.code !== 0) {
-      throw new Error(`The command "${tool} ${withoutHookOptions(args).slice(0, 3).join(" ")}" failed with code ${result.code}: ${result.stderr.trim().split("\n")[0] ?? ""}`.trim());
+      const sentence = `The command "${tool} ${withoutHookOptions(args).slice(0, 3).join(" ")}" failed with code ${result.code}: ${result.stderr.trim().split("\n")[0] ?? ""}`.trim();
+      // The sentence reaches park reasons and the report, so the folders of this machine are written as words.
+      throw new Error(roots ? scrubLocal(sentence, roots) : sentence);
     }
     return result.stdout;
   };

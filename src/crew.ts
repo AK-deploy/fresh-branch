@@ -29,6 +29,8 @@ import { gateForbidden, proofPathsOk } from "./paths.js";
 import type { SonarClient } from "./sonar.js";
 import { NightEnded, NightStopped, ParkItem, ReviewerStopped, TirionStopped } from "./failures.js";
 import { cleanOutgoing } from "./textLint.js";
+import { scrubLocal } from "./localPaths.js";
+import type { LocalRoots } from "./localPaths.js";
 import { adoptionKey } from "./journal.js";
 import type { JournalStore } from "./journal.js";
 import type { Adoption } from "./orphans.js";
@@ -61,6 +63,8 @@ export interface CrewConfig {
   worktrees: string;
   /** Where the prompt files are written. */
   prompts: string;
+  /** The folders of this machine; a commit message or an issue text that goes out has them written as words. */
+  localRoots?: LocalRoots;
   /** The night's run folder, where the Examiner keeps what it read at the pin. Default: the worktrees folder. */
   runDir?: string;
   /** The remote git pushes to, fetches from and reads: a name or a URL. Default "origin". */
@@ -277,6 +281,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   const shell = withoutHooksFor(deps.shell);
   const git = gitOps(tools, { repo: config.copy, remote });
   /** The port worktree, on the branch `port/<pr>`. Commits are made here. */
+  const local = (text: string): string => (config.localRoots ? scrubLocal(text, config.localRoots) : text);
   const worktreeOf = (pr: number): string => join(config.worktrees, `pr-${pr}`);
   /** The verdict worktree, detached at the pin: the proof is written and run on the untouched pin here. */
   const verdictTreeOf = (pr: number): string => join(config.worktrees, `pr-${pr}-verdict`);
@@ -1181,7 +1186,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       if (!Number.isInteger(pr)) throw new Error(`The branch ${branch} is not a port branch, so nothing is committed on it.`);
       const dir = worktreeOf(pr);
       await tools("git", ["-C", dir, "add", "-A"]);
-      await tools("git", ["-C", dir, "commit", "--allow-empty", "-m", cleanOutgoing(message)]);
+      await tools("git", ["-C", dir, "commit", "--allow-empty", "-m", cleanOutgoing(local(message))]);
       return (await tools("git", ["-C", dir, "rev-parse", "HEAD"])).trim();
     },
 
@@ -1234,7 +1239,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     },
 
     async editIssue(body) {
-      await tools("gh", ["issue", "edit", String(config.issue), "--repo", config.copy, "--body", body]);
+      await tools("gh", ["issue", "edit", String(config.issue), "--repo", config.copy, "--body", local(body)]);
     },
   };
   return crew;

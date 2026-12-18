@@ -32,7 +32,8 @@ export interface NextRunActions {
 }
 
 // The run id is a date in a real report, but GitHub's own recorded fixtures use other words, so any word without a colon is read.
-const TASK_LINE = /^\s*[-*+]\s+\[([ xX])\]\s.*<!--\s*fb:([0-9A-Za-z][0-9A-Za-z._-]*):([a-z-]+)(?::([0-9]+)(?:@([0-9a-f]{7,40}))?)?\s*-->\s*$/;
+// The box is one line: its text holds no comment marker of its own, and its hidden id is the last thing on the line.
+const TASK_LINE = /^\s*[-*+]\s+\[([ xX])\]\s(?:(?!<!--|-->).)*<!--\s*fb:([0-9A-Za-z][0-9A-Za-z._-]*):([a-z-]+)(?::([0-9]+)(?:@([0-9a-f]{7,40}))?)?\s*-->\s*$/;
 const boxKinds: readonly string[] = BOX_KINDS;
 const NEEDS_PR: ReadonlySet<string> = new Set(["merge", "port-anyway", "sweep-port", "retry"]);
 
@@ -74,10 +75,14 @@ export interface Ticker {
   at: string;
 }
 
-/** Which boxes a body ticks: id to ticked. A box that appears twice is ticked when any of its lines is. */
+/**
+ * Which boxes a body ticks: id to ticked. Only a box line itself counts (`- [x] ... <!-- fb:... -->` on one line). A
+ * box id on more than one line is ticked only when every one of its lines is, so a line added by someone else cannot
+ * tick it.
+ */
 function tickedIn(body: string): Map<string, boolean> {
   const state = new Map<string, boolean>();
-  for (const tick of parseTicks(body)) state.set(tick.id, (state.get(tick.id) ?? false) || tick.ticked);
+  for (const tick of parseTicks(body)) state.set(tick.id, (state.get(tick.id) ?? true) && tick.ticked);
   return state;
 }
 

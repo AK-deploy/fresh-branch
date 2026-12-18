@@ -60,6 +60,15 @@ describe("the wrappers around exec", () => {
     await expect(toolRunner(fake(1))("git", ["-c", "core.hooksPath=/dev/null", "push", "origin", "a:b"])).rejects.toThrow('"git push origin a:b" failed with code 1: oops');
   });
 
+  it("toolRunner writes the folders of this machine as words in the sentence of a failed command", async () => {
+    const roots = { root: "/Users/ann/fb", worktrees: "/Users/ann/fb-trees", home: "/Users/ann" };
+    const failing: Exec = async () => ({ code: 128, stdout: "", stderr: "fatal: cannot open /Users/ann/fb/copy/.git\nmore" });
+    await expect(toolRunner(failing, undefined, roots)("git", ["-C", "/Users/ann/fb-trees/pr-1", "status"])).rejects.toThrow(
+      'The command "git -C <worktrees>/pr-1 status" failed with code 128: fatal: cannot open <root>/copy/.git',
+    );
+    await expect(toolRunner(failing)("git", ["-C", "/Users/ann/fb-trees/pr-1", "status"])).rejects.toThrow("/Users/ann/fb-trees/pr-1");
+  });
+
   it("toolRunner runs a tool in another folder with a time limit when asked", async () => {
     const exec = fake(0);
     await toolRunner(exec, "/work")("pnpm", ["install"], { cwd: "/wt/pr-1", timeoutMs: 600_000 });

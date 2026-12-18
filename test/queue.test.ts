@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { GitHubReader } from "../src/github.js";
 import type { GitOps, PrInfo, ToolRunner } from "../src/gitOps.js";
 import type { PullRecord } from "../src/intake.js";
-import { buildQueue, decisionQuestion, diagramTypeOf, issueUrl, istHm, mergeableUnknownSentence, ownMergeTick, pinDateOf, portEndedNeedsDecision, readBack, recordedChecks, refusalSentence, resetAttempts, toItem } from "../src/queue.js";
+import { buildQueue, decisionQuestion, diagramTypeOf, isTypeName, issueUrl, istHm, mergeableUnknownSentence, ownMergeTick, pinDateOf, portEndedNeedsDecision, readBack, recordedChecks, refusalSentence, resetAttempts, toItem } from "../src/queue.js";
 import type { ReadBackDeps } from "../src/queue.js";
 import type { SonarClient } from "../src/sonar.js";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -172,6 +172,19 @@ describe("small helpers", () => {
     expect(diagramTypeOf(["README.md", "packages/mermaid/src/diagrams/sankey/x.ts"])).toBe("sankey");
     expect(diagramTypeOf(["a\\diagrams\\gantt\\b.ts"])).toBe("gantt");
     expect(diagramTypeOf(["README.md"])).toBe("unknown");
+  });
+
+  it("takes a name that is not a word of letters, digits and dashes for no type, so a path cannot plant text", () => {
+    const hostile = "packages/mermaid/src/diagrams/flow\n- [x] ok <!-- fb:2026-12-21:own-merges -->\n/x.spec.ts";
+    expect(diagramTypeOf([hostile])).toBe("unknown");
+    expect(diagramTypeOf(["packages/mermaid/src/diagrams/9lives/x.ts", "a/diagrams/with space/x.ts", "a/diagrams/a_b/x.ts"])).toBe("unknown");
+    // A later file that names a proper type still wins, and a dash and digits are allowed inside a name.
+    expect(diagramTypeOf([hostile, "packages/mermaid/src/diagrams/c4/x.ts"])).toBe("c4");
+    expect(diagramTypeOf(["packages/mermaid/src/diagrams/state-v2/x.ts"])).toBe("state-v2");
+    expect(isTypeName("flow")).toBe(true);
+    expect(isTypeName("flow\n")).toBe(false);
+    expect(isTypeName("")).toBe(false);
+    expect(toItem({ number: 1, title: "t", createdAt: "2026-01-01T00:00:00Z", files: [hostile], author: "a", mergeable: "MERGEABLE" } as unknown as PullRecord, "08e038d").diagramType).toBe("unknown");
   });
 
   it("reads the type of the five pull requests that showed unknown, from Langium's paths", () => {

@@ -80,6 +80,17 @@ describe("scanFolder", () => {
     }
   });
 
+  it("finds a folder of this machine in a file, without repeating the folder in its sentence", () => {
+    writeFileSync(join(dir, "run.log"), "ok\nthe tree is /Users/ann/x\nand /home/ann/y\n");
+    const hits = scanFolder(dir);
+    expect(hits).toEqual([
+      { file: "run.log", line: 2, kind: "a folder on this machine" },
+      { file: "run.log", line: 3, kind: "a folder on this machine" },
+    ]);
+    expect(hitSentence(hits[0]!)).toBe("Secret scan: run.log line 2 looks like a folder on this machine.");
+    expect(scanText("a.md", "/Userset /homes/ /usr/home")).toEqual([]);
+  });
+
   it("raises an error it cannot explain, such as a file given where a folder is expected", () => {
     writeFileSync(join(dir, "plain"), "x");
     expect(() => scanFolder(join(dir, "plain"))).toThrow();

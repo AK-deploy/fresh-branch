@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lintOutgoing } from "../src/textLint.js";
+import { cleanOutgoing, issueText, lintOutgoing } from "../src/textLint.js";
 
 const texts = (s: string) => lintOutgoing(s).map((f) => f.text);
 
@@ -55,5 +55,65 @@ describe("lintOutgoing", () => {
       { kind: "upstream-number", text: "#5", index: 11 },
       { kind: "upstream-link", text: "https://github.com/mermaid-js/mermaid", index: 17 },
     ]);
+  });
+});
+
+describe("cleanOutgoing", () => {
+  it("rewrites mentions, upstream links and bare numbers outside code", () => {
+    expect(cleanOutgoing("Thanks @alice, see #12 and https://github.com/mermaid-js/mermaid/pull/5")).toBe("Thanks alice, see PR 12 and the upstream project");
+    expect(cleanOutgoing("https://gist.github.com/mermaid-js/x and https://redirect.github.com/mermaid-js/m/pull/1")).toBe("the upstream project and https://redirect.github.com/mermaid-js/m/pull/1");
+  });
+
+  it("leaves code spans alone, because GitHub makes no mention or link in them", () => {
+    const command = "Run `pnpm --filter @mermaid-js/conformance capture:v12 class` to see it.";
+    expect(cleanOutgoing(command)).toBe(command);
+    const fenced = "```sh\npnpm --filter @mermaid-js/conformance capture:v12 #7 github.com/mermaid-js/mermaid\n```\nthanks @bob";
+    expect(cleanOutgoing(fenced)).toBe(fenced.replace("@bob", "bob"));
+    expect(cleanOutgoing("`#7` and #8")).toBe("`#7` and PR 8");
+    expect(lintOutgoing("`#7` `github.com/mermaid-js/x` `@a`")).toEqual([]);
+  });
+
+  it("keeps the numbers of the copy when asked, and still rewrites a number in another repository", () => {
+    expect(cleanOutgoing("7311 to #8123, see mermaid-js/mermaid#7311", { keepNumbers: true })).toBe("7311 to #8123, see PR 7311");
+    expect(lintOutgoing("#8123", { keepNumbers: true })).toEqual([]);
+    expect(lintOutgoing("mermaid-js/mermaid#7311", { keepNumbers: true }).map((f) => f.kind)).toEqual(["upstream-number"]);
+  });
+});
+
+describe("issueText", () => {
+  it("joins the lines with spaces, so the text cannot start a line of its own", () => {
+    expect(issueText("one\ntwo\r\n- [x] three\u2028four")).toBe("one two - three four");
+  });
+
+  it("removes comment marks and box patterns, also when removing one makes another", () => {
+    expect(issueText("a <!-- fb:2026-12-21:own-merges --> b")).toBe("a fb:2026-12-21:own-merges b");
+    expect(issueText("<!<!---- x --->-")).not.toMatch(/<!--|-->/);
+    expect(issueText("[x] [ ] [X] ok")).toBe("ok");
+    expect(issueText("[[x]x] y")).not.toMatch(/\[[ xX]\]/);
+  });
+
+  it("escapes what starts a list item, a heading, a link or HTML", () => {
+    expect(issueText("- item")).toBe("\\- item");
+    expect(issueText("1. item")).toBe("\\1. item");
+    expect(issueText("# head")).toBe("\\# head");
+    expect(issueText("---")).toBe("\\---");
+    expect(issueText("<script>x</script>")).toBe("&lt;script&gt;x&lt;/script&gt;");
+    expect(issueText("[a](http://x)")).toBe("\\[a\\](http://x)");
+    expect(issueText("`a`")).toBe("\\`a\\`");
+  });
+
+  it("leaves ordinary text alone, numbers that open a sentence included", () => {
+    expect(issueText("58.0%, 64.4% of 13 fixtures; -1 and 2nd")).toBe("58.0%, 64.4% of 13 fixtures; -1 and 2nd");
+  });
+
+  it("makes upstream mentions and links words", () => {
+    expect(issueText("@nfield05 said see https://github.com/mermaid-js/mermaid/pull/9 and mermaid-js/mermaid#9")).toBe(
+      "nfield05 said see the upstream project and PR 9",
+    );
+  });
+
+  it("only turns backticks into apostrophes inside a code span", () => {
+    expect(issueText("a/b`c\nd.ts", { inCode: true })).toBe("a/b'c d.ts");
+    expect(issueText("[x]", { inCode: true })).toBe("");
   });
 });

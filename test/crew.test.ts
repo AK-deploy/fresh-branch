@@ -1271,6 +1271,18 @@ describe("commits", () => {
     expect(commit.slice(0, 4)).toEqual(["-c", "core.hooksPath=/dev/null", "-C", "/wt/pr-7311"]);
   });
 
+  it("writes the folders of this machine as words in a commit message and in the issue text", async () => {
+    const w = world({ answers: [[/rev-parse HEAD/, "deadbeef\n"]] });
+    const roots = { root: "/Users/ann/fb", worktrees: "/wt", home: "/Users/ann" };
+    const crew = crewFor(w, {}, { ...config, localRoots: roots });
+    await crew.commit("port/7311", "Port 7311 from /Users/ann/fb/copy and /wt/pr-7311");
+    const commit = w.tools.find(([, args]) => (args as string[]).includes("commit"))![1] as string[];
+    expect(commit[commit.indexOf("-m") + 1]).toBe("Port 7311 from <root>/copy and <worktrees>/pr-7311");
+    await crew.editIssue("Went to /Users/ann/fb/runs");
+    const edit = w.tools.find(([, args]) => (args as string[]).includes("edit"))![1] as string[];
+    expect(edit[edit.indexOf("--body") + 1]).toBe("Went to <root>/runs");
+  });
+
   it("commits through the real commit path with the marker and then finds that commit", async () => {
     const messages: string[] = [];
     const deps: CrewDeps = {

@@ -123,6 +123,15 @@ describe("gitOps over a command runner", () => {
     expect(calls[1]!.args.slice(0, 3)).toEqual(["pr", "view", "7"]);
   });
 
+  it("createDraftPr writes the folders of this machine as words in the title and the body", async () => {
+    const { run, calls } = fakeRunner((call) =>
+      call.args[1] === "create" ? "https://github.com/fresh-branch/copy/pull/7\n" : JSON.stringify(prJson({ number: 7 })),
+    );
+    const roots = { root: "/Users/ann/fb", worktrees: "/Users/ann/fb-trees", home: "/Users/ann" };
+    await gitOps(run, { ...config, roots }).createDraftPr({ head: "h", base: "main", title: "Port in /Users/ann/fb", body: "see /Users/ann/fb-trees/pr-1/x" });
+    expect(calls[0]!.args).toEqual(expect.arrayContaining(["--title", "Port in <root>", "--body", "see <worktrees>/pr-1/x"]));
+  });
+
   it("createDraftPr fails when gh does not print a pull request address", async () => {
     const { run } = fakeRunner(() => "done");
     await expect(gitOps(run, config).createDraftPr({ head: "h", base: "main", title: "t", body: "b" })).rejects.toThrow(/did not say/);

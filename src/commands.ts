@@ -36,6 +36,9 @@ import type { Issue, ItemFacts, LedgerSummary, RunContext } from "./report.js";
 import { ledgerWithLog, mkdirp, readJson, runPaths, runPathsIn, writeJson } from "./runFolder.js";
 import type { RunInfo, RunPaths, SavedQueue } from "./runFolder.js";
 import { hitSentence, scanFolder } from "./secrets.js";
+import { scrubFolder, scrubLocal } from "./localPaths.js";
+import type { LocalRoots } from "./localPaths.js";
+import { cleanOutgoing } from "./textLint.js";
 import { sonarClient } from "./sonar.js";
 import { renderStrip } from "./strip.js";
 import { stripSummaryFrom } from "./stripData.js";
@@ -192,7 +195,8 @@ export function writeReport(paths: RunPaths, date: string): { reportPath: string
 export async function postReport(io: Io, paths: RunPaths, info: RunInfo, stripUrl: string | null = null): Promise<{ posted: boolean; sentence: string }> {
   // The picture is an absolute link to the pushed run folder; without one the picture is left out.
   const { summary, issue } = buildReport(paths, info.date, stripUrl);
-  const tools = toolRunner(io.exec, workDirOf(io));
+  const roots = localRootsOf(io);
+  const tools = toolRunner(io.exec, workDirOf(io), roots);
   const git = gitOps(tools, { repo: info.copy });
   const heads = new Map<number, string>();
   for (const box of summary.boxes) {
@@ -200,7 +204,9 @@ export async function postReport(io: Io, paths: RunPaths, info: RunInfo, stripUr
     const copyPr = await git.findPrByHead(`port/${box.pr}`);
     if (copyPr?.headSha) heads.set(box.pr, copyPr.headSha);
   }
-  const done = await postReportOnce(issueOps(tools, { repo: info.copy }), info.issue, issue.body);
+  // The issue goes through the same two steps as a pull request body. The copy's own pull requests are written `#8123`, so those numbers stay.
+  const body = cleanOutgoing(scrubLocal(issue.body, roots), { keepNumbers: true });
+  const done = await postReportOnce(issueOps(tools, { repo: info.copy }), info.issue, body);
   const root = io.env["FRESH_BRANCH_ROOT"] ?? io.root;
   writeLastReport(root, lastReportFrom(summary, info.date, heads));
   // A new report under a run id that was used before is a fresh body, so its ticks count once.
@@ -246,6 +252,16 @@ export function latestInfo(root: string): RunInfo | null {
     if (info) return info;
   }
   return null;
+}
+
+/** The folders of this machine that never go out in a text: the root, the worktrees folder and the home folder. */
+export function localRootsOf(io: Io): LocalRoots {
+  const home = io.env["HOME"] ?? homedir();
+  return {
+    root: io.env["FRESH_BRANCH_ROOT"] ?? io.root,
+    worktrees: io.env["FRESH_BRANCH_WORKTREES"] ?? join(home, "fresh-branch-worktrees"),
+    home,
+  };
 }
 
 function workDirOf(io: Io): string {
@@ -378,11 +394,12 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
   recordKills(ledger, readText(paths.deaths), readText(paths.witness), io.now());
 
   const workDir = workDirOf(io);
-  const tools = toolRunner(io.exec, workDir);
+  const roots = localRootsOf(io);
+  const tools = toolRunner(io.exec, workDir, roots);
   const reader = ghReader(ghCommandRunner(tools));
   // The copy's own origin, unless a drill names the repository to push to: then git reads and writes that URL.
   const remote = io.env["FRESH_BRANCH_REMOTE"] ?? "origin";
-  const git = gitOps(tools, { repo: info.copy, remote });
+  const git = gitOps(tools, { repo: info.copy, remote, roots });
   const token = io.env["SONAR_TOKEN"];
   if (!token) io.err("SONAR_TOKEN is not set, so SonarQube is read without a token.");
   const sonar = sonarClient(sonarFetchJson(io.getJson, token));
@@ -496,7 +513,8 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         issue: info.issue,
         pin: info.pin,
         workDir,
-        worktrees: io.env["FRESH_BRANCH_WORKTREES"] ?? join(homedir(), "fresh-branch-worktrees"),
+        worktrees: roots.worktrees,
+        localRoots: roots,
         prompts: paths.prompts,
         runDir: paths.dir,
         remote,
@@ -641,6 +659,10 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
   const hasLedger = existsSync(paths.ledger);
   if (hasLedger) await writeNightEvidence(io, paths);
   if (hasLedger) writeReport(paths, cmd.date);
+  // Prompt files, logs and the report hold folders of this machine. They are written as words before the scan and the push.
+  const roots = localRootsOf(io);
+  scrubFolder(paths.dir, roots);
+  if (io.root !== roots.root) scrubFolder(paths.dir, { ...roots, root: io.root });
   // Before anything leaves the machine, the whole run folder is read for secrets. A hit stops the night's wrap-up here.
   const hits = scanFolder(paths.dir);
   if (hits.length > 0) {

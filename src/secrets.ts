@@ -20,6 +20,9 @@ export const SECRET_PATTERNS: readonly SecretPattern[] = [
   { kind: "an Anthropic key", pattern: /sk-ant-/ },
   { kind: "an AWS access key", pattern: /AKIA[0-9A-Z]{16}/ },
   { kind: "a private key", pattern: /-----BEGIN [A-Z ]*PRIVATE KEY/ },
+  // A folder of this machine is not a secret, but it does not leave either. The folder is scrubbed first, so a hit means one was missed.
+  { kind: "a folder on this machine", pattern: /\/Users\// },
+  { kind: "a folder on this machine", pattern: /\/home\// },
 ];
 
 export interface SecretHit {

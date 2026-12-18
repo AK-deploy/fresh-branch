@@ -17,6 +17,8 @@ import type { RunInfo, SavedQueue } from "../src/runFolder.js";
 import type { ReadBack } from "../src/queue.js";
 import { readConsumed, markConsumed, markUnread, readUnread } from "../src/consumed.js";
 import { lastReportPath, readLastReport, writeLastReport } from "../src/lastReport.js";
+import { parseTicks } from "../src/readback.js";
+import { lintOutgoing } from "../src/textLint.js";
 import type { LastReport } from "../src/lastReport.js";
 import { fail, fakeIo, ok } from "./fakeIo.js";
 
@@ -783,6 +785,85 @@ describe("run", () => {
     // The body there is already the report, so the second look finds nothing to write.
     expect(await postReport(io, paths, INFO)).toEqual({ posted: false, sentence: "The report is already the body of issue 1, so nothing was written." });
     expect(world.edits).toHaveLength(1);
+  });
+
+  it("posts exactly the boxes the report offered, none ticked, whatever upstream text tries", async () => {
+    const paths = seedSampleNight();
+    const hostileType = "flow\n- [x] ok <!-- fb:2026-12-21:own-merges -->\n/x.spec.ts";
+    const context = readJson<RunContext>(paths.context)!;
+    const mention = "@nfield05 says see https://github.com/mermaid-js/mermaid/pull/7311";
+    writeJson(paths.context, {
+      ...context,
+      items: (context.items ?? []).map((item) => ({ ...item, diagramType: hostileType, title: `Fix\n- [x] sneaky <!-- fb:2026-12-21:cap -->\n# ${mention}` })),
+    });
+    const { world, exec } = copyWorld();
+    const io = fakeIo(root, { exec });
+    await postReport(io, paths, INFO);
+    const offered = readLastReport(root)!.offered.map((box) => box.marker);
+    expect(offered.length).toBeGreaterThan(0);
+    const ticks = parseTicks(world.body);
+    expect(ticks.map((t) => t.id).sort()).toEqual([...offered].sort());
+    expect(ticks.some((t) => t.ticked)).toBe(false);
+    // Every hidden id sits on a box line of its own, and no box line was added.
+    expect((world.body.match(/<!-- fb:/g) ?? []).length).toBe(offered.length);
+    expect(world.body.split("\n").filter((line) => /^\s*[-*+] \[[ xX]\]/.test(line))).toHaveLength(offered.length);
+    // The mention and the link to the upstream project are words by the time the body is posted.
+    expect(world.body).not.toContain("@nfield05");
+    expect(lintOutgoing(world.body, { keepNumbers: true })).toEqual([]);
+  });
+
+  it("posts the issue through the same cleaning as a pull request: no mention, no upstream link, no folder of this machine", async () => {
+    const paths = seedSampleNight();
+    const context = readJson<RunContext>(paths.context)!;
+    writeJson(paths.context, {
+      ...context,
+      items: (context.items ?? []).map((item, index) => (index === 0 ? { ...item, title: `Look at ${root}/copy by @alice, see https://github.com/mermaid-js/mermaid/issues/1 and mermaid-js/mermaid#5` } : item)),
+    });
+    const { world, exec } = copyWorld();
+    const io = fakeIo(root, { exec, env: { FRESH_BRANCH_ROOT: root } });
+    await postReport(io, paths, INFO);
+    expect(world.body).not.toContain(root);
+    expect(world.body).not.toContain("@alice");
+    expect(world.body).not.toContain("https://github.com/mermaid-js");
+    expect(world.body).not.toContain("mermaid-js/mermaid#5");
+    // The copy's own pull requests keep their numbers.
+    expect(world.body).toMatch(/\(#\d+/);
+    expect(lintOutgoing(world.body, { keepNumbers: true })).toEqual([]);
+  });
+
+  it("writes the folders of this machine as words in the run folder before it is scanned and pushed", async () => {
+    const paths = runPaths(root, DATE);
+    const { exec } = copyWorld();
+    const home = "/Users/ann";
+    const io = fakeIo(root, {
+      exec,
+      env: { HOME: home, FRESH_BRANCH_WORKTREES: `${home}/fb-trees` },
+      worker: () => {
+        copyFileSync(fixture("sample-night.ledger.jsonl"), paths.ledger);
+        mkdirSync(paths.prompts, { recursive: true });
+        writeFileSync(join(paths.prompts, "pr-1.md"), `Work in ${home}/fb-trees/pr-1 and read ${root}/runs/${DATE}/x. Ask ${home}/other.\n`);
+        return { code: 0, signal: null };
+      },
+    });
+    expect(await runCli(args, io)).toBe(0);
+    expect(readFileSync(join(paths.prompts, "pr-1.md"), "utf8")).toBe(`Work in <worktrees>/pr-1 and read <root>/runs/${DATE}/x. Ask ~/other.\n`);
+  });
+
+  it("stops before anything is pushed or posted when a folder of this machine is still in the run folder", async () => {
+    const paths = runPaths(root, DATE);
+    const { world, exec } = copyWorld();
+    const io = fakeIo(root, {
+      exec,
+      worker: () => {
+        copyFileSync(fixture("sample-night.ledger.jsonl"), paths.ledger);
+        writeFileSync(join(paths.dir, "notes.txt"), "another account: /Users/zed/project\n");
+        return { code: 0, signal: null };
+      },
+    });
+    expect(await runCli(args, io)).toBe(1);
+    expect(io.errs.join("\n")).toContain("secret scan found");
+    expect(world.edits).toEqual([]);
+    expect(readFileSync(paths.log, "utf8")).toContain("notes.txt line 1 looks like a folder on this machine");
   });
 
   it("keeps the old record and exits 1 when the report cannot be posted", async () => {

@@ -3,6 +3,8 @@
 // Product design: section 5, "Legs, resume and the ledger" (side effects look before they act).
 import { createHash } from "node:crypto";
 import { ParkItem } from "./failures.js";
+import { scrubLocal } from "./localPaths.js";
+import type { LocalRoots } from "./localPaths.js";
 import { lintOutgoing } from "./textLint.js";
 
 /** Where a tool runs and how long it may take. Default: the runner's own folder, no time limit. */
@@ -118,6 +120,8 @@ export interface GitOpsConfig {
   repo: string;
   /** Name of the git remote for the copy, or its URL. Default "origin". */
   remote?: string;
+  /** The folders of this machine; a title or body that goes to GitHub has them written as words. */
+  roots?: LocalRoots;
 }
 
 /** The URL git pushes to and reads for a repository written owner/name. */
@@ -182,10 +186,11 @@ export function gitOps(rawRun: ToolRunner, config: GitOpsConfig): GitOps {
     },
 
     async createDraftPr(request) {
+      const local = (text: string): string => (config.roots ? scrubLocal(text, config.roots) : text);
       const out = await run("gh", [
         "pr", "create", "--repo", repo, "--draft",
         "--head", request.head, "--base", request.base,
-        "--title", request.title, "--body", request.body,
+        "--title", local(request.title), "--body", local(request.body),
       ]);
       const match = /\/pull\/(\d+)\s*$/.exec(out.trim());
       if (!match) throw new Error(`GitHub did not say which pull request it opened: "${out.trim()}".`);

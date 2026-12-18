@@ -48,13 +48,21 @@ export function diagramTypeOf(files: readonly string[]): string {
   for (const file of files) {
     const path = file.replaceAll("\\", "/");
     const m = /(?:^|\/)diagrams\/([^/]+)\//.exec(path);
-    if (m?.[1]) return m[1];
+    if (m?.[1] && isTypeName(m[1])) return m[1];
     const langium = /(?:^|\/)packages\/parser\/(?:src\/language\/([^/]+)\/|tests\/([^/]+)\.test\.ts$)/.exec(path);
     const dir = langium?.[1] ?? langium?.[2];
     const type = dir ? langiumType(dir) : null;
-    if (type) return type;
+    if (type && isTypeName(type)) return type;
   }
   return "unknown";
+}
+
+/**
+ * A diagram type is a word of letters, digits and dashes that starts with a letter. A path can hold anything else
+ * (git allows line breaks in one), and the type goes into prompts, branch text and the morning issue.
+ */
+export function isTypeName(name: string): boolean {
+  return /^[A-Za-z][A-Za-z0-9-]*$/.test(name);
 }
 
 export function toItem(pull: PullRecord, pin: string): Item {
