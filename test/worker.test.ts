@@ -13,6 +13,7 @@ import { oldestFirst, runNight } from "../src/worker.js";
 import type { NightOptions } from "../src/worker.js";
 import { ParkItem, TirionStopped } from "../src/failures.js";
 import { legId } from "../src/legs.js";
+import { killAtStep, stepStarts } from "../src/timer.js";
 import { FakeClock, FakeCrew, SimulatedKill } from "./fakeCrew.js";
 import type { Failure } from "./fakeCrew.js";
 import { NEW_ISSUES_GATE, OK_GATE } from "./fakeCrew.js";
@@ -172,6 +173,37 @@ describe("runNight", () => {
     expect(blocked.sentence).toBe("7311: blocked by the Examiner's render comparison check. Two fixtures changed outside the diagram type.");
     expect(blocked.sentence).not.toMatch(/0 fixtures changed outside/);
     expect(blocked.data).toMatchObject({ check: "render comparison", reason: "Two fixtures changed outside the diagram type." });
+  });
+
+  it("1, 3. replays the fourth run (7513): a port the Examiner blocks goes back once, is parked, and its skipped steps write no bars", async () => {
+    crew.scripts[7311] = { ...crew.scripts[7311]!, green: false };
+    const summary = await night({ merges: [] });
+    const lines = readLedger(ledger.read()).filter((l) => l.item === "pr:7311@08e038d" && l.leg.endsWith("/port"));
+    const bars = lines.filter((l) => l.kind === "bar").map((l) => `${l.data.action} ${l.data.step}`);
+    expect(bars).toEqual(["start port", "stop port", "start examine", "stop examine", "start send_back", "stop send_back", "start re_examine", "stop re_examine"]);
+    for (const step of ["review", "re_review", "commit", "push", "open_pr"]) expect(bars.some((b) => b.endsWith(` ${step}`))).toBe(false);
+    // No Reviewer ran, so the worker never entered the review time state for it.
+    expect(lines.some((l) => l.kind === "state" && l.data.state === "review")).toBe(false);
+    expect(lines.filter((l) => l.kind !== "bar" && l.kind !== "state").map((l) => l.kind)).toEqual(["examiner.sent_back", "examiner.blocked", "item.parked"]);
+    expect(lines.find((l) => l.kind === "examiner.sent_back")?.sentence).toBe("7311: sent back to the Porter once. Two fixtures changed outside the diagram type.");
+    expect(lines.find((l) => l.kind === "item.parked")?.sentence).toBe("7311: parked at port (re_examine). Two fixtures changed outside the diagram type.");
+    expect(summary.parked).toEqual(["pr:7311@08e038d/port"]);
+    expect(summary.phases["pr:7311@08e038d"]).toBe("done:parked");
+    expect(crew.released.filter((r) => r.endsWith("7311"))).toEqual(["verdict 7311", "verdict 7311", "port 7311"]);
+
+    // The kill timer watching for the push of this item finds no start, so it kills nothing.
+    const text = `${lines.map((l) => JSON.stringify(l)).join("\n")}\n`;
+    expect(stepStarts(text, ["commit", "push", "open_pr"])).toBe(0);
+    const killed: number[] = [];
+    const witness = await killAtStep(
+      { kill: (pid) => void killed.push(pid), append: () => undefined, now: () => clock.now(), readLedger: () => text, sleep: async () => undefined },
+      "/witness.jsonl",
+      42,
+      ["push"],
+      { pollMs: 1, timeoutMs: 0 },
+    );
+    expect(witness).toBeNull();
+    expect(killed).toEqual([]);
   });
 
   it("writes one examiner.check line for each check the Examiner reports, with its result and seconds", async () => {

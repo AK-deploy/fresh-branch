@@ -77,10 +77,33 @@ describe("publishRun", () => {
     expect(push[0]).not.toMatch(/main|--force|\+/);
   });
 
-  it("does nothing when a pull request already holds the run, whatever its state", async () => {
-    const w = world([[/^gh pr list/, ok(JSON.stringify([{ number: 3, url: "u", state: "MERGED" }, { number: 7, url: "u", state: "CLOSED" }]))]]);
+  it("does nothing when an open pull request already holds the run", async () => {
+    const w = world([[/^gh pr list/, ok(JSON.stringify([{ number: 3, url: "u", state: "CLOSED" }, { number: 7, url: "u", state: "OPEN" }]))]]);
     expect(await publishRun(w.exec, REQUEST, w.files)).toEqual(["Pull request 7 already holds the run of 2026-12-21 on AkashKumar7902/fresh-branch, so nothing was pushed or opened."]);
     expect(w.calls).toHaveLength(1);
+  });
+
+  it("5. pushes the branch again and opens a new pull request when the one found was closed and its branch deleted", async () => {
+    const w = world([
+      [/^gh pr list/, ok(JSON.stringify([{ number: 2, url: "u", state: "CLOSED" }]))],
+      [/^git status/, ok("A  runs/2026-12-21/ledger.jsonl\n")],
+      [/^gh pr create/, ok("https://github.com/AkashKumar7902/fresh-branch/pull/5\n")],
+    ]);
+    const said = await publishRun(w.exec, REQUEST, w.files);
+    expect(said).toEqual([
+      "Pull request 2 for the run of 2026-12-21 was closed, so the branch runs/2026-12-21 is pushed again and a new pull request opens.",
+      "Committed the run folder runs/2026-12-21 and pushed the branch runs/2026-12-21 to AkashKumar7902/fresh-branch.",
+      "Opened a pull request for runs/2026-12-21 on AkashKumar7902/fresh-branch: https://github.com/AkashKumar7902/fresh-branch/pull/5",
+    ]);
+    expect(said.join(" ")).not.toContain("already holds");
+    expect(w.text().filter((line) => line.startsWith("git push"))).toHaveLength(1);
+    expect(w.text().filter((line) => line.startsWith("gh pr create"))).toHaveLength(1);
+  });
+
+  it("5. does not count a merged pull request as holding the run either", async () => {
+    // The run is on main already, so the worktree finds nothing to commit.
+    const w = world([[/^gh pr list/, ok(JSON.stringify([{ number: 3, url: "u", state: "MERGED" }]))]]);
+    expect(await publishRun(w.exec, REQUEST, w.files)).toEqual(["The run of 2026-12-21 is already on main, so nothing was committed and no pull request was opened."]);
   });
 
   it("opens only the pull request when the branch is already on GitHub", async () => {

@@ -11,6 +11,7 @@ import {
   commitMarker,
   commitOnce,
   editIssueOnce,
+  examinerNotes,
   legId,
   mergedMarker,
   portBranch,
@@ -226,6 +227,62 @@ describe("runLeg", () => {
     expect(blocked.count("push") + blocked.count("commit") + blocked.count("open_pr")).toBe(0);
   });
 
+  it("3. sends an Examiner block back to the Porter once, in the same worktree, with its sentence and what the check printed", async () => {
+    const c = crew({ greens: [false, true] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: true, sentBack: true, checksGreen: true });
+    expect(out.parkReason).toBeUndefined();
+    expect(c.portNotes.map((p) => [p.name, p.from, p.tree, p.notes])).toEqual([
+      ["port 6970", undefined, "fresh", []],
+      ["send_back 6970", "examiner", "same", ["Two fixtures changed outside the diagram type.", "What the check printed:\na.svg\nb.svg"]],
+    ]);
+    // The Reviewer looks only at the examined port that passed.
+    expect(c.calls.filter((call) => call.startsWith("review"))).toHaveLength(1);
+    expect(c.count("commit")).toBe(1);
+  });
+
+  it("3. parks the port with the block's reason when the Examiner still blocks it after the one send-back", async () => {
+    const c = crew({ green: false });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: false, sentBack: true, parkReason: "Two fixtures changed outside the diagram type." });
+    expect(c.calls.filter((call) => call.startsWith("send_back"))).toHaveLength(1);
+    expect(c.calls.filter((call) => call.startsWith("examine"))).toHaveLength(2);
+    expect(c.calls.filter((call) => call.startsWith("review"))).toHaveLength(0);
+  });
+
+  it("3. gives the Porter only the sentence when the check printed nothing, and cuts a long output to its end", () => {
+    expect(examinerNotes({ sentence: "Lint found errors." })).toEqual(["Lint found errors."]);
+    expect(examinerNotes({ sentence: "s", output: "  " })).toEqual(["s"]);
+    const long = examinerNotes({ sentence: "s", output: `${"x".repeat(5000)}END` })[1]!;
+    expect(long.startsWith("What the check printed:\n...")).toBe(true);
+    expect(long.endsWith("END")).toBe(true);
+    expect(long.length).toBeLessThan(4100);
+  });
+
+  it("1. starts only the steps that run: a skipped step is finished as skipped and never started", async () => {
+    const started: string[] = [];
+    const skipped: string[] = [];
+    const hooks = {
+      stepStarted: (step: string) => void started.push(step),
+      stepFinished: (step: string, _s: number, _o: unknown, info: { skipped: boolean }) => void (info.skipped ? skipped.push(step) : undefined),
+    };
+    await runLeg({ ...deps(crew({ green: false })), hooks }, ITEM, "port", {});
+    expect(started).toEqual(["port", "examine", "send_back", "re_examine"]);
+    expect(skipped).toEqual(["review", "re_review", "commit", "push", "open_pr"]);
+
+    started.length = 0;
+    skipped.length = 0;
+    await runLeg({ ...deps(crew()), hooks }, ITEM, "verdict", {});
+    expect(started).toEqual(["propose", "proof", "base_run", "compare", "decide"]);
+    expect(skipped).toEqual(["reproduce", "reproduce_run"]);
+
+    started.length = 0;
+    skipped.length = 0;
+    await runLeg({ ...deps(crew()), hooks }, ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading: OK_GATE });
+    expect(started).toEqual(["gate_decide"]);
+    expect(skipped).toEqual(["repair", "examine", "review", "send_back", "re_examine", "re_review", "commit", "push"]);
+  });
+
   it("makes no side effect when the Reviewer downgrades the port", async () => {
     const down = crew({ review: "downgraded" });
     const out = (await runLeg(deps(down), { ...ITEM, id: "pr:6970@08e038d" }, "port", {})).output as PortOutput;
@@ -278,7 +335,10 @@ describe("runLeg", () => {
     const out = (await runLeg(deps(c), ITEM, "gate-1", input)).output as GateOutput;
     expect(out).toMatchObject({ action: "park", examinerPassed: false, reviewerPassed: false, headSha: port.headSha });
     expect(out.sentences[0]).toContain("The Examiner blocked the repair on its render comparison check.");
-    expect(c.calls.filter((call) => call.startsWith("examine"))).toHaveLength(2);
+    // The block went back to the Porter once, and the Examiner looked again.
+    expect(out.sentBack).toBe(true);
+    expect(c.portNotes.at(-1)).toMatchObject({ name: "send_back 6970", from: "examiner", tree: "same" });
+    expect(c.calls.filter((call) => call.startsWith("examine"))).toHaveLength(3);
     expect(c.calls.filter((call) => call.startsWith("review"))).toHaveLength(1);
     expect([c.count("commit"), c.count("push")]).toEqual([1, 1]);
   });

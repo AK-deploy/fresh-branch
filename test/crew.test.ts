@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, cleanOutgoing, descriptionText, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
+import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
 import { commitMarker, commitOnce } from "../src/legs.js";
 import type { Item, TirionCall } from "../src/legs.js";
@@ -92,6 +92,15 @@ function crewFor(w: World, extra: Partial<CrewDeps> = {}, crewConfig: CrewConfig
 const promptOf = (w: World): string => Object.values(w.written).find((text) => text.includes("Shell rules:")) ?? "";
 
 const ran = (w: World, pattern: RegExp): boolean => w.tools.some(([tool, args]) => pattern.test(`${tool} ${(args as string[]).join(" ")}`));
+
+describe("outputOf", () => {
+  it("puts what each blocking check printed under its name, and gives nothing when none printed anything", () => {
+    expect(outputOf([{ check: "lint", output: " a.ts: error \n" }, { check: "proof run" }, { check: "types", output: "b.ts: error" }])).toEqual({
+      output: "The lint check printed:\na.ts: error\n\nThe types check printed:\nb.ts: error",
+    });
+    expect(outputOf([{ check: "proof run" }, { check: "lint", output: "  " }])).toEqual({});
+  });
+});
 
 describe("descriptionText", () => {
   it("lists the title, the body and the files", () => {
@@ -348,10 +357,12 @@ describe("a Tirion call that a killed worker left finished", () => {
     expect(ran(w, /-C \/wt\/pr-7311-verdict diff --name-only/)).toBe(true);
   });
 
-  it("goes on from the dead call's port worktree", async () => {
+  it("goes on from the dead call's port worktree, and regenerates there", async () => {
     const w = world();
     await crewFor(w, { tirion: never, adopted: adoption("port", "port", "done") }).port(item, { ...call("port"), leg: "port" }, []);
-    expect(w.tools).toEqual([]);
+    // Only the pin's own worktree is made, for the generated-files check; the port worktree is left as it was.
+    expect(ran(w, /pr-7311/)).toBe(false);
+    expect(w.shells.some((s) => s.cwd === "/wt/pr-7311" && s.args[0] === "tools/workspace/check-generated-cli.ts")).toBe(true);
   });
 });
 
@@ -551,7 +562,7 @@ describe("the Porter and the Examiner", () => {
     expect(ran(w, /-C \/wt\/pr-7311 checkout --force -B port\/7311 1234567/)).toBe(true);
     expect(ran(w, /-C \/wt\/pr-7311 clean -fdx -e node_modules/)).toBe(true);
     expect(w.written[`/wt/pr-7311/${SPEC}`]).toBe("proof text");
-    expect(w.installs).toEqual([{ cwd: "/wt/pr-7311", timeoutMs: INSTALL_TIMEOUT_MS }]);
+    expect(w.installs.filter((i) => i.cwd !== "/wt/pin")).toEqual([{ cwd: "/wt/pr-7311", timeoutMs: INSTALL_TIMEOUT_MS }]);
     expect(ran(w, /reset --hard|--force-with-lease|push/)).toBe(false);
   });
 
@@ -623,7 +634,8 @@ describe("the Porter and the Examiner", () => {
   it("2. repairs a send-back in the same worktree: no checkout, no clean, no install", async () => {
     const w = world({ tirionOut: completed("done"), answers: [[/worktree list/, "worktree /wt/pr-7311\n"]] });
     await crewFor(w).port(item, call("send_back"), ["Too wide."], "reviewer", "same");
-    expect(ran(w, /checkout|clean|reset|read-tree|pnpm install|ls-remote/)).toBe(false);
+    expect(ran(w, /pr-7311 (checkout|clean|reset|read-tree)|ls-remote/)).toBe(false);
+    expect(w.installs.filter((i) => i.cwd === "/wt/pr-7311")).toEqual([]);
     expect(promptOf(w)).toContain("- Too wide.");
     // A worktree that is not there at all is made fresh, since there is nothing to keep.
     const gone = world({ tirionOut: completed("done") });
@@ -862,21 +874,38 @@ describe("the Examiner's code checks", () => {
     lint?: { code: number; stdout?: string };
     /** The exit code of each vitest run in turn; the last repeats. */
     vitest?: number[];
+    /** The packages whose tsconfig.json is there. Default: every one. */
+    tsconfigs?: string[];
+    /** What each generated-files check at the port prints in turn, overriding `generated.port`; the last repeats. */
+    generatedTurns?: string[];
+    /** The exit code of each `pnpm run` in turn; the last repeats. */
+    pnpmRun?: number[];
   }
 
   /** A world whose tools answer by cwd: the pin worktree gets the pin's words, any other the port's. */
   function exam(script: Script = {}) {
     const vitest = [...(script.vitest ?? [0])];
+    const turns = [...(script.generatedTurns ?? [])];
+    const pnpmRun = [...(script.pnpmRun ?? [0])];
     const w = world({
       answers: [[/diff --name-only/, `${(script.changed ?? [SPEC]).join("\n")}\n`], [/show/, twoTests]],
       shellAnswer: (command, args, cwd) => {
         if (command === "cat") return { code: 0, stdout: script.specText ?? twoTests };
-        if (command === "test") return { code: 0, stdout: "" };
+        if (command === "test") {
+          const name = /^packages\/([^/]+)\/tsconfig\.json$/.exec(args[1] ?? "")?.[1];
+          return { code: name === undefined || script.tsconfigs === undefined || script.tsconfigs.includes(name) ? 0 : 1, stdout: "" };
+        }
         const atPin = cwd === "/wt/pin";
         if (command.endsWith("/tsx")) {
-          const kind = args[0]!.includes("check-generated") ? script.generated : script.types;
+          const kind = script.generated;
+          if (!atPin && turns.length > 0) return { code: kind?.code ?? 0, stdout: turns.length > 1 ? turns.shift()! : turns[0]! };
           return { code: kind?.code ?? 0, stdout: (atPin ? kind?.pin : kind?.port) ?? "" };
         }
+        if (command.endsWith("/tsc")) {
+          const kind = script.types;
+          return { code: kind?.code ?? 0, stdout: (atPin ? kind?.pin : kind?.port) ?? "" };
+        }
+        if (command === "pnpm") return { code: pnpmRun.length > 1 ? pnpmRun.shift()! : pnpmRun[0]!, stdout: "" };
         if (command.endsWith("/eslint")) return { code: script.lint?.code ?? 0, stdout: script.lint?.stdout ?? "" };
         return { code: vitest.length > 1 ? vitest.shift()! : vitest[0]!, stdout: "" };
       },
@@ -950,6 +979,57 @@ describe("the Examiner's code checks", () => {
     expect(atPin()).toBe(1);
   });
 
+  const STALE_CONFIG = "Generated files are stale. Run:\n`pnpm gen:config`\n";
+
+  it("2. regenerates from code after the Porter's edit, so the Examiner's second look passes and the files go in the port", async () => {
+    const w = exam({ generated: { pin: "" }, generatedTurns: [STALE_CONFIG, ""] });
+    const crew = crewWith(w);
+    await crew.port(item, call("port"), []);
+    expect(w.shells.filter((s) => s.command === "pnpm").map((s) => [s.cwd, s.args.join(" "), s.timeoutMs])).toEqual([["/wt/pr-7311", "run gen:config", 600_000]]);
+    expect(promptOf(w)).toContain("Do not edit generated files by hand.");
+    const out = await crew.examine(item);
+    expect(out.green).toBe(true);
+    expect(out.checks?.map((c) => c.check).slice(0, 4)).toEqual(["proof run", "generated files at the pin", "regenerated", "generated files"]);
+    expect(out.checks?.find((c) => c.check === "regenerated")).toMatchObject({ result: "pass", data: { ran: ["pnpm gen:config"], failed: [] } });
+    // The commit takes everything in the worktree, the regenerated files included.
+    await crew.commit("port/7311", "Port 7311");
+    expect(ran(w, /-C \/wt\/pr-7311 add -A/)).toBe(true);
+  });
+
+  it("2. blocks only when the check still names a new step after the regeneration, and keeps what it printed for the Porter", async () => {
+    const log: string[] = [];
+    const w = exam({ generated: { pin: "" }, generatedTurns: [STALE_CONFIG], pnpmRun: [1] });
+    const crew = crewWith(w, { log: (line) => log.push(line) });
+    await crew.port(item, call("port"), []);
+    const out = await crew.examine(item);
+    expect(out).toMatchObject({ green: false, check: "generated files", sentence: "Generated files are out of date: pnpm gen:config." });
+    expect(out.output).toContain("The generated files check printed:\nGenerated files are stale.");
+    expect(out.checks?.find((c) => c.check === "regenerated")).toMatchObject({ result: "not_run", data: { ran: [], failed: ["pnpm gen:config"] } });
+    expect(log).toContain('7311: the generated-files step "pnpm gen:config" failed with exit code 1.');
+  });
+
+  it("2. does not run a step that is not one pnpm script, and runs nothing when no new step is named", async () => {
+    const log: string[] = [];
+    const w = exam({ generated: { pin: GENERATED_PIN, port: GENERATED_BOTH } });
+    await crewWith(w, { log: (line) => log.push(line) }).port(item, call("port"), []);
+    expect(w.shells.some((s) => s.command === "pnpm")).toBe(false);
+    expect(log.some((line) => line.includes("is not one pnpm script"))).toBe(true);
+    const clean = exam({ generated: { pin: GENERATED_PIN, port: GENERATED_PIN } });
+    await crewWith(clean).port(item, call("port"), []);
+    expect(clean.shells.some((s) => s.command === "pnpm")).toBe(false);
+    const missing = exam({ generated: { code: 127 } });
+    await crewWith(missing).port(item, call("port"), []);
+    expect(missing.shells.some((s) => s.command === "pnpm")).toBe(false);
+  });
+
+  it("3. tells the Porter when the Examiner sent the port back", async () => {
+    const w = exam();
+    await crewWith(w).port(item, call("send_back"), ["Generated files are out of date: pnpm gen:config.", "What the check printed:\nRun pnpm gen:config"], "examiner", "same");
+    const prompt = promptOf(w);
+    expect(prompt).toContain("The Examiner blocked the port and sent it back once. Fix exactly this");
+    expect(prompt).toContain("- Generated files are out of date: pnpm gen:config.");
+  });
+
   it("2. does not block when the generated-files check cannot run", async () => {
     const w = exam({ generated: { code: 127 } });
     const out = await crewWith(w).examine(item);
@@ -957,7 +1037,7 @@ describe("the Examiner's code checks", () => {
     expect(out.checks?.find((c) => c.check === "generated files")?.result).toBe("not_run");
   });
 
-  it("3. blocks a port with a type error line the pin did not have, within 900 seconds", async () => {
+  it("3. blocks a port with a type error line the pin did not have, checking only the changed package, within 600 seconds", async () => {
     const pin = "a.ts(3,4): error TS2322: Type x is not assignable.\nFound 1 error in a.ts\n";
     const port = "a.ts(9,4): error TS2322: Type x is not assignable.\nb.ts(1,1): error TS2304: Cannot find name y.\nFound 2 errors in 2 files\n";
     const w = exam({ types: { pin, port, code: 2 } });
@@ -965,10 +1045,49 @@ describe("the Examiner's code checks", () => {
     expect(out).toMatchObject({ green: false, check: "types" });
     expect(out.sentence).toContain("Cannot find name y");
     expect(out.sentence).not.toContain("not assignable");
-    expect(w.shells.filter((s) => s.command === "./node_modules/.bin/tsx" && s.args[0] === "tools/workspace/typecheck-cli.ts").map((s) => [s.cwd, s.timeoutMs])).toEqual([
-      ["/wt/pin", 900_000],
-      ["/wt/pr-7311", 900_000],
+    expect(out.output).toContain("Cannot find name y");
+    expect(w.shells.filter((s) => s.command === "./node_modules/.bin/tsc").map((s) => [s.cwd, s.args.join(" "), s.timeoutMs])).toEqual([
+      ["/wt/pin", "--noEmit -p packages/mermaid/tsconfig.json", 600_000],
+      ["/wt/pr-7311", "--noEmit -p packages/mermaid/tsconfig.json", 600_000],
     ]);
+    // The whole-workspace type check is gone.
+    expect(w.shells.some((s) => s.args.some((a) => a.includes("typecheck-cli")))).toBe(false);
+  });
+
+  it("4. checks each changed package with a tsconfig.json, one at a time, and caches the pin per package for the night", async () => {
+    const changed = [SPEC, "packages/diagram-er/src/parser/lexer.ts", "packages/docs/readme.md", "packages/mermaid/src/b.ts"];
+    const w = exam({ changed, tsconfigs: ["mermaid", "diagram-er"] });
+    const crew = crewWith(w);
+    const out = await crew.examine(item);
+    const runs = () => w.shells.filter((s) => s.command === "./node_modules/.bin/tsc").map((s) => `${s.cwd} ${s.args.at(-1)}`);
+    expect(runs()).toEqual([
+      "/wt/pin packages/mermaid/tsconfig.json",
+      "/wt/pr-7311 packages/mermaid/tsconfig.json",
+      "/wt/pin packages/diagram-er/tsconfig.json",
+      "/wt/pr-7311 packages/diagram-er/tsconfig.json",
+    ]);
+    expect(out.checks?.find((c) => c.check === "types")).toMatchObject({ result: "pass", data: { packages: ["packages/mermaid", "packages/diagram-er"] } });
+    expect(w.written[`${RUN}/pin-types-mermaid.json`]).toBeDefined();
+    expect(w.written[`${RUN}/pin-types-diagram-er.json`]).toBeDefined();
+    // A second item, or a restarted worker, reads the pin from the run folder.
+    await crewWith(w).examine({ ...item, pr: 7312, id: "pr:7312@08e038d" });
+    expect(runs().filter((r) => r.startsWith("/wt/pin"))).toHaveLength(2);
+  });
+
+  it("4. runs no type check for a change outside packages/, and writes one log line", async () => {
+    const log: string[] = [];
+    const w = exam({ changed: ["e2e/diagrams/flowchart/nightly-check/a.spec.ts", "README.md"] });
+    const out = await crewWith(w, { log: (line) => log.push(line) }).examine(item);
+    expect(w.shells.some((s) => s.command.endsWith("/tsc"))).toBe(false);
+    expect(out.checks?.some((c) => c.check === "types")).toBe(false);
+    expect(log.filter((line) => line.includes("no type check ran"))).toEqual(["7311: the port changed no package with a tsconfig.json, so no type check ran."]);
+  });
+
+  it("4. does not block when the type checker cannot run", async () => {
+    const w = exam({ types: { code: 127 } });
+    const out = await crewWith(w).examine(item);
+    expect(out.green).toBe(true);
+    expect(out.checks?.find((c) => c.check === "types")?.result).toBe("not_run");
   });
 
   it("3. passes a port whose error lines are the pin's, even when they moved", async () => {

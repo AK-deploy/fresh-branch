@@ -50,7 +50,40 @@ export function newGeneratedSteps(pinOutput: string, portOutput: string): string
   return generatedSteps(portOutput).filter((step) => !atPin.has(step));
 }
 
+/** How long one regeneration step may take. */
+export const REGENERATE_TIMEOUT_MS = 600_000;
+
+/**
+ * The command that runs a generated-files step from code: `pnpm gen:config` and `pnpm run gen:config` both run as
+ * `pnpm run gen:config`. Null for a step that is not one pnpm script, which the program does not run by itself.
+ */
+export function regenerationCommand(step: string): { command: "pnpm"; args: string[] } | null {
+  const words = step.trim().split(/\s+/);
+  if (words[0] !== "pnpm") return null;
+  const rest = words[1] === "run" ? words.slice(2) : words.slice(1);
+  if (rest.length !== 1 || !/^[\w:.-]+$/.test(rest[0]!) || rest[0]!.startsWith("-")) return null;
+  return { command: "pnpm", args: ["run", rest[0]!] };
+}
+
 // ---- types ----
+
+/** How long the type check of one package may take, at the port and at the pin. */
+export const PACKAGE_TYPECHECK_TIMEOUT_MS = 600_000;
+
+/** The packages a change touches: each `packages/<name>/` a changed file is in, in the order first named. */
+export function changedPackages(files: readonly string[]): string[] {
+  const names: string[] = [];
+  for (const file of files) {
+    const match = /^packages\/([^/]+)\/./.exec(normalizePath(file));
+    if (match && !names.includes(match[1]!)) names.push(match[1]!);
+  }
+  return names;
+}
+
+/** The arguments of `tsc` for one package's type check. */
+export function packageTscArgs(name: string): string[] {
+  return ["--noEmit", "-p", `packages/${name}/tsconfig.json`];
+}
 
 const ANSI = /\u001B\[[0-9;]*[A-Za-z]/g;
 

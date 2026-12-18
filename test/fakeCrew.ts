@@ -269,7 +269,7 @@ export class FakeCrew implements Crew {
     return this.turn(`base ${item.pr}`, script.bases, script.base);
   }
   async port(item: Item, call: TirionCall, notes: readonly string[], from?: RepairSource, tree?: PortTree) {
-    const name = `${notes.length === 0 ? "port" : from === "reviewer" ? "send_back" : "repair"} ${item.pr}`;
+    const name = `${notes.length === 0 ? "port" : from === "reviewer" || from === "examiner" ? "send_back" : "repair"} ${item.pr}`;
     this.calls.push(name);
     this.portNotes.push({ name, notes, from, tree });
     this.tirion(call, name);
@@ -289,7 +289,7 @@ export class FakeCrew implements Crew {
     const checks = script.checks ? { checks: script.checks } : {};
     return green
       ? { green, fixturesOutsideType: 0, sentence: "All checks are green.", ...checks }
-      : { green, fixturesOutsideType: 2, check: "render comparison", sentence: "Two fixtures changed outside the diagram type.", ...checks };
+      : { green, fixturesOutsideType: 2, check: "render comparison", sentence: "Two fixtures changed outside the diagram type.", output: "a.svg\nb.svg", ...checks };
   }
   async review(item: Item) {
     this.check("review");

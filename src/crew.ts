@@ -4,7 +4,22 @@
 import { dirname, join } from "node:path";
 import { valuesKept, valuesVerdict, weakened } from "./evidence.js";
 import type { SpecFile } from "./evidence.js";
-import { NETWORK_NOT_CUT, TIMER_RUNS, fixturesOutsideType, lintErrorCount, lintTargets, networkOff, newErrorLines, newGeneratedSteps, usesTimers } from "./examiner.js";
+import {
+  NETWORK_NOT_CUT,
+  PACKAGE_TYPECHECK_TIMEOUT_MS,
+  REGENERATE_TIMEOUT_MS,
+  TIMER_RUNS,
+  changedPackages,
+  fixturesOutsideType,
+  lintErrorCount,
+  lintTargets,
+  networkOff,
+  newErrorLines,
+  newGeneratedSteps,
+  packageTscArgs,
+  regenerationCommand,
+  usesTimers,
+} from "./examiner.js";
 import type { ExamCheck } from "./examiner.js";
 import { foreignPushSentence, gitOps, isOurCommit } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
@@ -70,14 +85,17 @@ export interface CrewDeps {
   log?: (line: string) => void;
 }
 
-/** How long the type check may take, at the port and at the pin. */
-export const TYPECHECK_TIMEOUT_MS = 900_000;
+/** How long one package's type check may take, at the port and at the pin. */
+export const TYPECHECK_TIMEOUT_MS = PACKAGE_TYPECHECK_TIMEOUT_MS;
 /** How long the generated-files check and the linter may take. */
 export const CHECK_TIMEOUT_MS = 300_000;
 export const TSX = "./node_modules/.bin/tsx";
 export const GENERATED_CHECK = "tools/workspace/check-generated-cli.ts";
-export const TYPECHECK = "tools/workspace/typecheck-cli.ts";
+/** The type checker, run once per changed package that has a `tsconfig.json`. */
+export const TSC = "./node_modules/.bin/tsc";
 export const ESLINT = "./node_modules/.bin/eslint";
+/** The most of a check's output the Examiner keeps for the Porter, in characters. */
+const KEPT_OUTPUT = 4000;
 
 export const DEFAULT_TEST_COMMAND: readonly string[] = ["./node_modules/.bin/vitest", "run"];
 /** The test runner the base copy must hold after its install, relative to the clone. */
@@ -120,6 +138,7 @@ const PORTING_STEPS = [
   `Follow Mermaid's own skill in ${MIGRATE_SKILL}: its porting steps come after Step 2 (Steps 3 to 5), including the conformance and divergence step.`,
   "When the port intentionally differs from v12, record a one-sentence entry in `packages/conformance/divergences/<type>.json` and a note in `v13/docs/migration/`, as the skill says.",
   "Do not run `pnpm regen` and do not run `pnpm` at all: the generated-files check is run for you. Call `./node_modules/.bin/<tool>` directly.",
+  "Do not edit generated files by hand. After your edit the program runs the generated-files check and regenerates them itself.",
 ];
 
 /** What the Verdict prompt says about the skill's verdict table. */
@@ -175,6 +194,12 @@ export function descriptionText(item: Pick<Item, "pr" | "title">, viewJson: stri
     // GitHub's answer was not JSON, so the title the queue holds stands and the body is left out.
   }
   return [`# Pull request ${item.pr}: ${title}`, "", body === "" ? "The pull request has no description." : body, "", "## Files changed", "", ...(files.length > 0 ? files : ["None listed."]), ""].join("\n");
+}
+
+/** What the blocking checks printed, each under its check's name, for the Porter. Empty when none printed anything. */
+export function outputOf(problems: readonly { check: string; output?: string }[]): { output?: string } {
+  const parts = problems.filter((p) => (p.output ?? "").trim() !== "").map((p) => `The ${p.check} check printed:\n${p.output!.trim()}`);
+  return parts.length === 0 ? {} : { output: parts.join("\n\n") };
 }
 
 interface SavedProof {
@@ -485,48 +510,134 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return pinReady;
   }
 
-  const PIN_CHECKS = {
-    generated: { name: "generated files", args: [GENERATED_CHECK], timeoutMs: CHECK_TIMEOUT_MS },
-    types: { name: "types", args: [TYPECHECK], timeoutMs: TYPECHECK_TIMEOUT_MS },
-  } as const;
+  /**
+   * Check lines written outside an examination (the pin read first by the regeneration after a Porter call, and the
+   * regeneration itself). The next examination puts them in its own lines where its generated-files check stands.
+   */
+  const unreported: ExamCheck[] = [];
 
-  /** The check at the pin, once per night: its result is kept in the run folder and read from there afterwards. */
-  async function pinReading(kind: keyof typeof PIN_CHECKS, checks: ExamCheck[]): Promise<Reading> {
-    const file = join(runDir, `pin-${kind}.json`);
-    const saved = deps.readFile(file);
+  /** One command at the pin, once per night: its result is kept in the run folder under `file` and read from there afterwards. */
+  async function pinReading(file: string, name: string, of: string, program: string, args: string[], timeoutMs: number, checks: ExamCheck[]): Promise<Reading> {
+    const path = join(runDir, file);
+    const saved = deps.readFile(path);
     if (saved) return JSON.parse(saved) as Reading;
-    const spec = PIN_CHECKS[kind];
-    const result = await reading(await pinTree(), TSX, [...spec.args], spec.timeoutMs);
+    const result = await reading(await pinTree(), program, args, timeoutMs);
     deps.makeDir(runDir);
-    deps.writeFile(file, `${JSON.stringify(result)}\n`);
+    deps.writeFile(path, `${JSON.stringify(result)}\n`);
     const notRun = result.code === 127;
     checks.push({
-      check: `${spec.name} at the pin`,
+      check: `${name} at the pin`,
       result: notRun ? "not_run" : "pass",
       seconds: result.seconds,
-      sentence: notRun ? `The ${spec.name} check could not run at the pin.` : `The ${spec.name} check was read at the pin.`,
+      sentence: notRun ? `The ${name} check${of} could not run at the pin.` : `The ${name} check${of} was read at the pin.`,
     });
     return result;
   }
 
-  /** The check at the port against the pin's reading. Returns the new findings, or null when it could not run. */
-  async function compareWithPin(kind: keyof typeof PIN_CHECKS, dir: string, checks: ExamCheck[], fresh: (pinOutput: string, portOutput: string) => string[]): Promise<string[] | null> {
-    const spec = PIN_CHECKS[kind];
-    const atPin = await pinReading(kind, checks);
-    const atPort = await reading(dir, TSX, [...spec.args], spec.timeoutMs);
+  const generatedAtPin = (checks: ExamCheck[]): Promise<Reading> =>
+    pinReading("pin-generated.json", "generated files", "", TSX, [GENERATED_CHECK], CHECK_TIMEOUT_MS, checks);
+
+  /** The last part of what a command printed, for the Porter. */
+  function kept(output: string): string {
+    const text = output.trim();
+    return text.length > KEPT_OUTPUT ? text.slice(-KEPT_OUTPUT) : text;
+  }
+
+  /** The generated-files check at the port against the pin's reading. The new steps and what the check printed, or null when it could not run. */
+  async function generatedCheck(dir: string, checks: ExamCheck[]): Promise<{ found: string[]; output: string } | null> {
+    const atPin = await generatedAtPin(checks);
+    checks.push(...unreported.splice(0));
+    const atPort = await reading(dir, TSX, [GENERATED_CHECK], CHECK_TIMEOUT_MS);
     if (atPin.code === 127 || atPort.code === 127) {
-      checks.push({ check: spec.name, result: "not_run", seconds: atPort.seconds, sentence: `The ${spec.name} check could not run, so it blocks nothing.` });
+      checks.push({ check: "generated files", result: "not_run", seconds: atPort.seconds, sentence: "The generated files check could not run, so it blocks nothing." });
       return null;
     }
-    const found = fresh(atPin.output, atPort.output);
+    const found = newGeneratedSteps(atPin.output, atPort.output);
     checks.push({
-      check: spec.name,
+      check: "generated files",
       result: found.length === 0 ? "pass" : "blocked",
       seconds: atPort.seconds,
-      sentence: found.length === 0 ? `The ${spec.name} check found nothing the pin did not have.` : `The ${spec.name} check found ${found.length} that the pin did not have: ${found.join("; ")}.`,
+      sentence: found.length === 0 ? "The generated files check found nothing the pin did not have." : `The generated files check found ${found.length} that the pin did not have: ${found.join("; ")}.`,
       data: { found },
     });
-    return found;
+    return { found, output: kept(atPort.output) };
+  }
+
+  /**
+   * After a Porter call: the generated-files check runs in the worktree, and each step it names that the pin did not
+   * name is run there from code (`pnpm gen:config` as `pnpm run gen:config`), one at a time. The Examiner checks again
+   * afterwards. What was regenerated is committed with the port. A failure here is logged and left to that check.
+   */
+  async function regenerate(item: Item, dir: string): Promise<void> {
+    const atPin = await generatedAtPin(unreported);
+    const startedAt = clock();
+    const atPort = await reading(dir, TSX, [GENERATED_CHECK], CHECK_TIMEOUT_MS);
+    if (atPin.code === 127 || atPort.code === 127) return;
+    const steps = newGeneratedSteps(atPin.output, atPort.output);
+    if (steps.length === 0) return;
+    const ran: string[] = [];
+    const failed: string[] = [];
+    for (const step of steps) {
+      const command = regenerationCommand(step);
+      if (command === null) {
+        failed.push(step);
+        deps.log?.(`${item.pr}: the generated-files step "${step}" is not one pnpm script, so the program did not run it.`);
+        continue;
+      }
+      const run = await shell(command.command, command.args, dir, { timeoutMs: REGENERATE_TIMEOUT_MS });
+      if (run.code === 0) ran.push(step);
+      else {
+        failed.push(step);
+        deps.log?.(`${item.pr}: the generated-files step "${step}" failed with exit code ${run.code}.`);
+      }
+    }
+    const sentence =
+      failed.length === 0
+        ? `The program regenerated ${ran.length} generated-files steps after the Porter's edit: ${ran.join("; ")}.`
+        : `The program regenerated ${ran.length} of ${steps.length} generated-files steps after the Porter's edit; these did not run: ${failed.join("; ")}.`;
+    deps.log?.(`${item.pr}: ${sentence}`);
+    unreported.push({ check: "regenerated", result: failed.length === 0 ? "pass" : "not_run", seconds: secondsSince(startedAt), sentence, data: { ran, failed } });
+  }
+
+  /**
+   * The type check, one changed package at a time: each `packages/<name>/` with a `tsconfig.json` is checked with
+   * `tsc --noEmit -p`, at the port and at the pin (read once per package per night). The new error lines and what they
+   * were, or null when nothing was checked.
+   */
+  async function typesCheck(item: Item, dir: string, files: readonly string[], checks: ExamCheck[]): Promise<{ found: string[]; output: string } | null> {
+    const packages: string[] = [];
+    for (const name of changedPackages(files)) {
+      if ((await shell("test", ["-f", `packages/${name}/tsconfig.json`], dir)).code === 0) packages.push(name);
+    }
+    if (packages.length === 0) {
+      deps.log?.(`${item.pr}: the port changed no package with a tsconfig.json, so no type check ran.`);
+      return null;
+    }
+    const found: string[] = [];
+    const checked: string[] = [];
+    let seconds = 0;
+    for (const name of packages) {
+      const args = packageTscArgs(name);
+      const atPin = await pinReading(`pin-types-${name}.json`, "types", ` of packages/${name}`, TSC, args, TYPECHECK_TIMEOUT_MS, checks);
+      const atPort = await reading(dir, TSC, args, TYPECHECK_TIMEOUT_MS);
+      seconds = Math.round((seconds + atPort.seconds) * 10) / 10;
+      if (atPin.code === 127 || atPort.code === 127) continue;
+      checked.push(`packages/${name}`);
+      found.push(...newErrorLines(atPin.output, atPort.output));
+    }
+    if (checked.length === 0) {
+      checks.push({ check: "types", result: "not_run", seconds, sentence: "The types check could not run, so it blocks nothing.", data: { packages } });
+      return null;
+    }
+    const where = checked.join(", ");
+    checks.push({
+      check: "types",
+      result: found.length === 0 ? "pass" : "blocked",
+      seconds,
+      sentence: found.length === 0 ? `The types check of ${where} found nothing the pin did not have.` : `The types check of ${where} found ${found.length} that the pin did not have: ${found.join("; ")}.`,
+      data: { found, packages: checked },
+    });
+    return { found, output: kept(found.join("\n")) };
   }
 
   /** The files that are still in the worktree. */
@@ -618,12 +729,13 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     },
 
     async port(item, call, notes, from = "sonar", tree: PortTree = "fresh") {
-      const who = from === "reviewer" ? "The Reviewer sent the port back once." : "SonarQube handed the port back.";
+      const who =
+        from === "reviewer" ? "The Reviewer sent the port back once." : from === "examiner" ? "The Examiner blocked the port and sent it back once." : "SonarQube handed the port back.";
       const repair = notes.length > 0 ? `\n${who} Fix exactly this, in the same files:\n${notes.map((n) => `- ${n}`).join("\n")}` : "";
       // A send-back repairs the work in place: no checkout and no clean, so nothing it sends back is lost. Only a
       // new attempt of a whole leg gets a fresh worktree.
       const prepare = tree === "same" ? () => portTree(item) : () => freshPortTree(item, tree === "main");
-      await tirionStep(
+      const { dir } = await tirionStep(
         "build",
         call,
         worktreeOf(item.pr),
@@ -637,6 +749,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           ].join("\n");
         },
       );
+      await regenerate(item, dir);
     },
 
     async releaseWorktree(item, which) {
@@ -662,7 +775,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const dir = await portTree(item);
       const base = baseOf(item.pr);
       const files = await changedFiles(dir, base);
-      const problems: { check: string; reason: string }[] = [];
+      const problems: { check: string; reason: string; output?: string }[] = [];
       const forbidden = gateForbidden(files);
       if (forbidden.length > 0) problems.push({ check: "allowed files", reason: `The port changes files it may not: ${forbidden.join(", ")}.` });
 
@@ -729,14 +842,16 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       }
 
       // Generated files: a step the port names that the pin did not name blocks it.
-      const staleSteps = await compareWithPin("generated", dir, checks, newGeneratedSteps);
-      if (staleSteps !== null && staleSteps.length > 0) problems.push({ check: "generated files", reason: `Generated files are out of date: ${staleSteps.join(", ")}.` });
+      // The steps were already run from code after the Porter's edit, so a step still named here is one that did not help.
+      const stale = await generatedCheck(dir, checks);
+      if (stale !== null && stale.found.length > 0) problems.push({ check: "generated files", reason: `Generated files are out of date: ${stale.found.join(", ")}.`, output: stale.output });
 
-      // Types: an error line the port has and the pin did not blocks it.
-      const typeErrors = await compareWithPin("types", dir, checks, newErrorLines);
-      if (typeErrors !== null && typeErrors.length > 0) {
+      // Types, per changed package: an error line the port has and the pin did not blocks it.
+      const types = await typesCheck(item, dir, files, checks);
+      if (types !== null && types.found.length > 0) {
+        const typeErrors = types.found;
         const shown = typeErrors.slice(0, 3).join("; ");
-        problems.push({ check: "types", reason: `The port has ${typeErrors.length} type errors the pin did not have: ${shown}${typeErrors.length > 3 ? "; and more" : ""}.` });
+        problems.push({ check: "types", reason: `The port has ${typeErrors.length} type errors the pin did not have: ${shown}${typeErrors.length > 3 ? "; and more" : ""}.`, output: types.output });
       }
 
       // Lint: any error on the files the port changed blocks it. Warnings pass.
@@ -754,7 +869,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           const count = lintErrorCount(lint.output);
           const said = count === null ? "errors" : `${count} errors`;
           checks.push({ check: "lint", result: "blocked", seconds: lint.seconds, sentence: `Lint found ${said} in the changed files.`, data: { errors: count, files: toLint } });
-          problems.push({ check: "lint", reason: `Lint found ${said} in the files the port changed.` });
+          problems.push({ check: "lint", reason: `Lint found ${said} in the files the port changed.`, output: kept(lint.output) });
         }
       }
 
@@ -772,7 +887,14 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
 
       return problems.length === 0
         ? { green: true, fixturesOutsideType: 0, sentence: "The proof passes and nothing was weakened.", checks }
-        : { green: false, fixturesOutsideType: outside.length, check: problems.map((p) => p.check).join(" and "), sentence: problems.map((p) => p.reason).join(" "), checks };
+        : {
+            green: false,
+            fixturesOutsideType: outside.length,
+            check: problems.map((p) => p.check).join(" and "),
+            sentence: problems.map((p) => p.reason).join(" "),
+            checks,
+            ...outputOf(problems),
+          };
     },
 
     async review(item) {

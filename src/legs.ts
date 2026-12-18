@@ -78,8 +78,8 @@ export interface GateReading {
   uncovered?: UncoveredFile[];
 }
 
-/** Who sent the port back to the Porter: SonarQube's failed gate, or the Reviewer. */
-export type RepairSource = "sonar" | "reviewer";
+/** Who sent the port back to the Porter: SonarQube's failed gate, the Examiner's block, or the Reviewer. */
+export type RepairSource = "sonar" | "examiner" | "reviewer";
 
 /**
  * Where a Porter call works. `fresh`: a new worktree at the port branch's head, or at the pin when the copy has none.
@@ -120,8 +120,8 @@ export interface Crew {
    * it. A failure is logged, never thrown. The proof file stays, so a later leg can make the worktree again.
    */
   releaseWorktree(item: Item, which: "verdict" | "port"): Promise<void>;
-  /** The Examiner's checks on the port. */
-  examine(item: Item): Promise<{ green: boolean; fixturesOutsideType: number; sentence: string; check?: string; checks?: ExamCheck[] }>;
+  /** The Examiner's checks on the port. `output`: what the blocking checks printed, for the Porter. */
+  examine(item: Item): Promise<{ green: boolean; fixturesOutsideType: number; sentence: string; check?: string; checks?: ExamCheck[]; output?: string }>;
   /** The Reviewer passes the port or downgrades it to NEEDS_DECISION. */
   review(item: Item): Promise<{ outcome: "pass" | "downgraded"; note: string }>;
   /** The commit on the local branch whose message carries `marker`, or null. */
@@ -249,6 +249,8 @@ export interface PortOutput {
   sentBack?: boolean;
   /** The Reviewer did not pass the port, even after the send-back. */
   downgraded?: boolean;
+  /** The Examiner still blocked the port after it went back to the Porter once: the item is parked with this reason. */
+  parkReason?: string;
 }
 
 export interface GateOutput {
@@ -310,7 +312,7 @@ function checkSteps(base: Record<string, string>) {
   return [
     step("examine", base),
     step("review", { ...base, examine: node("examine") }),
-    step("send_back", { ...base, review: node("review") }),
+    step("send_back", { ...base, examine: node("examine"), review: node("review") }),
     step("re_examine", { ...base, examine: node("examine"), send_back: node("send_back") }),
     step("re_review", { ...base, review: node("review"), send_back: node("send_back"), re_examine: node("re_examine") }),
   ];
@@ -450,14 +452,30 @@ export function settleVerdict(
   };
 }
 
+/**
+ * One step's tool. `skip` says, from the step's input, that the step has nothing to do: it returns the step's output
+ * and the step never starts, so it writes no bar and no timer can fire on it. Undefined means the step runs.
+ */
 interface ToolSpec {
   name: string;
+  skip?: (args: Args) => unknown;
   run: (args: Args) => Promise<unknown> | unknown;
 }
 
-type Exam = { green: boolean; fixturesOutsideType: number; sentence: string; check?: string; checks?: ExamCheck[] } | { skipped: true };
+type Exam = { green: boolean; fixturesOutsideType: number; sentence: string; check?: string; checks?: ExamCheck[]; output?: string } | { skipped: true };
 type Review = { outcome: "pass" | "downgraded" | "blocked" | "skipped"; note: string };
-type SendBack = { sent: boolean; note: string };
+type SendBack = { sent: boolean; note: string; by?: "examiner" | "reviewer" };
+
+/** The longest piece of a check's output the Porter is shown, in characters. */
+const OUTPUT_FOR_PORTER = 4000;
+
+/** What the Porter is told after an Examiner block: the block's sentence, then what the check printed. Pure. */
+export function examinerNotes(exam: { sentence: string; output?: string }): string[] {
+  const printed = (exam.output ?? "").trim();
+  if (printed === "") return [exam.sentence];
+  const shown = printed.length > OUTPUT_FOR_PORTER ? `...${printed.slice(-OUTPUT_FOR_PORTER)}` : printed;
+  return [exam.sentence, `What the check printed:\n${shown}`];
+}
 
 function withoutChecks(exam: Exam): Exam {
   return "skipped" in exam ? exam : { ...exam, checks: [] };
@@ -469,31 +487,45 @@ function isGreen(exam: Exam): exam is Exclude<Exam, { skipped: true }> & { green
 
 /**
  * The tools behind `checkSteps`. `active` says whether there is anything to check (a gate leg checks only a repair).
- * The Reviewer's first "no" sends the work back to the Porter once with the Reviewer's note, as a repair in the same
- * worktree: the work sent back, committed or not, stays. Then the Examiner and the Reviewer look again, and a second
- * "no" stands as a downgrade.
+ * The first "no", the Examiner's block or the Reviewer's downgrade, sends the work back to the Porter once, as a repair
+ * in the same worktree: the work sent back, committed or not, stays. An Examiner block goes with its sentence and what
+ * the check printed; a downgrade with the Reviewer's note. Then the Examiner and the Reviewer look again, and a second
+ * "no" stands. A Reviewer who has nothing to look at (nothing checked, or the Examiner blocked) does not start.
  */
 function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) => TirionCall, active: (a: Args) => boolean): ToolSpec[] {
-  const look = async (a: Args, exam: Exam): Promise<Review> => {
+  const noReview = (exam: Exam): Review | undefined => {
     if ("skipped" in exam) return { outcome: "skipped", note: "" };
     if (!exam.green) return { outcome: "blocked", note: exam.sentence };
-    return crew.review(item(a));
+    return undefined;
   };
+  const notSent = (a: Args): boolean => !(a.send_back as SendBack).sent;
   return [
-    { name: "examine", run: async (a): Promise<Exam> => (active(a) ? crew.examine(item(a)) : { skipped: true }) },
-    { name: "review", run: (a) => look(a, a.examine as Exam) },
+    { name: "examine", skip: (a) => (active(a) ? undefined : { skipped: true }), run: (a): Promise<Exam> => crew.examine(item(a)) },
+    { name: "review", skip: (a) => noReview(a.examine as Exam), run: (a) => crew.review(item(a)) },
     {
       name: "send_back",
+      skip: (a) => {
+        const outcome = (a.review as Review).outcome;
+        return outcome === "downgraded" || outcome === "blocked" ? undefined : { sent: false, note: "" };
+      },
       run: async (a): Promise<SendBack> => {
         const review = a.review as Review;
-        if (review.outcome !== "downgraded") return { sent: false, note: "" };
+        if (review.outcome === "blocked") {
+          const exam = a.examine as Exclude<Exam, { skipped: true }>;
+          await crew.port(item(a), call("send_back"), examinerNotes(exam), "examiner", "same");
+          return { sent: true, note: exam.sentence, by: "examiner" };
+        }
         await crew.port(item(a), call("send_back"), [review.note], "reviewer", "same");
-        return { sent: true, note: review.note };
+        return { sent: true, note: review.note, by: "reviewer" };
       },
     },
     // Without a send-back the first examination stands; its check lines were written once already.
-    { name: "re_examine", run: async (a) => ((a.send_back as SendBack).sent ? crew.examine(item(a)) : withoutChecks(a.examine as Exam)) },
-    { name: "re_review", run: (a) => ((a.send_back as SendBack).sent ? look(a, a.re_examine as Exam) : a.review) },
+    { name: "re_examine", skip: (a) => (notSent(a) ? withoutChecks(a.examine as Exam) : undefined), run: (a) => crew.examine(item(a)) },
+    {
+      name: "re_review",
+      skip: (a) => (notSent(a) ? a.review : noReview(a.re_examine as Exam)),
+      run: (a) => crew.review(item(a)),
+    },
   ];
 }
 
@@ -504,15 +536,13 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       { name: "propose", run: (a) => crew.proposeVerdict(item(a), call("propose")) },
       {
         name: "proof",
-        run: async (a) => {
-          const proposed = a.proposed as { verdict: Verdict };
-          if (!PROVABLE.has(proposed.verdict)) return { ran: false };
-          return { ran: true, ...(await crew.writeProof(item(a), call("proof"))) };
-        },
+        skip: (a) => (PROVABLE.has((a.proposed as { verdict: Verdict }).verdict) ? undefined : { ran: false }),
+        run: async (a) => ({ ran: true, ...(await crew.writeProof(item(a), call("proof"))) }),
       },
       {
         name: "base_run",
-        run: async (a) => ({ result: (a.proof as { ran: boolean }).ran ? await crew.baseRun(item(a)) : "not_run" }),
+        skip: (a) => ((a.proof as { ran: boolean }).ran ? undefined : { result: "not_run" }),
+        run: async (a) => ({ result: await crew.baseRun(item(a)) }),
       },
       {
         name: "compare",
@@ -524,11 +554,13 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       {
         // Only when the two disagree: Tirion writes a spec that shows the bug on the pin.
         name: "reproduce",
-        run: async (a) => ((a.compare as CompareOutput).disagree ? { ran: true, ...(await crew.reproduceProof(item(a), call("reproduce"))) } : { ran: false }),
+        skip: (a) => ((a.compare as CompareOutput).disagree ? undefined : { ran: false }),
+        run: async (a) => ({ ran: true, ...(await crew.reproduceProof(item(a), call("reproduce"))) }),
       },
       {
         name: "reproduce_run",
-        run: async (a) => ({ result: (a.reproduce as { ran: boolean }).ran ? await crew.baseRun(item(a)) : "not_run" }),
+        skip: (a) => ((a.reproduce as { ran: boolean }).ran ? undefined : { result: "not_run" }),
+        run: async (a) => ({ result: await crew.baseRun(item(a)) }),
       },
       {
         name: "decide",
@@ -562,38 +594,25 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       ...checkTools(crew, item, call, () => true),
       {
         name: "commit",
-        run: async (a) => {
-          const review = a.review as Review;
-          if (review.outcome !== "pass") return { skipped: true, sha: null };
+        skip: (a) => ((a.review as Review).outcome === "pass" ? undefined : { skipped: true, sha: null }),
+        run: (a) => {
           const it = item(a);
           return commitOnce(crew, portBranch(it), commitMarker(id), `Port ${it.pr}: ${it.title}`);
         },
       },
       {
         name: "push",
-        run: async (a) => {
-          const sha = (a.commit as { sha: string | null }).sha;
-          if (!sha) return { skipped: true };
-          return pushOnce(crew.git, portBranch(item(a)), sha);
-        },
+        skip: (a) => ((a.commit as { sha: string | null }).sha ? undefined : { skipped: true }),
+        run: (a) => pushOnce(crew.git, portBranch(item(a)), (a.commit as { sha: string }).sha),
       },
       {
         name: "open_pr",
+        // Nothing was committed: the step only reports why, and opens nothing.
+        skip: (a) => ((a.commit as { sha: string | null }).sha ? undefined : portOutcome(a)),
         run: async (a): Promise<PortOutput> => {
           const it = item(a);
-          const sha = (a.commit as { sha: string | null }).sha;
-          const examine = a.examine as { green: boolean; fixturesOutsideType: number; check?: string };
-          const review = a.review as Review;
-          const base = {
-            branch: portBranch(it),
-            fixturesOutsideType: examine.fixturesOutsideType,
-            checksGreen: examine.green,
-            blockedCheck: examine.green ? null : (examine.check ?? null),
-            carried: false,
-            sentBack: (a.send_back as SendBack).sent,
-            downgraded: review.outcome === "downgraded",
-          };
-          if (!sha) return { ...base, ready: false, reason: review.note, headSha: null, prNumber: null, prUrl: null };
+          const sha = (a.commit as { sha: string }).sha;
+          const base = portOutcome(a);
           // The title carries the upstream title, so it is cleaned as the body is: nothing in it may notify anyone.
           const opened = await openDraftPrOnce(crew.git, it.pr, {
             head: portBranch(it),
@@ -622,42 +641,40 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       },
       {
         name: "trial",
-        run: async (a) => {
+        skip: (a) => ((a.answer as MergeAnswer).allowed ? undefined : { skipped: true }),
+        run: (a) => {
           const input = a.input as MergeLegInput;
-          if (!(a.answer as MergeAnswer).allowed) return { skipped: true };
           return crew.trialMerge(input.item, input.headSha);
         },
       },
       {
         name: "ready",
-        run: async (a) => {
-          const trial = a.trial as TrialMerge | { skipped: true };
-          if (!(a.answer as MergeAnswer).allowed || !trialPassed(trial)) return { skipped: true };
-          return readyOnce(crew.git, (a.input as MergeLegInput).prNumber);
-        },
+        skip: (a) => ((a.answer as MergeAnswer).allowed && trialPassed(a.trial as TrialMerge | { skipped: true }) ? undefined : { skipped: true }),
+        run: (a) => readyOnce(crew.git, (a.input as MergeLegInput).prNumber),
       },
       {
         name: "merge",
-        run: async (a): Promise<MergeOutput> => {
-          const input = a.input as MergeLegInput;
+        skip: (a): MergeOutput | undefined => {
           const answer = a.answer as MergeAnswer;
           if (!answer.allowed) return { merged: false, reason: answer.reason, sentence: answer.sentence };
           const trial = a.trial as TrialMerge;
           if (trial.outcome === "conflict") return { merged: false, reason: "conflict", sentence: trial.sentence };
           if (trial.proof !== "pass") return { merged: false, reason: "proof_failed", sentence: trial.sentence };
+          return undefined;
+        },
+        run: async (a): Promise<MergeOutput> => {
+          const input = a.input as MergeLegInput;
           const done = await mergeOnce(crew.git, input.prNumber, input.headSha);
-          return { merged: true, reason: done.outcome === "merged" ? answer.reason : "already_merged", sentence: done.sentence };
+          return { merged: true, reason: done.outcome === "merged" ? (a.answer as MergeAnswer).reason : "already_merged", sentence: done.sentence };
         },
       },
       {
         name: "issue_edit",
+        skip: (a) => ((a.merge as MergeOutput).merged ? undefined : a.merge),
         run: async (a): Promise<MergeOutput> => {
           const input = a.input as MergeLegInput;
-          const merge = a.merge as MergeOutput;
-          if (merge.merged) {
-            await editIssueOnce(crew, mergedMarker(input.item.id), `${input.item.pr} merged here as pull request ${input.prNumber}.`);
-          }
-          return merge;
+          await editIssueOnce(crew, mergedMarker(input.item.id), `${input.item.pr} merged here as pull request ${input.prNumber}.`);
+          return a.merge as MergeOutput;
         },
       },
     ];
@@ -666,6 +683,33 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
   const notes = (d: GateDecision): string[] =>
     d.action === "handback" ? [...d.conditions, ...d.issues] : d.action === "park" ? d.sentences : [];
   const handback = (a: Args): boolean => (a.decision as GateDecision).action === "handback";
+
+  /** What a gate leg ends with, once its repair is committed (`sha`) or not (null). Pure. */
+  const gateOutcome = (a: Args, sha: string | null): GateOutput => {
+    const input = a.input as GateLegInput;
+    const decision = a.decision as GateDecision;
+    const out = { action: decision.action, attempt: input.attempt, sentences: notes(decision), headSha: sha ?? input.headSha };
+    if (decision.action !== "handback") return out;
+    const exam = a.examine as Exam;
+    const review = a.review as Review;
+    const sentBack = (a.send_back as SendBack).sent;
+    if (review.outcome === "pass") return { ...out, examinerPassed: true, reviewerPassed: true, sentBack };
+    if (!isGreen(exam)) {
+      const check = "check" in exam && exam.check ? ` on its ${exam.check} check` : "";
+      return { ...out, action: "park", sentences: [`The Examiner blocked the repair${check}. ${review.note}`.trim()], examinerPassed: false, reviewerPassed: false, sentBack };
+    }
+    return {
+      ...out,
+      action: "park",
+      sentences: [`The Reviewer did not pass the repair. "${review.note}"`],
+      examinerPassed: true,
+      reviewerPassed: false,
+      sentBack,
+      downgraded: true,
+      reviewerNote: review.note,
+    };
+  };
+
   return [
     {
       name: "gate_decide",
@@ -676,9 +720,9 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
     },
     {
       name: "repair",
+      skip: (a) => (handback(a) ? undefined : { skipped: true }),
       run: async (a) => {
         const decision = a.decision as GateDecision;
-        if (decision.action !== "handback") return { skipped: true };
         const input = a.input as GateLegInput;
         await crew.port(input.item, call("repair"), repairNotes(notes(decision), input.reading), "sonar", "fresh");
         return { done: true };
@@ -688,42 +732,49 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
     ...checkTools(crew, item, call, handback),
     {
       name: "commit",
-      run: async (a) => {
+      skip: (a) => (handback(a) && (a.review as Review).outcome === "pass" ? undefined : { skipped: true, sha: null }),
+      run: (a) => {
         const input = a.input as GateLegInput;
-        if (!handback(a) || (a.review as Review).outcome !== "pass") return { skipped: true, sha: null };
         return commitOnce(crew, input.branch, commitMarker(id), `Repair ${input.item.pr} after gate try ${input.attempt}`);
       },
     },
     {
       name: "push",
+      // Nothing was committed: the step only reports the gate's outcome, and pushes nothing.
+      skip: (a) => ((a.commit as { sha: string | null }).sha ? undefined : gateOutcome(a, null)),
       run: async (a): Promise<GateOutput> => {
         const input = a.input as GateLegInput;
-        const decision = a.decision as GateDecision;
-        const sha = (a.commit as { sha: string | null }).sha;
-        if (sha) await pushOnce(crew.git, input.branch, sha);
-        const out = { action: decision.action, attempt: input.attempt, sentences: notes(decision), headSha: sha ?? input.headSha };
-        if (decision.action !== "handback") return out;
-        const exam = a.examine as Exam;
-        const review = a.review as Review;
-        const sentBack = (a.send_back as SendBack).sent;
-        if (review.outcome === "pass") return { ...out, examinerPassed: true, reviewerPassed: true, sentBack };
-        if (!isGreen(exam)) {
-          const check = "check" in exam && exam.check ? ` on its ${exam.check} check` : "";
-          return { ...out, action: "park", sentences: [`The Examiner blocked the repair${check}. ${review.note}`.trim()], examinerPassed: false, reviewerPassed: false, sentBack };
-        }
-        return {
-          ...out,
-          action: "park",
-          sentences: [`The Reviewer did not pass the repair. "${review.note}"`],
-          examinerPassed: true,
-          reviewerPassed: false,
-          sentBack,
-          downgraded: true,
-          reviewerNote: review.note,
-        };
+        const sha = (a.commit as { sha: string }).sha;
+        await pushOnce(crew.git, input.branch, sha);
+        return gateOutcome(a, sha);
       },
     },
   ];
+}
+
+/** What a port leg reports, apart from the pull request it opened: the Examiner's and the Reviewer's last word. Pure. */
+function portOutcome(a: Args): PortOutput {
+  const it = (a.item ?? (a.input as Args).item) as Item;
+  const examine = a.examine as { green: boolean; fixturesOutsideType: number; check?: string; sentence: string };
+  const review = a.review as Review;
+  const sentBack = (a.send_back as SendBack).sent;
+  // The Examiner's block has gone back to the Porter once already, so a block that stands parks the item.
+  const parked = !examine.green && sentBack ? { parkReason: examine.sentence } : {};
+  return {
+    branch: portBranch(it),
+    fixturesOutsideType: examine.fixturesOutsideType,
+    checksGreen: examine.green,
+    blockedCheck: examine.green ? null : (examine.check ?? null),
+    carried: false,
+    sentBack,
+    downgraded: review.outcome === "downgraded",
+    ready: false,
+    reason: review.note,
+    headSha: null,
+    prNumber: null,
+    prUrl: null,
+    ...parked,
+  };
 }
 
 function trialPassed(trial: TrialMerge | { skipped: true }): boolean {
@@ -737,9 +788,13 @@ export function repairNotes(gateNotes: readonly string[], reading: GateReading):
 
 // ---- Running a leg ----
 
+/**
+ * What a leg tells the worker about its steps. `stepStarted` is called only for a step that really starts; a step
+ * that has nothing to do is finished with `skipped: true` and was never started, so it gets no bar.
+ */
 export interface LegHooks {
   stepStarted?(step: string, superstep: number): void | Promise<void>;
-  stepFinished?(step: string, superstep: number, output: unknown): void | Promise<void>;
+  stepFinished?(step: string, superstep: number, output: unknown, info: { skipped: boolean }): void | Promise<void>;
 }
 
 export interface LegDeps {
@@ -833,6 +888,10 @@ export async function runLeg(deps: LegDeps, item: Item, leg: LegName, input: Rec
   const round = roundOf(record.input);
   // A later round keeps the leg id but runs under its own Omega run id and commit marker.
   const runId = round > 1 ? `${id}#round-${round}` : id;
+  // Omega starts a step before its tool runs; the bar starts only once the tool knows the step has work to do.
+  const superstepOf = new Map<string, number>();
+  const begun = new Set<string>();
+  const skipped = new Set<string>();
   const tools = new ToolRegistry();
   for (const spec of toolsFor(leg, runId, deps.crew, call, round)) {
     tools.register(
@@ -843,6 +902,14 @@ export async function runLeg(deps: LegDeps, item: Item, leg: LegName, input: Rec
         annotations: { idempotent: true },
         execute: async (args: Record<string, Json>) => {
           try {
+            const nothingToDo = spec.skip?.(args);
+            if (nothingToDo !== undefined) {
+              skipped.add(spec.name);
+              return nothingToDo as Json;
+            }
+            skipped.delete(spec.name);
+            begun.add(spec.name);
+            await deps.hooks?.stepStarted?.(spec.name, superstepOf.get(spec.name) ?? 0);
             return (await spec.run(args)) as Json;
           } catch (error) {
             lastError = error;
@@ -860,9 +927,15 @@ export async function runLeg(deps: LegDeps, item: Item, leg: LegName, input: Rec
       record.starts[stepId] = (record.starts[stepId] ?? 0) + 1;
       record.inflightStep = stepId;
       save();
-      await deps.hooks?.stepStarted?.(stepId, event.superstep ?? 0);
+      superstepOf.set(stepId, event.superstep ?? 0);
+      begun.delete(stepId);
+      skipped.delete(stepId);
     } else if (event.kind === "workflow.step.finished" && stepId && stepId in STEP_INFO) {
-      await deps.hooks?.stepFinished?.(stepId, event.superstep ?? event.step?.superstep ?? 0, contentOf(event.step?.output ?? event.output));
+      const superstep = event.superstep ?? event.step?.superstep ?? 0;
+      const wasSkipped = skipped.has(stepId);
+      // A step whose result Omega took from its journal ran no tool here; it did run, so its bar still starts.
+      if (!wasSkipped && !begun.has(stepId)) await deps.hooks?.stepStarted?.(stepId, superstep);
+      await deps.hooks?.stepFinished?.(stepId, superstep, contentOf(event.step?.output ?? event.output), { skipped: wasSkipped });
     } else if (event.kind === "workflow.checkpointed" && event.checkpoint && event.checkpoint.phase !== "failed") {
       // A failed run leaves the last good checkpoint in place, as a kill would.
       record.checkpoint = event.checkpoint;

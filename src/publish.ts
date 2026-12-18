@@ -48,6 +48,11 @@ interface PullInfo {
   state: string;
 }
 
+/** Whether GitHub says the pull request is open. Closed and merged ones do not count. */
+export function isOpen(pull: PullInfo): boolean {
+  return pull.state.toUpperCase() === "OPEN";
+}
+
 /** Puts the run folder on `runs/<date>` and opens a pull request for it. Returns what was done and what was found, one sentence each. */
 export async function publishRun(exec: Exec, request: PublishRequest, files: PublishFiles = nodePublishFiles): Promise<string[]> {
   const { root, date, repo } = request;
@@ -62,14 +67,20 @@ export async function publishRun(exec: Exec, request: PublishRequest, files: Pub
     return result.stdout;
   };
 
+  /** The newest pull request from the run's branch, open or not. */
   async function findPull(): Promise<PullInfo | null> {
     const out = (await run("gh", ["pr", "list", "--repo", repo, "--head", branch, "--state", "all", "--json", "number,url,state", "--limit", "10"], root)).trim();
     const list = out === "" ? [] : (JSON.parse(out) as PullInfo[]);
     return list.sort((a, b) => b.number - a.number)[0] ?? null;
   }
 
+  // Only an open pull request holds the run. A closed one (its branch perhaps deleted) holds nothing: the branch is
+  // pushed again and a new pull request opens.
   const existing = await findPull();
-  if (existing) return [`Pull request ${existing.number} already holds the run of ${date} on ${repo}, so nothing was pushed or opened.`];
+  if (existing && isOpen(existing)) return [`Pull request ${existing.number} already holds the run of ${date} on ${repo}, so nothing was pushed or opened.`];
+  if (existing && existing.state.toUpperCase() === "CLOSED") {
+    said.push(`Pull request ${existing.number} for the run of ${date} was closed, so the branch ${branch} is pushed again and a new pull request opens.`);
+  }
 
   const onGitHub = (await run("git", ["ls-remote", "--heads", url, ref], root)).split("\n").some((line) => line.trim().split(/\s+/)[1] === ref);
   if (onGitHub) {
@@ -97,7 +108,7 @@ export async function publishRun(exec: Exec, request: PublishRequest, files: Pub
   }
 
   const raced = await findPull();
-  if (raced) return [...said, `Pull request ${raced.number} already holds the run of ${date} on ${repo}, so none was opened.`];
+  if (raced && isOpen(raced)) return [...said, `Pull request ${raced.number} already holds the run of ${date} on ${repo}, so none was opened.`];
   const body = `The run folder runs/${date}: the ledger, the log, the report and the strip. The secret scan found nothing before this was committed.`;
   const out = await run("gh", ["pr", "create", "--repo", repo, "--head", branch, "--base", "main", "--title", `Run of ${date}`, "--body", body], root);
   return [...said, `Opened a pull request for ${branch} on ${repo}: ${out.trim()}`];

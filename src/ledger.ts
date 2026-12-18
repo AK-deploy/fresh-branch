@@ -28,6 +28,7 @@ export const EVENT_KINDS = [
   "base.run",
   "sweep.disagree",
   "examiner.blocked",
+  "examiner.sent_back", // the Examiner blocked a port, so it went back to the Porter once
   "reviewer.sent_back",
   "reviewer.downgraded",
   "gate.failed",

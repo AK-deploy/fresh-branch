@@ -119,6 +119,7 @@ export function phaseFromStore(store: CheckpointStore, item: Item, now: number, 
   const port = finished("port");
   if (!port) return { kind: "port" };
   const out = port.output as PortOutput;
+  if (out.parkReason !== undefined) return PARKED;
   if (!out.ready || out.headSha === null || out.prNumber === null) return { kind: "done", why: "not_ready" };
   let headSha = out.headSha;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
@@ -265,8 +266,12 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         write({ ...at, kind: "examiner.check", role: "Examiner", sentence: `${item.pr}: ${c.sentence} It took ${c.seconds} seconds.`, data: { ...c.data, check: c.check, result: c.result, seconds: c.seconds } });
       }
     } else if (step === "send_back") {
-      const sent = output as { sent: boolean; note: string };
+      const sent = output as { sent: boolean; note: string; by?: "examiner" | "reviewer" };
       if (!sent.sent) return;
+      if (sent.by === "examiner") {
+        write({ ...at, kind: "examiner.sent_back", role: "Examiner", sentence: `${item.pr}: sent back to the Porter once. ${sent.note}`, data: { reason: sent.note } });
+        return;
+      }
       write({ ...at, kind: "reviewer.sent_back", role: "Reviewer", sentence: `${item.pr}: sent back once. "${sent.note}"`, data: { reviewer_note: sent.note } });
     } else if (step === "issue_edit") {
       const merge = output as MergeOutput;
@@ -317,9 +322,10 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         }
         write({ kind: "bar", role: info.role, item, leg: id, superstep, sentence: `${info.role} started ${step}.`, data: { action: "start", step } });
       },
-      stepFinished(step, superstep, output) {
+      stepFinished(step, superstep, output, { skipped }) {
         const info = STEP_INFO[step]!;
-        write({ kind: "bar", role: info.role, item, leg: id, superstep, sentence: `${info.role} finished ${step}.`, data: { action: "stop", step } });
+        // A skipped step never started, so it has no bar to stop; what it reports still goes to the ledger.
+        if (!skipped) write({ kind: "bar", role: info.role, item, leg: id, superstep, sentence: `${info.role} finished ${step}.`, data: { action: "stop", step } });
         stepEvents(item, id, step, superstep, output);
       },
     } }, item, name, input);
@@ -512,7 +518,14 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   };
 
   const runGuarded = async (item: Item, name: LegName, input: Record<string, unknown>): Promise<Outcome> => {
-    const outcome = await runLegGuarded(item, name, input);
+    let outcome = await runLegGuarded(item, name, input);
+    // A port the Examiner still blocked after its one send-back is parked with the block's reason.
+    const parkReason = outcome.kind === "done" && name === "port" ? (outcome.output as PortOutput).parkReason : undefined;
+    if (parkReason !== undefined) {
+      const record = store.load(legId(item.id, name));
+      if (record) park(record, item, "re_examine", parkReason);
+      outcome = { kind: "parked" };
+    }
     await tidy(item, name, outcome);
     return outcome;
   };

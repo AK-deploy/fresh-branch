@@ -12,9 +12,36 @@ import {
   networkOff,
   newErrorLines,
   newGeneratedSteps,
+  changedPackages,
+  packageTscArgs,
+  regenerationCommand,
   typeNamedBy,
   usesTimers,
 } from "../src/examiner.js";
+
+describe("regenerationCommand", () => {
+  it("runs one pnpm script as `pnpm run <script>`", () => {
+    expect(regenerationCommand("pnpm gen:config")).toEqual({ command: "pnpm", args: ["run", "gen:config"] });
+    expect(regenerationCommand(" pnpm  run gen:grammar ")).toEqual({ command: "pnpm", args: ["run", "gen:grammar"] });
+  });
+  it("runs nothing that is not one pnpm script", () => {
+    expect(regenerationCommand('pnpm -r --filter "./packages/language-service-*" run gen')).toBeNull();
+    expect(regenerationCommand("npm run gen")).toBeNull();
+    expect(regenerationCommand("pnpm")).toBeNull();
+    expect(regenerationCommand("pnpm gen; rm -rf /")).toBeNull();
+    expect(regenerationCommand("pnpm --version")).toBeNull();
+  });
+});
+
+describe("changed packages", () => {
+  it("names each packages/<name>/ a changed file is in, once, in the order first named", () => {
+    expect(changedPackages(["packages/b/src/x.ts", "README.md", "packages/a/tsconfig.json", "./packages/b/y.ts", "packages/top.ts", "e2e/packages/c/z.ts"])).toEqual(["b", "a"]);
+    expect(changedPackages(["docs/a.md"])).toEqual([]);
+  });
+  it("checks one package with tsc --noEmit -p", () => {
+    expect(packageTscArgs("diagram-er")).toEqual(["--noEmit", "-p", "packages/diagram-er/tsconfig.json"]);
+  });
+});
 
 describe("networkOff", () => {
   it("runs the command under sandbox-exec with the profile on a Mac", () => {

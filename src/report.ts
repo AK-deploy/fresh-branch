@@ -288,6 +288,7 @@ const TIMELINE_RANK = [
   "proof.disagree",
   "gate.failed",
   "proof.rewritten",
+  "examiner.sent_back",
   "reviewer.sent_back",
   "reviewer.downgraded",
   "gate.passed",
