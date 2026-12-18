@@ -1,0 +1,142 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_SELF_REPO, nodePublishFiles, publishRun, selfRepoOf } from "../src/publish.js";
+import type { PublishFiles } from "../src/publish.js";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Exec, ExecResult } from "../src/realDeps.js";
+import { fail, ok } from "./fakeIo.js";
+
+const REPO = "AkashKumar7902/fresh-branch";
+const URL = `https://github.com/${REPO}.git`;
+const REQUEST = { root: "/self", date: "2026-12-21", repo: REPO };
+
+interface Call {
+  file: string;
+  args: string[];
+  cwd: string | undefined;
+}
+
+/** Scripted answers by a regex on "file args". Anything else succeeds with no output. */
+function world(answers: [RegExp, ExecResult][] = []) {
+  const calls: Call[] = [];
+  const exec: Exec = async (file, args, opts) => {
+    calls.push({ file, args, cwd: opts?.cwd });
+    const line = `${file} ${args.join(" ")}`;
+    for (const [pattern, answer] of answers) if (pattern.test(line)) return answer;
+    return ok();
+  };
+  const copies: [string, string][] = [];
+  const removed: string[] = [];
+  const files: PublishFiles = {
+    makeTempDir: () => "/tmp/publish",
+    copyDir: (from, to) => void copies.push([from, to]),
+    removeDir: (dir) => void removed.push(dir),
+  };
+  const text = (): string[] => calls.map((c) => `${c.file} ${c.args.join(" ")}`);
+  return { calls, exec, files, copies, removed, text };
+}
+
+describe("selfRepoOf", () => {
+  it("is the program's own repository unless the environment names another", () => {
+    expect(selfRepoOf({})).toBe(DEFAULT_SELF_REPO);
+    expect(DEFAULT_SELF_REPO).toBe("AkashKumar7902/fresh-branch");
+    expect(selfRepoOf({ FRESH_BRANCH_SELF_REPO: "me/mine" })).toBe("me/mine");
+    expect(() => selfRepoOf({ FRESH_BRANCH_SELF_REPO: "not a repo" })).toThrow("must be written owner/repo");
+  });
+});
+
+describe("publishRun", () => {
+  it("commits the run folder on its own branch from main, pushes only that branch and opens the pull request", async () => {
+    const w = world([[/^gh pr create/, ok("https://github.com/AkashKumar7902/fresh-branch/pull/9\n")], [/^git status/, ok("A  runs/2026-12-21/ledger.jsonl\n")]]);
+    const said = await publishRun(w.exec, REQUEST, w.files);
+    expect(said).toEqual([
+      "Committed the run folder runs/2026-12-21 and pushed the branch runs/2026-12-21 to AkashKumar7902/fresh-branch.",
+      "Opened a pull request for runs/2026-12-21 on AkashKumar7902/fresh-branch: https://github.com/AkashKumar7902/fresh-branch/pull/9",
+    ]);
+    expect(w.text()).toEqual([
+      `gh pr list --repo ${REPO} --head runs/2026-12-21 --state all --json number,url,state --limit 10`,
+      `git ls-remote --heads ${URL} refs/heads/runs/2026-12-21`,
+      `git fetch ${URL} refs/heads/main`,
+      "git worktree add -B runs/2026-12-21 /tmp/publish/tree FETCH_HEAD",
+      "git add -f -- runs/2026-12-21",
+      "git status --porcelain -- runs/2026-12-21",
+      "git commit -m Add the run of 2026-12-21",
+      `git push ${URL} HEAD:refs/heads/runs/2026-12-21`,
+      "git worktree remove --force /tmp/publish/tree",
+      `gh pr list --repo ${REPO} --head runs/2026-12-21 --state all --json number,url,state --limit 10`,
+      `gh pr create --repo ${REPO} --head runs/2026-12-21 --base main --title Run of 2026-12-21 --body ${w.calls.find((c) => c.args[1] === "create")!.args.at(-1)}`,
+    ]);
+    // The branch is made in a worktree of its own, so the checkout and the run folder on disk are untouched.
+    expect(w.copies).toEqual([["/self/runs/2026-12-21", "/tmp/publish/tree/runs/2026-12-21"]]);
+    expect(w.removed).toEqual(["/tmp/publish"]);
+    expect(w.calls.find((c) => c.args[0] === "commit")!.cwd).toBe("/tmp/publish/tree");
+    // Nothing names main as a target, and nothing forces.
+    const push = w.text().filter((line) => line.startsWith("git push"));
+    expect(push).toHaveLength(1);
+    expect(push[0]).not.toMatch(/main|--force|\+/);
+  });
+
+  it("does nothing when a pull request already holds the run, whatever its state", async () => {
+    const w = world([[/^gh pr list/, ok(JSON.stringify([{ number: 3, url: "u", state: "MERGED" }, { number: 7, url: "u", state: "CLOSED" }]))]]);
+    expect(await publishRun(w.exec, REQUEST, w.files)).toEqual(["Pull request 7 already holds the run of 2026-12-21 on AkashKumar7902/fresh-branch, so nothing was pushed or opened."]);
+    expect(w.calls).toHaveLength(1);
+  });
+
+  it("opens only the pull request when the branch is already on GitHub", async () => {
+    const sha = "c".repeat(40);
+    const w = world([[/^git ls-remote/, ok(`${sha}\trefs/heads/runs/2026-12-21\n`)], [/^gh pr create/, ok("https://example.test/pull/4\n")]]);
+    const said = await publishRun(w.exec, REQUEST, w.files);
+    expect(said[0]).toBe("The branch runs/2026-12-21 is already on AkashKumar7902/fresh-branch, so nothing was committed or pushed.");
+    expect(said[1]).toContain("Opened a pull request for runs/2026-12-21");
+    expect(w.text().some((line) => /^git (fetch|commit|push|worktree)/.test(line))).toBe(false);
+  });
+
+  it("does not take another branch for its own, and does not open a second pull request that appeared meanwhile", async () => {
+    let lists = 0;
+    const w = world([
+      [/^git ls-remote/, ok(`${"c".repeat(40)}\trefs/heads/runs/2026-12-21-extra\n`)],
+      [/^git status/, ok("A  x\n")],
+      [/^gh pr list/, { get code() { return 0; }, get stdout() { lists += 1; return lists === 1 ? "[]" : JSON.stringify([{ number: 11, url: "u", state: "OPEN" }]); }, stderr: "" }],
+    ]);
+    const said = await publishRun(w.exec, REQUEST, w.files);
+    expect(w.text().some((line) => line.startsWith("git push"))).toBe(true);
+    expect(said.at(-1)).toBe("Pull request 11 already holds the run of 2026-12-21 on AkashKumar7902/fresh-branch, so none was opened.");
+    expect(w.text().some((line) => line.startsWith("gh pr create"))).toBe(false);
+  });
+
+  it("commits and opens nothing when the run folder is already on main, and still removes its worktree", async () => {
+    const w = world([[/^git status/, ok("")]]);
+    expect(await publishRun(w.exec, REQUEST, w.files)).toEqual(["The run of 2026-12-21 is already on main, so nothing was committed and no pull request was opened."]);
+    expect(w.text().some((line) => /^(git commit|git push|gh pr create)/.test(line))).toBe(false);
+    expect(w.text().at(-1)).toBe("git worktree remove --force /tmp/publish/tree");
+    expect(w.removed).toEqual(["/tmp/publish"]);
+  });
+
+  it("stops at the step that failed, says which, and cleans up", async () => {
+    const w = world([[/^git push/, fail(128, "remote: Permission denied\nmore")], [/^git status/, ok("A  x\n")]]);
+    await expect(publishRun(w.exec, REQUEST, w.files)).rejects.toThrow('The command "git push https://github.com/AkashKumar7902/fresh-branch.git" failed with code 128: remote: Permission denied');
+    expect(w.text().some((line) => line.startsWith("gh pr create"))).toBe(false);
+    expect(w.removed).toEqual(["/tmp/publish"]);
+    const noLookup = world([[/^gh pr list/, fail(1, "")]]);
+    await expect(publishRun(noLookup.exec, REQUEST, noLookup.files)).rejects.toThrow("failed with code 1");
+  });
+});
+
+describe("the real files", () => {
+  it("makes a folder, copies a run folder into it and removes it", () => {
+    const base = nodePublishFiles.makeTempDir();
+    const from = mkdtempSync(join(tmpdir(), "fresh-branch-from-"));
+    try {
+      mkdirSync(join(from, "prompts"), { recursive: true });
+      writeFileSync(join(from, "prompts", "a.md"), "hello");
+      nodePublishFiles.copyDir(from, join(base, "tree", "runs", "2026-12-21"));
+      expect(readFileSync(join(base, "tree", "runs", "2026-12-21", "prompts", "a.md"), "utf8")).toBe("hello");
+      nodePublishFiles.removeDir(base);
+      expect(existsSync(base)).toBe(false);
+    } finally {
+      rmSync(from, { recursive: true, force: true });
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+});

@@ -10,14 +10,15 @@ import { fileCheckpointStore, stateDir } from "./checkpoints.js";
 import { fileJournal } from "./journal.js";
 import { orphanWaitMin, resolveOrphans } from "./orphans.js";
 import { nodeProcessTable } from "./processes.js";
-import { gitOps, issueOps, postReportOnce } from "./gitOps.js";
+import { gitOps, issueOps, postReportOnce, remoteUrlOf } from "./gitOps.js";
 import { ghIssueHistory, ghReader } from "./github.js";
 import { lastReportFrom, readLastReport, writeLastReport } from "./lastReport.js";
 import { formatJudge, judgeReplay } from "./judge.js";
 import { recordKills } from "./kills.js";
 import { appendLine, readLedger, toIstIso } from "./ledger.js";
 import type { LedgerLine } from "./ledger.js";
-import { BASE_MERGE_CAP, CAP_STEP, buildQueue, ownMergeTick, readBack, refusalSentence, resetAttempts } from "./queue.js";
+import { publishRun, selfRepoOf } from "./publish.js";
+import { BASE_MERGE_CAP, CAP_STEP, buildQueue, mergeableUnknownSentence, ownMergeTick, pinDateOf, readBack, refusalSentence, resetAttempts } from "./queue.js";
 import type { ReadBack } from "./queue.js";
 import { ghCommandRunner, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "./realDeps.js";
 import type { Io } from "./realDeps.js";
@@ -25,6 +26,7 @@ import { renderIssue, summarise } from "./report.js";
 import type { Issue, ItemFacts, LedgerSummary, RunContext } from "./report.js";
 import { ledgerWithLog, mkdirp, readJson, runPaths, runPathsIn, writeJson } from "./runFolder.js";
 import type { RunInfo, RunPaths, SavedQueue } from "./runFolder.js";
+import { hitSentence, scanFolder } from "./secrets.js";
 import { sonarClient } from "./sonar.js";
 import { renderStrip } from "./strip.js";
 import { stripSummaryFrom } from "./stripData.js";
@@ -301,7 +303,9 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
   const workDir = workDirOf(io);
   const tools = toolRunner(io.exec, workDir);
   const reader = ghReader(ghCommandRunner(tools));
-  const git = gitOps(tools, { repo: info.copy });
+  // The copy's own origin, unless a drill names the repository to push to: then git reads and writes that URL.
+  const remote = io.env["FRESH_BRANCH_REMOTE"] ?? "origin";
+  const git = gitOps(tools, { repo: info.copy, remote });
   const token = io.env["SONAR_TOKEN"];
   if (!token) io.err("SONAR_TOKEN is not set, so SonarQube is read without a token.");
   const sonar = sonarClient(sonarFetchJson(io.getJson, token));
@@ -309,7 +313,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
   // Whole-night causes are found first: GitHub or git refusing the credentials ends the night here, with code 1.
   try {
     await tools("gh", ["auth", "status"]);
-    await tools("git", ["ls-remote", "origin", "HEAD"]);
+    await tools("git", ["ls-remote", remote, "HEAD"]);
   } catch (error) {
     io.err(`GitHub or git could not be used at start-up, so the night cannot run: ${message(error)}`);
     return 1;
@@ -326,8 +330,12 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
   try {
     let saved = readJson<SavedNight>(paths.queue);
     if (!saved) {
-      const rule = { pinDate: io.env["FRESH_BRANCH_PIN_DATE"] ?? `${cmd.date}T00:00:00+05:30`, sweepLogins: (io.env["FRESH_BRANCH_SWEEP_LOGINS"] ?? "").split(",").filter((s) => s !== "") };
-      const queue = await buildQueue(reader, info.upstream, info.pin, rule, cmd.onlyPr);
+      // The cutoff is the day the pin was committed, never the day of the run.
+      const rule = { pinDate: await pinDateOf(tools, info.pin, io.env), sweepLogins: (io.env["FRESH_BRANCH_SWEEP_LOGINS"] ?? "").split(",").filter((s) => s !== "") };
+      const queue = await buildQueue(reader, info.upstream, info.pin, rule, cmd.onlyPr, (ms) => io.sleep(ms));
+      for (const item of queue.items) {
+        if (item.mergeableUnknown) appendFileSync(paths.log, `${mergeableUnknownSentence(item.pr)}\n`, "utf8");
+      }
       let back = EMPTY_BACK;
       try {
         const config = { copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin };
@@ -370,6 +378,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         workDir,
         worktrees: io.env["FRESH_BRANCH_WORKTREES"] ?? join(homedir(), "fresh-branch-worktrees"),
         prompts: paths.prompts,
+        remote,
         testCommand: [...DEFAULT_TEST_COMMAND],
         model: io.env["FRESH_BRANCH_MODEL"] ?? DEFAULT_MODEL,
         timeoutSec: 1800,
@@ -415,9 +424,16 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
   const info = resolveInfo(io, paths, cmd.date, cmd);
   writeJson(paths.info, info);
   const args = workerArgs(cmd, info);
+  // Every worker the supervisor starts gets its own `caffeinate -w <pid>`, which ends with that worker. Only the Mac has it.
+  if (io.platform !== "darwin") {
+    appendFileSync(paths.log, `This machine is not a Mac, so it is not kept awake and may sleep during the night.\n`, "utf8");
+  }
   const result = await supervise(
     {
       start: () => io.startWorker(args, {}),
+      started: (handle) => {
+        if (io.platform === "darwin") io.keepAwake(handle.pid);
+      },
       now: () => io.now(),
       sleep: (ms) => io.sleep(ms),
       log: (line) => {
@@ -428,9 +444,17 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
     },
     { maxRestarts: 20, restartDelayMs: 2000 },
   );
+  const hasLedger = existsSync(paths.ledger);
+  if (hasLedger) writeReport(paths, cmd.date);
+  // Before anything leaves the machine, the whole run folder is read for secrets. A hit stops the night's wrap-up here.
+  const hits = scanFolder(paths.dir);
+  if (hits.length > 0) {
+    for (const hit of hits) appendFileSync(paths.log, `${hitSentence(hit)}\n`, "utf8");
+    io.err(`The secret scan found ${hits.length} ${hits.length === 1 ? "place" : "places"} in ${paths.dir} that look like a secret, so nothing was posted or committed. The files and lines are in ${paths.log}.`);
+    return 1;
+  }
   let posted = true;
-  if (existsSync(paths.ledger)) {
-    writeReport(paths, cmd.date);
+  if (hasLedger) {
     try {
       io.out((await postReport(io, paths, info)).sentence);
     } catch (error) {
@@ -438,8 +462,17 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
       io.err(`The report was written to ${paths.report} but could not be posted to issue ${info.issue}: ${message(error)}`);
     }
   }
+  let published = true;
+  if (hasLedger) {
+    try {
+      for (const sentence of await publishRun(io.exec, { root: io.root, date: cmd.date, repo: selfRepoOf(io.env) })) io.out(sentence);
+    } catch (error) {
+      published = false;
+      io.err(`The run folder ${paths.dir} could not be committed and opened as a pull request: ${message(error)}`);
+    }
+  }
   io.out(result.finished ? `The night ended after ${result.restarts.length} restarts. The report is in ${paths.report}.` : "The worker kept dying, so the night did not finish.");
-  return result.finished && posted ? 0 : 1;
+  return result.finished && posted && published ? 0 : 1;
 }
 
 // ---- pull-the-plug ----
@@ -492,7 +525,7 @@ export async function plugCommand(cmd: Extract<Command, { name: "pull-the-plug" 
   let timer: Promise<Awaited<ReturnType<typeof killAtStep>>> = Promise.resolve(null);
   const result = await supervise(
     {
-      start: () => io.startWorker(args, { FRESH_BRANCH_ROOT: plugRoot, FRESH_BRANCH_WORKDIR: workDirOf(io) }),
+      start: () => io.startWorker(args, { FRESH_BRANCH_ROOT: plugRoot, FRESH_BRANCH_WORKDIR: workDirOf(io), FRESH_BRANCH_REMOTE: remoteUrlOf(cmd.target) }),
       now: () => io.now(),
       sleep: (ms) => io.sleep(ms),
       log: (line) => {

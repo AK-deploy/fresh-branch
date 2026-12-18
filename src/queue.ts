@@ -38,18 +38,69 @@ export function diagramTypeOf(files: readonly string[]): string {
 }
 
 export function toItem(pull: PullRecord, pin: string): Item {
-  return { id: itemId(pull, pin), pr: pull.number, title: pull.title, createdAt: pull.createdAt, diagramType: diagramTypeOf(pull.files) };
+  const item: Item = { id: itemId(pull, pin), pr: pull.number, title: pull.title, createdAt: pull.createdAt, diagramType: diagramTypeOf(pull.files) };
+  if (pull.mergeable === "UNKNOWN") item.mergeableUnknown = true;
+  return item;
 }
 
-/** The queue rule, then the refusals, then oldest first. */
-export async function buildQueue(reader: GitHubReader, upstream: string, pin: string, rule: QueueOptions, onlyPr?: number): Promise<SavedQueue> {
+/** The sentence for a pull request that stays in the queue because GitHub never said whether it conflicts. */
+export function mergeableUnknownSentence(pr: number): string {
+  return `${pr}: GitHub still did not say whether it conflicts, so it stays in the queue marked "mergeable unknown".`;
+}
+
+/** How many more times a pull request with an unknown merge state is fetched, and how long the program waits before each. */
+export const UNKNOWN_REFETCHES = 2;
+export const UNKNOWN_WAIT_MS = 5000;
+
+/**
+ * GitHub works out whether a pull request conflicts when it is asked, so the first answer can be "unknown". Each such
+ * pull request is fetched again, up to two more times with 5 seconds before each, until it has an answer. One that
+ * never does is returned as it is, still unknown.
+ */
+export async function settleMergeable(reader: GitHubReader, upstream: string, pulls: readonly PullRecord[], rule: QueueOptions, sleep: (ms: number) => Promise<void>): Promise<PullRecord[]> {
+  const settled = [...pulls];
+  // Only a pull request the rule would accept if it conflicted is worth asking about again.
+  const worthAsking = (pull: PullRecord): boolean => pull.mergeable === "UNKNOWN" && queueRule({ ...pull, mergeable: "CONFLICTING" }, rule);
+  for (let round = 0; round < UNKNOWN_REFETCHES; round += 1) {
+    const unknown = settled.map((pull, index) => ({ pull, index })).filter(({ pull }) => worthAsking(pull));
+    if (unknown.length === 0) break;
+    await sleep(UNKNOWN_WAIT_MS);
+    for (const { pull, index } of unknown) settled[index] = await reader.getPull(upstream, pull.number);
+  }
+  return settled;
+}
+
+/** The commit date of the pin, as the copy clone's own git reports it. A date git cannot give is an error: the run date is never used instead. */
+export async function pinDateOf(tools: ToolRunner, pin: string, env: Record<string, string | undefined>): Promise<string> {
+  const given = env["FRESH_BRANCH_PIN_DATE"];
+  if (given) {
+    if (Number.isNaN(Date.parse(given))) throw new Error(`FRESH_BRANCH_PIN_DATE is "${given}", which is not a date.`);
+    return given;
+  }
+  let out: string;
+  try {
+    out = (await tools("git", ["show", "-s", "--format=%cI", pin])).trim();
+  } catch (error) {
+    const why = error instanceof Error ? error.message : String(error);
+    throw new Error(`The commit date of the pin ${pin} could not be read from the copy, so the queue has no cutoff. Set FRESH_BRANCH_PIN_DATE to give one. ${why}`);
+  }
+  if (Number.isNaN(Date.parse(out))) {
+    throw new Error(`The copy gave "${out}" as the commit date of the pin ${pin}, which is not a date, so the queue has no cutoff. Set FRESH_BRANCH_PIN_DATE to give one.`);
+  }
+  return out;
+}
+
+const realSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The queue rule, then the refusals, then oldest first. `sleep` is the clock's, so a test can pass a fake. */
+export async function buildQueue(reader: GitHubReader, upstream: string, pin: string, rule: QueueOptions, onlyPr?: number, sleep: (ms: number) => Promise<void> = realSleep): Promise<SavedQueue> {
   if (onlyPr !== undefined) {
     // A named pull request skips the queue rule, so a drill can work any one item. The refusals still apply.
     const pull = await reader.getPull(upstream, onlyPr);
     const code = refusal(pull, rule);
     return code ? { items: [], refused: [{ pr: pull.number, reason: code }], total: 0 } : { items: [toItem(pull, pin)], refused: [], total: 1 };
   }
-  const pulls = await reader.listOpenPulls(upstream);
+  const pulls = await settleMergeable(reader, upstream, await reader.listOpenPulls(upstream), rule, sleep);
   const eligible = orderQueue(pulls.filter((pull) => queueRule(pull, rule)));
   const refused: SavedQueue["refused"] = [];
   const accepted: PullRecord[] = [];

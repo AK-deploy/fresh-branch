@@ -37,6 +37,8 @@ export interface Item {
   /** When the pull request was opened upstream; the queue runs oldest first. */
   createdAt: string;
   diagramType: string;
+  /** True when GitHub still did not say whether the pull request conflicts, after it was asked again. */
+  mergeableUnknown?: true;
 }
 
 export type LegName = "verdict" | "port" | `gate-${number}` | "merge";

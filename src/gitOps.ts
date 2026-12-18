@@ -72,8 +72,13 @@ export interface GitOps {
 export interface GitOpsConfig {
   /** The copy, written owner/name. */
   repo: string;
-  /** Name of the git remote for the copy. Default "origin". */
+  /** Name of the git remote for the copy, or its URL. Default "origin". */
   remote?: string;
+}
+
+/** The URL git pushes to and reads for a repository written owner/name. */
+export function remoteUrlOf(repo: string): string {
+  return `https://github.com/${repo}.git`;
 }
 
 /** The hidden line that ties a draft pull request to its item. */

@@ -12,12 +12,16 @@ export interface FakeIo extends Io {
   execCalls: { file: string; args: string[]; cwd?: string }[];
   killed: { pid: number; signal: string }[];
   started: { args: string[]; env: Record<string, string> }[];
+  /** The worker pids the machine was asked to stay awake for. */
+  awake: number[];
   advance(ms: number): void;
 }
 
 export interface FakeIoOptions {
   env?: Record<string, string | undefined>;
   start?: string;
+  /** The operating system the fake runs on. Default "linux". */
+  platform?: string;
   exec?: (file: string, args: string[], cwd: string | undefined) => ExecResult | Promise<ExecResult>;
   getJson?: Io["getJson"];
   /** Called for each worker start with its number (from 1); returns that worker's exit. */
@@ -42,6 +46,9 @@ export function fakeIo(root: string, o: FakeIoOptions = {}): FakeIo {
     execCalls: [],
     killed: [],
     started: [],
+    awake: [],
+    platform: o.platform ?? "linux",
+    keepAwake: (pid) => void io.awake.push(pid),
     out: (line) => void io.outs.push(line),
     err: (line) => void io.errs.push(line),
     now: () => new Date(ms),

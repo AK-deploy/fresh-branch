@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { spawn } from "node:child_process";
-import { detachedTirionSpawn, ghCommandRunner, httpGetJson, nodeExec, nodeWorker, realIo, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "../src/realDeps.js";
+import { detachedTirionSpawn, ghCommandRunner, holdAwake, httpGetJson, nodeExec, nodeWorker, realIo, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "../src/realDeps.js";
 import type { DetachedDeps, Exec } from "../src/realDeps.js";
 
 describe("nodeExec", () => {
@@ -207,6 +207,22 @@ describe("detachedTirionSpawn", () => {
   });
 });
 
+describe("holdAwake", () => {
+  it("starts caffeinate on the worker's pid, apart from this process, and does not fail when the program is missing", () => {
+    const child = Object.assign(new EventEmitter(), { unref: () => void (unrefs += 1) });
+    let unrefs = 0;
+    const calls: unknown[][] = [];
+    const spawnFn = ((file: string, args: string[], opts: unknown) => {
+      calls.push([file, args, opts]);
+      return child;
+    }) as unknown as typeof spawn;
+    holdAwake(4242, spawnFn);
+    expect(calls).toEqual([["caffeinate", ["-dimsu", "-w", "4242"], { stdio: "ignore", detached: true }]]);
+    expect(unrefs).toBe(1);
+    expect(() => child.emit("error", new Error("not found"))).not.toThrow();
+  });
+});
+
 describe("realIo", () => {
   it("wires the real clock, streams and worker starter", async () => {
     expect(typeof realIo("/r", {}, "/c.js").tirion).toBe("function");
@@ -221,5 +237,7 @@ describe("realIo", () => {
     expect(typeof io.kill).toBe("function");
     expect(typeof io.startWorker).toBe("function");
     expect(typeof io.getJson).toBe("function");
+    expect(io.platform).toBe(process.platform);
+    expect(typeof io.keepAwake).toBe("function");
   });
 });

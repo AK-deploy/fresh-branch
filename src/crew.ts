@@ -35,6 +35,8 @@ export interface CrewConfig {
   worktrees: string;
   /** Where the prompt files are written. */
   prompts: string;
+  /** The remote git pushes to, fetches from and reads: a name or a URL. Default "origin". */
+  remote?: string;
   /** The test command and its fixed arguments. The spec files are added at the end. */
   testCommand: string[];
   model: string;
@@ -115,7 +117,8 @@ function isSpec(path: string): boolean {
 }
 
 export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
-  const git = gitOps(deps.tools, { repo: config.copy });
+  const remote = config.remote ?? "origin";
+  const git = gitOps(deps.tools, { repo: config.copy, remote });
   const { tools, shell } = deps;
   /** The port worktree, on the branch `port/<pr>`. Commits are made here. */
   const worktreeOf = (pr: number): string => join(config.worktrees, `pr-${pr}`);
@@ -435,7 +438,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     async trialMerge(item, headSha): Promise<TrialMerge> {
       const branch = portBranch(item);
       const dir = join(config.worktrees, `pr-${item.pr}-trial`);
-      await tools("git", ["-C", config.workDir, "fetch", "origin", "+refs/heads/main:refs/remotes/origin/main", `refs/heads/${branch}`]);
+      await tools("git", ["-C", config.workDir, "fetch", remote, "+refs/heads/main:refs/remotes/origin/main", `refs/heads/${branch}`]);
       if (await hasWorktree(dir)) await tools("git", ["-C", config.workDir, "worktree", "remove", "--force", dir]);
       deps.makeDir(config.worktrees);
       await tools("git", ["-C", config.workDir, "worktree", "add", "--detach", dir, headSha]);

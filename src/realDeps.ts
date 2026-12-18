@@ -175,6 +175,10 @@ export interface Io {
   /** Starts the worker as its own process with these arguments of the program. */
   startWorker(args: string[], env: Record<string, string>): WorkerHandle;
   kill(pid: number, signal: "SIGKILL"): void;
+  /** The operating system, as `process.platform` names it: "darwin" on a Mac. */
+  platform: string;
+  /** Keeps the machine awake for as long as this process lives. Only the Mac has the program for it. */
+  keepAwake(pid: number): void;
   /** Starts Tirion detached, with a log file. Without it, Tirion runs through `exec` and is not journaled in a process group. */
   tirion?: TirionSpawn;
   /** The process table, to see whether a Tirion from a killed worker still runs. */
@@ -182,6 +186,13 @@ export interface Io {
 }
 
 type SpawnFn = typeof spawn;
+
+/** `caffeinate -dimsu -w <pid>`: the machine stays awake until that process ends. A machine without the program carries on. */
+export function holdAwake(pid: number, spawnFn: SpawnFn = spawn): void {
+  const child = spawnFn("caffeinate", ["-dimsu", "-w", String(pid)], { stdio: "ignore", detached: true });
+  child.once("error", () => undefined);
+  child.unref();
+}
 
 /** The real Io: the process's own streams, clock, child processes and network. */
 export function realIo(root: string, env: Record<string, string | undefined>, program: string): Io {
@@ -196,6 +207,8 @@ export function realIo(root: string, env: Record<string, string | undefined>, pr
     getJson: httpGetJson((url, init) => fetch(url, init)),
     startWorker: (args, extra) => nodeWorker(process.execPath, [program, ...args], extra),
     kill: (pid, signal) => void process.kill(pid, signal),
+    platform: process.platform,
+    keepAwake: (pid) => holdAwake(pid),
     tirion: detachedTirionSpawn(),
     processes: nodeProcessTable(),
   };

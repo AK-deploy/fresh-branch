@@ -55,7 +55,7 @@ function world(over: Partial<World> = {}): World {
   return { tools: [], installs: [], shells: [], written: {}, answers: [], shellAnswer: () => ({ code: 0, stdout: "" }), tirionOut: completed("VERDICT: VALID_TO_PORT\nREASON: The bug survives."), tirionCode: 0, sonar: {}, ...over };
 }
 
-function crewFor(w: World, extra: Partial<CrewDeps> = {}) {
+function crewFor(w: World, extra: Partial<CrewDeps> = {}, crewConfig: CrewConfig = config) {
   const deps: CrewDeps = {
     tools: async (tool, args, opts) => {
       w.tools.push([tool, args]);
@@ -81,7 +81,7 @@ function crewFor(w: World, extra: Partial<CrewDeps> = {}) {
     makeDir: () => undefined,
     ...extra,
   };
-  return buildCrew(config, deps);
+  return buildCrew(crewConfig, deps);
 }
 
 const ran = (w: World, pattern: RegExp): boolean => w.tools.some(([tool, args]) => pattern.test(`${tool} ${(args as string[]).join(" ")}`));
@@ -420,6 +420,15 @@ describe("the base copy at start-up", () => {
   });
 });
 
+describe("the trial merge on a named remote", () => {
+  it("fetches from the remote the config names, not from origin", async () => {
+    const w = world({ answers: [[/diff --name-only 1234567 8bd6ead/, `${SPEC}\n`]], shellAnswer: () => ({ code: 0, stdout: "" }) });
+    const named = crewFor(w, {}, { ...config, remote: "https://github.com/me/empty.git" });
+    await named.trialMerge(item, "8bd6ead");
+    expect(ran(w, /git -C \/work fetch https:\/\/github.com\/me\/empty.git \+refs\/heads\/main:refs\/remotes\/origin\/main refs\/heads\/port\/7311/)).toBe(true);
+    expect(ran(w, /fetch origin/)).toBe(false);
+  });
+});
 describe("the trial merge (point 2)", () => {
   const HEAD = "8bd6ead";
   const answers: [RegExp, string][] = [[/--diff-filter=U/, "packages/mermaid/src/diagrams/flowchart/flowDb.ts\n"], [/diff --name-only 1234567 8bd6ead/, `${SPEC}\npackages/mermaid/src/a.ts\n`]];

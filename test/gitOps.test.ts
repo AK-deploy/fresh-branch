@@ -10,6 +10,7 @@ import {
   openDraftPrOnce,
   pushOnce,
   readyOnce,
+  remoteUrlOf,
   isOurCommit,
   type CommitInfo,
   type DraftPrRequest,
@@ -67,6 +68,21 @@ describe("gitOps over a command runner", () => {
     expect(await gitOps(other.run, config).lsRemoteBranch("port/1")).toBeNull();
   });
 
+  it("gives the remote URL of a repository, and reads and pushes to that URL instead of origin", async () => {
+    const url = remoteUrlOf("me/empty");
+    expect(url).toBe("https://github.com/me/empty.git");
+    const { run, calls } = fakeRunner(() => `${SHA}\trefs/heads/port/6970\n`);
+    const ops = gitOps(run, { repo: "me/empty", remote: url });
+    expect(await ops.lsRemoteBranch("port/6970")).toBe(SHA);
+    await ops.push("port/6970", SHA);
+    await ops.fetchBranch("port/6970");
+    expect(calls.map((c) => c.args)).toEqual([
+      ["ls-remote", "--heads", url, "refs/heads/port/6970"],
+      ["push", url, `${SHA}:refs/heads/port/6970`],
+      ["fetch", url, "refs/heads/port/6970"],
+    ]);
+    expect(calls.some((c) => c.args.includes("origin"))).toBe(false);
+  });
   it("lsRemoteBranch uses the configured remote", async () => {
     const { run, calls } = fakeRunner(() => "");
     await gitOps(run, { ...config, remote: "copy" }).lsRemoteBranch("port/1");

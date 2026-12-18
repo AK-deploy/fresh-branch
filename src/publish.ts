@@ -1,0 +1,99 @@
+// The last step of a run: the run folder goes onto a branch `runs/<date>` of the program's own repository, and a pull
+// request opens for it. Each step looks first, so a second try repeats nothing. Nothing is ever pushed to main.
+// Product design: section 6 "The run" (the run folder goes into main through a pull request, never a direct commit).
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { remoteUrlOf } from "./gitOps.js";
+import type { Exec } from "./realDeps.js";
+
+export const DEFAULT_SELF_REPO = "AkashKumar7902/fresh-branch";
+
+/** The program's own repository: `FRESH_BRANCH_SELF_REPO`, or the default. */
+export function selfRepoOf(env: Record<string, string | undefined>): string {
+  const repo = env["FRESH_BRANCH_SELF_REPO"] || DEFAULT_SELF_REPO;
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error(`FRESH_BRANCH_SELF_REPO must be written owner/repo, not "${repo}".`);
+  return repo;
+}
+
+/** The files this step touches outside git, so a test can replace them. */
+export interface PublishFiles {
+  makeTempDir(): string;
+  copyDir(from: string, to: string): void;
+  removeDir(dir: string): void;
+}
+
+export const nodePublishFiles: PublishFiles = {
+  makeTempDir: () => mkdtempSync(join(tmpdir(), "fresh-branch-publish-")),
+  copyDir: (from, to) => cpSync(from, to, { recursive: true }),
+  removeDir: (dir) => rmSync(dir, { recursive: true, force: true }),
+};
+
+export interface PublishRequest {
+  /** The checkout of the program's own repository, which holds `runs/<date>/`. */
+  root: string;
+  date: string;
+  /** The program's own repository, written owner/repo. */
+  repo: string;
+}
+
+interface PullInfo {
+  number: number;
+  url: string;
+  state: string;
+}
+
+/** Puts the run folder on `runs/<date>` and opens a pull request for it. Returns what was done and what was found, one sentence each. */
+export async function publishRun(exec: Exec, request: PublishRequest, files: PublishFiles = nodePublishFiles): Promise<string[]> {
+  const { root, date, repo } = request;
+  const branch = `runs/${date}`;
+  const ref = `refs/heads/${branch}`;
+  const url = remoteUrlOf(repo);
+  const said: string[] = [];
+
+  const run = async (file: string, args: string[], cwd: string): Promise<string> => {
+    const result = await exec(file, args, { cwd });
+    if (result.code !== 0) throw new Error(`The command "${file} ${args.slice(0, 2).join(" ")}" failed with code ${result.code}: ${result.stderr.trim().split("\n")[0] ?? ""}`.trim());
+    return result.stdout;
+  };
+
+  async function findPull(): Promise<PullInfo | null> {
+    const out = (await run("gh", ["pr", "list", "--repo", repo, "--head", branch, "--state", "all", "--json", "number,url,state", "--limit", "10"], root)).trim();
+    const list = out === "" ? [] : (JSON.parse(out) as PullInfo[]);
+    return list.sort((a, b) => b.number - a.number)[0] ?? null;
+  }
+
+  const existing = await findPull();
+  if (existing) return [`Pull request ${existing.number} already holds the run of ${date} on ${repo}, so nothing was pushed or opened.`];
+
+  const onGitHub = (await run("git", ["ls-remote", "--heads", url, ref], root)).split("\n").some((line) => line.trim().split(/\s+/)[1] === ref);
+  if (onGitHub) {
+    said.push(`The branch ${branch} is already on ${repo}, so nothing was committed or pushed.`);
+  } else {
+    // The branch is made in a worktree of its own from main, so the person's checkout and the run folder on disk stay as they are.
+    await run("git", ["fetch", url, "refs/heads/main"], root);
+    const base = files.makeTempDir();
+    const tree = join(base, "tree");
+    try {
+      await run("git", ["worktree", "add", "-B", branch, tree, "FETCH_HEAD"], root);
+      files.copyDir(join(root, "runs", date), join(tree, "runs", date));
+      await run("git", ["add", "-f", "--", `runs/${date}`], tree);
+      if ((await run("git", ["status", "--porcelain", "--", `runs/${date}`], tree)).trim() === "") {
+        return [`The run of ${date} is already on main, so nothing was committed and no pull request was opened.`];
+      }
+      await run("git", ["commit", "-m", `Add the run of ${date}`], tree);
+      // The target is spelled out as the run's own branch and never forced, so main cannot be named here.
+      await run("git", ["push", url, `HEAD:${ref}`], tree);
+      said.push(`Committed the run folder runs/${date} and pushed the branch ${branch} to ${repo}.`);
+    } finally {
+      await exec("git", ["worktree", "remove", "--force", tree], { cwd: root });
+      files.removeDir(base);
+    }
+  }
+
+  const raced = await findPull();
+  if (raced) return [...said, `Pull request ${raced.number} already holds the run of ${date} on ${repo}, so none was opened.`];
+  const body = `The run folder runs/${date}: the ledger, the log, the report and the strip. The secret scan found nothing before this was committed.`;
+  const out = await run("gh", ["pr", "create", "--repo", repo, "--head", branch, "--base", "main", "--title", `Run of ${date}`, "--body", body], root);
+  return [...said, `Opened a pull request for ${branch} on ${repo}: ${out.trim()}`];
+}

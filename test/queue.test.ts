@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { GitHubReader } from "../src/github.js";
-import type { GitOps, PrInfo } from "../src/gitOps.js";
+import type { GitOps, PrInfo, ToolRunner } from "../src/gitOps.js";
 import type { PullRecord } from "../src/intake.js";
-import { buildQueue, diagramTypeOf, istHm, ownMergeTick, readBack, recordedChecks, refusalSentence, resetAttempts, toItem } from "../src/queue.js";
+import { buildQueue, diagramTypeOf, istHm, mergeableUnknownSentence, ownMergeTick, pinDateOf, readBack, recordedChecks, refusalSentence, resetAttempts, toItem } from "../src/queue.js";
 import type { ReadBackDeps } from "../src/queue.js";
 import type { SonarClient } from "../src/sonar.js";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -71,6 +71,99 @@ describe("buildQueue", () => {
     expect(named.items.map((i) => i.pr)).toEqual([20]);
     const refused = await buildQueue(reader(pulls), "up/stream", "08e038d", rule, 21);
     expect(refused).toEqual({ items: [], refused: [{ pr: 21, reason: "settings" }], total: 0 });
+  });
+});
+
+describe("a pull request whose merge state is unknown", () => {
+  /** A reader whose getPull answers from a script: the merge state for each fetch of a pull request, the last one repeating. */
+  function scripted(pulls: PullRecord[], later: Record<number, PullRecord["mergeable"][]>) {
+    const fetched: number[] = [];
+    const base = reader(pulls);
+    const r: GitHubReader = {
+      ...base,
+      getPull: async (_repo, n) => {
+        fetched.push(n);
+        const states = later[n] ?? ["UNKNOWN"];
+        const seen = fetched.filter((x) => x === n).length;
+        return { ...pulls.find((p) => p.number === n)!, mergeable: states[Math.min(seen, states.length) - 1]! };
+      },
+    };
+    return { reader: r, fetched };
+  }
+
+  it("is fetched again after 5 seconds, and queued when it turns out to conflict", async () => {
+    const sleeps: number[] = [];
+    const { reader: r, fetched } = scripted([pull(30, { mergeable: "UNKNOWN" }), pull(31)], { 30: ["CONFLICTING"] });
+    const queue = await buildQueue(r, "up/stream", "08e038d", rule, undefined, async (ms) => void sleeps.push(ms));
+    expect(sleeps).toEqual([5000]);
+    expect(fetched).toEqual([30]);
+    expect(queue.items.map((i) => i.pr).sort()).toEqual([30, 31]);
+    expect(queue.items.find((i) => i.pr === 30)!.mergeableUnknown).toBeUndefined();
+  });
+
+  it("is dropped when the second fetch says it merges cleanly", async () => {
+    const sleeps: number[] = [];
+    const { reader: r, fetched } = scripted([pull(32, { mergeable: "UNKNOWN" })], { 32: ["UNKNOWN", "MERGEABLE"] });
+    const queue = await buildQueue(r, "up/stream", "08e038d", rule, undefined, async (ms) => void sleeps.push(ms));
+    expect(sleeps).toEqual([5000, 5000]);
+    expect(fetched).toEqual([32, 32]);
+    expect(queue.items).toEqual([]);
+  });
+
+  it("stays in the queue, marked, after two more fetches 5 seconds apart still say unknown", async () => {
+    const sleeps: number[] = [];
+    const { reader: r, fetched } = scripted([pull(33, { mergeable: "UNKNOWN" }), pull(34, { mergeable: "UNKNOWN", isDraft: true })], {});
+    const queue = await buildQueue(r, "up/stream", "08e038d", rule, undefined, async (ms) => void sleeps.push(ms));
+    expect(sleeps).toEqual([5000, 5000]);
+    // Two more fetches, no third; a draft is not asked about at all, since it could not be queued either way.
+    expect(fetched).toEqual([33, 33]);
+    expect(queue.items).toHaveLength(1);
+    expect(queue.items[0]).toMatchObject({ pr: 33, mergeableUnknown: true });
+    expect(queue.total).toBe(1);
+    expect(mergeableUnknownSentence(33)).toBe('33: GitHub still did not say whether it conflicts, so it stays in the queue marked "mergeable unknown".');
+  });
+
+  it("does not wait when nothing is unknown", async () => {
+    const sleeps: number[] = [];
+    await buildQueue(reader([pull(35)]), "up/stream", "08e038d", rule, undefined, async (ms) => void sleeps.push(ms));
+    expect(sleeps).toEqual([]);
+  });
+
+  it("needs no clock of its own when there is nothing to wait for", async () => {
+    const queue = await buildQueue(reader([pull(36)]), "up/stream", "08e038d", rule);
+    expect(queue.items.map((i) => i.pr)).toEqual([36]);
+  });
+});
+
+describe("pinDateOf", () => {
+  const runner = (answer: string | Error) => {
+    const calls: { tool: string; args: string[] }[] = [];
+    const tools: ToolRunner = async (tool, args) => {
+      calls.push({ tool, args });
+      if (answer instanceof Error) throw answer;
+      return answer;
+    };
+    return { tools, calls };
+  };
+
+  it("is the pin commit's committer date, read from the copy clone", async () => {
+    const { tools, calls } = runner("2026-01-30T09:15:00+01:00\n");
+    expect(await pinDateOf(tools, "08e038d", {})).toBe("2026-01-30T09:15:00+01:00");
+    expect(calls).toEqual([{ tool: "git", args: ["show", "-s", "--format=%cI", "08e038d"] }]);
+  });
+
+  it("is whatever FRESH_BRANCH_PIN_DATE says, without asking git", async () => {
+    const { tools, calls } = runner("2026-01-30T09:15:00+01:00");
+    expect(await pinDateOf(tools, "08e038d", { FRESH_BRANCH_PIN_DATE: "2025-12-04T00:00:00Z" })).toBe("2025-12-04T00:00:00Z");
+    expect(calls).toEqual([]);
+    await expect(pinDateOf(tools, "08e038d", { FRESH_BRANCH_PIN_DATE: "last week" })).rejects.toThrow('FRESH_BRANCH_PIN_DATE is "last week", which is not a date.');
+  });
+
+  it("is an error, never the run date, when git cannot give a date", async () => {
+    await expect(pinDateOf(runner(new Error("bad object")).tools, "08e038d", {})).rejects.toThrow(/commit date of the pin 08e038d could not be read.*FRESH_BRANCH_PIN_DATE.*bad object/);
+    await expect(pinDateOf(runner("").tools, "08e038d", {})).rejects.toThrow('gave "" as the commit date of the pin 08e038d');
+    await expect(pinDateOf(runner("yesterday").tools, "08e038d", {})).rejects.toThrow("which is not a date");
+    await expect(pinDateOf(runner("x").tools, "08e038d", { FRESH_BRANCH_PIN_DATE: "" })).rejects.toThrow("not a date");
   });
 });
 

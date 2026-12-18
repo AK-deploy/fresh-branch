@@ -90,9 +90,9 @@ describe("queueRule", () => {
     expect(queueRule(pr(), { ...opts, pinDate: "not a date" })).toBe(false);
   });
 
-  it("needs the PR to be in conflict", () => {
+  it("needs the PR to be in conflict, or not yet known to be", () => {
     expect(queueRule(pr({ mergeable: "MERGEABLE" }), opts)).toBe(false);
-    expect(queueRule(pr({ mergeable: "UNKNOWN" }), opts)).toBe(false);
+    expect(queueRule(pr({ mergeable: "UNKNOWN" }), opts)).toBe(true);
   });
 
   it("allows exactly 200 changed lines by default and not 201", () => {

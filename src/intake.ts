@@ -96,7 +96,8 @@ export function queueRule(pr: PullRecord, opts: QueueOptions): boolean {
   const created = toTime(pr.createdAt);
   const pin = toTime(opts.pinDate);
   if (Number.isNaN(created) || Number.isNaN(pin) || created >= pin) return false;
-  if (pr.mergeable !== "CONFLICTING") return false;
+  // An unknown state is kept: Intake asks GitHub again, and a pull request that stays unknown is queued and marked.
+  if (pr.mergeable === "MERGEABLE") return false;
   if (pr.additions + pr.deletions > (opts.maxLines ?? DEFAULT_MAX_LINES)) return false;
   if (!pr.files.some(isTestFile)) return false;
   const labels = opts.labels ?? DEFAULT_LABELS;

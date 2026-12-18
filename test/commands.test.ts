@@ -19,6 +19,8 @@ import { fail, fakeIo, ok } from "./fakeIo.js";
 const fixture = (name: string): string => new URL(`./fixtures/${name}`, import.meta.url).pathname;
 const DATE = "2026-12-21";
 const INFO: RunInfo = { date: DATE, copy: "fresh-branch/copy", upstream: "mermaid-js/mermaid", project: "fresh-branch_copy", issue: 1, pin: "08e038d" };
+/** The committer date of the pin commit, as `git show -s --format=%cI` writes it. */
+const PIN_DATE = "2026-01-30T09:15:00+01:00";
 const ENV = { FRESH_BRANCH_COPY: "fresh-branch/copy", FRESH_BRANCH_ISSUE: "1", FRESH_BRANCH_PIN: "08e038d", FRESH_BRANCH_WORKTREES: "/wt" };
 
 let root = "";
@@ -263,6 +265,7 @@ describe("the worker", () => {
     }
     if (file === "gh" && args[0] === "issue") return ok(issue);
     if (file === "gh" && args[0] === "pr") return ok("[]");
+    if (file === "git" && args[0] === "show") return ok(`${PIN_DATE}\n`);
     return ok();
   };
   const cmd = { name: "worker" as const, date: DATE, end: "02:00" };
@@ -326,6 +329,76 @@ describe("the worker", () => {
     expect(record.actions.map((a) => [a.action, a.taken])).toEqual([["merge", false], ["own-merges", true], ["cap", true]]);
     expect(readJson<RunInfo>(paths.info)).toMatchObject({ copy: "fresh-branch/copy", pin: "08e038d" });
     expect(io.errs.join("\n")).toContain("SONAR_TOKEN is not set");
+  });
+
+  describe("the queue cutoff and the merge state", () => {
+    const node = (number: number, createdAt: string) => ({
+      number,
+      title: `Fix ${number}`,
+      state: "OPEN",
+      isDraft: false,
+      createdAt,
+      headRefOid: "b".repeat(40),
+      mergeable: "UNKNOWN",
+      additions: 5,
+      deletions: 1,
+      authorAssociation: "NONE",
+      author: { __typename: "User", login: "alice" },
+      files: { nodes: [{ path: "packages/mermaid/src/diagrams/flowchart/flowDb.spec.ts" }], pageInfo: { hasNextPage: false, endCursor: null } },
+      closingIssuesReferences: { nodes: [{ number: 1, state: "OPEN", labels: { nodes: [{ name: "Ready for agent" }] } }] },
+    });
+    // One pull request opened before the pin was committed (30 Jan) and one after. GitHub never settles either.
+    const pulls = [node(7311, "2026-01-10T00:00:00Z"), node(7312, "2026-02-05T00:00:00Z")];
+    const withPulls = (file: string, args: string[]) => {
+      if (file === "gh" && args[0] === "api" && args[1] === "graphql") {
+        const query = args.find((a) => a.startsWith("query=")) ?? "";
+        if (query.includes("pullRequests(states")) return ok(JSON.stringify({ data: { repository: { pullRequests: { nodes: pulls, pageInfo: { hasNextPage: false, endCursor: null } } } } }));
+        if (query.includes("pullRequest(number")) return ok(JSON.stringify({ data: { repository: { pullRequest: pulls.find((p) => args.includes(`number=${p.number}`)) } } }));
+      }
+      return quiet(file, args);
+    };
+
+    it("cuts the queue at the day the pin was committed, read in the copy clone, and keeps an unknown merge state in it, marked", async () => {
+      const io = fakeIo(root, { env: ENV, exec: withPulls });
+      expect(await workerCommand(cmd, io)).toBe(0);
+      const show = io.execCalls.filter((c) => c.file === "git" && c.args[0] === "show");
+      expect(show).toEqual([{ file: "git", args: ["show", "-s", "--format=%cI", "08e038d"], cwd: join(root, "copy") }]);
+      const paths = runPaths(root, DATE);
+      const saved = readJson<SavedQueue>(paths.queue)!;
+      // The run date is 21 Dec, so a cutoff on the run date would also have taken the pull request opened on 5 Feb.
+      expect(saved.items.map((i) => i.pr)).toEqual([7311]);
+      expect(saved.items[0]).toMatchObject({ id: "pr:7311@bbbbbbb", mergeableUnknown: true });
+      // Asked again twice after the first answer, and asked about the one that is in the queue only.
+      const asked = io.execCalls.filter((c) => c.args.some((a) => a.startsWith("query=") && a.includes("pullRequest(number")));
+      expect(asked.map((c) => c.args.find((a) => a.startsWith("number=")))).toEqual(["number=7311", "number=7311"]);
+      expect(readFileSync(paths.log, "utf8")).toContain('7311: GitHub still did not say whether it conflicts, so it stays in the queue marked "mergeable unknown".');
+    });
+
+    it("takes the cutoff from FRESH_BRANCH_PIN_DATE when it is set, and then does not ask git", async () => {
+      const io = fakeIo(root, { env: { ...ENV, FRESH_BRANCH_PIN_DATE: "2026-03-01T00:00:00Z" }, exec: withPulls });
+      expect(await workerCommand(cmd, io)).toBe(0);
+      expect(io.execCalls.some((c) => c.file === "git" && c.args[0] === "show")).toBe(false);
+      expect(readJson<SavedQueue>(runPaths(root, DATE).queue)!.items.map((i) => i.pr)).toEqual([7311, 7312]);
+    });
+
+    it("stops with exit code 1, and does not use the run date, when the pin's date cannot be read", async () => {
+      const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "git" && args[0] === "show" ? fail(128, "fatal: bad object 08e038d") : withPulls(file, args)) });
+      expect(await workerCommand(cmd, io)).toBe(1);
+      expect(io.errs.join("\n")).toContain("The worker stopped: The commit date of the pin 08e038d could not be read from the copy");
+      expect(existsSync(runPaths(root, DATE).queue)).toBe(false);
+      expect(io.execCalls.some((c) => c.args[0] === "api" && c.args[1] === "graphql")).toBe(false);
+    });
+  });
+
+  it("reads and writes the repository a drill names by its URL, and the copy's origin otherwise", async () => {
+    const url = "https://github.com/me/empty.git";
+    const named = fakeIo(root, { env: { ...ENV, FRESH_BRANCH_REMOTE: url }, exec: quiet });
+    expect(await workerCommand(cmd, named)).toBe(0);
+    expect(named.execCalls.find((c) => c.file === "git" && c.args[0] === "ls-remote")!.args).toEqual(["ls-remote", url, "HEAD"]);
+    expect(named.execCalls.some((c) => c.args.includes("origin"))).toBe(false);
+    const plain = fakeIo(root, { env: ENV, exec: quiet });
+    await workerCommand(cmd, plain);
+    expect(plain.execCalls.find((c) => c.file === "git" && c.args[0] === "ls-remote")!.args).toEqual(["ls-remote", "origin", "HEAD"]);
   });
 
   it("does not say the token is missing when it is there, and does not write the first lines twice", async () => {
@@ -531,6 +604,143 @@ describe("run", () => {
     expect(readLastReport(root)!.runId).toBe("2026-12-20");
   });
 
+  describe("keeping the machine awake", () => {
+    const dying = (paths: ReturnType<typeof runPaths>) => (n: number) => {
+      if (n === 2) copyFileSync(fixture("sample-night.ledger.jsonl"), paths.ledger);
+      return n === 1 ? { code: null, signal: "SIGKILL" } : { code: 0, signal: null };
+    };
+
+    it("holds caffeinate for each worker, the first and the one that replaces it, on a Mac", async () => {
+      const paths = runPaths(root, DATE);
+      const io = fakeIo(root, { platform: "darwin", exec: copyWorld().exec, worker: dying(paths) });
+      expect(await runCli(args, io)).toBe(0);
+      expect(io.awake).toEqual([1001, 1002]);
+      // Nothing needed saying, so nothing was written to the log.
+      expect(existsSync(paths.log)).toBe(false);
+    });
+
+    it("writes one log line and carries on anywhere else", async () => {
+      const paths = runPaths(root, DATE);
+      const io = fakeIo(root, { platform: "linux", exec: copyWorld().exec, worker: dying(paths) });
+      expect(await runCli(args, io)).toBe(0);
+      expect(io.awake).toEqual([]);
+      const log = readFileSync(paths.log, "utf8");
+      expect(log.match(/not kept awake/g)).toHaveLength(1);
+      expect(log).toContain("This machine is not a Mac, so it is not kept awake and may sleep during the night.");
+    });
+  });
+
+  describe("the secret scan", () => {
+    // Put together here, so this file is not a hit for a scanner of the repository.
+    const token = `ghp${"_"}${"a1B2c3D4".repeat(5)}`;
+
+    it("stops before anything leaves the machine, and writes the file and the line, not the value", async () => {
+      const paths = runPaths(root, DATE);
+      const { world, exec } = copyWorld();
+      const io = fakeIo(root, {
+        exec,
+        worker: () => {
+          copyFileSync(fixture("sample-night.ledger.jsonl"), paths.ledger);
+          mkdirSync(join(paths.prompts, "pr-7311"), { recursive: true });
+          writeFileSync(join(paths.prompts, "pr-7311", "verdict.md"), `Run the test.\nThen\nexport GH_TOKEN=${token}\n`);
+          return { code: 0, signal: null };
+        },
+      });
+      expect(await runCli(args, io)).toBe(1);
+      const log = readFileSync(paths.log, "utf8");
+      expect(log).toContain("Secret scan: prompts/pr-7311/verdict.md line 3 looks like a GitHub token.");
+      expect(log).not.toContain(token);
+      expect(io.errs.join("\n")).not.toContain(token);
+      expect(io.errs.join("\n")).toContain("nothing was posted or committed");
+      // The issue was not written, nothing was saved for the next read-back, and no git or pull request command ran.
+      expect(world.edits).toEqual([]);
+      expect(readLastReport(root)).toBeNull();
+      expect(io.execCalls).toEqual([]);
+      // The report is on the disk, and a later scan of the folder with the log line in it finds that same one hit.
+      expect(existsSync(paths.report)).toBe(true);
+    });
+
+    it("also stops when the secret is in the ledger itself", async () => {
+      const paths = runPaths(root, DATE);
+      const io = fakeIo(root, {
+        exec: copyWorld().exec,
+        worker: () => {
+          writeFileSync(paths.ledger, readFileSync(fixture("sample-night.ledger.jsonl"), "utf8") + `-----BEGIN OPENSSH PRIVATE KEY-----\n`);
+          return { code: 0, signal: null };
+        },
+      });
+      expect(await runCli(args, io)).toBe(1);
+      expect(readFileSync(paths.log, "utf8")).toMatch(/Secret scan: ledger\.jsonl line \d+ looks like a private key\./);
+      expect(io.execCalls).toEqual([]);
+    });
+  });
+
+  describe("the run folder goes into the program's own repository", () => {
+    const SELF = "AkashKumar7902/fresh-branch";
+    /** The copy answers as before; the program's own repository has no pull request for the run yet. */
+    const selfWorld = (log: string[], over: { pulls?: string } = {}) => {
+      const copy = copyWorld();
+      const exec = (file: string, a: string[]) => {
+        log.push(`${file} ${a.join(" ")}`);
+        const self = a.includes(SELF) || a.some((x) => x.includes("github.com/AkashKumar7902"));
+        if (file === "gh" && a[0] === "pr" && a[1] === "list" && self) return ok(over.pulls ?? "[]");
+        if (file === "gh" && a[0] === "pr" && a[1] === "create") return ok(`https://github.com/${SELF}/pull/12\n`);
+        if (file === "git" && a[0] === "status") return ok("A  runs/2026-12-21/ledger.jsonl\n");
+        return copy.exec(file, a);
+      };
+      return { exec, copy };
+    };
+    const worker = () => {
+      copyFileSync(fixture("sample-night.ledger.jsonl"), runPaths(root, DATE).ledger);
+      return { code: 0, signal: null };
+    };
+
+    it("commits it on runs/<date> and opens a pull request, after the report is posted, and never pushes to main", async () => {
+      const log: string[] = [];
+      const { exec, copy } = selfWorld(log);
+      const io = fakeIo(root, { exec, worker });
+      expect(await runCli(args, io)).toBe(0);
+      expect(copy.world.edits).toHaveLength(1);
+      const post = log.findIndex((l) => l.startsWith("gh issue edit"));
+      const commit = log.findIndex((l) => l.startsWith("git commit"));
+      expect(post).toBeGreaterThan(-1);
+      expect(commit).toBeGreaterThan(post);
+      expect(log).toContain(`git push https://github.com/${SELF}.git HEAD:refs/heads/runs/${DATE}`);
+      expect(log.some((l) => l.startsWith("git push") && /main/.test(l))).toBe(false);
+      expect(log.some((l) => l.startsWith(`gh pr create --repo ${SELF} --head runs/${DATE} --base main`))).toBe(true);
+      expect(io.outs).toContain(`Opened a pull request for runs/${DATE} on ${SELF}: https://github.com/${SELF}/pull/12`);
+      // The commands run in the checkout that holds runs/, not in the copy.
+      expect(io.execCalls.find((c) => c.args[0] === "fetch")!.cwd).toBe(root);
+    });
+
+    it("takes the repository from FRESH_BRANCH_SELF_REPO", async () => {
+      const log: string[] = [];
+      const io = fakeIo(root, { env: { FRESH_BRANCH_SELF_REPO: "me/mine" }, exec: (file, a) => (a[0] === "pr" && a[1] === "list" && a.includes("me/mine") ? ok("[]") : (log.push(`${file} ${a.join(" ")}`), selfWorld([]).exec(file, a))), worker });
+      expect(await runCli(args, io)).toBe(0);
+      expect(log).toContain(`git push https://github.com/me/mine.git HEAD:refs/heads/runs/${DATE}`);
+    });
+
+    it("opens nothing twice when its pull request is already there", async () => {
+      const log: string[] = [];
+      const { exec } = selfWorld(log, { pulls: JSON.stringify([{ number: 12, url: "u", state: "OPEN" }]) });
+      const io = fakeIo(root, { exec, worker });
+      expect(await runCli(args, io)).toBe(0);
+      expect(log.some((l) => /^git (commit|push)|^gh pr create/.test(l))).toBe(false);
+      expect(io.outs.join("\n")).toContain(`Pull request 12 already holds the run of ${DATE}`);
+    });
+
+    it("says what failed and exits 1, with the report already posted", async () => {
+      const log: string[] = [];
+      const { exec, copy } = selfWorld(log);
+      const io = fakeIo(root, { exec: (file, a) => (file === "git" && a[0] === "push" ? fail(128, "remote: Permission denied") : exec(file, a)), worker });
+      expect(await runCli(args, io)).toBe(1);
+      expect(copy.world.edits).toHaveLength(1);
+      expect(io.errs.join("\n")).toContain(`The run folder ${runPaths(root, DATE).dir} could not be committed and opened as a pull request:`);
+      expect(io.errs.join("\n")).toContain("Permission denied");
+      expect(log.some((l) => l.startsWith("gh pr create"))).toBe(false);
+    });
+  });
+
   it("passes the one pull request on, and exits 1 when the worker keeps dying", async () => {
     const io = fakeIo(root, { worker: () => ({ code: 1, signal: null }) });
     expect(await runCli([...args, "--only-pr", "7311"], io)).toBe(1);
@@ -570,7 +780,8 @@ describe("pull-the-plug", () => {
     const witness = readFileSync(plugPaths().witness, "utf8");
     expect(JSON.parse(witness)).toMatchObject({ pid: 1001, step: "push", signal: "SIGKILL" });
     expect(io.started).toHaveLength(2);
-    expect(io.started[0]!.env).toMatchObject({ FRESH_BRANCH_ROOT: join(root, "plug"), FRESH_BRANCH_WORKDIR: "/copy-clone" });
+    // Git pushes to and reads the target by its URL, not the copy's origin.
+    expect(io.started[0]!.env).toMatchObject({ FRESH_BRANCH_ROOT: join(root, "plug"), FRESH_BRANCH_WORKDIR: "/copy-clone", FRESH_BRANCH_REMOTE: "https://github.com/me/empty.git" });
     expect(io.started[0]!.args).toEqual(expect.arrayContaining(["--only-pr", "7311", "--copy", "me/empty", "--issue", "1"]));
     const text = io.outs.join("\n");
     expect(text).toContain("Killed at push at");
