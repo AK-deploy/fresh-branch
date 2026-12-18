@@ -164,6 +164,20 @@ function conformanceType(segments: readonly string[]): string | null {
   return segments[0] === "packages" && segments[1] === "conformance" && segments[2] === "src" ? (segments[3] ?? null) : null;
 }
 
+/**
+ * The name after `packages/conformance/src/__snapshots__/`, which is the shared folder of the conformance specs'
+ * snapshots, or null when the file is not in it. Such a snapshot is named for its spec: `class-layout.spec.ts.snap`.
+ */
+function sharedSnapshotName(segments: readonly string[]): string | null {
+  if (segments.length < 5) return null;
+  return segments[0] === "packages" && segments[1] === "conformance" && segments[2] === "src" && segments[3] === "__snapshots__" ? (segments[4] ?? null) : null;
+}
+
+/** Whether a shared snapshot's name starts with the folder name followed by `-` or `.`. */
+function snapshotOfFolder(name: string, folder: string): boolean {
+  return folder !== "" && (name.startsWith(`${folder}-`) || name.startsWith(`${folder}.`));
+}
+
 /** Whether the file is inside `e2e/diagrams/<folder>/`, where the diagram fixtures of v13 are. */
 function isDiagramFixtureFolder(segments: readonly string[]): boolean {
   return segments.length >= 4 && segments[0] === "e2e" && segments[1] === "diagrams";
@@ -179,6 +193,11 @@ export function isFixturePath(path: string): boolean {
 export function typeNamedBy(path: string): string | null {
   const clean = normalizePath(path);
   const segments = clean.split("/");
+  const snapshot = sharedSnapshotName(segments);
+  if (snapshot !== null) {
+    const named = canonicalType(snapshot.split(/[-.]/)[0] ?? "");
+    return DIAGRAM_TYPES.has(named) ? named : null;
+  }
   const conformance = conformanceType(segments);
   if (conformance !== null) return canonicalType(conformance);
   const viaDiagrams = diagramTypeOf([clean]);
@@ -206,6 +225,14 @@ export function fixturesOutsideType(files: readonly string[], diagramType: strin
   const outside: string[] = [];
   for (const file of files) {
     if (!isFixturePath(file)) continue;
+    const snapshot = sharedSnapshotName(normalizePath(file).split("/"));
+    if (snapshot !== null) {
+      // A snapshot in the shared folder is inside the type when it is named for one of the type's conformance folders.
+      const folders = row ? row.conformance : [];
+      const inside = row ? folders.some((name) => snapshotOfFolder(snapshot, name)) : typeNamedBy(file) === own;
+      if (!inside) outside.push(normalizePath(file));
+      continue;
+    }
     if (row) {
       if (isInsideRow(row, file)) continue;
       const other = rowOfPath(rows, file);

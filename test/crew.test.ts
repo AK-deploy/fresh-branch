@@ -120,6 +120,22 @@ describe("the small readers", () => {
     expect(parseVerdict("Some words.\nVERDICT: ALREADY_FIXED\nREASON: Fixed in the rewrite.")).toEqual({ verdict: "ALREADY_FIXED", reason: "Fixed in the rewrite." });
   });
 
+  it("reads each of the four verdict names whole, digits included", () => {
+    for (const name of ["ALREADY_FIXED", "VALID_TO_PORT", "NEEDS_DECISION", "OBSOLETE_IN_V13"]) {
+      expect(parseVerdict(`Words.\nVERDICT: ${name}\nREASON: Because.`), name).toEqual({ verdict: name, reason: "Because." });
+    }
+    expect(parseVerdict("VERDICT: OBSOLETE_IN_V\nREASON: x").verdict).toBe("NEEDS_DECISION");
+    expect(parseVerdict("VERDICT: OBSOLETE_IN_V130\nREASON: x").verdict).toBe("NEEDS_DECISION");
+  });
+
+  it("reads the OBSOLETE_IN_V13 verdict of pull request 8899 from Tirion's recorded stream", () => {
+    const text = readFileSync(new URL("./fixtures/pr_8899_d6117d1_verdict_propose-1.jsonl", import.meta.url), "utf8");
+    const out = parseVerdict(parseJsonl(text).finalText);
+    expect(out.verdict).toBe("OBSOLETE_IN_V13");
+    expect(out.reason).toContain("encodeEntities");
+    expect(out.reason).toContain("v13 removed");
+  });
+
   it("sends anything else to a person", () => {
     expect(parseVerdict("I think it is fine.").verdict).toBe("NEEDS_DECISION");
     expect(parseVerdict("VERDICT: MAYBE\nREASON: x").verdict).toBe("NEEDS_DECISION");

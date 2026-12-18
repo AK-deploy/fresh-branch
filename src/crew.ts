@@ -174,7 +174,7 @@ const VERDICTS: readonly string[] = ["ALREADY_FIXED", "VALID_TO_PORT", "NEEDS_DE
 
 /** Reads `VERDICT: <name>` and `REASON: <text>` from Tirion's final text. Anything else is not a verdict. */
 export function parseVerdict(text: string): { verdict: Verdict; reason: string } {
-  const verdict = /^\s*VERDICT:\s*([A-Z_]+)/m.exec(text)?.[1];
+  const verdict = /^\s*VERDICT:\s*([A-Za-z0-9_]+)/m.exec(text)?.[1];
   const reason = /^\s*REASON:\s*(.+)$/m.exec(text)?.[1]?.trim() ?? "";
   if (!verdict || !VERDICTS.includes(verdict)) {
     return { verdict: "NEEDS_DECISION", reason: "Tirion gave no verdict in a form this program can read, so a person decides." };

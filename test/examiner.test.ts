@@ -167,6 +167,25 @@ describe("diagram types", () => {
       expect(fixturesOutsideType(file, "er", rows)).toEqual(file);
     });
 
+    it("takes the snapshots of a type's own conformance specs as inside, in the shared folder or in its own", () => {
+      const shared = "packages/conformance/src/__snapshots__";
+      expect(isFixturePath(`${shared}/class-layout.spec.ts.snap`)).toBe(true);
+      expect(fixturesOutsideType([`${shared}/class-layout.spec.ts.snap`, `${shared}/class.spec.ts.snap`], "class", rows)).toEqual([]);
+      expect(fixturesOutsideType([`${shared}/er-x.spec.ts.snap`], "class", rows)).toEqual([`${shared}/er-x.spec.ts.snap`]);
+      expect(fixturesOutsideType([`${shared}/classic.spec.ts.snap`], "class", rows)).toEqual([`${shared}/classic.spec.ts.snap`]);
+      expect(fixturesOutsideType([`${shared}/class-layout.spec.ts.snap`], "er", rows)).toEqual([`${shared}/class-layout.spec.ts.snap`]);
+      expect(fixturesOutsideType(["packages/conformance/src/class/__snapshots__/a.snap", "packages/diagram-class/src/__snapshots__/a.snap"], "class", rows)).toEqual([]);
+      expect(fixturesOutsideType([`${shared}/c4beta-a.spec.ts.snap`], "c4", rows)).toEqual([]);
+    });
+
+    it("keeps the shared snapshot check by name when the type has no row", () => {
+      const shared = "packages/conformance/src/__snapshots__";
+      expect(fixturesOutsideType([`${shared}/class-layout.spec.ts.snap`], "class")).toEqual([]);
+      expect(fixturesOutsideType([`${shared}/er-x.spec.ts.snap`, `${shared}/classic.spec.ts.snap`], "class")).toEqual([`${shared}/er-x.spec.ts.snap`, `${shared}/classic.spec.ts.snap`]);
+      expect(typeNamedBy(`${shared}/class-layout.spec.ts.snap`)).toBe("class");
+      expect(typeNamedBy(`${shared}/classic.spec.ts.snap`)).toBeNull();
+    });
+
     it("counts a fixture under another row's folders as outside", () => {
       expect(fixturesOutsideType(["packages/conformance/src/c4beta/a.ts", "e2e/diagrams/state-diagram-v2/a.mmd"], "git", rows)).toEqual(["packages/conformance/src/c4beta/a.ts", "e2e/diagrams/state-diagram-v2/a.mmd"]);
       expect(fixturesOutsideType(["packages/conformance/src/c4beta/a.ts"], "c4", rows)).toEqual([]);
