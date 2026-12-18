@@ -1,0 +1,45 @@
+{
+  "data": {
+    "repository": {
+      "pullRequests": {
+        "nodes": [
+          {
+            "number": 7001,
+            "title": "chore: bump a thing",
+            "state": "OPEN",
+            "isDraft": true,
+            "createdAt": "2025-10-01T10:00:00Z",
+            "mergeable": "UNKNOWN",
+            "additions": 3,
+            "deletions": 1,
+            "authorAssociation": "MEMBER",
+            "author": { "__typename": "Bot", "login": "dependabot" },
+            "files": {
+              "nodes": [{ "path": "package.json" }],
+              "pageInfo": { "hasNextPage": false, "endCursor": null }
+            },
+            "closingIssuesReferences": { "nodes": [] }
+          },
+          {
+            "number": 7002,
+            "title": "fix: a wide change",
+            "state": "OPEN",
+            "isDraft": false,
+            "createdAt": "2025-10-02T10:00:00Z",
+            "mergeable": "SOMETHING_NEW",
+            "additions": 150,
+            "deletions": 20,
+            "authorAssociation": "FIRST_TIME_CONTRIBUTOR",
+            "author": null,
+            "files": {
+              "nodes": [{ "path": "src/a.ts" }],
+              "pageInfo": { "hasNextPage": true, "endCursor": "files-cursor-1" }
+            },
+            "closingIssuesReferences": { "nodes": [null] }
+          }
+        ],
+        "pageInfo": { "hasNextPage": true, "endCursor": "pulls-cursor-1" }
+      }
+    }
+  }
+}

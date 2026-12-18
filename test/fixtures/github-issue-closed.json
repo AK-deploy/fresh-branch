@@ -1,0 +1,17 @@
+{
+  "data": {
+    "repository": {
+      "issue": {
+        "number": 6001,
+        "state": "CLOSED",
+        "labels": { "nodes": [{ "name": "Type: Bug / Error" }] },
+        "closedEvents": { "nodes": [{ "actor": { "login": "mermaid-sweep" } }] },
+        "comments": {
+          "nodes": [
+            { "author": { "login": "mermaid-sweep" }, "body": "No longer reproduces on Mermaid v13 (checked on commit edc081520c)." }
+          ]
+        }
+      }
+    }
+  }
+}

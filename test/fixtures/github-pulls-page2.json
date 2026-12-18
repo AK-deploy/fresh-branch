@@ -1,0 +1,25 @@
+{
+  "data": {
+    "repository": {
+      "pullRequests": {
+        "nodes": [
+          {
+            "number": 7003,
+            "title": "fix: last one",
+            "state": "OPEN",
+            "isDraft": false,
+            "createdAt": "2025-10-03T10:00:00Z",
+            "mergeable": "MERGEABLE",
+            "additions": 5,
+            "deletions": 5,
+            "authorAssociation": "OWNER",
+            "author": { "__typename": "User", "login": "owner" },
+            "files": { "nodes": [], "pageInfo": { "hasNextPage": false, "endCursor": null } },
+            "closingIssuesReferences": { "nodes": [] }
+          }
+        ],
+        "pageInfo": { "hasNextPage": false, "endCursor": null }
+      }
+    }
+  }
+}
