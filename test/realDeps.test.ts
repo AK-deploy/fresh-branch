@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { spawn } from "node:child_process";
-import { detachedTirionSpawn, ghCommandRunner, holdAwake, httpGetJson, nodeExec, nodeWorker, realIo, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "../src/realDeps.js";
+import { STOP_SIGNALS, detachedTirionSpawn, ghCommandRunner, holdAwake, httpGetJson, nodeExec, nodeWorker, realIo, runningGroupIds, shellFrom, sonarFetchJson, stopCommandsOnSignals, stopRunningGroups, tirionSpawnFrom, toolRunner, trackGroup } from "../src/realDeps.js";
 import type { DetachedDeps, Exec } from "../src/realDeps.js";
 
 const pidExists = (pid: number): boolean => {
@@ -378,5 +378,77 @@ describe("realIo", () => {
     expect(typeof io.getJson).toBe("function");
     expect(io.platform).toBe(process.platform);
     expect(typeof io.keepAwake).toBe("function");
+  });
+});
+
+describe("stopping the commands on Ctrl-C", () => {
+  it("keeps the group of a running command and forgets it when the command ends", async () => {
+    expect(runningGroupIds()).toEqual([]);
+    const run = nodeExec(process.execPath, ["-e", "setTimeout(() => {}, 300)"]);
+    expect(runningGroupIds()).toHaveLength(1);
+    await run;
+    expect(runningGroupIds()).toEqual([]);
+    const untrack = trackGroup(99_999);
+    expect(runningGroupIds()).toEqual([99_999]);
+    untrack();
+    expect(runningGroupIds()).toEqual([]);
+  });
+
+  it("sends SIGTERM to each running group, and skips one that is gone", () => {
+    const first = trackGroup(41_001);
+    const second = trackGroup(41_002);
+    const sent: [number, string][] = [];
+    const stopped = stopRunningGroups((pgid, signal) => {
+      if (pgid === 41_001) throw Object.assign(new Error("no such process"), { code: "ESRCH" });
+      sent.push([pgid, signal]);
+    });
+    expect(sent).toEqual([[41_002, "SIGTERM"]]);
+    expect(stopped).toEqual([41_002]);
+    first();
+    second();
+  });
+
+  it("stops a real detached command that is still running", async () => {
+    const run = nodeExec("sh", ["-c", "sleep 30"]);
+    const [pgid] = runningGroupIds();
+    expect(pgid).toBeDefined();
+    expect(groupExists(pgid!)).toBe(true);
+    expect(stopRunningGroups()).toEqual([pgid]);
+    const result = await run;
+    expect(result.code).not.toBe(0);
+    expect(await goneSoon(() => groupExists(pgid!))).toBe(true);
+  });
+
+  it("stops the group of a detached Tirion run while it runs, and forgets it after", async () => {
+    const child = Object.assign(new EventEmitter(), { pid: 777 as number | undefined });
+    const deps: Partial<DetachedDeps> = {
+      spawnFn: () => child,
+      openLog: () => 5,
+      closeLog: () => undefined,
+      readLog: () => "{}",
+      makeDir: () => undefined,
+      table: { alive: () => true, inspect: () => ({ startedAt: 0, command: "tirion" }), killGroup: () => undefined },
+      timers: { after: () => () => undefined },
+    };
+    const run = detachedTirionSpawn(deps)(["tirion"], {}, "/wt", { logPath: "/state/a.jsonl", timeoutSec: 60, started: () => undefined });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(runningGroupIds()).toEqual([777]);
+    child.emit("exit", 0, null);
+    await run;
+    expect(runningGroupIds()).toEqual([]);
+  });
+
+  it("sends SIGTERM to the groups and exits on SIGINT, SIGTERM and SIGHUP, but does not listen for SIGKILL", () => {
+    const handlers = new Map<string, () => void>();
+    const exits: number[] = [];
+    let stops = 0;
+    stopCommandsOnSignals({ on: (signal, listener) => void handlers.set(signal, listener), exit: (code) => void exits.push(code) }, () => void (stops += 1));
+    expect([...handlers.keys()].sort()).toEqual(["SIGHUP", "SIGINT", "SIGTERM"]);
+    expect(STOP_SIGNALS.map(([signal]) => signal)).not.toContain("SIGKILL");
+    handlers.get("SIGINT")!();
+    handlers.get("SIGTERM")!();
+    handlers.get("SIGHUP")!();
+    expect(stops).toBe(3);
+    expect(exits).toEqual([130, 143, 129]);
   });
 });

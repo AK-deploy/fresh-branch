@@ -43,6 +43,8 @@ export interface LegRecord {
    * restarts and nights. Only time while a night was running counts; the item is parked at 90 minutes.
    */
   gateWaitMs?: number;
+  /** When SonarQube's gate on the head this leg pushed was first polled, as an ISO time. The wait counts from here. */
+  gateFirstPollAt?: string;
   /** Reviewer runs that gave no answer, across restarts: runs that failed, and runs that ended well with no answer line. */
   reviewer?: { failed: number; noAnswer: number };
   /** Why the leg was parked: the step and the first sentence of the error. */

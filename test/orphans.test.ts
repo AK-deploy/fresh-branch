@@ -10,7 +10,7 @@ import { createMemoryStore, readLedger } from "../src/ledger.js";
 import type { LedgerStore } from "../src/ledger.js";
 import { legId } from "../src/legs.js";
 import type { Item } from "../src/legs.js";
-import { DEFAULT_ORPHAN_WAIT_MIN, ORPHAN_CHECK_MS, START_SLACK_MS, callState, orphanWaitMin, resolveOrphans } from "../src/orphans.js";
+import { DEFAULT_ORPHAN_WAIT_MIN, ORPHAN_CHECK_MS, ORPHAN_EXTRA_STEP_MS, ORPHAN_EXTRA_WAIT_MS, START_SLACK_MS, callState, orphanWaitMin, resolveOrphans } from "../src/orphans.js";
 import type { OrphanDeps } from "../src/orphans.js";
 import type { GroupSignal, ProcessInfo, ProcessTable } from "../src/processes.js";
 import { accountTime } from "../src/timeStates.js";
@@ -236,16 +236,76 @@ describe("a process table that could not be read", () => {
     expect(said).toContain("has ended after 1 min");
   });
 
-  it("is not signalled when it is still there after the wait, because it was never read as the call", async () => {
+  it("is waited for in 5 minute steps for 20 more minutes when it cannot be read at the deadline, and the item is parked, not run beside it", async () => {
     leg();
     const e = entry();
     const table = unreadable(Infinity);
     const d = deps(table, { [e.logPath]: log(null) }, { waitMin: 1 });
     const report = await resolveOrphans(d);
     expect(table.signals).toEqual([]);
-    expect(report.killed).toBe(0);
-    expect(d.logged.join("\n")).toContain(`The process ${PID} in the journal for ${item.id} at propose was still running after 1 min but could not be read from the process table, so it was left alone.`);
+    expect(report).toMatchObject({ killed: 0, wasted: 0, parked: 1 });
+    expect(clock.sleeps).toEqual([15_000, 15_000, 15_000, 15_000, ...Array<number>(4).fill(ORPHAN_EXTRA_STEP_MS)]);
+    expect(ORPHAN_EXTRA_STEP_MS).toBe(5 * 60_000);
+    expect(ORPHAN_EXTRA_WAIT_MS).toBe(20 * 60_000);
+    const record = checkpoints.load(legId(item.id, "verdict"))!;
+    expect(record.status).toBe("parked");
+    expect(record.parked?.reason).toContain("Could not tell whether Tirion was still running");
+    expect(record.wasted).toBeUndefined();
+    const parked = lines("item.parked");
+    expect(parked).toHaveLength(1);
+    expect(parked[0]!.sentence).toContain("Could not tell whether Tirion was still running");
+    expect(lines("tirion.wasted")).toEqual([]);
+    expect(lines("state").map((l) => l.data.state)).toEqual(["down", "idle"]);
+    expect(journal.list()[0]!.endedAt).toBeDefined();
     expect(d.logged.join("\n")).not.toContain("so it was stopped");
+  });
+
+  it("goes on as for a call that ended when it can be read as gone during the longer wait", async () => {
+    leg();
+    const e = entry();
+    // Unreadable until seven minutes into the longer wait, then gone.
+    const goneAt = clock.ms + 60_000 + 7 * 60_000;
+    const table: ProcessTable = { alive: () => clock.ms < goneAt, inspect: () => (clock.ms < goneAt ? "unknown" : null), killGroup: () => undefined };
+    const d = deps(table, { [e.logPath]: log(null) }, { waitMin: 1 });
+    const report = await resolveOrphans(d);
+    expect(report).toMatchObject({ killed: 0, wasted: 1, parked: 0 });
+    expect(clock.sleeps.slice(4)).toEqual([ORPHAN_EXTRA_STEP_MS, ORPHAN_EXTRA_STEP_MS]);
+    expect(checkpoints.load(legId(item.id, "verdict"))!.status).toBe("running");
+    expect(lines("item.parked")).toEqual([]);
+    expect(d.logged.join("\n")).toContain("has ended after");
+  });
+
+  it("stops a call that is read as ours during the longer wait, and does not park the item", async () => {
+    leg();
+    const e = entry();
+    const base = new FakeTable(clock, {}, [], {});
+    const until = clock.ms + 60_000;
+    // Read as ours while the wait runs, unreadable at the deadline, and ours again at the next look.
+    const table: ProcessTable = {
+      alive: (pid) => base.alive(pid),
+      inspect: (pid) => (clock.ms === until ? "unknown" : base.inspect(pid)),
+      killGroup: (pid, signal) => base.killGroup(pid, signal),
+    };
+    const d = deps(table, { [e.logPath]: log(null) }, { waitMin: 1 });
+    const report = await resolveOrphans(d);
+    expect(report).toMatchObject({ killed: 1, parked: 0, wasted: 1 });
+    expect(base.signals[0]).toEqual({ pid: PID, signal: "SIGTERM" });
+    expect(lines("item.parked")).toEqual([]);
+  });
+
+  it("says a call that ended just before the last look has ended, and never that it was left running", async () => {
+    leg();
+    const e = entry();
+    // Read as ours by the first two looks, and gone by the one at the deadline.
+    let reads = 0;
+    const table: ProcessTable = { alive: () => reads < 2, inspect: () => (++reads <= 2 ? TIRION : null), killGroup: () => undefined };
+    const d = deps(table, { [e.logPath]: log(null) }, { waitMin: 0 });
+    const report = await resolveOrphans(d);
+    const said = d.logged.join("\n");
+    expect(said).toContain("The Tirion call from the killed worker has ended after");
+    expect(said).not.toContain("left alone");
+    expect(said).not.toContain("could not be read from the process table");
+    expect(report).toMatchObject({ killed: 0, parked: 0, wasted: 1 });
   });
 });
 

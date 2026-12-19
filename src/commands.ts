@@ -869,7 +869,8 @@ export const DRILL_ISSUE = 1;
 
 /**
  * Gets a judge's repository ready for the drill, one step at a time, each looking before it acts: the pin commit on the
- * default branch (read from GitHub; an empty repository gets `main`, made its default), pushed normally and never forced,
+ * default branch (read from GitHub; an empty repository gets it as `main`, which that first push makes the default; a
+ * repository whose default branch does not hold the pin is refused), pushed normally and never forced,
  * issues turned on, and the decision issue. Returns the number of the
  * decision issue and one sentence for each step.
  */
@@ -883,24 +884,24 @@ export async function prepareDrillTarget(io: Io, target: string, pin: string): P
   const workDir = workDirOf(io);
   const said: string[] = [];
 
-  // The worker reads the target's default branch, so the pin goes there. An empty repository has none: it gets `main`, set as the default.
+  // The worker reads the target's default branch, so the pin must be on it. An empty repository has none: the pin is pushed as
+  // `main`, and the first push makes that the default branch, so no repository setting is changed. A repository that has a
+  // default branch is used only when that branch already holds the pin.
   const flags = JSON.parse(await run("gh", ["repo", "view", target, "--json", "hasIssuesEnabled,defaultBranchRef"])) as { hasIssuesEnabled?: boolean; defaultBranchRef?: { name?: unknown } | null };
   const named = flags.defaultBranchRef?.name;
   const hasDefault = typeof named === "string" && named.trim() !== "";
   const branch = hasDefault ? named.trim() : "main";
   const ref = `refs/heads/${branch}`;
-  const hasBranch = (await run("git", ["ls-remote", "--heads", url, ref], workDir)).split("\n").some((line) => line.trim().split(/\s+/)[1] === ref);
-  if (hasBranch) {
-    said.push(`${target} already has a ${branch} branch, so nothing was pushed.`);
+  const sha = (await run("git", ["rev-parse", "--verify", `${pin}^{commit}`], workDir)).trim();
+  if (hasDefault) {
+    const tip = (await run("git", ["ls-remote", "--heads", url, ref], workDir)).split("\n").map((line) => line.trim().split(/\s+/)).find((parts) => parts[1] === ref)?.[0];
+    if (tip !== sha) throw new Error(`The drill needs an empty repository: ${target} has ${branch} already.`);
+    said.push(`${target} already has the pin commit ${pin} on ${branch}, so nothing was pushed.`);
   } else {
-    const sha = (await run("git", ["rev-parse", "--verify", `${pin}^{commit}`], workDir)).trim();
-    // A plain push: the remote has no such branch, so there is nothing to overwrite, and a force is never used.
+    // A plain push, never forced: the repository is empty, so there is nothing to overwrite.
     await run("git", ["push", url, `${sha}:${ref}`], workDir);
     said.push(`${target} had no ${branch} branch, so the pin commit ${pin} was pushed as ${branch}.`);
-  }
-  if (!hasDefault) {
-    await run("gh", ["repo", "edit", target, "--default-branch", branch]);
-    said.push(`${target} had no default branch, so ${branch} was made its default branch.`);
+    said.push(`${target} had no default branch, so that first push made ${branch} its default branch.`);
   }
 
   if (flags.hasIssuesEnabled === true) {

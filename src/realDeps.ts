@@ -41,6 +41,60 @@ const MAX_BUFFER = 256 * 1024 * 1024;
 /** How long a program's group has to leave after SIGTERM at its time limit before it gets SIGKILL. */
 export const EXEC_KILL_GRACE_MS = 5000;
 
+/** The process groups of the commands that run now, by the id of the process that leads each. */
+const runningGroups = new Set<number>();
+
+/** Notes a command's group as running. The returned function notes that it ended. */
+export function trackGroup(pgid: number): () => void {
+  runningGroups.add(pgid);
+  return () => void runningGroups.delete(pgid);
+}
+
+/** The ids of the command groups that run now. */
+export function runningGroupIds(): number[] {
+  return [...runningGroups];
+}
+
+/**
+ * SIGTERM to each command group that runs now. The commands are detached, so a Ctrl-C or a closed terminal does not reach
+ * them by itself. A group that is already gone is not an error. Returns the ids that were signalled.
+ */
+export function stopRunningGroups(kill: (pgid: number, signal: NodeJS.Signals) => void = (pgid, signal) => void process.kill(-pgid, signal)): number[] {
+  const stopped: number[] = [];
+  for (const pgid of runningGroupIds()) {
+    try {
+      kill(pgid, "SIGTERM");
+      stopped.push(pgid);
+    } catch {
+      // The group is already gone, or is not this program's to signal.
+    }
+  }
+  return stopped;
+}
+
+/** The signals that stop the program on purpose, with the exit code each gives. SIGKILL is not here: it cannot be caught, and the drill uses it. */
+export const STOP_SIGNALS: readonly (readonly [NodeJS.Signals, number])[] = [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+  ["SIGHUP", 129],
+];
+
+/** The part of the process that `stopCommandsOnSignals` uses. */
+export interface SignalHost {
+  on(signal: NodeJS.Signals, listener: () => void): unknown;
+  exit(code: number): unknown;
+}
+
+/** On SIGINT, SIGTERM and SIGHUP the command groups that run are sent SIGTERM, and the program exits. */
+export function stopCommandsOnSignals(host: SignalHost, stop: () => unknown = stopRunningGroups): void {
+  for (const [signal, code] of STOP_SIGNALS) {
+    host.on(signal, () => {
+      stop();
+      host.exit(code);
+    });
+  }
+}
+
 /** True while any process of the group is there. */
 function groupAlive(pgid: number): boolean {
   try {
@@ -64,11 +118,14 @@ export const nodeExec: Exec = (file, args, opts = {}) =>
     const timers = new Set<NodeJS.Timeout>();
     // A program leads its own process group, so its helpers (a test runner's workers) stop with it.
     const child = spawn(file, args, { cwd: opts.cwd, env: opts.env ? { ...process.env, ...opts.env } : process.env, stdio: ["ignore", "pipe", "pipe"], detached: true });
+    // The group is kept while it runs, so a Ctrl-C or a closed terminal can stop it: it is detached and would outlive this program.
+    const untrack = child.pid === undefined ? () => undefined : trackGroup(child.pid);
 
     const text = (parts: Buffer[]): string => Buffer.concat(parts).toString("utf8");
     const finish = (result: ExecResult): void => {
       if (settled) return;
       settled = true;
+      untrack();
       for (const t of timers) clearTimeout(t);
       // A helper that still holds the pipes must not keep this call waiting.
       child.stdout?.destroy();
@@ -229,8 +286,14 @@ export function detachedTirionSpawn(over: Partial<DetachedDeps> = {}): TirionSpa
     });
     if (child.pid === undefined) return { code: (await exited).code ?? 127, stdout: "" };
     hooks.started(child.pid);
+    const untrack = trackGroup(child.pid);
     const stopAfterMs = hooks.stopAtMs === undefined ? undefined : hooks.stopAtMs - (d.now ?? Date.now)();
-    const done = await watchRun({ pid: child.pid, exited }, hooks.timeoutSec, { table: d.table, timers: d.timers }, stopAfterMs);
+    let done: Awaited<ReturnType<typeof watchRun>>;
+    try {
+      done = await watchRun({ pid: child.pid, exited }, hooks.timeoutSec, { table: d.table, timers: d.timers }, stopAfterMs);
+    } finally {
+      untrack();
+    }
     let stderr = "";
     try {
       stderr = d.readLog(`${hooks.logPath}.err`);

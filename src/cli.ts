@@ -3,7 +3,7 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { runCli } from "./commands.js";
-import { realIo } from "./realDeps.js";
+import { realIo, stopCommandsOnSignals } from "./realDeps.js";
 import type { Io } from "./realDeps.js";
 
 /** Runs the program with the given arguments and outside world. Returns the exit code. */
@@ -33,6 +33,8 @@ export async function start(argv: readonly string[], io: Io, exitWith: (code: nu
 
 const self = fileURLToPath(import.meta.url);
 if (isEntry(process.argv[1], self)) {
+  // The worker and the supervisor both stop the commands they started when they are stopped on purpose.
+  stopCommandsOnSignals(process);
   void start(process.argv.slice(2), realIo(process.cwd(), process.env, self), (code) => {
     process.exitCode = code;
   });

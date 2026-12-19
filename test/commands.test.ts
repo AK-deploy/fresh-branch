@@ -1498,16 +1498,18 @@ describe("pull-the-plug", () => {
   const barStart = JSON.stringify({ t: "2026-12-21T19:00:05+05:30", leg: "pr:7311@08e038d/port", superstep: 1, kind: "bar", role: "Gate", item: "pr:7311@08e038d", sentence: "Gate started push.", loud: false, data: { action: "start", step: "push" } });
 
   /** A judge's repository as GitHub would show it: what it has, and every push, edit and issue made on it. */
-  function target(has: { main?: boolean; issues?: boolean; issue?: boolean; defaultBranch?: string } = { main: true, issues: true, issue: true }) {
+  function target(has: { main?: boolean; issues?: boolean; issue?: boolean; defaultBranch?: string; tip?: string } = { main: true, issues: true, issue: true }) {
     // `main` is whether the repository has its default branch yet; `defaultSet` is whether GitHub names one.
     const name = has.defaultBranch ?? "main";
-    const t = { main: has.main === true, defaultSet: has.main === true, name, issues: has.issues === true, issue: has.issue === true, pushes: [] as string[][], edits: [] as string[][], created: 0 };
+    const t = { main: has.main === true, tip: has.tip ?? "b".repeat(40), defaultSet: has.main === true, name, issues: has.issues === true, issue: has.issue === true, pushes: [] as string[][], edits: [] as string[][], created: 0 };
     const handle = (file: string, args: string[]): ReturnType<typeof ok> | undefined => {
-      if (file === "git" && args[0] === "ls-remote") return ok(t.main ? `${"a".repeat(40)}\trefs/heads/${t.name}\n` : "");
+      if (file === "git" && args[0] === "ls-remote") return ok(t.main ? `${t.tip}\trefs/heads/${t.name}\n` : "");
       if (file === "git" && args[0] === "rev-parse") return ok(`${"b".repeat(40)}\n`);
       if (file === "git" && args.includes("push")) {
         t.pushes.push(args);
         t.main = true;
+        t.defaultSet = true;
+        t.tip = "b".repeat(40);
         return ok();
       }
       if (file !== "gh") return undefined;
@@ -1601,28 +1603,47 @@ describe("pull-the-plug", () => {
     const { state } = world;
     expect(state.pushes).toEqual([["-c", "core.hooksPath=/dev/null", "push", "https://github.com/me/empty.git", `${"b".repeat(40)}:refs/heads/main`]]);
     expect(state.pushes.flat()).not.toContain("--force");
-    expect(state.edits).toEqual([["repo", "edit", "me/empty", "--default-branch", "main"], ["repo", "edit", "me/empty", "--enable-issues"]]);
+    // The first push makes main the default branch: no repository setting is changed for it.
+    expect(state.edits).toEqual([["repo", "edit", "me/empty", "--enable-issues"]]);
     expect(state.created).toBe(1);
     expect(io.outs.join("\n")).toContain("had no main branch, so the pin commit 08e038d was pushed as main.");
-    expect(io.outs.join("\n")).toContain("had no default branch, so main was made its default branch.");
+    expect(io.outs.join("\n")).toContain("that first push made main its default branch.");
     // The same target a second time: each step looks and finds its work done.
     const again = fakeIo(root, { env: ENV, exec: (file, args) => world.handle(file, args) ?? ok() });
     const done = await prepareDrillTarget(again, "me/empty", "08e038d");
     expect(done.issue).toBe(1);
-    expect(done.said).toEqual(["me/empty already has a main branch, so nothing was pushed.", "Issues are already on for me/empty, so nothing was changed.", "Issue 1 already exists on me/empty, so none was made."]);
-    expect([state.pushes.length, state.edits.length, state.created]).toEqual([1, 2, 1]);
+    expect(done.said).toEqual(["me/empty already has the pin commit 08e038d on main, so nothing was pushed.", "Issues are already on for me/empty, so nothing was changed.", "Issue 1 already exists on me/empty, so none was made."]);
+    expect([state.pushes.length, state.edits.length, state.created]).toEqual([1, 1, 1]);
   });
 
-  it("pushes the pin to the branch GitHub names as the default, and sets none when there is one", async () => {
-    const world = target({ main: false, issues: true, issue: true, defaultBranch: "trunk" });
+  it("uses the default branch GitHub names when it already holds the pin, and pushes and edits nothing for it", async () => {
+    const world = target({ main: true, issues: true, issue: true, defaultBranch: "trunk" });
     world.state.defaultSet = true;
     const io = fakeIo(root, { env: ENV, exec: (file, args) => world.handle(file, args) ?? ok() });
     const first = await prepareDrillTarget(io, "me/empty", "08e038d");
-    expect(world.state.pushes).toEqual([["-c", "core.hooksPath=/dev/null", "push", "https://github.com/me/empty.git", `${"b".repeat(40)}:refs/heads/trunk`]]);
+    expect(world.state.pushes).toEqual([]);
     expect(world.state.edits).toEqual([]);
-    expect(first.said[0]).toBe("me/empty had no trunk branch, so the pin commit 08e038d was pushed as trunk.");
-    expect((await prepareDrillTarget(io, "me/empty", "08e038d")).said[0]).toBe("me/empty already has a trunk branch, so nothing was pushed.");
-    expect(world.state.pushes).toHaveLength(1);
+    expect(first.said[0]).toBe("me/empty already has the pin commit 08e038d on trunk, so nothing was pushed.");
+  });
+
+  it("stops when a non-empty repository's default branch does not hold the pin, and pushes and edits nothing", async () => {
+    for (const branch of ["master", "develop"]) {
+      const world = target({ main: true, issues: true, issue: true, defaultBranch: branch, tip: "c".repeat(40) });
+      const io = fakeIo(root, { env: ENV, exec: (file, args) => world.handle(file, args) ?? ok() });
+      await expect(prepareDrillTarget(io, "me/empty", "08e038d")).rejects.toThrow(`The drill needs an empty repository: me/empty has ${branch} already.`);
+      expect(world.state.pushes).toEqual([]);
+      expect(world.state.edits).toEqual([]);
+      expect(world.state.created).toBe(0);
+    }
+  });
+
+  it("leaves the pin on the default branch of an empty repository without calling gh repo edit for it", async () => {
+    const world = target({});
+    const io = fakeIo(root, { env: ENV, exec: (file, args) => world.handle(file, args) ?? ok() });
+    await prepareDrillTarget(io, "me/empty", "08e038d");
+    expect(world.state.pushes.map((a) => a.at(-1))).toEqual([`${"b".repeat(40)}:refs/heads/main`]);
+    expect(world.state.edits.flat()).not.toContain("--default-branch");
+    expect(world.state.defaultSet).toBe(true);
   });
 
   it("fails plainly when GitHub names no issue it made, or git cannot read the target", async () => {

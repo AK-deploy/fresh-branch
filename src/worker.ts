@@ -113,8 +113,8 @@ export const WINDOW_WAIT_MS = 15 * MINUTE;
 export const BASE_ANALYSIS_WAIT_MS = 15 * MINUTE;
 /**
  * How long the worker waits for SonarQube to give a passed or failed gate on a pushed head before the item is parked.
- * Only time while a night was running counts, from the push or the night's start, whichever is later, added up across
- * restarts and nights in the record of the leg that pushed.
+ * Only time while a night was running counts, from the first poll of that head, added up across restarts and nights in
+ * the record of the leg that pushed.
  */
 export const GATE_WAIT_LIMIT_MS = 90 * MINUTE;
 /** The Reviewer runs that may fail (error, time-out, usage limit) before the item is parked. */
@@ -242,8 +242,6 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   const stopPortsAt = endAt - opts.stopNewPortsMin * MINUTE;
   const stopVerdictsAt = endAt - (opts.stopNewVerdictsMin ?? STOP_VERDICTS_MIN) * MINUTE;
   const items = oldestFirst(opts.items);
-  /** When this run started: a gate wait counts from here at the earliest. */
-  const nightStart = clock.now().getTime();
   /** Per item and head: the time up to which its gate wait has been added to the record. */
   const gateWaitFrom = new Map<string, number>();
   const summary: NightSummary = { legsRun: [], resumed: [], merged: 0, notReached: [], phases: {}, parked: [] };
@@ -259,8 +257,12 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   const forcePort: ReadonlySet<number> = new Set(opts.portAnyway ?? []);
   /** Ports this night made, which the one-run box may merge. A port an earlier night made is not one of them. */
   const ownPorts = new Set(earlier.filter((l) => l.kind === "port.ready" && l.item !== null).map((l) => l.item as string));
-  /** Legs this night's ledger already names. A merge attempt among them was made for tonight's ticks before a restart. */
+  /** Legs this night's ledger named when the run started. Step 0 closes the merge attempts that are not among them. */
   const legsTonight = new Set(earlier.map((l) => l.leg));
+  /** Legs this night's ledger names now: a merge attempt among them was made for tonight, by this run or before a restart. */
+  const tonightLegs = (): Set<string> => new Set(readLedger(ledger.read()).map((l) => l.leg));
+  /** Every merge recorded tonight in the store, read afresh at each merge decision. */
+  const mergesNow = (): number => mergesTonight(store, tonightLegs());
 
   const write = (line: {
     kind: EventKind;
@@ -778,15 +780,16 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     const attempts = mergeAttempts(store, item);
     if (attempts.some((r) => r.status === "finished" && (r.output as MergeOutput | null)?.merged === true)) return { kind: "merged" };
     const last = attempts.at(-1);
-    if (last && legsTonight.has(last.legId)) return { kind: "tried" };
+    if (last && tonightLegs().has(last.legId)) return { kind: "tried" };
     return { kind: "new", leg: mergeLeg(attempts.length + 1) };
   };
 
-  // 2. Ticked merges, up to the cap. Each waits for the base branch's own analysis after the merge before it. Every merge made
-  // tonight counts, from the store, before any new one: a restart neither merges past the cap nor skips the wait for
-  // the base branch's analysis after a merge it made before the kill.
+  // 2. Ticked merges, up to the cap. Each waits for the base branch's own analysis after the merge before it. Every merge
+  // recorded tonight counts, from the store, at each merge decision: one made by a leg resumed from an earlier night, one
+  // made before a restart and one made by this run all count alike, so the cap and the wait for the base branch's
+  // analysis never depend on whether a restart happened.
   const cap = opts.mergeCap ?? 0;
-  let mergedSoFar = mergesTonight(store, legsTonight);
+  let mergedSoFar = mergesNow();
   let overCap = 0;
   let awaitBase = mergedSoFar > 0;
   /** Set when a merge cannot go on tonight: the base branch was not analysed, or the night ran out. */
@@ -800,10 +803,12 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       mergeSeen.add(tick.item.id);
       continue;
     }
+    mergedSoFar = mergesNow();
     if (mergedSoFar >= cap) {
       overCap += 1;
       continue;
     }
+    awaitBase ||= mergedSoFar > 0;
     if (stopNewWork) {
       mergesStopped = true;
       break;
@@ -830,6 +835,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       break;
     }
   }
+  mergedSoFar = mergesNow();
   summary.merged = mergedSoFar;
   if (overCap > 0) write({ kind: "cap.reached", role: "Gate", item: null, sentence: `Merge cap ${cap} reached. ${overCap} wait.`, data: { merge_cap: cap, over_cap: overCap } });
 
@@ -890,11 +896,13 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         mergeSeen.add(item.id);
         continue;
       }
+      mergedSoFar = mergesNow();
       if (mergedSoFar >= cap) {
         mergeSeen.add(item.id);
         ownOverCap += 1;
         continue;
       }
+      awaitBase ||= mergedSoFar > 0;
       mergeSeen.add(item.id);
       let tick: MergeTick | null;
       try {
@@ -1000,12 +1008,14 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         // night that ended in between, or a restart, never counts toward SonarQube's 90 minutes.
         const readAt = clock.now().getTime();
         const key = `${item.id}@${phase.headSha}`;
-        const since = gateWaitFrom.get(key) ?? Math.max(phase.pushedAt ?? nightStart, nightStart);
+        // The wait counts from the first poll of this head, not from the push or the night's start: time spent on other
+        // legs or in a network outage before the first poll is not SonarQube's. Later polls add the time since the one before.
+        const since = gateWaitFrom.get(key) ?? readAt;
         const waitedMs = phase.waitedMs + Math.max(0, readAt - since);
         gateWaitFrom.set(key, readAt);
         const pusher = store.load(phase.pushedBy);
         // The record's write time is left as it was: a report rendered again for an earlier night still reads it.
-        if (pusher) store.save({ ...pusher, gateWaitMs: waitedMs });
+        if (pusher) store.save({ ...pusher, gateWaitMs: waitedMs, gateFirstPollAt: pusher.gateFirstPollAt ?? new Date(readAt).toISOString() });
         if (waitedMs >= GATE_WAIT_LIMIT_MS) {
           await parkGate(item, phase, `SonarQube had not analysed ${phase.headSha.slice(0, 7)} after ${GATE_WAIT_LIMIT_MS / MINUTE} minutes of waiting.`);
           continue;
@@ -1050,6 +1060,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   }
 
   setState("idle", null);
+  mergedSoFar = mergesNow();
   summary.merged = mergedSoFar;
   if (ownOverCap > 0 && overCap === 0) write({ kind: "cap.reached", role: "Gate", item: null, sentence: `Merge cap ${cap} reached. ${ownOverCap} wait.`, data: { merge_cap: cap, over_cap: ownOverCap } });
   summary.notReached = items.filter((item) => !started.has(item.id)).map((item) => item.id);

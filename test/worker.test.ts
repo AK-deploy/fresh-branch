@@ -843,8 +843,34 @@ describe("the merge path", () => {
       expect(crew.issueBody).toContain(`${MERGE_ITEM.pr} merged here as pull request ${MERGE_TICK.prNumber}.`);
       expect(lines("merged").map((l) => l.sentence)).toEqual([`${MERGE_ITEM.pr} merged here. You ticked it at ${MERGE_TICK.tickTime}.`]);
       expect(logs.filter((l) => l.includes(`pull request ${MERGE_TICK.prNumber} was merged as main001 before the night ended`))).toHaveLength(1);
-      // A merge an earlier night made is not one of tonight's, and counts toward no cap.
-      expect(second.merged).toBe(0);
+      // The merge leg resumed tonight is recorded in tonight's ledger, so it counts toward tonight's cap.
+      expect(second.merged).toBe(1);
+    });
+
+    it("counts a merge a resumed leg made against tonight's cap, so the cap does not depend on a restart", async () => {
+      const endAt = new Date(clock.ms + 60 * 60_000);
+      const mergeSquash = crew.git.mergeSquash;
+      crew.git.mergeSquash = async (number, headSha) => {
+        await mergeSquash(number, headSha);
+        clock.ms = endAt.getTime() + 60_000;
+      };
+      await night({ items: [], endAt });
+      crew.git.mergeSquash = mergeSquash;
+      crew.scripts[8001] = { verdict: "VALID_TO_PORT", reason: "", base: "fail" };
+      crew.seedPr(SECOND.prNumber, SECOND.headSha, "port/8001");
+      // Night 2 has cap 1: the leg resumed from night 1 merges first and uses it, with or without a restart in between.
+      ledger = createMemoryStore();
+      clock.ms = Date.parse(START) + DAY;
+      const run = () => runNight({ crew, store, ledger, clock }, options({ items: [], merges: [SECOND], ticks: { prs: [8001], oneRunBox: false }, mergeCap: 1, endAt: new Date(Date.parse(END) + DAY) }));
+      const second = await run();
+      expect(second.resumed).toEqual([MERGE_LEG]);
+      expect(second.merged).toBe(1);
+      expect(crew.count("merge")).toBe(1);
+      expect(lines("cap.reached").map((l) => l.sentence)).toEqual(["Merge cap 1 reached. 1 wait."]);
+      // A restart of the same night reaches the same count.
+      const restart = await run();
+      expect(restart.merged).toBe(1);
+      expect(crew.count("merge")).toBe(1);
     });
 
     it("asks GitHub about a merge step a kill cut short, and records the merge it made (verify-scripts/b10.mjs)", async () => {
@@ -1284,6 +1310,33 @@ describe("every wait has a limit and the night ends at its end", () => {
       expect(store.load("pr:6970@08e038d/gate-1")).toMatchObject({ status: "parked" });
     });
 
+    it("counts the 90 minutes from the first poll of the head, not from the push, so time spent on other legs does not count", async () => {
+      crew.gateDelayMinutes = 100_000;
+      await night({ items: [byPr(6970), byPr(7311)], merges: [], endAt: at(500) });
+      const record = store.load(PORT6970)!;
+      const parked = lines("item.parked").find((l) => l.item === P6970.id)!;
+      const firstPoll = Date.parse(record.gateFirstPollAt!);
+      // Another item's verdict ran between the push and the first poll.
+      expect(firstPoll - Date.parse(record.pushedAt!)).toBeGreaterThanOrEqual(5 * 60_000);
+      expect((Date.parse(parked.t) - firstPoll) / 60_000).toBeGreaterThanOrEqual(90);
+      expect((Date.parse(parked.t) - firstPoll) / 60_000).toBeLessThan(92);
+      expect(record.gateWaitMs!).toBeLessThan(92 * 60_000);
+    });
+
+    it("does not count a long wait before the first poll toward the 90 minutes, across nights", async () => {
+      crew.gateDelayMinutes = 100_000;
+      await night({ ...only(6970), endAt: at(100) });
+      const record = store.load(PORT6970)!;
+      store.save({ ...record, gateWaitMs: 0, gateFirstPollAt: undefined });
+      nextNight();
+      const headSha = (store.load(PORT6970)!.output as PortOutput).headSha!;
+      // The gate arrives 40 minutes into the next night, though the night began long after the push.
+      crew.gateDelayMinutes = (clock.ms + 40 * 60_000 - crew.pushedAt.get(headSha)!) / 60_000;
+      const second = await night2({ ...only(6970) });
+      expect(second.phases[P6970.id]).toBe("done:passed");
+      expect(lines("item.parked")).toEqual([]);
+    });
+
     it("counts the 90 minutes across a restart, from the push time in the leg's record", async () => {
       crew.gateDelayMinutes = 100_000;
       const first = await night({ ...only(6970), endAt: at(100) });
@@ -1292,8 +1345,10 @@ describe("every wait has a limit and the night ends at its end", () => {
       ledger = createMemoryStore();
       const second = await night({ ...only(6970), endAt: at(400) });
       expect(second.phases[P6970.id]).toBe("done:parked");
+      // The wait counts from the first poll, so the park comes at 90 minutes of polling: a little after 90 minutes from the push.
       expect(minutesSincePush()).toBeGreaterThanOrEqual(90);
-      expect(minutesSincePush()).toBeLessThan(92);
+      expect(minutesSincePush()).toBeLessThan(100);
+      expect(store.load(PORT6970)!.gateWaitMs!).toBeLessThan(92 * 60_000);
     });
 
     it("counts them across nights too, only while a night runs: a later night waits out what is left, then parks", async () => {
