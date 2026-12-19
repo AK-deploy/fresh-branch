@@ -120,9 +120,12 @@ export interface GitOpsConfig {
   repo: string;
   /** Name of the git remote for the copy, or its URL. Default "origin". */
   remote?: string;
-  /** The folders of this machine; a title or body that goes to GitHub has them written as words. */
-  roots?: LocalRoots;
+  /** The folders of this machine; a title or body that goes to GitHub has them written as words. Always given, so none is forgotten. */
+  roots: LocalRoots;
 }
+
+/** What the decision issue's reads and writes need: only the copy. */
+export type IssueOpsConfig = Pick<GitOpsConfig, "repo">;
 
 /** The URL git pushes to and reads for a repository written owner/name. */
 export function remoteUrlOf(repo: string): string {
@@ -186,7 +189,7 @@ export function gitOps(rawRun: ToolRunner, config: GitOpsConfig): GitOps {
     },
 
     async createDraftPr(request) {
-      const local = (text: string): string => (config.roots ? scrubLocal(text, config.roots) : text);
+      const local = (text: string): string => scrubLocal(text, config.roots);
       const out = await run("gh", [
         "pr", "create", "--repo", repo, "--draft",
         "--head", request.head, "--base", request.base,
@@ -319,7 +322,7 @@ export interface IssueOps {
   replaceBody(number: number, body: string): Promise<void>;
 }
 
-export function issueOps(run: ToolRunner, config: GitOpsConfig): IssueOps {
+export function issueOps(run: ToolRunner, config: IssueOpsConfig): IssueOps {
   return {
     async readBody(number) {
       const out = await run("gh", ["issue", "view", String(number), "--repo", config.repo, "--json", "body"]);

@@ -60,6 +60,7 @@ const config: CrewConfig = {
   testCommand: ["./node_modules/.bin/vitest", "run"],
   model: "claude-sonnet-5-5",
   timeoutSec: 60,
+  localRoots: { root: "/Users/nobody/fb", worktrees: "/Users/nobody/fb-trees", home: "/Users/nobody" },
 };
 
 function completed(text: string): string {
@@ -1528,6 +1529,21 @@ describe("commits", () => {
     await crew.editIssue("Went to /Users/ann/fb/runs");
     const edit = w.tools.find(([, args]) => (args as string[]).includes("edit"))![1] as string[];
     expect(edit[edit.indexOf("--body") + 1]).toBe("Went to <root>/runs");
+  });
+
+  it("writes the folders of this machine as words in the title and body of a copy pull request opened through crew.git", async () => {
+    const w = world({
+      answers: [
+        [/pr create/, "https://github.com/fresh-branch/copy/pull/9\n"],
+        [/pr view/, JSON.stringify({ number: 9, url: "u", state: "OPEN", headRefOid: "abc", body: "", isDraft: true })],
+      ],
+    });
+    const roots = { root: "/Users/ann/fb", worktrees: "/Users/ann/fb-trees", home: "/Users/ann" };
+    const crew = crewFor(w, {}, { ...config, localRoots: roots });
+    await crew.git.createDraftPr({ head: "port/7311", base: "main", title: "Port from /Users/ann/fb", body: "Log:\\n/Users/ann/fb-trees/pr-7311/x and /Users/ann/.cache" });
+    const create = w.tools.find(([, args]) => (args as string[]).includes("create"))![1] as string[];
+    expect(create[create.indexOf("--title") + 1]).toBe("Port from <root>");
+    expect(create[create.indexOf("--body") + 1]).toBe("Log:\\n<worktrees>/pr-7311/x and ~/.cache");
   });
 
   it("commits through the real commit path with the marker and then finds that commit", async () => {

@@ -1019,7 +1019,8 @@ describe("run", () => {
       // The issue was not written, nothing was saved for the next read-back, and no git or pull request command ran.
       expect(world.edits).toEqual([]);
       expect(readLastReport(root)).toBeNull();
-      expect(io.execCalls).toEqual([]);
+      // Only the read of the program's own default branch ran, before the last scrub and scan; it pushes and posts nothing.
+      expect(io.execCalls.filter((c) => !(c.file === "gh" && c.args[0] === "repo"))).toEqual([]);
       // The report is on the disk, and a later scan of the folder with the log line in it finds that same one hit.
       expect(existsSync(paths.report)).toBe(true);
     });
@@ -1035,7 +1036,7 @@ describe("run", () => {
       });
       expect(await runCli(args, io)).toBe(1);
       expect(readFileSync(paths.log, "utf8")).toMatch(/Secret scan: ledger\.jsonl line \d+ looks like a private key\./);
-      expect(io.execCalls).toEqual([]);
+      expect(io.execCalls.filter((c) => !(c.file === "gh" && c.args[0] === "repo"))).toEqual([]);
     });
   });
 
@@ -1097,6 +1098,45 @@ describe("run", () => {
       expect(await runCli(args, io)).toBe(1);
       expect(io.errs.join("\n")).toContain("could not be committed and opened as a pull request:");
       expect(log.some((l) => l.startsWith("gh pr create") || l.includes(" push "))).toBe(false);
+    });
+
+    it("scrubs and scans the lines the run log gets while the default branch is read, before anything is committed", async () => {
+      const log: string[] = [];
+      const { exec } = selfWorld(log);
+      let reads = 0;
+      const io = fakeIo(root, {
+        exec: (file, a) => {
+          if (file === "gh" && a[0] === "repo" && a.includes(SELF) && (reads += 1) === 1) return fail(1, `network error while running gh in ${root}/copy`);
+          return exec(file, a);
+        },
+        worker,
+      });
+      expect(await runCli(args, io)).toBe(0);
+      expect(reads).toBe(2);
+      const text = readFileSync(runPaths(root, DATE).log, "utf8");
+      expect(text).toContain("The read of the default branch of the program's own repository could not reach the network");
+      expect(text).toContain("network error while running gh in <root>/copy");
+      expect(text).not.toContain(root);
+      // The scrubbed folder is the one that was committed.
+      expect(log.findIndex((l) => l.includes(" commit "))).toBeGreaterThan(-1);
+    });
+
+    it("stops before the commit when a line the run log got while the default branch was read holds a secret", async () => {
+      const log: string[] = [];
+      const { exec } = selfWorld(log);
+      let reads = 0;
+      const token = `ghp${"_"}${"a1B2c3D4".repeat(5)}`;
+      const io = fakeIo(root, {
+        exec: (file, a) => {
+          if (file === "gh" && a[0] === "repo" && a.includes(SELF) && (reads += 1) === 1) return fail(1, `network error, token ${token}`);
+          return exec(file, a);
+        },
+        worker,
+      });
+      expect(await runCli(args, io)).toBe(1);
+      expect(readFileSync(runPaths(root, DATE).log, "utf8")).toMatch(/Secret scan: run\.log line \d+ looks like a GitHub token\./);
+      expect(io.errs.join("\n")).toContain("nothing was posted or committed");
+      expect(log.some((l) => l.includes(" commit ") || l.includes(" push ") || l.startsWith("gh pr create") || l.startsWith("gh issue edit"))).toBe(false);
     });
 
     it("takes the repository from FRESH_BRANCH_SELF_REPO", async () => {

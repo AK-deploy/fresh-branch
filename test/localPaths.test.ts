@@ -13,7 +13,7 @@ describe("a local folder written with slashes at its end", () => {
     expect(grows((n) => scrubLocal("in /a/runs", { root: `/a${"/\\".repeat(n)}`, worktrees: "/w", home: "/h" }))).toBe("in <root>/runs");
   });
 });
-import { scanFolder } from "../src/secrets.js";
+import { scanFolder, scanText } from "../src/secrets.js";
 
 const ROOTS: LocalRoots = { root: "/Users/ann/fresh-branch", worktrees: "/Users/ann/fresh-branch-worktrees", home: "/Users/ann" };
 
@@ -36,6 +36,22 @@ describe("scrubLocal", () => {
 
   it("never replaces an empty folder or the top folder", () => {
     expect(scrubLocal("a/b /x", { root: "", worktrees: "/", home: "" })).toBe("a/b /x");
+  });
+
+  it("replaces a folder right after a JSON escape or any other word character", () => {
+    expect(scrubLocal("a\\n/Users/ann/fresh-branch/x\\n/Users/ann/fresh-branch-worktrees/pr-1\\t/Users/ann/.cache", ROOTS)).toBe("a\\n<root>/x\\n<worktrees>/pr-1\\t~/.cache");
+    expect(scrubLocal("at f (/Users/ann/fresh-branch/a.ts:1:2)/Users/ann/b", ROOTS)).toBe("at f (<root>/a.ts:1:2)~/b");
+  });
+
+  it("leaves no folder of this machine in the real generated-files report of a night", () => {
+    // The report is JSON, so its folders sit right after `\n`; it comes from a real run on the author's machine.
+    const roots: LocalRoots = { root: "/Users/akashkumar/fresh-branch-lab/trial", worktrees: "/Users/akashkumar/fresh-branch-worktrees", home: "/Users/akashkumar" };
+    const text = readFileSync(new URL("./fixtures/pin-generated.json", import.meta.url), "utf8");
+    expect(text.match(/\/Users\//g)).toHaveLength(9);
+    const scrubbed = scrubLocal(text, roots);
+    expect(scrubbed.match(/\/Users\//g)).toBeNull();
+    expect(scanText("pin-generated.json", scrubbed)).toEqual([]);
+    expect(() => JSON.parse(scrubbed)).not.toThrow();
   });
 
   it("scrubs the sentence of a failed git command", () => {

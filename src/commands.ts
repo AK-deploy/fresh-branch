@@ -202,7 +202,7 @@ export async function postReport(io: Io, paths: RunPaths, info: RunInfo, stripUr
   const { summary, issue } = buildReport(paths, info.date, stripUrl);
   const roots = localRootsOf(io);
   const tools = toolRunner(io.exec, workDirOf(io), roots);
-  const git = gitOps(tools, { repo: info.copy });
+  const git = gitOps(tools, { repo: info.copy, roots });
   const heads = new Map<number, string>();
   for (const box of summary.boxes) {
     if (box.kind !== "merge" || box.pr === null) continue;
@@ -721,20 +721,11 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
   const hasLedger = existsSync(paths.ledger);
   if (hasLedger) await writeNightEvidence(io, paths);
   if (hasLedger) writeReport(paths, cmd.date);
-  // Prompt files, logs and the report hold folders of this machine. They are written as words before the scan and the push.
-  const roots = localRootsOf(io);
-  scrubFolder(paths.dir, roots);
-  if (io.root !== roots.root) scrubFolder(paths.dir, { ...roots, root: io.root });
-  // Before anything leaves the machine, the whole run folder is read for secrets. A hit stops the night's wrap-up here.
-  const hits = scanFolder(paths.dir);
-  if (hits.length > 0) {
-    for (const hit of hits) appendFileSync(paths.log, `${hitSentence(hit)}\n`, "utf8");
-    io.err(`The secret scan found ${hits.length} ${hits.length === 1 ? "place" : "places"} in ${paths.dir} that look like a secret, so nothing was posted or committed. The files and lines are in ${paths.log}.`);
-    return 1;
-  }
-  // The run folder is pushed first, so the issue can link to the picture on the run branch.
+  // The run folder is pushed first, so the issue can link to the picture on the run branch. Everything that writes into the
+  // folder happens before the scrub and the scan below, which are the last step before the commit.
   let published = true;
   let selfRepo: string | null = null;
+  let selfBranch: string | null = null;
   if (hasLedger) {
     try {
       const self = selfRepoOf(io.env);
@@ -746,8 +737,26 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
         io.err(line);
         appendFileSync(paths.log, `${line}\n`, "utf8");
       };
-      const selfBranch = await retryTransient(() => readDefaultBranch(ghCommandRunner(toolRunner(io.exec, io.root)), self), startClock, STARTUP_NETWORK_LIMIT_MS, onWait);
-      for (const sentence of await publishRun(io.exec, { root: io.root, date: cmd.date, repo: self, baseBranch: selfBranch })) io.out(sentence);
+      selfBranch = await retryTransient(() => readDefaultBranch(ghCommandRunner(toolRunner(io.exec, io.root)), self), startClock, STARTUP_NETWORK_LIMIT_MS, onWait);
+    } catch (error) {
+      published = false;
+      io.err(`The run folder ${paths.dir} could not be committed and opened as a pull request: ${message(error)}`);
+    }
+  }
+  // Prompt files, logs and the report hold folders of this machine. They are written as words before the scan and the push.
+  const roots = localRootsOf(io);
+  scrubFolder(paths.dir, roots);
+  if (io.root !== roots.root) scrubFolder(paths.dir, { ...roots, root: io.root });
+  // Before anything leaves the machine, the whole run folder is read for secrets. A hit stops the night's wrap-up here.
+  const hits = scanFolder(paths.dir);
+  if (hits.length > 0) {
+    for (const hit of hits) appendFileSync(paths.log, `${hitSentence(hit)}\n`, "utf8");
+    io.err(`The secret scan found ${hits.length} ${hits.length === 1 ? "place" : "places"} in ${paths.dir} that look like a secret, so nothing was posted or committed. The files and lines are in ${paths.log}.`);
+    return 1;
+  }
+  if (hasLedger && selfRepo !== null && selfBranch !== null) {
+    try {
+      for (const sentence of await publishRun(io.exec, { root: io.root, date: cmd.date, repo: selfRepo, baseBranch: selfBranch })) io.out(sentence);
     } catch (error) {
       published = false;
       io.err(`The run folder ${paths.dir} could not be committed and opened as a pull request: ${message(error)}`);

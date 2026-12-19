@@ -31,6 +31,7 @@ describe("bodyHash on long hostile text", () => {
   });
 });
 
+const ROOTS = { root: "/Users/ann/fb", worktrees: "/Users/ann/fb-trees", home: "/Users/ann" };
 const SHA = "2913d57e5e3c3304c41c316d4841dba613925408";
 const OTHER = "0000000000000000000000000000000000000001";
 
@@ -65,7 +66,7 @@ describe("itemMarker", () => {
 });
 
 describe("gitOps over a command runner", () => {
-  const config = { repo: "fresh-branch/copy" };
+  const config = { repo: "fresh-branch/copy", roots: ROOTS };
 
   it("lsRemoteBranch reads the sha of the exact branch", async () => {
     const { run, calls } = fakeRunner(() => `${SHA}\trefs/heads/port/6970\n`);
@@ -84,7 +85,7 @@ describe("gitOps over a command runner", () => {
     const url = remoteUrlOf("me/empty");
     expect(url).toBe("https://github.com/me/empty.git");
     const { run, calls } = fakeRunner(() => `${SHA}\trefs/heads/port/6970\n`);
-    const ops = gitOps(run, { repo: "me/empty", remote: url });
+    const ops = gitOps(run, { repo: "me/empty", remote: url, roots: ROOTS });
     expect(await ops.lsRemoteBranch("port/6970")).toBe(SHA);
     await ops.push("port/6970", SHA);
     await ops.fetchBranch("port/6970");
@@ -135,9 +136,16 @@ describe("gitOps over a command runner", () => {
     const { run, calls } = fakeRunner((call) =>
       call.args[1] === "create" ? "https://github.com/fresh-branch/copy/pull/7\n" : JSON.stringify(prJson({ number: 7 })),
     );
-    const roots = { root: "/Users/ann/fb", worktrees: "/Users/ann/fb-trees", home: "/Users/ann" };
-    await gitOps(run, { ...config, roots }).createDraftPr({ head: "h", base: "main", title: "Port in /Users/ann/fb", body: "see /Users/ann/fb-trees/pr-1/x" });
+    await gitOps(run, config).createDraftPr({ head: "h", base: "main", title: "Port in /Users/ann/fb", body: "see /Users/ann/fb-trees/pr-1/x" });
     expect(calls[0]!.args).toEqual(expect.arrayContaining(["--title", "Port in <root>", "--body", "see <worktrees>/pr-1/x"]));
+  });
+
+  it("createDraftPr writes a folder after a JSON escape as a word too", async () => {
+    const { run, calls } = fakeRunner((call) =>
+      call.args[1] === "create" ? "https://github.com/fresh-branch/copy/pull/7\n" : JSON.stringify(prJson({ number: 7 })),
+    );
+    await gitOps(run, config).createDraftPr({ head: "h", base: "main", title: "t", body: "at x\\n/Users/ann/fb-trees/pr-1\\n/Users/ann/.cache" });
+    expect(calls[0]!.args).toContain("at x\\n<worktrees>/pr-1\\n~/.cache");
   });
 
   it("createDraftPr fails when gh does not print a pull request address", async () => {
@@ -341,7 +349,7 @@ describe("readyOnce (point 1)", () => {
 
   it("looks with gh pr view and acts with gh pr ready on the copy", async () => {
     const { run, calls } = fakeRunner(() => JSON.stringify(prJson({ isDraft: true })));
-    const ops = gitOps(run, { repo: "fresh-branch/copy" });
+    const ops = gitOps(run, { repo: "fresh-branch/copy", roots: ROOTS });
     expect((await ops.viewPr(2)).isDraft).toBe(true);
     expect(calls[0]!.args).toContain("number,url,state,headRefOid,body,isDraft");
     await ops.markReady(2);
@@ -465,7 +473,7 @@ describe("the developer hooks of the copy", () => {
 
   it("gives every push the hook switch, however the push is asked for", async () => {
     const { run, calls } = fakeRunner(() => "");
-    await pushOnce(gitOps(run, { repo: "fresh-branch/copy" }), "port/1", SHA);
+    await pushOnce(gitOps(run, { repo: "fresh-branch/copy", roots: ROOTS }), "port/1", SHA);
     const pushes = calls.filter((c) => c.args.includes("push"));
     expect(pushes).toHaveLength(1);
     expect(pushes[0]!.args.slice(0, 2)).toEqual(OFF);

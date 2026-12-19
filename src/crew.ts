@@ -86,8 +86,8 @@ export interface CrewConfig {
   worktrees: string;
   /** Where the prompt files are written. */
   prompts: string;
-  /** The folders of this machine; a commit message or an issue text that goes out has them written as words. */
-  localRoots?: LocalRoots;
+  /** The folders of this machine; a commit message, a pull request title or body or an issue text that goes out has them written as words. */
+  localRoots: LocalRoots;
   /** The night's run folder, where the Examiner keeps what it read at the pin. Default: the worktrees folder. */
   runDir?: string;
   /** The remote git pushes to, fetches from and reads: a name or a URL. Default "origin". */
@@ -353,9 +353,9 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   // Every git command of the crew runs without the copy's developer hooks, whichever call site makes it.
   const tools = withoutHooks(deps.tools);
   const shell = withoutHooksFor(deps.shell);
-  const git = gitOps(tools, { repo: config.copy, remote });
+  const git = gitOps(tools, { repo: config.copy, remote, roots: config.localRoots });
   /** The port worktree, on the branch `port/<pr>`. Commits are made here. */
-  const local = (text: string): string => (config.localRoots ? scrubLocal(text, config.localRoots) : text);
+  const local = (text: string): string => scrubLocal(text, config.localRoots);
   const worktreeOf = (pr: number): string => join(config.worktrees, `pr-${pr}`);
   /** The verdict worktree, detached at the pin: the proof is written and run on the untouched pin here. */
   const verdictTreeOf = (pr: number): string => join(config.worktrees, `pr-${pr}-verdict`);

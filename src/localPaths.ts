@@ -23,8 +23,9 @@ function escapeRegExp(text: string): string {
 
 /**
  * The text with each local folder written as a word. The longest folder is replaced first, so a worktrees folder inside
- * the home folder is `<worktrees>` and not `~/...`. A folder is replaced as a whole path: `/Users/a/product` leaves
- * `/Users/a/product2` alone. The folder names that are empty or only `/` are never replaced.
+ * the home folder is `<worktrees>` and not `~/...`. A folder is replaced wherever it occurs, also right after a letter
+ * (the `n` of a JSON `\n`), but only as a whole path: `/Users/a/product` leaves `/Users/a/product2` alone. The folder
+ * names that are empty or only `/` are never replaced.
  */
 export function scrubLocal(text: string, roots: LocalRoots): string {
   const named: [string, string][] = [
@@ -38,7 +39,7 @@ export function scrubLocal(text: string, roots: LocalRoots): string {
     .sort((a, b) => b[0].length - a[0].length);
   let out = text;
   for (const [path, word] of folders) {
-    out = out.replace(new RegExp(`(?<![\\w.])${escapeRegExp(path)}(?![\\w-])`, "g"), () => word);
+    out = out.replace(new RegExp(`${escapeRegExp(path)}(?![\\w-])`, "g"), () => word);
   }
   return out;
 }

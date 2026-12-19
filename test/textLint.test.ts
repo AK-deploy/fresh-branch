@@ -62,8 +62,40 @@ describe("lintOutgoing", () => {
   });
 
   it("allows an at sign in an email address or a backtick span", () => {
-    const text = "Mail a@b.com or x.y+z@example.org. Code `@alice` and\n```ts\n@Decorator() class X {}\n@bob\n```\nand unclosed ```@carol";
+    const text = "Mail a@b.com or x.y+z@example.org. Code `@alice` and\n```ts\n@Decorator() class X {}\n@bob\n```\nand done";
     expect(lintOutgoing(text)).toEqual([]);
+  });
+
+  it("reads a run of N backticks as closed only by a run of exactly N, and an unclosed run as text", () => {
+    expect(lintOutgoing("``a ` @x ` b``")).toEqual([]);
+    expect(texts("`a``b` @x")).toEqual(["@x"]);
+    expect(texts("``` @a ``")).toEqual(["@a"]);
+    expect(texts("unclosed ```@carol")).toEqual(["@carol"]);
+    expect(texts("lone ` @dan and `` @eve")).toEqual(["@dan", "@eve"]);
+    expect(lintOutgoing("````\n``` @a\n````")).toEqual([]);
+  });
+
+  it("does not let a span reach into the next paragraph, or a fence into the middle of a line", () => {
+    expect(texts("Fix ``` rendering\n\nsaid @nf\n\n```\ncode\n```\n")).toEqual(["@nf"]);
+    expect(texts("a ` b\n\n@x `c`")).toEqual(["@x"]);
+    expect(lintOutgoing("a `b\n@x` c")).toEqual([]);
+  });
+
+  it("reads a backslash before a backtick as a plain backtick", () => {
+    expect(texts("see \\`@nf\\` here")).toEqual(["@nf"]);
+    expect(lintOutgoing("see \\\\`@nf` here")).toEqual([]);
+  });
+
+  it("is quick on many runs of backticks that nothing closes", () => {
+    const value = grows((n) => [
+      lintOutgoing("``` ".repeat(n)).length,
+      lintOutgoing("```x\n".repeat(n)).length,
+      lintOutgoing(`\`${"a\n".repeat(n)}`).length,
+      lintOutgoing(`${"\\".repeat(n)}\`x`).length,
+      lintOutgoing("\\`".repeat(n)).length,
+      lintOutgoing(`@x ${"`".repeat(n)}`).length,
+    ]);
+    expect(value).toEqual([0, 0, 0, 0, 0, 1]);
   });
 
   it("still finds a handle next to a code span, and a handle after text in the same line", () => {
@@ -93,6 +125,19 @@ describe("cleanOutgoing", () => {
     expect(cleanOutgoing(fenced)).toBe(fenced.replace("@bob", "bob"));
     expect(cleanOutgoing("`#7` and #8")).toBe("`#7` and PR 8");
     expect(lintOutgoing("`#7` `github.com/mermaid-js/x` `@a`")).toEqual([]);
+  });
+
+  it("cleans and lints with one reader of code spans, so a lone backtick in a title leaves nothing", () => {
+    const title = "Fix ``` rendering";
+    const body = `Port 7311: ${title}\n\nVerdict: As @nfield05 said in https://github.com/mermaid-js/mermaid/issues/123 (mermaid-js/mermaid#45)\n\n### Files changed\n\n\`\`\`\n a | 2 +-\n\`\`\`\n`;
+    const cleaned = cleanOutgoing(body);
+    expect(cleaned).toContain("As nfield05 said in the upstream project (PR 45)");
+    expect(cleaned).toContain("```\n a | 2 +-\n```");
+    expect(lintOutgoing(cleaned)).toEqual([]);
+    // Before the clean-up the reader finds all three, whatever the lone run of backticks in the title does.
+    expect(lintOutgoing(body).map((f) => f.kind)).toEqual(["handle", "upstream-link", "upstream-number"]);
+    expect(cleanOutgoing("Fix ` rendering, see #4567 and ``` fences")).toBe("Fix ` rendering, see PR 4567 and ``` fences");
+    expect(cleanOutgoing("see \\`@nfield05\\` here")).toBe("see \\`nfield05\\` here");
   });
 
   it("keeps the numbers of the copy when asked, and still rewrites a number in another repository", () => {
