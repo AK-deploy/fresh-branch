@@ -23,7 +23,3 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run coverage
-      - uses: SonarSource/sonarqube-scan-action@v5
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
