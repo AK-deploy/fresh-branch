@@ -26,6 +26,8 @@ import {
   newFailures,
   newGeneratedSteps,
   packageTestFolders,
+  conformanceSpecCandidates,
+  isSpecFileEntry,
   packageTscArgs,
   readPackageRun,
   regenerationCommand,
@@ -1084,9 +1086,17 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
    * shown, or null when nothing blocks.
    */
   async function packageTests(item: Item, dir: string, files: readonly string[], checks: ExamCheck[]): Promise<{ reason: string; output?: string } | null> {
+    const specs = new Set<string>();
+    for (const spec of conformanceSpecCandidates(files)) {
+      if ((await shell(TEST, ["-f", spec], dir)).code === 0) specs.add(spec);
+    }
     const folders: string[] = [];
-    for (const folder of packageTestFolders(files, item.diagramType, config.fileMap)) {
-      if ((await shell(TEST, ["-d", folder], dir)).code === 0) folders.push(folder);
+    for (const folder of packageTestFolders(files, item.diagramType, config.fileMap, (spec) => specs.has(spec))) {
+      if ((await shell(TEST, [isSpecFileEntry(folder) ? "-f" : "-d", folder], dir)).code === 0) folders.push(folder);
+    }
+    if (changedPackages(files).includes("conformance")) {
+      const narrowed = folders.filter((folder) => folder.startsWith("packages/conformance/"));
+      if (narrowed.length > 0) deps.log?.(`${item.pr}: the conformance package is read in the part the port changed: ${narrowed.join(", ")}.`);
     }
     if (folders.length === 0) {
       deps.log?.(`${item.pr}: the port changed no package and its type has no conformance folder, so no package tests ran.`);

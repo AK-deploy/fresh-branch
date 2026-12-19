@@ -296,19 +296,67 @@ export const FAILED_TESTS_NAMED = 10;
 export const ERROR_LINES_KEPT = 6;
 
 /**
- * The folders whose tests the package-tests check runs: each changed `packages/<name>`, then, for the item's type, its
- * conformance folders from the file map (`packages/conformance/src/<folder>`), in that order and without a folder that
- * one before it already holds.
+ * The folders and files whose tests the package-tests check runs: each changed `packages/<name>` (the conformance package
+ * only in the part that changed, see `conformanceParts`), then, for the item's type, its conformance folders from the
+ * file map (`packages/conformance/src/<folder>`), in that order. An entry is dropped when it repeats an earlier one or
+ * when another entry is a prefix of it as a plain string, because vitest takes each argument as a substring filter.
+ * `specExists` says whether a spec file is in the tree; it is how this stays pure.
  */
-export function packageTestFolders(files: readonly string[], diagramType: string, rows: readonly FileMapRow[] = []): string[] {
-  const folders = changedPackages(files).map((name) => `packages/${name}`);
-  const row = rowOfType(rows, diagramType);
-  for (const name of row?.conformance ?? []) folders.push(`packages/conformance/src/${name}`);
-  const out: string[] = [];
-  for (const folder of folders) {
-    if (!out.some((held) => folder === held || folder.startsWith(`${held}/`))) out.push(folder);
+export function packageTestFolders(
+  files: readonly string[],
+  diagramType: string,
+  rows: readonly FileMapRow[] = [],
+  specExists: (path: string) => boolean = () => false,
+): string[] {
+  const entries: string[] = [];
+  for (const name of changedPackages(files)) {
+    if (name === CONFORMANCE_PACKAGE) entries.push(...conformanceParts(files, specExists));
+    else entries.push(`packages/${name}`);
   }
-  return out;
+  const row = rowOfType(rows, diagramType);
+  for (const name of row?.conformance ?? []) entries.push(`${CONFORMANCE_SRC}/${name}`);
+  const unique = entries.filter((entry, i) => entries.indexOf(entry) === i);
+  return unique.filter((entry) => !unique.some((other) => other !== entry && entry.startsWith(other)));
+}
+
+const CONFORMANCE_PACKAGE = "conformance";
+const CONFORMANCE_SRC = "packages/conformance/src";
+
+/**
+ * The part of the conformance package a change reads, never all of it: a changed file in `src/<dir>/` gives that folder,
+ * a changed `src/<name>.spec.ts` gives itself, and a changed `src/<name>.ts` gives `src/<name>.spec.ts` when it exists.
+ * Any other file (divergences, allowlists, captured, fixtures, package.json) and the shared snapshot folder give nothing.
+ */
+export function conformanceParts(files: readonly string[], specExists: (path: string) => boolean): string[] {
+  const parts: string[] = [];
+  for (const file of files) {
+    const path = normalizePath(file);
+    if (!path.startsWith(`${CONFORMANCE_SRC}/`)) continue;
+    const rest = path.slice(CONFORMANCE_SRC.length + 1).split("/");
+    if (rest.length > 1) {
+      if (rest[0] !== "__snapshots__") parts.push(`${CONFORMANCE_SRC}/${rest[0]}`);
+    } else if (rest[0]!.endsWith(".spec.ts")) parts.push(path);
+    else if (rest[0]!.endsWith(".ts")) {
+      const spec = `${path.slice(0, -3)}.spec.ts`;
+      if (specExists(spec)) parts.push(spec);
+    }
+  }
+  return parts;
+}
+
+/** The spec files `conformanceParts` would ask about: the one beside each changed `packages/conformance/src/<name>.ts`. */
+export function conformanceSpecCandidates(files: readonly string[]): string[] {
+  const asked: string[] = [];
+  conformanceParts(files, (spec) => {
+    asked.push(spec);
+    return false;
+  });
+  return asked;
+}
+
+/** Whether a package-tests entry is one spec file, not a folder. */
+export function isSpecFileEntry(entry: string): boolean {
+  return entry.endsWith(".spec.ts");
 }
 
 /** One test that failed: its file, relative to the tree, its title and the first lines of its error. */

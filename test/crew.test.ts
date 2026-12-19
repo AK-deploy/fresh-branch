@@ -1867,7 +1867,7 @@ describe("the Examiner's code checks", () => {
       answers: [[/diff --name-only/, `${(script.changed ?? [SPEC]).join("\n")}\n`], [/show/, twoTests]],
       shellAnswer: (command, args, cwd) => {
         if (command === "cat") return { code: 0, stdout: script.specText ?? twoTests };
-        if (command === "/bin/test" && args[0] === "-d") return { code: script.folders === undefined || script.folders.includes(args[1] ?? "") ? 0 : 1, stdout: "" };
+        if (command === "/bin/test" && (args[0] === "-d" || (args[0] === "-f" && (args[1] ?? "").startsWith("packages/conformance/")))) return { code: script.folders === undefined || script.folders.includes(args[1] ?? "") ? 0 : 1, stdout: "" };
         if (command === "/bin/test") {
           const name = /^packages\/([^/]+)\/tsconfig\.json$/.exec(args[1] ?? "")?.[1];
           return { code: name === undefined || script.tsconfigs === undefined || script.tsconfigs.includes(name) ? 0 : 1, stdout: "" };
@@ -2376,6 +2376,31 @@ describe("the Examiner's code checks", () => {
     const gone = exam({ folders: [] });
     await crewWith(gone).examine(item);
     expect(gone.shells.some((s) => isPackageRun(s.args))).toBe(false);
+  });
+
+  it("reads the conformance package only in the part the port changed, as 8183's shape does, and says so once", async () => {
+    const fileMap = [{ v12: "flowchart", pkg: "packages/diagram-flowchart", conformance: ["flowchart"], fixtures: ["flowchart"] }];
+    const flow: Item = { ...item, pr: 8183, diagramType: "flowchart" };
+    const log: string[] = [];
+    const w = exam({ changed: ["packages/plugin-interactions/src/index.ts", "packages/conformance/divergences/flowchart.json"] });
+    await crewFor(w, { log: (line) => log.push(line) }, { ...config, runDir: RUN, fileMap }).examine(flow);
+    const runs = w.shells.filter((s) => isPackageRun(s.args) && s.cwd !== "/wt/pin");
+    expect(runs).toHaveLength(1);
+    expect(runs[0]!.args.filter((a) => a.startsWith("packages/"))).toEqual(["packages/plugin-interactions", "packages/conformance/src/flowchart"]);
+    expect(log.filter((l) => l.includes("the conformance package is read"))).toEqual(["8183: the conformance package is read in the part the port changed: packages/conformance/src/flowchart."]);
+
+    // A changed source file reads its spec file when it is there, checked with `test -f`, and a pin reading of a file has a safe name.
+    const spec = "packages/conformance/src/render.spec.ts";
+    const withSpec = exam({ changed: ["packages/conformance/src/render.ts"] });
+    await crewFor(withSpec, {}, { ...config, runDir: RUN, fileMap }).examine(flow);
+    expect(withSpec.shells.some((s) => s.command === "/bin/test" && s.args[0] === "-f" && s.args[1] === spec)).toBe(true);
+    expect(withSpec.shells.filter((s) => isPackageRun(s.args)).map((s) => s.args.filter((a) => a.startsWith("packages/")))).toContainEqual([spec]);
+    expect(Object.keys(withSpec.written)).toContain(`${RUN}/pin-package-tests-packages_conformance_src_render.spec.ts.json`);
+
+    // Without the spec file nothing more is read.
+    const noSpec = exam({ changed: ["packages/conformance/src/render.ts"], folders: ["packages/conformance/src/flowchart"] });
+    await crewFor(noSpec, {}, { ...config, runDir: RUN, fileMap }).examine(flow);
+    expect(noSpec.shells.filter((s) => isPackageRun(s.args) && s.cwd !== "/wt/pin").map((s) => s.args.filter((a) => a.startsWith("packages/")))).toEqual([["packages/conformance/src/flowchart"]]);
   });
 
   it("blocks with its sentence when the generated-files check is cut by its time limit, and regenerates nothing", async () => {
