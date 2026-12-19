@@ -1,0 +1,6 @@
+warning: ~/fresh-branch-worktrees/pr-7513 was deleted and recreated as a checkout of the same repository; it continues workspace 7d681ea59c135303458500cb4008df7f and its sessions · workspace 7d681ea59c135303458500cb4008df7f · path ~/fresh-branch-worktrees/pr-7513
+tirion: session sess_8f19867b6aafaab8
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+warning: session finalization is waiting for 1 background task (#17 shell running — shell yielded its task handle after 10000 ms and is still running); no later turn can use its result, so it has 60s to finish before this run stops it and exits
+error: provider stream failed: Claude Code stopped before it answered · try again; gave up after 5 reconnect attempts over 18s; try again
+  next: retry it in the session with `tirion --resume sess_8f19867b6aafaab8`

@@ -45,6 +45,8 @@ const fixture = (name: string): string => readFileSync(new URL(`./fixtures/${nam
 const item: Item = { id: "pr:7311@08e038d", pr: 7311, title: "Fix flow arrows", createdAt: "2026-01-01T00:00:00Z", diagramType: "flowchart" };
 const call = (step: string): TirionCall => ({ item: item.id, leg: "verdict", step, attempt: 1, key: `${item.id}/verdict/${step}/1` });
 const SPEC = "packages/mermaid/src/diagrams/flowchart/flowDb.spec.ts";
+/** Whether a vitest run is the Examiner's package tests, which write their report to a package-tests file. */
+const isPackageRun = (args: readonly string[]): boolean => args.some((a) => a.startsWith("--outputFile=") && a.includes("package-tests"));
 /** The arguments that make vitest write its JSON report for the worktree `tree`. */
 const JSON_ARGS = (tree: string): string[] => ["--reporter=json", `--outputFile=/wt/${tree}.tests.json`];
 
@@ -290,8 +292,8 @@ describe("the Verdict and the worktree", () => {
     await crewFor(portWorld).port(item, call("port"), []);
     const prompt = promptOf(portWorld);
     expect(prompt).toContain(".agents/skills/migrate-pr-v13/SKILL.md");
-    expect(prompt).toContain("porting steps come after Step 2");
-    expect(prompt).toContain("conformance and divergence step");
+    expect(prompt).toContain("Follow Mermaid's skill Steps 3 and 4 for the change itself; for Step 5, run only the spec files next to what you change and `./node_modules/.bin/eslint <files you changed>`; the program runs the package tests, the type check, the generated-files check and the v12 capture after you.");
+    expect(prompt).not.toContain("Steps 3 to 5");
     expect(prompt).toContain("packages/conformance/divergences/<type>.json");
     expect(prompt).toContain("Do not run `pnpm regen`");
     expect(prompt).toContain("./node_modules/.bin/<tool>");
@@ -306,7 +308,7 @@ describe("the Verdict and the worktree", () => {
   });
 
   it("tells the Porter, the repair and the Proof step to keep every shell command short, and the verdict to read only", async () => {
-    const rule = "Every shell command you run must finish within 60 seconds. Run only `./node_modules/.bin/vitest run <file>` on the proof spec and on spec files next to the code you change, one or two files at a time. Never run a whole package's tests, `tsc`, `pnpm` scripts, lint or the generated-files check: the program runs all of them after you and tells you what failed.";
+    const rule = "Every shell command you run must finish within 60 seconds. Run only `./node_modules/.bin/vitest run <file>` on the proof spec and on spec files next to the code you change, one or two files at a time, and `./node_modules/.bin/eslint <files you changed>`. Never run a whole package's tests, `tsc`, `pnpm` scripts, lint over other files or the generated-files check: the program runs all of them after you and tells you what failed.";
     const portWorld = world({ tirionOut: completed("done"), answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
     await crewFor(portWorld).port(item, call("port"), []);
     expect(promptOf(portWorld)).toContain(`Shell rules: ${rule} Never use run_in_background, and never use sleep.`);
@@ -337,7 +339,7 @@ describe("the Verdict and the worktree", () => {
     await crew.port(item, again, []);
     const second = w.written[`/prompts/${again.key.replace(/[^\w.-]+/g, "_")}.md`] ?? "";
     expect(second.startsWith(`${slowCommandNote(command)}\n\n`)).toBe(true);
-    expect(second).toContain("The last session ended because a shell command ran past 120 seconds: ./node_modules/.bin/vitest run packages/conformance/src/flowchart");
+    expect(second).toContain("The last session ended while a shell command was still running in the background: ./node_modules/.bin/vitest run packages/conformance/src/flowchart");
     expect(second).toContain("Do not run it again; the program runs the long checks.");
     // The note is said once: a third attempt, with the second finished, starts as an ordinary prompt.
     const third = { ...call("port"), attempt: 3, key: `${item.id}/verdict/port/3` };
@@ -365,6 +367,8 @@ describe("the Verdict and the worktree", () => {
     expect(prompt).toContain("Write only spec files, or files under packages/conformance/src/flowchart/ or e2e/diagrams/flowchart/nightly-check/.");
     expect(prompt).toContain("Keep every string and number the contributor added. Do not change the product code.");
     expect(prompt).toContain(DO_NOT_RUN_PROOF);
+    expect(DO_NOT_RUN_PROOF).not.toContain("type checker");
+    expect(prompt).not.toContain("You may run the type checker");
     expect(prompt).toContain("Shell rules:");
     expect(prompt).not.toContain("SKILL.md");
     expect(prompt).not.toContain("Steps 3 to 5");
@@ -1827,6 +1831,10 @@ describe("the Examiner's code checks", () => {
     generatedTurns?: string[];
     /** The exit code of each `pnpm run` in turn; the last repeats. */
     pnpmRun?: number[];
+    /** The package tests: the vitest report each tree writes, or a run that timed out. Default: one test that passed. */
+    packageTests?: { pin?: string; port?: string; portTimedOut?: boolean; pinTimedOut?: boolean; code?: number };
+    /** The folders that are there in the tree. Default: every one. */
+    folders?: string[];
   }
 
   /** A world whose tools answer by cwd: the pin worktree gets the pin's words, any other the port's. */
@@ -1838,6 +1846,7 @@ describe("the Examiner's code checks", () => {
       answers: [[/diff --name-only/, `${(script.changed ?? [SPEC]).join("\n")}\n`], [/show/, twoTests]],
       shellAnswer: (command, args, cwd) => {
         if (command === "cat") return { code: 0, stdout: script.specText ?? twoTests };
+        if (command === "/bin/test" && args[0] === "-d") return { code: script.folders === undefined || script.folders.includes(args[1] ?? "") ? 0 : 1, stdout: "" };
         if (command === "/bin/test") {
           const name = /^packages\/([^/]+)\/tsconfig\.json$/.exec(args[1] ?? "")?.[1];
           return { code: name === undefined || script.tsconfigs === undefined || script.tsconfigs.includes(name) ? 0 : 1, stdout: "" };
@@ -1854,6 +1863,12 @@ describe("the Examiner's code checks", () => {
         }
         if (command === "pnpm") return { code: pnpmRun.length > 1 ? pnpmRun.shift()! : pnpmRun[0]!, stdout: "" };
         if (command.endsWith("/eslint")) return { code: script.lint?.code ?? 0, stdout: script.lint?.stdout ?? "" };
+        if (isPackageRun(args)) {
+          const p = script.packageTests ?? {};
+          if (atPin ? p.pinTimedOut : p.portTimedOut) return { code: 1, stdout: "", timedOut: true };
+          const report = atPin ? p.pin : p.port;
+          return { code: report === undefined ? 0 : (p.code ?? 1), stdout: "", report: report ?? reportOf({ passed: 1 }) };
+        }
         // The exit code 999 stands for a run that hit its time limit.
         const code = vitest.length > 1 ? vitest.shift()! : vitest[0]!;
         return code === 999 ? { code: 1, stdout: "", timedOut: true } : { code, stdout: "" };
@@ -1863,7 +1878,8 @@ describe("the Examiner's code checks", () => {
   }
 
   const crewWith = (w: World, extra: Partial<CrewDeps> = {}) => crewFor(w, extra, { ...config, runDir: RUN });
-  const ranOnTests = (w: World): number => w.shells.filter((s) => s.command.endsWith("vitest")).length;
+  /** The proof's own runs, the package tests left out. */
+  const ranOnTests = (w: World): number => w.shells.filter((s) => s.command.endsWith("vitest") && !isPackageRun(s.args)).length;
 
   it("1. wraps every test run in the sandbox profile that blocks outside network access on a Mac", async () => {
     const w = exam();
@@ -1913,7 +1929,7 @@ describe("the Examiner's code checks", () => {
   it("blocks a proof run whose tests were all skipped, with the sentence", async () => {
     const w = exam();
     const shellAnswer = w.shellAnswer;
-    w.shellAnswer = (command, args, cwd) => (command.endsWith("vitest") ? { code: 0, stdout: "", report: JSON.stringify({ numPassedTests: 0, numFailedTests: 0, numPendingTests: 2 }) } : shellAnswer(command, args, cwd));
+    w.shellAnswer = (command, args, cwd) => (command.endsWith("vitest") && !isPackageRun(args) ? { code: 0, stdout: "", report: JSON.stringify({ numPassedTests: 0, numFailedTests: 0, numPendingTests: 2 }) } : shellAnswer(command, args, cwd));
     const out = await crewWith(w).examine(item);
     expect(out).toMatchObject({ green: false, check: "proof run" });
     expect(out.sentence).toContain("Every test was skipped, so none ran.");
@@ -2176,7 +2192,7 @@ describe("the Examiner's code checks", () => {
     // The spec text is the same as the saved one, so only the proof run fails.
     const w = exam({ specText: timerTest, vitest: [1] });
     expect((await crewWith(w).examine(item)).check).toContain("proof run");
-    expect(w.shells.filter((s) => s.cwd === "/wt/pr-7311" && s.command.endsWith("vitest"))).toHaveLength(1);
+    expect(w.shells.filter((s) => s.cwd === "/wt/pr-7311" && s.command.endsWith("vitest") && !isPackageRun(s.args))).toHaveLength(1);
     expect(ranOnTests(w)).toBe(1);
   });
 
@@ -2190,12 +2206,127 @@ describe("the Examiner's code checks", () => {
       "generated files",
       "types at the pin",
       "types",
+      "package tests at the pin",
+      "package tests",
       "lint",
       "fixtures outside the type",
     ]);
     expect(out.checks?.every((c) => c.result === "pass")).toBe(true);
     expect(out.checks?.find((c) => c.check === "fixtures outside the type")?.seconds).toBe(2);
     expect(out.checks?.every((c) => typeof c.seconds === "number" && c.sentence !== "")).toBe(true);
+  });
+
+  const vitestReport = (results: { name: string; status: string; message?: string; tests: { fullName: string; status: string; failureMessages?: string[] }[] }[]) => {
+    const tests = results.flatMap((r) => r.tests);
+    return JSON.stringify({
+      numPassedTests: tests.filter((t) => t.status === "passed").length,
+      numFailedTests: tests.filter((t) => t.status === "failed").length,
+      numPendingTests: 0,
+      numTodoTests: 0,
+      numFailedTestSuites: results.filter((r) => r.status === "failed").length,
+      testResults: results.map((r) => ({ name: r.name, status: r.status, message: r.message ?? "", assertionResults: r.tests })),
+    });
+  };
+  const ERDB = "packages/diagram-er/src/erDb.spec.ts";
+  const PIN_BROKEN = { fullName: "erDb > an old failure", status: "failed", failureMessages: ["Error: old"] };
+
+  it("blocks a port that breaks a spec it did not touch in its package, naming the test and keeping its error", async () => {
+    const fileMap = [{ v12: "er", pkg: "packages/diagram-er", conformance: ["er"], fixtures: ["er-diagram"] }];
+    const erItem: Item = { ...item, pr: 7513, diagramType: "er" };
+    const pin = vitestReport([{ name: `/wt/pin/${ERDB}`, status: "failed", tests: [PIN_BROKEN, { fullName: "erDb > keeps keys", status: "passed" }] }]);
+    const port = vitestReport([
+      {
+        name: `/wt/pr-7513/${ERDB}`,
+        status: "failed",
+        tests: [PIN_BROKEN, { fullName: "erDb > keeps keys", status: "failed", failureMessages: ["AssertionError: expected 'a' to be 'b'\n  at erDb.spec.ts:12\n\n  at more\n4\n5\n6\n7\n8"] }],
+      },
+    ]);
+    const w = exam({ changed: [SPEC, "packages/diagram-er/src/parser/lexer.ts"], packageTests: { pin, port } });
+    const out = await crewFor(w, {}, { ...config, runDir: RUN, fileMap }).examine(erItem);
+    expect(out).toMatchObject({ green: false, check: "package tests" });
+    expect(out.sentence).toBe(`The package tests of packages/mermaid, packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: ${ERDB} > erDb > keeps keys.`);
+    expect(out.output).toContain(`The package tests check printed:\n${ERDB} > erDb > keeps keys\nAssertionError: expected 'a' to be 'b'`);
+    expect(out.output).not.toContain("an old failure");
+    // One run at the port over every folder, and one per folder at the pin, each within 10 minutes.
+    const runs = w.shells.filter((s) => isPackageRun(s.args));
+    expect(runs.map((s) => [s.cwd, s.args.filter((a) => a.startsWith("packages/")).join(" "), s.timeoutMs])).toEqual([
+      ["/wt/pin", "packages/mermaid", 600_000],
+      ["/wt/pin", "packages/diagram-er", 600_000],
+      ["/wt/pin", "packages/conformance/src/er", 600_000],
+      ["/wt/pr-7513", "packages/mermaid packages/diagram-er packages/conformance/src/er", 600_000],
+    ]);
+    expect(runs[3]!.args.slice(0, 4)).toEqual(["run", "--reporter=json", "--outputFile=/wt/pr-7513.package-tests.json", "packages/mermaid"]);
+    expect(out.checks?.find((c) => c.check === "package tests")).toMatchObject({ result: "blocked", data: { count: 1, failed: [`${ERDB} > erDb > keeps keys`] } });
+    // The pin is read once per night: a second examination reads it from the run folder.
+    await crewFor(w, {}, { ...config, runDir: RUN, fileMap }).examine(erItem);
+    expect(w.shells.filter((s) => isPackageRun(s.args) && s.cwd === "/wt/pin")).toHaveLength(3);
+    expect(w.written[`${RUN}/pin-package-tests-packages_diagram-er.json`]).toContain("an old failure");
+  });
+
+  it("names at most ten failed tests, and passes a port whose failures the pin already had", async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ fullName: `t${i}`, status: "failed", failureMessages: ["Error"] }));
+    const w = exam({ packageTests: { port: vitestReport([{ name: `/wt/pr-7311/${SPEC}`, status: "failed", tests: many }]) } });
+    const out = await crewWith(w).examine(item);
+    expect(out.sentence).toContain("found 12 failed tests the pin did not have");
+    expect(out.sentence).toContain(`${SPEC} > t9; and 2 more.`);
+    expect(out.sentence).not.toContain("t10");
+    const same = vitestReport([{ name: `/root/${ERDB}`, status: "failed", tests: [PIN_BROKEN] }]);
+    const ok = exam({ packageTests: { pin: same, port: same.replace("/root/", "/elsewhere/") } });
+    const out2 = await crewWith(ok).examine(item);
+    expect(out2.checks?.find((c) => c.check === "package tests")?.result).toBe("blocked");
+    const pinSame = vitestReport([{ name: `/wt/pin/${ERDB}`, status: "failed", tests: [PIN_BROKEN] }]);
+    const portSame = vitestReport([{ name: `/wt/pr-7311/${ERDB}`, status: "failed", tests: [PIN_BROKEN] }]);
+    const passes = await crewWith(exam({ packageTests: { pin: pinSame, port: portSame } })).examine(item);
+    expect(passes.green).toBe(true);
+    expect(passes.checks?.find((c) => c.check === "package tests")).toMatchObject({ result: "pass", sentence: "The package tests of packages/mermaid found no failed test the pin did not have." });
+  });
+
+  it("blocks with its sentence when the package tests timed out or ran no test", async () => {
+    const cut = await crewWith(exam({ packageTests: { portTimedOut: true } })).examine(item);
+    expect(cut).toMatchObject({ green: false, check: "package tests", sentence: "The package tests of packages/mermaid did not finish in 10 minutes, so they were not checked." });
+    const none = await crewWith(exam({ packageTests: { port: reportOf({}), code: 1 } })).examine(item);
+    expect(none).toMatchObject({ green: false, check: "package tests" });
+    expect(none.sentence).toBe("The package tests of packages/mermaid did not run. No test ran, and the run ended with exit code 1.");
+    // A pin run cut by its limit is not kept, and blocks nothing by itself.
+    const w = exam({ packageTests: { pinTimedOut: true } });
+    const pinCut = await crewWith(w).examine(item);
+    expect(pinCut.green).toBe(true);
+    expect(pinCut.checks?.find((c) => c.check === "package tests at the pin")).toMatchObject({ result: "not_run" });
+    expect(w.written[`${RUN}/pin-package-tests-packages_mermaid.json`]).toBeUndefined();
+  });
+
+  it("runs no package tests for a change outside packages/ with no conformance folder, or a folder that is not there", async () => {
+    const log: string[] = [];
+    const w = exam({ changed: ["e2e/diagrams/flowchart/nightly-check/a.spec.ts"] });
+    const out = await crewWith(w, { log: (line) => log.push(line) }).examine(item);
+    expect(w.shells.some((s) => isPackageRun(s.args))).toBe(false);
+    expect(out.checks?.some((c) => c.check === "package tests")).toBe(false);
+    expect(log).toContain("7311: the port changed no package and its type has no conformance folder, so no package tests ran.");
+    const gone = exam({ folders: [] });
+    await crewWith(gone).examine(item);
+    expect(gone.shells.some((s) => isPackageRun(s.args))).toBe(false);
+  });
+
+  it("blocks with its sentence when the generated-files check is cut by its time limit, and regenerates nothing", async () => {
+    const w = exam({ generated: { pin: "" } });
+    const shellAnswer = w.shellAnswer;
+    w.shellAnswer = (command, args, cwd) => (command.endsWith("/tsx") && cwd !== "/wt/pin" ? { code: 1, stdout: "partial", timedOut: true } : shellAnswer(command, args, cwd));
+    const log: string[] = [];
+    const crew = crewWith(w, { log: (line) => log.push(line) });
+    await crew.port(item, call("port"), []);
+    expect(w.shells.some((s) => s.command === "pnpm")).toBe(false);
+    expect(log).toContain("7311: The generated files check did not finish in 5 minutes, so it was not checked. Nothing was regenerated.");
+    const out = await crew.examine(item);
+    expect(out).toMatchObject({ green: false, check: "generated files", sentence: "The generated files check did not finish in 5 minutes, so it was not checked." });
+    expect(out.checks?.find((c) => c.check === "generated files")).toMatchObject({ result: "blocked", data: { timed_out: true } });
+    // Cut at the pin: not kept in the run folder, and the port is blocked with the pin's sentence.
+    const atPin = exam();
+    const pinAnswer = atPin.shellAnswer;
+    atPin.shellAnswer = (command, args, cwd) => (command.endsWith("/tsx") && cwd === "/wt/pin" ? { code: 1, stdout: "", timedOut: true } : pinAnswer(command, args, cwd));
+    const pinOut = await crewWith(atPin).examine(item);
+    expect(pinOut.sentence).toBe("The generated files check did not finish in 5 minutes at the pin, so it was not checked.");
+    expect(atPin.written[`${RUN}/pin-generated.json`]).toBeUndefined();
+    expect(pinOut.checks?.find((c) => c.check === "generated files at the pin")?.result).toBe("not_run");
   });
 
   it("puts every problem in the answer when several checks block", async () => {

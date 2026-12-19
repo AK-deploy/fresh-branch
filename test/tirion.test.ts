@@ -263,22 +263,38 @@ describe("the shell call that ran past 120 seconds", () => {
   const err = fixture("pr_8183_6c8d62a_port_port-1.jsonl.err");
   const COMMAND = "./node_modules/.bin/vitest run packages/conformance/src/flowchart packages/diagram-flowchart packages/diagram-agentflow packages/shared 2>&1 | tail -30; ./node_modules/.bin/tsc --noEmit -p packages/diagram-flowchart 2>&1 | tail -10";
 
-  it("is read from the last tool_call_started of the real log, with the error output or the log saying it went to the background", () => {
+  it("is read from the yield event's call id in the real log, with or without the error output", () => {
     expect(backgroundedCommand(log, err)).toBe(COMMAND);
     expect(backgroundedCommand(log, "")).toBe(COMMAND);
-    const started = (command: string) => JSON.stringify({ type: "tool_call_started", data: { call_id: "c", name: "shell", arguments: { command } } });
+    const started = (command: string, id = "c") => JSON.stringify({ type: "tool_call_started", data: { call_id: id, name: "shell", arguments: { command } } });
     const read = JSON.stringify({ type: "tool_call_started", data: { call_id: "d", name: "read_slice", arguments: { path: "a.ts" } } });
-    const yielded = (ms: number) => JSON.stringify({ type: "tool_call_completed", data: { call_id: "c", content: { status: "running", yield_time_ms: ms } } });
+    const yielded = (ms: number, id = "c") => JSON.stringify({ type: "tool_call_completed", data: { call_id: id, content: { status: "running", yield_time_ms: ms } } });
+    const exited = (id: string) => JSON.stringify({ type: "tool_call_completed", data: { call_id: id, content: { status: "exited" } } });
     const stderr = "warning: session finalization is waiting for 1 background task (#24 shell running \u2014 shell yielded its task handle after 120000 ms and is still running)";
-    // The error output alone says it, and a later call that is not a shell command does not replace the command.
+    // A yield of any length counts, and names the call that yielded, not the last one started.
+    expect(backgroundedCommand([started("a"), yielded(10000)].join("\n"), "")).toBe("a");
+    expect(backgroundedCommand([started("long", "a"), yielded(120000, "a"), started("quick", "b"), exited("b")].join("\r\n"), "")).toBe("long");
+    expect(backgroundedCommand([started("a", "a"), started("b", "b"), yielded(120000, "b")].join("\n"), "")).toBe("b");
+    // With no yield in the log, the error output says one yielded: the shell call that started and never came back.
     expect(backgroundedCommand([started("sleep 200"), read].join("\n"), stderr)).toBe("sleep 200");
-    expect(backgroundedCommand([started("a"), started("b"), yielded(120000)].join("\r\n"), "")).toBe("b");
-    // A short yield, no yield, a log with no command, or text that is not JSON gives nothing.
-    expect(backgroundedCommand([started("a"), yielded(10000)].join("\n"), "")).toBeNull();
-    expect(backgroundedCommand(started("a"), "shell yielded its task handle after 10000 ms")).toBeNull();
+    expect(backgroundedCommand([started("x", "x"), started("y", "y"), exited("y")].join("\n"), stderr)).toBe("x");
+    // No yield, a yield whose call named no command, a log with no command, or text that is not JSON gives nothing.
+    expect(backgroundedCommand(started("a"), "")).toBeNull();
+    expect(backgroundedCommand([started("a", "a"), exited("a")].join("\n"), stderr)).toBeNull();
     expect(backgroundedCommand(yielded(120000), "")).toBeNull();
-    expect(backgroundedCommand(`not json\n[1]\n{"type":"tool_call_started","data":{"arguments":{"command":"  "}}}\n${yielded(120000)}\n\n`, "")).toBeNull();
+    expect(backgroundedCommand(`not json\n[1]\n{"type":"tool_call_started","data":{"call_id":"c","arguments":{"command":"  "}}}\n{"type":"x","data":{}}\n${yielded(120000)}\n\n`, "")).toBeNull();
     expect(backgroundedCommand("", "")).toBeNull();
+  });
+
+  it("names the capture command that yielded at 10000 ms in the real 7513 log before the session dropped", async () => {
+    const out = fixture("pr_7513_6ce8daa_port_port-1.run10.jsonl");
+    const stderr = fixture("pr_7513_6ce8daa_port_port-1.run10.jsonl.err");
+    const capture = "cd /Users/akashkumar/fresh-branch-worktrees/pr-7513/packages/conformance && timeout 100 ../../node_modules/.bin/tsx --conditions=mermaid-source src/capture/cli.ts er 2>&1 | tail -10; git -C ../.. status --short";
+    expect(backgroundedCommand(out, stderr)).toBe(capture);
+    const job: TirionJob = { mode: "build", promptFile: "/p.md", model: "m", timeoutSec: 60, sandbox: "off" };
+    const dropped = await runTirion(job, { cwd: "/w", spawn: async () => ({ code: 1, stdout: out, stderr }) });
+    expect(dropped.classification).toBe("provider_dropped");
+    expect(dropped.slowCommand).toBe(capture);
   });
 
   it("comes back from runTirion on a dropped session, and on no other", async () => {
@@ -297,7 +313,7 @@ describe("the shell call that ran past 120 seconds", () => {
 describe("shellRules", () => {
   it("for the port, repair and proof prompts keeps every command under 60 seconds and names the one check to run", () => {
     const text = shellRules("work");
-    expect(text.startsWith("Shell rules: Every shell command you run must finish within 60 seconds. Run only `./node_modules/.bin/vitest run <file>` on the proof spec and on spec files next to the code you change, one or two files at a time. Never run a whole package's tests, `tsc`, `pnpm` scripts, lint or the generated-files check: the program runs all of them after you and tells you what failed.")).toBe(true);
+    expect(text.startsWith("Shell rules: Every shell command you run must finish within 60 seconds. Run only `./node_modules/.bin/vitest run <file>` on the proof spec and on spec files next to the code you change, one or two files at a time, and `./node_modules/.bin/eslint <files you changed>`. Never run a whole package's tests, `tsc`, `pnpm` scripts, lint over other files or the generated-files check: the program runs all of them after you and tells you what failed.")).toBe(true);
     expect(text).toContain("Never use run_in_background");
     expect(text).toContain("never use sleep");
     expect(text).toContain("No network");

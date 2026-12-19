@@ -279,9 +279,9 @@ export function classify(result: Pick<TirionResult, "outcome" | "failure">): Tir
   return "failed";
 }
 
-/** The shell rule of the port, repair and proof prompts: Tirion moves a call to the background after 120 seconds and the session then ends. */
+/** The shell rule of the port, repair and proof prompts: Tirion moves a long call to the background and the session can then end. */
 export const SHORT_COMMANDS_RULE =
-  "Every shell command you run must finish within 60 seconds. Run only `./node_modules/.bin/vitest run <file>` on the proof spec and on spec files next to the code you change, one or two files at a time. Never run a whole package's tests, `tsc`, `pnpm` scripts, lint or the generated-files check: the program runs all of them after you and tells you what failed.";
+  "Every shell command you run must finish within 60 seconds. Run only `./node_modules/.bin/vitest run <file>` on the proof spec and on spec files next to the code you change, one or two files at a time, and `./node_modules/.bin/eslint <files you changed>`. Never run a whole package's tests, `tsc`, `pnpm` scripts, lint over other files or the generated-files check: the program runs all of them after you and tells you what failed.";
 
 /** The paragraph every prompt to Tirion ends with. `work` is for the port, repair and proof prompts; the others read only. */
 export function shellRules(kind: "work" | "read" = "read"): string {
@@ -296,19 +296,16 @@ export function shellRules(kind: "work" | "read" = "read"): string {
   ].join(" ");
 }
 
-/** How long Tirion lets a shell call run before it moves it to the background, in milliseconds. */
-export const SHELL_YIELD_MS = 120_000;
+/** One tool call event of Tirion's log: its type, its call id and its data. */
+interface ToolCallEvent {
+  type: "tool_call_started" | "tool_call_completed";
+  id: string;
+  data: Record<string, unknown>;
+}
 
-/**
- * The command of the shell call that Tirion moved to the background after 120 seconds, when the run's output says one
- * was: its error output names a shell that yielded its task handle after that long, or its log has a shell call that
- * came back still running after that long. The command is read from the log's last `tool_call_started` that ran one.
- * Null when no call went to the background, or the log names no command.
- */
-export function backgroundedCommand(stdout: string, stderr: string): string | null {
-  let moved = false;
-  for (const said of stderr.matchAll(/shell yielded its task handle after (\d+) ms/g)) if (Number(said[1]) >= SHELL_YIELD_MS) moved = true;
-  let command: string | null = null;
+/** The tool call events of Tirion's log that carry a call id, in order. Lines that are not such events are left out. */
+function toolCallEvents(stdout: string): ToolCallEvent[] {
+  const events: ToolCallEvent[] = [];
   // Tirion's own log: a line break inside a JSON string is escaped, but U+2028 is not, so only \r and \n end a line here.
   for (const raw of stdout.split(/\r?\n/)) {
     if (raw.trim() === "") continue;
@@ -318,16 +315,49 @@ export function backgroundedCommand(stdout: string, stderr: string): string | nu
     } catch {
       continue;
     }
-    if (!isObject(event) || !isObject(event.data)) continue;
-    if (event.type === "tool_call_started") {
-      const args = isObject(event.data.arguments) ? event.data.arguments : {};
-      if (typeof args.command === "string" && args.command.trim() !== "") command = args.command.trim();
-    } else if (event.type === "tool_call_completed") {
-      const content = isObject(event.data.content) ? event.data.content : {};
-      if (content.status === "running" && typeof content.yield_time_ms === "number" && content.yield_time_ms >= SHELL_YIELD_MS) moved = true;
-    }
+    if (!isObject(event) || !isObject(event.data) || typeof event.data.call_id !== "string") continue;
+    if (event.type === "tool_call_started" || event.type === "tool_call_completed") events.push({ type: event.type, id: event.data.call_id, data: event.data });
   }
-  return moved ? command : null;
+  return events;
+}
+
+/** The command a started tool call ran, trimmed; null when it ran none. */
+function shellCommandOf(data: Record<string, unknown>): string | null {
+  const args = isObject(data.arguments) ? data.arguments : {};
+  return typeof args.command === "string" && args.command.trim() !== "" ? args.command.trim() : null;
+}
+
+/** Whether a completed tool call came back still running after its yield time: Tirion moved it to the background. */
+function yieldedIn(data: Record<string, unknown>): boolean {
+  const content = isObject(data.content) ? data.content : {};
+  return content.status === "running" && typeof content.yield_time_ms === "number";
+}
+
+/**
+ * The command of the shell call that Tirion moved to the background, whatever its yield time: the log's last
+ * `tool_call_completed` that came back still running with a yield time names its call id, and the command is the one
+ * that call id started with. A log with no such event, whose error output says a shell yielded its task handle, names
+ * the last shell call that started and never completed. Null when no call went to the background, or the log names no
+ * command for it. The caller reads it only for a dropped session.
+ */
+export function backgroundedCommand(stdout: string, stderr: string): string | null {
+  const commands = new Map<string, string>();
+  const open: string[] = [];
+  let yielded: string | null = null;
+  for (const { type, id, data } of toolCallEvents(stdout)) {
+    if (type === "tool_call_started") {
+      const command = shellCommandOf(data);
+      if (command === null) continue;
+      commands.set(id, command);
+      open.push(id);
+      continue;
+    }
+    if (open.includes(id)) open.splice(open.indexOf(id), 1);
+    if (yieldedIn(data)) yielded = commands.get(id) ?? yielded;
+  }
+  if (yielded !== null) return yielded;
+  const last = open.at(-1);
+  return /shell yielded its task handle after \d+ ms/.test(stderr) && last !== undefined ? commands.get(last)! : null;
 }
 
 /** A program runner that never rejects on a failed program: the exit code comes back. */

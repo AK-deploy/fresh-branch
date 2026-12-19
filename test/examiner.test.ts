@@ -21,7 +21,86 @@ import {
   regenerationCommand,
   typeNamedBy,
   usesTimers,
+  FILE_NOT_LOADED,
+  RUN_ERROR,
+  UNNAMED_FAILURE,
+  failedTestName,
+  failuresOutput,
+  failuresSentence,
+  newFailures,
+  packageTestFolders,
+  readPackageRun,
 } from "../src/examiner.js";
+
+describe("a vitest run that wrote its JSON report but ran nothing", () => {
+  const empty = JSON.stringify({ numPassedTests: 0, numFailedTests: 0, numPendingTests: 0, numTodoTests: 0, numFailedTestSuites: 0, testResults: [] });
+
+  it("never gives the reporter's own line as the reason", () => {
+    const printed = "JSON report written to /wt/pr-7311.tests.json\n";
+    expect(testOutcome(empty, printed, 1)).toEqual({ result: "error", sentence: "The tests did not run: vitest ran no test." });
+    expect(testOutcome(empty, `${printed}No test files found, exiting with code 1\n`, 1)).toEqual({ result: "error", sentence: "The tests did not run: No test files found, exiting with code 1." });
+    expect(testOutcome(null, printed)).toEqual({ result: "not_run", sentence: "The tests wrote no report, so none ran." });
+    expect(testOutcome(empty, "", 1)).toEqual({ result: "error", sentence: "No test ran, and the run ended with exit code 1." });
+  });
+});
+
+describe("the package tests", () => {
+  const rows = parseFileMap("## Diagram packages, conformance folders, and fixture folders\n| v12 | v13 package | conformance | fixtures |\n| --- | --- | --- | --- |\n| `er` | `packages/diagram-er` | `er`, `er-layout` | `er-diagram` |\n");
+
+  it("runs each changed package and the type's conformance folders, once each", () => {
+    expect(packageTestFolders(["packages/diagram-er/src/a.ts", "packages/diagram-er/b.ts", "README.md"], "er", rows)).toEqual(["packages/diagram-er", "packages/conformance/src/er", "packages/conformance/src/er-layout"]);
+    // A changed conformance package already holds its folders.
+    expect(packageTestFolders(["packages/conformance/src/er/a.spec.ts"], "er", rows)).toEqual(["packages/conformance"]);
+    expect(packageTestFolders(["e2e/a.ts"], "pie", rows)).toEqual([]);
+    expect(packageTestFolders(["packages/core/a.ts"], "pie")).toEqual(["packages/core"]);
+  });
+
+  const result = (name: string, tests: { fullName?: string; title?: string; status: string; failureMessages?: string[] }[], extra: Record<string, unknown> = {}) => ({ name, status: tests.some((t) => t.status === "failed") ? "failed" : "passed", message: "", assertionResults: tests, ...extra });
+  const report = (results: unknown[], counts: Record<string, unknown> = {}) => JSON.stringify({ numPassedTests: 1, numFailedTests: 0, numFailedTestSuites: 0, testResults: results, ...counts });
+
+  it("reads each failed test with its file relative to the tree, its title and the first lines of its error", () => {
+    const long = Array.from({ length: 10 }, (_, i) => `line ${i}`).join("\n");
+    const run = readPackageRun(
+      report([result("/wt/pr-1/packages/a/x.spec.ts", [{ fullName: "x > y", status: "failed", failureMessages: [long] }, { title: "t", status: "failed" }, { fullName: "ok", status: "passed" }]), result("/wt/pr-1/packages/a/z.spec.ts", [], { status: "failed", message: "Cannot find module" })], { numFailedTests: 2 }),
+      "",
+      1,
+      "/wt/pr-1/",
+    );
+    expect(run).toEqual({
+      ran: true,
+      failed: [
+        { file: "packages/a/x.spec.ts", title: "x > y", error: "line 0\nline 1\nline 2\nline 3\nline 4\nline 5" },
+        { file: "packages/a/x.spec.ts", title: "t", error: "" },
+        { file: "packages/a/z.spec.ts", title: FILE_NOT_LOADED, error: "Cannot find module" },
+      ],
+    });
+    // The report counts failures it does not name.
+    expect(readPackageRun(report([], { numFailedTests: 1 }), "", 1, "/r")).toEqual({ ran: true, failed: [{ file: "", title: UNNAMED_FAILURE, error: "" }] });
+  });
+
+  it("passes a clean run, and says why a run did not run", () => {
+    expect(readPackageRun(report([result("/r/a.spec.ts", [{ fullName: "a", status: "passed" }])]), "", 0, "/r")).toEqual({ ran: true, failed: [] });
+    expect(readPackageRun(null, "", 1, "/r")).toEqual({ ran: false, sentence: "The tests wrote no report, so none ran." });
+    expect(readPackageRun("[1]", "", 1, "/r")).toEqual({ ran: false, sentence: "No test ran, and the run ended with exit code 1." });
+    expect(readPackageRun(report([], { numPassedTests: 0 }), "JSON report written to /r.json", 1, "/r")).toEqual({ ran: false, sentence: "The tests did not run: vitest ran no test." });
+    expect(readPackageRun(report([], { numPassedTests: 0 }), "", 0, "/r")).toEqual({ ran: false, sentence: "No test ran." });
+    // Tests passed, but the run ended with an error outside every test.
+    expect(readPackageRun(report([]), "Error: unhandled rejection", 1, "/r")).toEqual({ ran: true, failed: [{ file: "", title: RUN_ERROR, error: "The tests passed, but the run ended with an error: Error: unhandled rejection." }] });
+  });
+
+  it("counts only the failures the pin did not have, and names at most ten", () => {
+    const t = (title: string, file = "a.spec.ts") => ({ file, title, error: "Error: x" });
+    expect(newFailures([t("old"), t("twice")], [t("old"), t("twice"), t("twice"), t("new")])).toEqual([t("twice"), t("new")]);
+    expect(failedTestName({ file: "", title: "x" })).toBe("x");
+    expect(failuresSentence("packages/a", [t("new")])).toBe("The package tests of packages/a found 1 failed test the pin did not have: a.spec.ts > new.");
+    const twelve = Array.from({ length: 12 }, (_, i) => t(`n${i}`));
+    expect(failuresSentence("packages/a", twelve)).toMatch(/found 12 failed tests the pin did not have: a.spec.ts > n0; .*a.spec.ts > n9; and 2 more\.$/);
+    const output = failuresOutput([...twelve, { file: "b.ts", title: "q", error: "" }]);
+    expect(output.split("\n\n")).toHaveLength(10);
+    expect(output).toContain("a.spec.ts > n0\nError: x");
+    expect(failuresOutput([{ file: "b.ts", title: "q", error: "" }])).toBe("b.ts > q");
+  });
+});
 
 describe("testOutcome", () => {
   const report = (c: Record<string, unknown>): string => JSON.stringify({ numPassedTests: 0, numFailedTests: 0, numPendingTests: 0, numTodoTests: 0, numFailedTestSuites: 0, testResults: [], ...c });

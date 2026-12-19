@@ -9,23 +9,30 @@ import type { ProofCase } from "./proofCases.js";
 import type { SpecFile } from "./evidence.js";
 import {
   NETWORK_NOT_CUT,
+  PACKAGE_TESTS_TIMEOUT_MS,
   PACKAGE_TYPECHECK_TIMEOUT_MS,
   REGENERATE_TIMEOUT_MS,
   TIMER_RUNS,
   changedPackages,
+  failedTestName,
+  failuresOutput,
+  failuresSentence,
   fixturesOutsideType,
   jsonReporterArgs,
   lintErrorCount,
   lintTargets,
   networkOff,
   newErrorLines,
+  newFailures,
   newGeneratedSteps,
+  packageTestFolders,
   packageTscArgs,
+  readPackageRun,
   regenerationCommand,
   testOutcome,
   usesTimers,
 } from "./examiner.js";
-import type { ExamCheck } from "./examiner.js";
+import type { ExamCheck, FailedTest, PackageRun } from "./examiner.js";
 import { foreignPushSentence, gitOps, isOurCommit, withoutHooks, withoutHooksFor } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
 import { TEST_TIMED_OUT, TEST_TIMEOUT_MS, portBranch } from "./legs.js";
@@ -169,9 +176,9 @@ export function firstLineOf(text: string): string {
   return lines(text).map((l) => l.trim()).find((l) => l !== "") ?? "";
 }
 
-/** What the prompt of the attempt after a dropped session opens with, when a shell call that ran past 120 seconds ended it. */
+/** What the prompt of the attempt after a dropped session opens with, when a shell call that went to the background ended it. */
 export function slowCommandNote(command: string): string {
-  return `The last session ended because a shell command ran past 120 seconds: ${command}. Do not run it again; the program runs the long checks.`;
+  return `The last session ended while a shell command was still running in the background: ${command}. Do not run it again; the program runs the long checks.`;
 }
 
 /** The sentence an item is parked with when its test command exits 127. */
@@ -199,7 +206,7 @@ export const MIGRATE_SKILL = ".agents/skills/migrate-pr-v13/SKILL.md";
 
 /** What the Proof and Reproduce prompts say about running the spec. Tirion's own completion check would fight it otherwise. */
 export const DO_NOT_RUN_PROOF =
-  "Do not run the spec you write. It is meant to fail on this tree, and the program runs it for you on the untouched tree. You may run the type checker on it.";
+  "Do not run the spec you write. It is meant to fail on this tree, and the program runs it for you on the untouched tree.";
 
 /** What the Reproduce prompt opens with. */
 export const REPRODUCE_TASK =
@@ -213,8 +220,9 @@ export const MERMAID_RULES =
   "Mermaid's rules (AGENTS.md: 'v12 decides syntax', 'Escalate decisions', and the line on changes that differ from v12 on purpose; the skill's Step 2 table). What v12's runtime accepts, v13 accepts, with the same result. A port that makes v13 accept input v12's runtime rejects, reject input it accepts, or give accepted input a different result than v12's runtime gives (a different parse, model, schedule or warning), or that changes a v12 default, a public API or a runtime dependency, or contradicts a D-id, DESIGN or REQUIREMENTS, needs a maintainer's answer, even when v12's result is a bug: its verdict is NEEDS_DECISION. A port that leaves syntax, results and defaults as v12's runtime has them, such as a render or docs fix, needs no answer: VALID_TO_PORT. A maintainer's answer is a file `v13/docs/decisions/D<n>.md`; when one is named below for this pull request, it answers the question it names.";
 
 /** What the Porter prompts say about the skill's porting steps. Only the port and repair prompts carry them. */
-const PORTING_STEPS = [
-  `Follow Mermaid's own skill in ${MIGRATE_SKILL}: its porting steps come after Step 2 (Steps 3 to 5), including the conformance and divergence step.`,
+export const PORTING_STEPS = [
+  `Mermaid's own skill is in ${MIGRATE_SKILL}.`,
+  "Follow Mermaid's skill Steps 3 and 4 for the change itself; for Step 5, run only the spec files next to what you change and `./node_modules/.bin/eslint <files you changed>`; the program runs the package tests, the type check, the generated-files check and the v12 capture after you.",
   MERMAID_RULES,
   "When the port differs from v12 on a maintainer's answer, record a one-sentence entry in `packages/conformance/divergences/<type>.json` and a note in `v13/docs/migration/` that cite the decision, as the skill says.",
   "Do not run `pnpm regen` and do not run `pnpm` at all: the generated-files check is run for you. Call `./node_modules/.bin/<tool>` directly.",
@@ -597,7 +605,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   async function ask(mode: "ask" | "build", call: TirionCall, dir: string, prompt: string, purpose: "proof" | "port" | "other" = "other"): Promise<{ text: string; checkStopped: boolean }> {
     deps.makeDir(config.prompts);
     const promptFile = join(config.prompts, `${call.key.replace(/[^\w.-]+/g, "_")}.md`);
-    // A port or repair whose last session ended on a shell call that ran past 120 seconds starts by saying so.
+    // A port or repair whose last session ended with a shell call in the background starts by saying so.
     const slow = purpose === "port" ? slowCommands.get(call.item) : undefined;
     if (purpose === "port") slowCommands.delete(call.item);
     const opening = slow === undefined ? "" : `${slowCommandNote(slow)}\n\n`;
@@ -820,12 +828,14 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     code: number;
     output: string;
     seconds: number;
+    /** The command passed its time limit and was stopped: what it printed says nothing whole. */
+    timedOut?: boolean;
   }
 
   async function reading(dir: string, program: string, args: string[], timeoutMs: number): Promise<Reading> {
     const startedAt = clock();
     const run = await shell(program, args, dir, { timeoutMs });
-    return { code: run.code, output: `${run.stdout}\n${run.stderr ?? ""}`, seconds: secondsSince(startedAt) };
+    return { code: run.code, output: `${run.stdout}\n${run.stderr ?? ""}`, seconds: secondsSince(startedAt), ...(run.timedOut ? { timedOut: true } : {}) };
   }
 
   /** The worktree at the pin where the Examiner reads the pin's own results, made fresh once. */
@@ -857,6 +867,11 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     const saved = deps.readFile(path);
     if (saved) return JSON.parse(saved) as Reading;
     const result = await reading(await pinTree(), program, args, timeoutMs);
+    if (result.timedOut) {
+      // A cut reading is not kept: the next examination reads the pin again.
+      checks.push({ check: `${name} at the pin`, result: "not_run", seconds: result.seconds, sentence: `The ${name} check${of} did not finish at the pin in ${timeoutMs / 60_000} minutes.` });
+      return result;
+    }
     deps.makeDir(runDir);
     deps.writeFile(path, `${JSON.stringify(result)}\n`);
     const notRun = result.code === 127;
@@ -878,11 +893,24 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return text.length > KEPT_OUTPUT ? text.slice(-KEPT_OUTPUT) : text;
   }
 
-  /** The generated-files check at the port against the pin's reading. The new steps and what the check printed, or null when it could not run. */
-  async function generatedCheck(dir: string, checks: ExamCheck[]): Promise<{ found: string[]; output: string } | null> {
+  /** The sentence of a generated-files check that passed its time limit, at the pin or at the port. */
+  function generatedCutSentence(atPin: boolean): string {
+    return `The generated files check did not finish in ${CHECK_TIMEOUT_MS / 60_000} minutes${atPin ? " at the pin" : ""}, so it was not checked.`;
+  }
+
+  /**
+   * The generated-files check at the port against the pin's reading. The new steps and what the check printed, or null
+   * when it could not run. `cut`: the check passed its time limit, which blocks the port with this sentence.
+   */
+  async function generatedCheck(dir: string, checks: ExamCheck[]): Promise<{ found: string[]; output: string; cut?: string } | null> {
     const atPin = await generatedAtPin(checks);
     checks.push(...unreported.splice(0));
     const atPort = await reading(dir, TSX, [GENERATED_CHECK], CHECK_TIMEOUT_MS);
+    if (atPin.timedOut || atPort.timedOut) {
+      const cut = generatedCutSentence(atPin.timedOut === true);
+      checks.push({ check: "generated files", result: "blocked", seconds: atPort.seconds, sentence: cut, data: { found: [], timed_out: true } });
+      return { found: [], output: kept(atPort.output), cut };
+    }
     if (atPin.code === 127 || atPort.code === 127) {
       checks.push({ check: "generated files", result: "not_run", seconds: atPort.seconds, sentence: "The generated files check could not run, so it blocks nothing." });
       return null;
@@ -907,6 +935,10 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     const atPin = await generatedAtPin(unreported);
     const startedAt = clock();
     const atPort = await reading(dir, TSX, [GENERATED_CHECK], CHECK_TIMEOUT_MS);
+    if (atPin.timedOut || atPort.timedOut) {
+      deps.log?.(`${item.pr}: ${generatedCutSentence(atPin.timedOut === true)} Nothing was regenerated.`);
+      return;
+    }
     if (atPin.code === 127 || atPort.code === 127) return;
     const steps = newGeneratedSteps(atPin.output, atPort.output);
     if (steps.length === 0) return;
@@ -973,6 +1005,96 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       data: { found, packages: checked },
     });
     return { found, output: kept(found.join("\n")) };
+  }
+
+  // ---- the package tests ----
+
+  /** One run of the package tests in one tree, as the Examiner read it. */
+  interface PackageReading {
+    run: PackageRun;
+    seconds: number;
+    timedOut?: boolean;
+  }
+
+  /** The sentence of a package-tests run that passed its time limit. */
+  function packageCutSentence(where: string, atPin: boolean): string {
+    return `The package tests of ${where} did not finish in ${PACKAGE_TESTS_TIMEOUT_MS / 60_000} minutes${atPin ? " at the pin" : ""}, so they were not checked.`;
+  }
+
+  /** Runs the tests of `folders` in a tree with the network off; vitest writes its JSON report to `report`. */
+  async function packageRun(dir: string, folders: readonly string[], report: string): Promise<PackageReading> {
+    deps.makeDir(dirname(report));
+    // An empty file first, so a report an earlier run left is never read as this run's.
+    deps.writeFile(report, "");
+    const wrapped = networkOff(platform, testProgram, [...testFixed, ...jsonReporterArgs(report), ...folders]);
+    if (!wrapped.wrapped && !saidNetworkOn) {
+      saidNetworkOn = true;
+      deps.log?.(NETWORK_NOT_CUT);
+    }
+    const startedAt = clock();
+    const run = await shell(wrapped.command, wrapped.args, dir, { timeoutMs: PACKAGE_TESTS_TIMEOUT_MS });
+    const seconds = secondsSince(startedAt);
+    if (run.timedOut) return { run: { ran: false, sentence: TEST_TIMED_OUT }, seconds, timedOut: true };
+    if (run.code === 127) return { run: { ran: false, sentence: RUNNER_MISSING }, seconds };
+    return { run: readPackageRun(deps.readFile(report), `${run.stdout}\n${run.stderr ?? ""}`, run.code, dir), seconds };
+  }
+
+  /**
+   * One folder's tests at the pin, once per night: the reading is kept in the run folder and read from there afterwards.
+   * A run cut by its time limit is not kept, so the next examination reads the pin again.
+   */
+  async function packageTestsAtPin(folder: string, checks: ExamCheck[]): Promise<PackageReading> {
+    const slug = folder.replace(/[^\w.-]+/g, "_");
+    const path = join(runDir, `pin-package-tests-${slug}.json`);
+    const saved = deps.readFile(path);
+    if (saved) return JSON.parse(saved) as PackageReading;
+    deps.makeDir(runDir);
+    const result = await packageRun(await pinTree(), [folder], join(runDir, `pin-package-tests-${slug}.report.json`));
+    let sentence = `The package tests of ${folder} were read at the pin.`;
+    if (result.timedOut) sentence = packageCutSentence(folder, true);
+    else if (!result.run.ran) sentence = `The package tests of ${folder} could not be read at the pin. ${result.run.sentence}`;
+    checks.push({ check: "package tests at the pin", result: result.run.ran ? "pass" : "not_run", seconds: result.seconds, sentence, data: { folder } });
+    if (!result.timedOut) deps.writeFile(path, `${JSON.stringify(result)}\n`);
+    return result;
+  }
+
+  /**
+   * The package tests: the tests of each changed `packages/<name>/` and of the item's conformance folders from the file
+   * map, run in the port tree and compared with the same folders at the pin. A test that fails at the port and did not
+   * at the pin blocks the port, and so does a run that timed out or did not run. The reason and what the Porter is
+   * shown, or null when nothing blocks.
+   */
+  async function packageTests(item: Item, dir: string, files: readonly string[], checks: ExamCheck[]): Promise<{ reason: string; output?: string } | null> {
+    const folders: string[] = [];
+    for (const folder of packageTestFolders(files, item.diagramType, config.fileMap)) {
+      if ((await shell(TEST, ["-d", folder], dir)).code === 0) folders.push(folder);
+    }
+    if (folders.length === 0) {
+      deps.log?.(`${item.pr}: the port changed no package and its type has no conformance folder, so no package tests ran.`);
+      return null;
+    }
+    const where = folders.join(", ");
+    const atPin: FailedTest[] = [];
+    for (const folder of folders) {
+      const pinRun = (await packageTestsAtPin(folder, checks)).run;
+      if (pinRun.ran) atPin.push(...pinRun.failed);
+    }
+    const atPort = await packageRun(dir, folders, join(config.worktrees, `${basename(dir)}.package-tests.json`));
+    if (!atPort.run.ran) {
+      const sentence = atPort.timedOut ? packageCutSentence(where, false) : `The package tests of ${where} did not run. ${atPort.run.sentence}`;
+      checks.push({ check: "package tests", result: "blocked", seconds: atPort.seconds, sentence, data: { folders, ...(atPort.timedOut ? { timed_out: true } : {}) } });
+      return { reason: sentence };
+    }
+    const fresh = newFailures(atPin, atPort.run.failed);
+    const sentence = fresh.length === 0 ? `The package tests of ${where} found no failed test the pin did not have.` : failuresSentence(where, fresh);
+    checks.push({
+      check: "package tests",
+      result: fresh.length === 0 ? "pass" : "blocked",
+      seconds: atPort.seconds,
+      sentence,
+      data: { folders, count: fresh.length, failed: fresh.slice(0, 10).map(failedTestName) },
+    });
+    return fresh.length === 0 ? null : { reason: sentence, output: kept(failuresOutput(fresh)) };
   }
 
   /**
@@ -1045,7 +1167,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         if (checkStopped) await acceptCheckStop(item, step, dir);
         const saved = await saveProof(item, dir);
         if (saved === null) return { carried: false, kept: 0, values: 0 };
-        // A `.fails(`, `.skip`, `.todo` or `.only` the proof added, not the contributor, changes what the test shows.
+        // A modifier (`.fails(`, `.skip`, `.only` and the like) the proof added, not the contributor, changes what the test shows.
         markers = proofMarkersAdded(diff, saved.added);
         if (markers.length === 0) {
           const kept = valuesKept(diff, saved.specs.join("\n"));
@@ -1247,7 +1369,8 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       // Generated files: a step the port names that the pin did not name blocks it.
       // The steps were already run from code after the Porter's edit, so a step still named here is one that did not help.
       const stale = await generatedCheck(dir, checks);
-      if (stale !== null && stale.found.length > 0) problems.push({ check: "generated files", reason: `Generated files are out of date: ${stale.found.join(", ")}.`, output: stale.output });
+      if (stale?.cut !== undefined) problems.push({ check: "generated files", reason: stale.cut, ...(stale.output === "" ? {} : { output: stale.output }) });
+      else if (stale !== null && stale.found.length > 0) problems.push({ check: "generated files", reason: `Generated files are out of date: ${stale.found.join(", ")}.`, output: stale.output });
 
       // Types, per changed package: an error line the port has and the pin did not blocks it.
       const types = await typesCheck(item, dir, files, checks);
@@ -1256,6 +1379,10 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         const shown = typeErrors.slice(0, 3).join("; ");
         problems.push({ check: "types", reason: `The port has ${typeErrors.length} type errors the pin did not have: ${shown}${typeErrors.length > 3 ? "; and more" : ""}.`, output: types.output });
       }
+
+      // The package tests the shell rule promises the Porter: a test the port breaks that the pin did not blocks it.
+      const broken = await packageTests(item, dir, files, checks);
+      if (broken !== null) problems.push({ check: "package tests", ...broken });
 
       // Lint: any error on the files the port changed blocks it. Warnings pass.
       const lintStart = clock();

@@ -356,7 +356,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         write({ ...at, kind: "reviewer.downgraded", role: "Reviewer", sentence: `${item.pr}: downgraded to NEEDS_DECISION. "${port.reason}"`, data: { reviewer_note: port.reason } });
       }
       // A Reviewer who still asks for a change parks the item: its park line says so.
-    } else if (step === "examine" || step === "re_examine" || step === "review_examine") {
+    } else if (step === "examine" || step === "re_examine" || step === "review_examine" || step === "late_examine") {
       for (const c of (output as { checks?: ExamCheck[] }).checks ?? []) {
         write({ ...at, kind: "examiner.check", role: "Examiner", sentence: `${item.pr}: ${c.sentence} It took ${c.seconds} seconds.`, data: { ...c.data, check: c.check, result: c.result, seconds: c.seconds } });
       }
@@ -364,7 +364,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       // The Reviewer's small points: written once, from the review that stands, and they never send the port back.
       const notes = (output as { notes?: string[] } | null)?.notes ?? [];
       if (notes.length > 0) write({ ...at, kind: "reviewer.notes", role: "Reviewer", sentence: `${item.pr}: the Reviewer made ${notes.length === 1 ? "1 note" : `${notes.length} notes`}: ${notes.join(" ")}`, data: { notes } });
-    } else if (step === "send_back" || step === "review_send_back") {
+    } else if (step === "send_back" || step === "review_send_back" || step === "late_send_back") {
       const sent = output as { sent: boolean; note: string; by?: "examiner" | "reviewer" };
       if (!sent.sent) return;
       if (sent.by === "examiner") {

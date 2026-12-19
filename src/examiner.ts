@@ -7,7 +7,7 @@ import type { FileMapRow } from "./fileMap.js";
 import { normalizePath } from "./paths.js";
 import { diagramTypeOf } from "./queue.js";
 import { SANDBOX_EXEC } from "./systemTools.js";
-import { lines as splitLines } from "./lineText.js";
+import { lines as splitLines, trimEndOf } from "./lineText.js";
 
 /** One check's line for the ledger: what it was, how it came out and how long it took. */
 export interface ExamCheck {
@@ -158,9 +158,22 @@ function count(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
+/** The line vitest's JSON reporter prints about its own file, which says nothing about the tests. */
+const REPORTER_LINE = /^JSON report written to /i;
+
+/** The sentence when vitest printed nothing but its reporter's own line. */
+export const VITEST_RAN_NO_TEST = "vitest ran no test";
+
+/** The lines of a text that say something, trimmed, the JSON reporter's own line left out. */
+function saidLines(text: string): string[] {
+  return splitLines(text.replaceAll(ANSI, ""))
+    .map((l) => l.trim())
+    .filter((l) => l !== "" && !REPORTER_LINE.test(l));
+}
+
 /** The first line of a text that names an error, else its first line that says something. Empty when there is none. */
 function firstErrorLine(text: string): string {
-  const lines = splitLines(text.replaceAll(ANSI, "")).map((l) => l.trim()).filter((l) => l !== "");
+  const lines = saidLines(text);
   return lines.find((l) => /error|cannot|failed/i.test(l)) ?? lines[0] ?? "";
 }
 
@@ -225,10 +238,164 @@ export function testOutcome(json: string | null, printed: string, exitCode: numb
   return errorOutcome(exitedBadly ? `The tests passed, but the run ended with exit code ${exitCode}` : "A test file did not load, so the run does not count as passing");
 }
 
-/** The sentence, with the first error line the run printed, else its exit code. */
+/**
+ * The sentence, with the first error line the run printed, else its exit code. A run that printed only the JSON
+ * reporter's own line ran no test, and says so.
+ */
 function withLine(sentence: string, printed: string, exitCode: number | null): string {
   const line = firstErrorLine(printed);
-  return line !== "" ? `The tests did not run: ${line}` : `${sentence}, and the run ended with exit code ${exitCode}`;
+  if (line !== "") return `The tests did not run: ${line}`;
+  if (splitLines(printed).some((l) => REPORTER_LINE.test(l.trim()))) return `The tests did not run: ${VITEST_RAN_NO_TEST}`;
+  return `${sentence}, and the run ended with exit code ${exitCode}`;
+}
+
+// ---- package tests ----
+
+/** How long one run of the package tests may take, at the port and at the pin. */
+export const PACKAGE_TESTS_TIMEOUT_MS = 600_000;
+/** The most failed tests a package-tests block names. */
+export const FAILED_TESTS_NAMED = 10;
+/** How many lines of each failed test's error the Porter is shown. */
+export const ERROR_LINES_KEPT = 6;
+
+/**
+ * The folders whose tests the package-tests check runs: each changed `packages/<name>`, then, for the item's type, its
+ * conformance folders from the file map (`packages/conformance/src/<folder>`), in that order and without a folder that
+ * one before it already holds.
+ */
+export function packageTestFolders(files: readonly string[], diagramType: string, rows: readonly FileMapRow[] = []): string[] {
+  const folders = changedPackages(files).map((name) => `packages/${name}`);
+  const row = rowOfType(rows, diagramType);
+  for (const name of row?.conformance ?? []) folders.push(`packages/conformance/src/${name}`);
+  const out: string[] = [];
+  for (const folder of folders) {
+    if (!out.some((held) => folder === held || folder.startsWith(`${held}/`))) out.push(folder);
+  }
+  return out;
+}
+
+/** One test that failed: its file, relative to the tree, its title and the first lines of its error. */
+export interface FailedTest {
+  file: string;
+  title: string;
+  error: string;
+}
+
+/** What one run of the package tests showed: the tests that failed, or the sentence why no test ran. */
+export type PackageRun = { ran: true; failed: FailedTest[] } | { ran: false; sentence: string };
+
+/** The title a file that did not load carries, as a failed test. */
+export const FILE_NOT_LOADED = "the file did not load";
+/** The title of a failed test the report counted but did not name. */
+export const UNNAMED_FAILURE = "a test the report did not name";
+/** The title of an error outside every test, when no test failed. */
+export const RUN_ERROR = "an error outside every test";
+
+function firstLines(text: string): string {
+  return splitLines(text.replaceAll(ANSI, ""))
+    .map((l) => l.trimEnd())
+    .filter((l) => l.trim() !== "")
+    .slice(0, ERROR_LINES_KEPT)
+    .join("\n");
+}
+
+/** A report's file path relative to the tree it ran in. */
+function relativeTo(root: string, path: string): string {
+  const clean = normalizePath(path);
+  const base = trimEndOf(normalizePath(root), "/");
+  return base !== "" && clean.startsWith(`${base}/`) ? clean.slice(base.length + 1) : clean;
+}
+
+/** A text field of a report entry, trimmed; empty when it is not text. */
+function textOf(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/** The entries of a report's list field that are objects. */
+function entriesOf(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value) ? value.filter((v): v is Record<string, unknown> => typeof v === "object" && v !== null) : [];
+}
+
+/** One failed test of a report: its full name, else its title, and the first lines of its first failure message. */
+function failedTest(file: string, a: Record<string, unknown>): FailedTest {
+  const title = textOf(a.fullName) || textOf(a.title);
+  const first = Array.isArray(a.failureMessages) ? a.failureMessages.find((m): m is string => typeof m === "string") : undefined;
+  return { file, title, error: firstLines(first ?? "") };
+}
+
+/** The failed tests of one file of a report, or the file itself when it did not load. */
+function failedInFile(result: Record<string, unknown>, root: string): FailedTest[] {
+  const file = typeof result.name === "string" ? relativeTo(root, result.name) : "";
+  const own = entriesOf(result.assertionResults).filter((a) => a.status === "failed").map((a) => failedTest(file, a));
+  if (own.length > 0) return own;
+  const message = textOf(result.message);
+  return result.status === "failed" && message !== "" ? [{ file, title: FILE_NOT_LOADED, error: firstLines(result.message as string) }] : [];
+}
+
+/** The failed tests a vitest JSON report names, each file's own failed tests first. */
+function failedIn(report: Record<string, unknown>, root: string): FailedTest[] {
+  const failed = entriesOf(report.testResults).flatMap((result) => failedInFile(result, root));
+  const named = failed.filter((f) => f.title !== FILE_NOT_LOADED).length;
+  for (let i = named; i < count(report.numFailedTests); i += 1) failed.push({ file: "", title: UNNAMED_FAILURE, error: "" });
+  return failed;
+}
+
+/**
+ * Reads one run of the package tests from vitest's JSON report (null when none was written), what the run printed and
+ * its exit code. File paths are made relative to `root`, the tree the run was in, so the pin's and the port's compare.
+ * No report, or a report in which no test ran and none failed, is a run that did not run, with the sentence why. A run
+ * that ended badly with no failed test counts one failure, the error outside every test.
+ */
+export function readPackageRun(json: string | null, printed: string, exitCode: number | null, root: string): PackageRun {
+  const outcome = testOutcome(json, printed, exitCode);
+  let report: Record<string, unknown> | null = null;
+  try {
+    const parsed: unknown = json ? JSON.parse(json) : null;
+    report = typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    report = null;
+  }
+  const failed = report === null ? [] : failedIn(report, root);
+  if (failed.length > 0) return { ran: true, failed };
+  if (outcome.result === "pass") return { ran: true, failed: [] };
+  const said = "sentence" in outcome ? outcome.sentence : "";
+  const ran = report !== null && count(report.numPassedTests) > 0;
+  if (!ran) return { ran: false, sentence: said === "" ? "No test ran." : said };
+  return { ran: true, failed: [{ file: "", title: RUN_ERROR, error: said }] };
+}
+
+/** A failed test's name as a block names it: `file > title`, or the title alone. */
+export function failedTestName(test: Pick<FailedTest, "file" | "title">): string {
+  return test.file === "" ? test.title : `${test.file} > ${test.title}`;
+}
+
+/** The port's failed tests that the pin did not have: a test counts once for each time it fails beyond the pin's count. */
+export function newFailures(pin: readonly FailedTest[], port: readonly FailedTest[]): FailedTest[] {
+  const left = new Map<string, number>();
+  for (const test of pin) left.set(failedTestName(test), (left.get(failedTestName(test)) ?? 0) + 1);
+  const fresh: FailedTest[] = [];
+  for (const test of port) {
+    const have = left.get(failedTestName(test)) ?? 0;
+    if (have > 0) left.set(failedTestName(test), have - 1);
+    else fresh.push(test);
+  }
+  return fresh;
+}
+
+/** The sentence of a package-tests block: how many failed that the pin did not have, and at most ten of them by name. */
+export function failuresSentence(where: string, fresh: readonly FailedTest[]): string {
+  const named = fresh.slice(0, FAILED_TESTS_NAMED).map(failedTestName);
+  const more = fresh.length > FAILED_TESTS_NAMED ? `; and ${fresh.length - FAILED_TESTS_NAMED} more` : "";
+  const tests = fresh.length === 1 ? "1 failed test" : `${fresh.length} failed tests`;
+  return `The package tests of ${where} found ${tests} the pin did not have: ${named.join("; ")}${more}.`;
+}
+
+/** What the Porter is shown of the new failures: each named test, at most ten, with the first lines of its error. */
+export function failuresOutput(fresh: readonly FailedTest[]): string {
+  return fresh
+    .slice(0, FAILED_TESTS_NAMED)
+    .map((test) => (test.error === "" ? failedTestName(test) : `${failedTestName(test)}\n${test.error}`))
+    .join("\n\n");
 }
 
 // ---- timer tests ----

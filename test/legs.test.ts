@@ -408,7 +408,7 @@ describe("runLeg", () => {
     };
     await runLeg({ ...deps(crew({ green: false })), hooks }, ITEM, "port", {});
     expect(started).toEqual(["port", "examine", "send_back", "re_examine"]);
-    expect(skipped).toEqual(["proof_again", "base_again", "port_again", "review", "review_send_back", "review_examine", "re_review", "commit", "push", "open_pr"]);
+    expect(skipped).toEqual(["proof_again", "base_again", "port_again", "review", "review_send_back", "review_examine", "late_send_back", "late_examine", "re_review", "commit", "push", "open_pr"]);
 
     started.length = 0;
     skipped.length = 0;
@@ -420,7 +420,7 @@ describe("runLeg", () => {
     skipped.length = 0;
     await runLeg({ ...deps(crew()), hooks }, ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading: OK_GATE });
     expect(started).toEqual(["gate_decide"]);
-    expect(skipped).toEqual(["repair", "examine", "send_back", "re_examine", "review", "review_send_back", "review_examine", "re_review", "commit", "push"]);
+    expect(skipped).toEqual(["repair", "examine", "send_back", "re_examine", "review", "review_send_back", "review_examine", "late_send_back", "late_examine", "re_review", "commit", "push"]);
   });
 
   it("makes no side effect when the Reviewer downgrades the port", async () => {
@@ -664,13 +664,45 @@ describe("runLeg", () => {
     expect(gate.downgraded).toBeUndefined();
   });
 
-  it("4. parks the port when the Examiner blocks the Reviewer's fix", async () => {
+  it("4. (7035) uses the Examiner's unused send-back when it blocks the Reviewer's fix, then examines and reviews again", async () => {
+    // The port passes the Examiner, the Reviewer sends it back, and the fix has lint errors.
+    const c = crew({ greens: [true, false, true], reviews: ["fix", "pass"] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: true, checksGreen: true, sentBack: true, sentBackBy: ["reviewer", "examiner"] });
+    expect(out.parkReason).toBeUndefined();
+    expect(c.portNotes.map((p) => [p.name, p.from, p.tree])).toEqual([
+      ["port 6970", undefined, "fresh"],
+      ["send_back 6970", "reviewer", "same"],
+      ["send_back 6970", "examiner", "same"],
+    ]);
+    expect(c.portNotes.at(-1)!.notes[0]).toBe("Two fixtures changed outside the diagram type.");
+    expect(c.tirionCalls.map((t) => t.step)).toEqual(["port", "review_send_back", "late_send_back"]);
+    expect(c.calls.filter((call) => /^(send_back|examine|review)/.test(call))).toEqual(["examine 6970", "review 6970", "send_back 6970", "examine 6970", "send_back 6970", "examine 6970", "review 6970"]);
+    expect(c.count("commit")).toBe(1);
+  });
+
+  it("4. parks the port when the Examiner's block of the Reviewer's fix stands after its own send-back", async () => {
     const c = crew({ greens: [true, false], reviews: ["fix", "pass"] });
     const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
-    expect(out).toMatchObject({ ready: false, checksGreen: false, parkReason: "Two fixtures changed outside the diagram type.", parkStep: "review_examine" });
-    // The Examiner's own send-back is not spent by the Reviewer's: only the Reviewer's went back here.
-    expect(c.portNotes.map((p) => p.from)).toEqual([undefined, "reviewer"]);
+    expect(out).toMatchObject({ ready: false, checksGreen: false, sentBackBy: ["reviewer", "examiner"], parkReason: "Two fixtures changed outside the diagram type.", parkStep: "late_examine" });
     expect(c.calls.filter((call) => call.startsWith("review"))).toHaveLength(1);
+    expect(c.count("commit")).toBe(0);
+  });
+
+  it("4. parks without a second Examiner send-back when the Examiner already used its own before the Reviewer's", async () => {
+    const c = crew({ greens: [false, true, false], reviews: ["fix", "pass"] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: false, sentBackBy: ["examiner", "reviewer"], parkStep: "review_examine" });
+    expect(c.tirionCalls.map((t) => t.step)).toEqual(["port", "send_back", "review_send_back"]);
+  });
+
+  it("4. gives a repair the Examiner's late send-back too", async () => {
+    const c = crew({ greens: [true, true, false, true], reviews: ["pass", "fix", "pass"] });
+    const port = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    const input = { attempt: 1, branch: port.branch, headSha: port.headSha, prNumber: port.prNumber, reading: NEW_ISSUES_GATE };
+    const out = (await runLeg(deps(c), ITEM, "gate-1", input)).output as GateOutput;
+    expect(out).toMatchObject({ action: "handback", examinerPassed: true, reviewerPassed: true, sentBackBy: ["reviewer", "examiner"] });
+    expect(c.tirionCalls.map((t) => t.step).slice(-3)).toEqual(["repair", "review_send_back", "late_send_back"]);
   });
 
   it("4. gives the Examiner and the Reviewer one send-back each: an Examiner block does not use up the Reviewer's", async () => {

@@ -213,7 +213,7 @@ function addedTestLines(diffText: string): string {
 }
 
 /**
- * The modifiers (`.fails(`, `.skip`, `.todo`, `.only`) the proof added that the contributor did not write: for each,
+ * The modifiers of `PROOF_MARKERS` (`.fails(`, `.skip`, `.only` and the rest) the proof added that the contributor did not write: for each,
  * whether the code the proof added at the pin (`proofAdded`) uses it more often than the lines the contributor's diff
  * added to test files. Comments do not count. Empty when the proof added none of its own.
  */

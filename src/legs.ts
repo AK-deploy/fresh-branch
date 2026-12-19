@@ -218,6 +218,8 @@ export const STEP_INFO: Readonly<Record<string, { role: Role; state?: TimeState;
   re_examine: { role: "Examiner", state: "tests" },
   review_send_back: { role: "Porter", state: "tirion" },
   review_examine: { role: "Examiner", state: "tests" },
+  late_send_back: { role: "Porter", state: "tirion" },
+  late_examine: { role: "Examiner", state: "tests" },
   re_review: { role: "Reviewer", state: "review" },
   trial: { role: "Examiner", state: "tests" },
   ready: { role: "Gate", sideEffect: true },
@@ -333,7 +335,10 @@ export interface PortOutput {
    * item is parked with this reason.
    */
   parkReason?: string;
-  /** The step the park is recorded at: `re_examine` for an Examiner block, `re_review` for the Reviewer. */
+  /**
+   * The step the park is recorded at: the examination whose block stands (`re_examine`, `review_examine` or
+   * `late_examine`), or `re_review` for the Reviewer.
+   */
   parkStep?: string;
   /** The Porter stopped and the item needs a decision: this is the reason, "The port needs a decision: ...". */
   decision?: string;
@@ -423,9 +428,10 @@ const node = (id: string): string => `{{nodes.${id}.content}}`;
 
 /**
  * The checks, in order: the Examiner, its one send-back and its second look; the Reviewer, its one send-back, the
- * Examiner once more on that fix, and the Reviewer's second look. Port legs and gate repairs share them.
+ * Examiner once more on that fix; the Examiner's own send-back when that look blocked and it had not used it, and its
+ * look after it; then the Reviewer's second look. Port legs and gate repairs share them.
  */
-export const CHECK_STEPS = ["examine", "send_back", "re_examine", "review", "review_send_back", "review_examine", "re_review"] as const;
+export const CHECK_STEPS = ["examine", "send_back", "re_examine", "review", "review_send_back", "review_examine", "late_send_back", "late_examine", "re_review"] as const;
 
 /** Every check step's output, for a step that reads them all. */
 const CHECKED: Record<string, string> = Object.fromEntries(CHECK_STEPS.map((id) => [id, node(id)]));
@@ -644,7 +650,7 @@ export function stopOf(a: Args): string | null {
     if (again?.kind === "proof_wrong") return `${PORT_NEEDS_DECISION} the proof was found wrong twice. First: ${first.sentence} Second: ${again.sentence}`;
     if (again?.kind === "needs_decision") return `${PORT_NEEDS_DECISION} ${again.sentence}`;
   }
-  const later = saidIn(a.send_back) ?? saidIn(a.review_send_back) ?? saidIn(a.repair);
+  const later = saidIn(a.send_back) ?? saidIn(a.review_send_back) ?? saidIn(a.late_send_back) ?? saidIn(a.repair);
   return later === null || later.kind === "stuck" ? null : `${PORT_NEEDS_DECISION} ${later.sentence}`;
 }
 
@@ -653,7 +659,7 @@ export function stopOf(a: Args): string | null {
  * question for a maintainer. Null when no Porter call said so. Pure.
  */
 export function stuckOf(a: Args): string | null {
-  const stuck = [a.port, a.port_again, a.send_back, a.review_send_back, a.repair].map(saidIn).find((said) => said?.kind === "stuck");
+  const stuck = [a.port, a.port_again, a.send_back, a.review_send_back, a.late_send_back, a.repair].map(saidIn).find((said) => said?.kind === "stuck");
   return stuck ? `${PORT_STUCK} ${stuck.sentence}` : null;
 }
 
@@ -687,9 +693,13 @@ function wasSent(output: unknown): boolean {
   return (output as SendBack | undefined)?.sent === true;
 }
 
-/** Who sent the work back, in order. */
+/** Who sent the work back, in order. The Examiner's send-back comes either before the Reviewer's or after it. */
 function sentBackBy(a: Args): ("examiner" | "reviewer")[] {
-  return [...(wasSent(a.send_back) ? ["examiner" as const] : []), ...(wasSent(a.review_send_back) ? ["reviewer" as const] : [])];
+  return [
+    ...(wasSent(a.send_back) ? ["examiner" as const] : []),
+    ...(wasSent(a.review_send_back) ? ["reviewer" as const] : []),
+    ...(wasSent(a.late_send_back) ? ["examiner" as const] : []),
+  ];
 }
 
 /** The examination the Reviewer reads first: the second look after the Examiner's send-back, else the first. */
@@ -697,9 +707,21 @@ function examined(a: Args): Exam {
   return (wasSent(a.send_back) ? a.re_examine : a.examine) as Exam;
 }
 
+/** The examination that stands: after the Examiner's late send-back, else after the Reviewer's, else the one the Reviewer read. */
+function lastExam(a: Args): Exam | undefined {
+  if (wasSent(a.late_send_back)) return a.late_examine as Exam | undefined;
+  return (wasSent(a.review_send_back) ? a.review_examine : examined(a)) as Exam | undefined;
+}
+
+/** The step of the examination that stands, as `lastExam` reads it. */
+function standingExamStep(a: Args): string {
+  if (wasSent(a.late_send_back)) return "late_examine";
+  return wasSent(a.review_send_back) ? "review_examine" : "re_examine";
+}
+
 /** The check sentences of the last examination, each with its seconds. Pure. */
 export function lastChecks(a: Args): string[] {
-  const last = (wasSent(a.review_send_back) ? a.review_examine : examined(a)) as Exam | undefined;
+  const last = lastExam(a);
   return last === undefined || "skipped" in last ? [] : (last.checks ?? []).map((c) => `${c.sentence} It took ${c.seconds} seconds.`);
 }
 
@@ -722,8 +744,8 @@ export function checksEnd(a: Args): ChecksEnd {
   if (review.outcome === "pass") return { kind: "pass" };
   if (review.outcome === "decision") return { kind: "decision", note: review.note };
   if (review.outcome === "fix") return { kind: "fix_again", note: review.note };
-  // The last examination stands: the one after the Reviewer's fix, or the one carried to it.
-  const exam = a.review_examine as Exam;
+  // The last examination stands: the one after a send-back, or the one carried to it.
+  const exam = lastExam(a) ?? ({ skipped: true } as const);
   if ("skipped" in exam) return { kind: "skipped" };
   return { kind: "blocked", exam };
 }
@@ -739,8 +761,9 @@ export function stillAsks(note: string): string {
  * the work sent back, committed or not, stays.
  * - Examine; blocked: back to the Porter with the check's sentence and what it printed, then examine again. A block
  *   that stands parks the item.
- * - Review; `FIX`: back to the Porter with the note, examine again (a block parks), then review again. A second `FIX`
- *   parks the item. `DECISION` at either review: the verdict becomes NEEDS_DECISION with the note.
+ * - Review; `FIX`: back to the Porter with the note, then examine again. A block there goes back to the Porter on the
+ *   Examiner's own send-back when it has not used it, and is examined again; a block that stands parks. Then review
+ *   again. A second `FIX` parks the item. `DECISION` at either review: the verdict becomes NEEDS_DECISION with the note.
  * A send-back the Porter stopped is not looked at again: the item needs a decision. A Reviewer who has nothing to look
  * at (nothing checked, or the Examiner blocked) does not start.
  */
@@ -788,9 +811,28 @@ function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) =>
       run: (a) => crew.examine(item(a)),
     },
     {
+      // The Examiner blocked the Reviewer's fix and has its own send-back left: the work goes back once more.
+      name: "late_send_back",
+      skip: (a) => {
+        if (!wasSent(a.review_send_back) || wasSent(a.send_back) || stopped(a)) return NOT_SENT;
+        const exam = a.review_examine as Exam;
+        return "skipped" in exam || exam.green ? NOT_SENT : undefined;
+      },
+      run: async (a): Promise<SendBack> => {
+        const exam = a.review_examine as Exclude<Exam, { skipped: true }>;
+        const said = await crew.port(item(a), call("late_send_back"), examinerNotes(exam), "examiner", "same");
+        return { sent: true, note: exam.sentence, by: "examiner", ...saidField(said) };
+      },
+    },
+    {
+      name: "late_examine",
+      skip: (a) => (wasSent(a.late_send_back) && !stopped(a) ? undefined : withoutChecks(a.review_examine as Exam)),
+      run: (a) => crew.examine(item(a)),
+    },
+    {
       name: "re_review",
-      skip: (a) => (wasSent(a.review_send_back) && !stopped(a) ? noReview(a.review_examine as Exam) : a.review),
-      run: (a) => crew.review(item(a), a.review_examine as { checks?: ExamCheck[] }),
+      skip: (a) => (wasSent(a.review_send_back) && !stopped(a) ? noReview(lastExam(a) as Exam) : a.review),
+      run: (a) => crew.review(item(a), lastExam(a) as { checks?: ExamCheck[] }),
     },
   ];
 }
@@ -1115,13 +1157,13 @@ function portOutcome(a: Args): PortOutput {
   if (end.kind === "stopped") return { ...nothingChecked, reason: end.reason, decision: end.reason };
   // The Porter is stuck: the item is parked with its sentence at the step that said it, and offered "Try again".
   if (end.kind === "stuck") return { ...nothingChecked, reason: end.reason, parkReason: end.reason, parkStep: stuckStep(a), stuck: true };
-  // The last examination: after the Reviewer's fix when there was one, else the one the Reviewer read.
-  const examine = a.review_examine as { green: boolean; fixturesOutsideType: number; check?: string; sentence: string };
+  // The last examination: after a send-back when there was one, else the one the Reviewer read.
+  const examine = lastExam(a) as { green: boolean; fixturesOutsideType: number; check?: string; sentence: string };
   const review = a.re_review as Review;
   // A block has gone back to the Porter once already, so a block that stands parks the item; so does a second FIX.
   const parked =
     end.kind === "blocked"
-      ? { parkReason: examine.sentence, parkStep: wasSent(a.review_send_back) ? "review_examine" : "re_examine" }
+      ? { parkReason: examine.sentence, parkStep: standingExamStep(a) }
       : end.kind === "fix_again"
         ? { parkReason: stillAsks(end.note), parkStep: "re_review" }
         : {};
@@ -1147,7 +1189,7 @@ function portOutcome(a: Args): PortOutput {
 
 /** The port leg's step whose Porter ended `PORT: STUCK`. Pure. */
 function stuckStep(a: Args): string {
-  return (["port", "port_again", "send_back", "review_send_back"] as const).find((step) => saidIn(a[step])?.kind === "stuck") ?? "port";
+  return (["port", "port_again", "send_back", "review_send_back", "late_send_back"] as const).find((step) => saidIn(a[step])?.kind === "stuck") ?? "port";
 }
 
 function trialPassed(trial: TrialMerge | { skipped: true }): boolean {
