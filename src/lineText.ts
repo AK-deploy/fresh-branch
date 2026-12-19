@@ -72,3 +72,40 @@ export function lines(text: string): string[] {
 export function jsonLine(value: unknown): string {
   return JSON.stringify(value).replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029");
 }
+
+/** Whether a full stop, `!` or `?` at `at` ends a sentence: white space follows it, or the text ends there. */
+function endsSentence(text: string, at: number): boolean {
+  const ch = text[at];
+  return (ch === "." || ch === "!" || ch === "?") && (at + 1 >= text.length || isSpace(text[at + 1]!));
+}
+
+/**
+ * The text cut to at most `limit` characters, the cut text included. A text that fits is returned as it is. A longer one is
+ * cut at the last sentence end before the limit, else at the last word boundary, and a cut text ends with "…". A word is
+ * never cut in two, and nor is a code span, so no backtick is left open. A text with no boundary at all is cut at the limit.
+ */
+export function cutText(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  const room = Math.max(limit - 1, 0);
+  let sentenceEnd = room - 1;
+  while (sentenceEnd >= 0 && !endsSentence(text, sentenceEnd)) sentenceEnd -= 1;
+  let kept = sentenceEnd >= 0 ? text.slice(0, sentenceEnd + 1) : "";
+  if (kept === "") {
+    // The text goes on past the window, so the window's last word is whole only when white space follows it.
+    kept = text.slice(0, room);
+    if (!isSpace(text[room] ?? "")) {
+      let end = kept.length;
+      while (end > 0 && !isSpace(kept[end - 1]!)) end -= 1;
+      if (end > 0) kept = kept.slice(0, end);
+    }
+    // An odd number of backticks leaves a code span open: go back to before the backtick that opened it.
+    if ([...kept].filter((ch) => ch === "`").length % 2 === 1) {
+      const open = kept.lastIndexOf("`");
+      const before = kept.slice(0, open);
+      let end = before.length;
+      while (end > 0 && !isSpace(before[end - 1]!)) end -= 1;
+      kept = end > 0 ? before.slice(0, end) : before;
+    }
+  }
+  return `${trimEndOf(kept, "", true)}…`;
+}

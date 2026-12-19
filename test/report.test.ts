@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { LedgerLine } from "../src/ledger.js";
 import { readLedger } from "../src/ledger.js";
 import { parseTicks } from "../src/readback.js";
-import { renderIssue, stateWord, summarise, type LedgerSummary, type RunContext } from "../src/report.js";
+import { MAX_QUESTION_CHARS, renderIssue, stateWord, summarise, type LedgerSummary, type RunContext } from "../src/report.js";
 import { inParentheses } from "../src/report.js";
 import { grows } from "./fast.js";
 
@@ -577,5 +577,50 @@ describe("the report of the tenth real run", () => {
     expect(sum([ready, failed, repaired]).items[0]!.gateStatus).toBe("passed");
     const noTries = at("gate.passed", {}, "2026-12-21T19:04:00+05:30", { sentence: "9: SonarQube passed it on try 3." });
     expect(sum([ready, noTries]).items[0]!.gate).toEqual([{ try: 3, status: "passed" }]);
+  });
+
+  it("keeps backticks in quoted model text as inline code", () => {
+    const reason = "The PR makes `timeline.width` change box widths (`MIGRATION.md:419`), so it needs a maintainer's D-file.";
+    const item = "pr:6100@b264dbc";
+    const s = summarise(
+      [
+        line("verdict", { item, role: "Verdict", sentence: `6100: NEEDS_DECISION. ${reason}`, data: { verdict: "NEEDS_DECISION", checked: false } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      plain(),
+    );
+    const body = renderIssue(s, { stripUrl: null }).body;
+    expect(body).toContain("Port 6100 anyway: The PR makes `timeline.width` change box widths (`MIGRATION.md:419`), so it needs a maintainer's D-file. <!-- fb:");
+    expect(body).toContain(`"${reason}" (Verdict)`);
+    expect(body).not.toContain("\\`");
+  });
+
+  it("cuts a long box question at a sentence end or a word boundary, with an ellipsis, never mid-word", () => {
+    const long = `The port changes what v12 does with ${"a very long run of words ".repeat(20)}and needs a maintainer's D-file (D636).`;
+    const item = "pr:6100@b264dbc";
+    const s = summarise(
+      [
+        line("verdict", { item, role: "Verdict", sentence: `6100: NEEDS_DECISION. ${long}`, data: { verdict: "NEEDS_DECISION", checked: false } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      plain(),
+    );
+    const box = renderIssue(s, { stripUrl: null }).body.split("\n").find((l) => l.startsWith("- [ ] Port 6100"))!;
+    const question = box.slice(box.indexOf(": ") + 2, box.indexOf(" <!-- fb:"));
+    expect(question.length).toBeLessThanOrEqual(MAX_QUESTION_CHARS);
+    expect(question.endsWith("…")).toBe(true);
+    const kept = question.slice(0, -1);
+    expect(long.startsWith(kept)).toBe(true);
+    expect(long[kept.length]).toBe(" ");
+    expect(question).not.toContain("D-file");
+  });
+
+  it("leaves a question within the limit as it is", () => {
+    const item = "pr:6100@b264dbc";
+    const s = summarise(
+      [line("verdict", { item, role: "Verdict", sentence: "6100: NEEDS_DECISION. Changes a default other diagrams read.", data: { verdict: "NEEDS_DECISION", checked: false } }), line("run.end", { data: { not_reached: 0 } })],
+      plain(),
+    );
+    expect(renderIssue(s, { stripUrl: null }).body).toContain("Port 6100 anyway: Changes a default other diagrams read. <!-- fb:");
   });
 });

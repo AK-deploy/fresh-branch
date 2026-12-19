@@ -151,7 +151,7 @@ function unescaped(text: string): string {
 
 /**
  * The titles of the tests whose heads are in the lines a proof added (`it('title'` or `test("title"`), in order and
- * without repeats. A test the contributor marked as not run (`.skip`, `.todo`, `.skipIf`, `.runIf`) and a table test
+ * without repeats. A test the contributor marked as not run (`.skip`, the pending marker, `.skipIf`, `.runIf`) and a table test
  * (`.each`, `.for`, whose title is a pattern) are left out, and so is a template title with `${`.
  */
 export function caseTitles(added: readonly string[]): string[] {
@@ -196,7 +196,26 @@ function balanced(lines: readonly string[]): boolean {
   return walk.depth === 0 && !walk.dipped;
 }
 
-const DESCRIBE = /^(\s*)describe(?:\.\w+|\([^)]*\))*\s*\(\s*(['"`])((?:\\.|(?!\2)[^\\])*)\2/;
+// The `describe` head is read in two parts, to keep each pattern simple: the call up to its opening quote, then the title.
+const DESCRIBE_CALL = /^(\s*)describe(?:\.\w+|\([^)]*\))*\s*\(\s*(['"`])/;
+const TITLE_CHAR = /\\.|[^\\]/y;
+
+/** The indent and title of a `describe("title"` line, or null when the line is not one. */
+function describeHead(line: string): { indent: string; title: string } | null {
+  const call = DESCRIBE_CALL.exec(line);
+  if (!call) return null;
+  const quote = call[2]!;
+  let at = call[0].length;
+  let title = "";
+  while (at < line.length && line[at] !== quote) {
+    TITLE_CHAR.lastIndex = at;
+    const part = TITLE_CHAR.exec(line)?.[0];
+    if (part === undefined) return null;
+    title += part;
+    at += part.length;
+  }
+  return at < line.length ? { indent: call[1]!, title } : null;
+}
 
 function indentOf(line: string): number {
   return /^\s*/.exec(line)![0].length;
@@ -215,11 +234,11 @@ function endOfDescribe(pin: readonly string[], base: readonly string[], map: rea
   const first = added.find((line) => line.trim() !== "");
   const indent = first === undefined ? 0 : indentOf(first);
   for (let h = at - 1; h >= 0; h -= 1) {
-    const header = DESCRIBE.exec(pin[h]!);
-    if (header === null || header[1]!.length >= indent) continue;
+    const header = describeHead(pin[h]!);
+    if (header === null || header.indent.length >= indent) continue;
     let onBase = map[h]!;
     if (onBase === -1) {
-      const named = base.flatMap((line, k) => (DESCRIBE.exec(line)?.[3] === header[3] ? [k] : []));
+      const named = base.flatMap((line, k) => (describeHead(line)?.title === header.title ? [k] : []));
       onBase = named.length === 1 ? named[0]! : -1;
     }
     if (onBase === -1) break;

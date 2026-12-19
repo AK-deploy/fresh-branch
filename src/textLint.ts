@@ -149,8 +149,9 @@ const MAX_PASSES = 4;
  * space, so the text cannot start a line of its own. `<!--`, `-->` and `[x]` or `[ ]` are removed, so it can neither
  * hide a marker nor tick or plant a box. A mention, an upstream link and a number in another repository are rewritten
  * as `cleanOutgoing` does, code spans included. What is left is escaped: a backslash before a leading list marker,
- * heading marker or rule, and before a bracket or a backtick, and `<` and `>` as entities. Text that goes inside a
- * code span (`inCode`) is not escaped, and its backticks become apostrophes.
+ * heading marker or rule, and before a bracket, and `<` and `>` as entities. Inline code (a backtick span) stays as
+ * written, and only a backtick that opens no span is escaped. Text that goes inside a code span (`inCode`) is not
+ * escaped, and its backticks become apostrophes.
  */
 export function issueText(text: string, options: { inCode?: boolean } = {}): string {
   let line = text.replace(/[\r\n\v\f\u0085\u2028\u2029]+/g, " ");
@@ -167,8 +168,64 @@ export function issueText(text: string, options: { inCode?: boolean } = {}): str
     .trim();
   // Inside a code span nothing is read as Markdown, so only the backtick that would end it is taken out.
   if (options.inCode) return line.replaceAll("`", "'");
-  const escaped = line.replace(/[`[\]<>]/g, (c) => (c === "<" ? "&lt;" : c === ">" ? "&gt;" : `\\${c}`));
+  const escaped = escapeMarkdown(line);
   return LIST_START.test(escaped) || RULE_LINE.test(escaped) ? `\\${escaped}` : escaped;
+}
+
+/** Where a code span opened by the backtick run at `at` closes: the end of the next run of exactly as many backticks, or -1. */
+function spanEnd(line: string, at: number, size: number): number {
+  let next = at + size;
+  while (next < line.length) {
+    if (line[next] !== "`") {
+      next += 1;
+      continue;
+    }
+    let end = next;
+    while (line[end] === "`") end += 1;
+    if (end - next === size) return end;
+    next = end;
+  }
+  return -1;
+}
+
+/** The escape for one character outside a code span: brackets get a backslash, `<` and `>` become entities. */
+function escapeChar(c: string): string {
+  if (c === "<") return "&lt;";
+  if (c === ">") return "&gt;";
+  return `\\${c}`;
+}
+
+/**
+ * One line of text made safe as Markdown. A code span (a backtick run closed by a run of the same size) is inline code and
+ * stays as written, so quoted code reads as code. Outside code spans `[`, `]`, `<` and `>` are escaped, and so is a backtick
+ * that opens no span, so one stray backtick cannot turn the code after it into text or the text after it into code.
+ */
+function escapeMarkdown(line: string): string {
+  let out = "";
+  let at = 0;
+  while (at < line.length) {
+    const ch = line[at]!;
+    if (ch === "\\" && line[at + 1] === "`") {
+      // A backtick the text already escaped is a plain backtick: it opens no span.
+      out += "\\`";
+      at += 2;
+    } else if (ch === "`") {
+      let size = 1;
+      while (line[at + size] === "`") size += 1;
+      const end = spanEnd(line, at, size);
+      if (end < 0) {
+        out += "\\`".repeat(size);
+        at += size;
+      } else {
+        out += line.slice(at, end);
+        at = end;
+      }
+    } else {
+      out += "[]<>".includes(ch) ? escapeChar(ch) : ch;
+      at += 1;
+    }
+  }
+  return out;
 }
 
 // What would make a line of the issue a list item or heading, or a rule: each gets a backslash before it.

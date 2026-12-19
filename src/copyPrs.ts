@@ -67,7 +67,7 @@ export async function checkCopyPrs(store: Pick<CheckpointStore, "list" | "load" 
   }
   for (const [copyPr, group] of [...byCopy].sort((a, b) => a[0] - b[0])) {
     if (group.some((s) => s.merged || s.mergingHere || s.outside?.state === "closed")) continue;
-    const s = group.reduce((a, b) => (b.workMs >= a.workMs ? b : a));
+    const s = group.reduce((a, b) => (b.workMs >= a.workMs ? b : a), group[0]!);
     const known = [...group.flatMap((g) => g.pushedHeads), ...(s.copyHead ? [s.copyHead] : []), ...(s.outside?.headSha ? [s.outside.headSha] : [])];
     let read: CopyPrView;
     try {

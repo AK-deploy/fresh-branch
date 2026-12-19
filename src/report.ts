@@ -5,7 +5,7 @@ import type { LedgerLine } from "./ledger.js";
 import { accountTime, TIME_STATES, type MinutesByState } from "./timeStates.js";
 import type { MergeStop, StoredItem } from "./storeFacts.js";
 import { issueText } from "./textLint.js";
-import { isSpace, lines, withoutStop } from "./lineText.js";
+import { cutText, isSpace, lines, withoutStop } from "./lineText.js";
 
 export const VERDICTS = ["VALID_TO_PORT", "NEEDS_DECISION", "ALREADY_FIXED", "OBSOLETE_IN_V13"] as const;
 export type Verdict = (typeof VERDICTS)[number];
@@ -422,7 +422,7 @@ function applyStored(
     const named = works.get(pr)?.item.id;
     const head = named === undefined ? undefined : headOf(named);
     if (head === undefined) {
-      chosen.push(records.reduce((a, b) => (b.workMs >= a.workMs ? b : a)));
+      chosen.push(records.reduce((a, b) => (b.workMs >= a.workMs ? b : a), records[0]!));
       continue;
     }
     const same = records.find((s) => s.id === named);
@@ -888,7 +888,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
   const dated = checked.filter((i) => i.openedDate !== undefined);
   const timed = checked.filter((i) => i.minutes !== undefined && i.minutes > 0);
   const pick = (list: SummaryItem[], better: (a: SummaryItem, b: SummaryItem) => boolean): number | undefined =>
-    list.length ? list.reduce((a, b) => (better(b, a) ? b : a)).pr : undefined;
+    list.length ? list.reduce((a, b) => (better(b, a) ? b : a), list[0]!).pr : undefined;
 
   const runMinutes = wholeMinutes(sum(TIME_STATES.map((s) => timeMinutes[s])));
   return {
@@ -1133,14 +1133,20 @@ export function firstSentenceOf(text: string): string {
   return flat;
 }
 
+/** The most characters a box's question may take: a longer one is cut at a sentence end or a word boundary and ends in "…". */
+export const MAX_QUESTION_CHARS = 240;
+
 /** The question a port-anyway box asks: the first sentence of the reason, without the Porter's lead-in, cleaned. */
 function questionOf(text: string): string {
   const lead = "The port needs a decision:";
   const trimmed = text.trim();
   const body = trimmed.startsWith(lead) ? trimmed.slice(lead.length) : trimmed;
-  const sentence = esc(firstSentenceOf(body));
+  const first = firstSentenceOf(body);
+  const cut = cutText(first, MAX_QUESTION_CHARS);
+  const sentence = esc(cut);
   if (sentence === "") return "";
-  return /[.!?]$/.test(sentence) ? sentence : `${withoutStop(sentence)}.`;
+  // A cut question ends in "…" and needs no full stop after it.
+  return cut !== first || /[.!?]$/.test(sentence) ? sentence : `${withoutStop(sentence)}.`;
 }
 
 /** What follows `fb:` in a box's hidden marker: the run id, the kind and, for a box about one pull request, its number. */

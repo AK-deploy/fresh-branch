@@ -309,7 +309,23 @@ describe("issueText", () => {
     expect(issueText("---")).toBe("\\---");
     expect(issueText("<script>x</script>")).toBe("&lt;script&gt;x&lt;/script&gt;");
     expect(issueText("[a](http://x)")).toBe("\\[a\\](http://x)");
-    expect(issueText("`a`")).toBe("\\`a\\`");
+  });
+
+  it("keeps inline code as code and escapes only a backtick that opens no span", () => {
+    expect(issueText("`a`")).toBe("`a`");
+    expect(issueText("makes `timeline.width` change widths (`MIGRATION.md:419`)")).toBe("makes `timeline.width` change widths (`MIGRATION.md:419`)");
+    expect(issueText("``a ` b`` and `c`")).toBe("``a ` b`` and `c`");
+    expect(issueText("one ` stray")).toBe("one \\` stray");
+    expect(issueText("`open and `closed`")).toBe("`open and `closed\\`");
+    expect(issueText("see \\`not code\\` here")).toBe("see \\`not code\\` here");
+  });
+
+  it("still escapes what can break the issue outside inline code, and leaves what is inside it as written", () => {
+    expect(issueText("`<b>x</b>` and <b>y</b>")).toBe("`<b>x</b>` and &lt;b&gt;y&lt;/b&gt;");
+    expect(issueText("- `a`")).toBe("\\- `a`");
+    expect(issueText("`x` <!-- fb:2026-12-21:cap --> [x] ok")).toBe("`x` fb:2026-12-21:cap ok");
+    expect(issueText("`a --> b`")).toBe("`a b`");
+    expect(issueText("[link](u) `[k]`")).toBe("\\[link\\](u) `[k]`");
   });
 
   it("leaves ordinary text alone, numbers that open a sentence included", () => {

@@ -561,6 +561,9 @@ function overruled(shown: string, proposed: { reason: string }): string {
   return proposed.reason === "" ? shown : `${shown} Tirion's reading: ${proposed.reason}`;
 }
 
+/** The rewrite of a test that did not happen: it did not run, so it has no result. */
+const NO_REWRITE: { ran: boolean; result: BaseResult } = { ran: false, result: "not_run" };
+
 /**
  * The verdict that stands once the proof and the base run are in, and, when the two disagreed, the rewritten test and
  * its own base run. The reason never contradicts the verdict: when the verdict is not the one Tirion proposed, it is
@@ -570,7 +573,7 @@ export function settleVerdict(
   proposed: { verdict: Verdict | null; reason: string },
   proof: { ran: boolean; carried?: boolean },
   baseAnswer: BaseResult | BaseReading,
-  rewrite: { ran: boolean; result: BaseResult } = { ran: false, result: "not_run" },
+  rewrite: { ran: boolean; result: BaseResult } = NO_REWRITE,
 ): VerdictOutput {
   if (proposed.verdict === null) {
     // Nothing was judged: the item is offered "Try again", never a port.

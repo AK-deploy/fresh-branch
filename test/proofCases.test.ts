@@ -241,3 +241,27 @@ describe("anchoring a case after the test it follows", () => {
     expect(proofMarkersAdded("", cases.flatMap((c) => c.added).join("\n"))).toEqual([]);
   });
 });
+
+describe("finding the describe that holds a case, by its title", () => {
+  const MINE = ["  it('the bug', () => {", "    expect(bug()).toBe(0);", "  });", ""];
+
+  it("reads a title in single, double or backtick quotes, with an escaped quote, a modifier or options before the parenthesis", () => {
+    for (const head of ["'flowDb'", '"flowDb"', "`flowDb`", "'flow\\'Db'", '"flow\\"Db"']) {
+      const spec = [`describe.skip(${head}, () => {`, "  it('a', () => {", "    expect(1).toBe(1);", "  });", "});", ""].join("\n");
+      const mine = spec.replace("  });\n});", `  });\n${MINE.join("\n")}\n});`);
+      const base = spec.replace("describe.skip(", "describe(").replace("    expect(1).toBe(1);\n  });", "    expect(1).toBe(1);\n  }, 500);");
+      // The describe line changed on the base, so it is found by its title; the case goes before its closing line.
+      expect(layCases(base, spec, addedCases(spec, mine), mine), head).toBe(base.replace("  }, 500);\n});\n", `  }, 500);\n${MINE.join("\n")}\n});\n`));
+    }
+  });
+
+  it("does not take a line for a describe when its title never closes or holds a lone backslash", () => {
+    for (const head of ["'flowDb", "'flowDb\\"]) {
+      const spec = [`describe.skip(${head}, () => {`, "  it('a', () => {", "    expect(1).toBe(1);", "  });", "});", ""].join("\n");
+      const mine = spec.replace("  });\n});", `  });\n${MINE.join("\n")}\n});`);
+      const base = spec.replace("describe.skip(", "describe(").replace("    expect(1).toBe(1);\n  });", "    expect(1).toBe(1);\n  }, 500);");
+      // No describe is found, so the case goes at the end of the file.
+      expect(layCases(base, spec, addedCases(spec, mine), mine), head).toBe(`${base}${MINE.slice(0, 3).join("\n")}\n\n`);
+    }
+  });
+});
