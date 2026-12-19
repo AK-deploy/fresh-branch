@@ -227,6 +227,15 @@ describe("renderIssue on the sample night", () => {
   it("is built the same way every time", () => {
     expect(renderIssue(summarise(lines, context), images)).toEqual(issue);
   });
+
+  it("says the plug was not pulled, with the reason, when the timer could not pull it", () => {
+    const out = renderIssue(summarise(lines, { ...context, plugNotPulled: "the worker 4242 was no longer running." }), images);
+    expect(out.body.split("\n")).toContain("The plug was not pulled: the worker 4242 was no longer running.");
+    expect(bodyLines.some((l) => l.startsWith("The plug was not pulled"))).toBe(false);
+    // The same on a night with no kill line at all.
+    const quiet = renderIssue(summarise([line("run.end", { data: { not_reached: 0 } })], plain({ plugNotPulled: "the supervisor had not written a worker id" })), { stripUrl: "s.png" });
+    expect(quiet.body.split("\n")).toContain("The plug was not pulled: the supervisor had not written a worker id.");
+  });
 });
 
 describe("states and empty states", () => {
@@ -254,6 +263,7 @@ describe("states and empty states", () => {
     expect(out.body).toContain("Parked: none");
     expect(out.body).toContain("Not reached: none");
     expect(out.body).not.toContain("Plug pulled");
+    expect(out.body).not.toContain("The plug was not pulled");
     expect(out.body).not.toContain("Oldest:");
     expect(out.body).not.toContain("![7611");
   });

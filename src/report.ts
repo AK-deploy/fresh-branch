@@ -111,6 +111,8 @@ export interface RunContext {
   /** The date of the report that was read back, such as `20 Dec`. */
   prevDate?: string;
   afterPin?: number;
+  /** Why the kill timer could not pull the plug, from its own witness file. Absent when it did, or never tried. */
+  plugNotPulled?: string;
   notReached?: number[];
   /** The item whose contributor's diagram failed at the pin and draws at the port. */
   pairPr?: number;
@@ -189,6 +191,8 @@ export interface LedgerSummary {
     mergedByBox: number[];
   };
   kill?: KillFacts;
+  /** Why the plug was not pulled, when the timer tried and could not. */
+  plugNotPulled?: string;
   unplannedStops: { count: number; firstHm?: string; firstStep?: string; resumed: boolean };
   windowWait?: { minutes: number };
   wasted: { count: number; minutes: number };
@@ -787,6 +791,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
     nextDate: context.nextDate,
     readback,
     kill,
+    plugNotPulled: context.plugNotPulled,
     unplannedStops: unplanned,
     windowWait,
     wasted,
@@ -1433,6 +1438,7 @@ export function renderIssue(summary: LedgerSummary, images: ReportImages): Issue
 
   out.push("### Went wrong", "", ...wentWrong(s), "");
   if (s.kill?.planned) out.push(plugLine(s.kill), "");
+  if (s.plugNotPulled !== undefined) out.push(`The plug was not pulled: ${esc(s.plugNotPulled.replace(/[.\s]+$/, ""))}.`, "");
 
   out.push("### Done", "", readBackLine(s));
   const queue = queueLine(s);

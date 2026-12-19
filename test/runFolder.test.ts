@@ -1,9 +1,9 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { appendLine, readLedger } from "../src/ledger.js";
-import { ledgerWithLog, mkdirp, readJson, runPaths, runPathsIn, writeJson } from "../src/runFolder.js";
+import { ledgerWithLog, mkdirp, readJson, runPaths, runPathsIn, writeJson, writeWorkerPid } from "../src/runFolder.js";
 
 let root = "";
 beforeEach(() => {
@@ -31,6 +31,19 @@ describe("runPaths", () => {
 
   it("refuses a date that is not written yyyy-mm-dd", () => {
     expect(() => runPaths(root, "21 Dec")).toThrow("yyyy-mm-dd");
+  });
+});
+
+describe("the worker id file", () => {
+  it("is worker.pid in the run folder, rewritten whole at each start and with no temporary file left", () => {
+    const paths = runPaths(root, "2026-12-21");
+    expect(paths.workerPid).toBe(join(root, "runs", "2026-12-21", "worker.pid"));
+    mkdirp(paths.dir);
+    writeWorkerPid(paths, 4242);
+    expect(readFileSync(paths.workerPid, "utf8")).toBe("4242\n");
+    writeWorkerPid(paths, 4300);
+    expect(readFileSync(paths.workerPid, "utf8")).toBe("4300\n");
+    expect(readdirSync(paths.dir)).toEqual(["worker.pid"]);
   });
 });
 

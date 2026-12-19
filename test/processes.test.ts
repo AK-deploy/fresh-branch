@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KILL_GRACE_MS, WATCHDOG_GRACE_SEC, nodeProcessTable, nodeTimers, terminateGroups, watchRun } from "../src/processes.js";
+import { KILL_GRACE_MS, WATCHDOG_GRACE_SEC, nodeProcessTable, nodePs, nodeTimers, parsePs, refusedSentence, terminateGroups, watchRun } from "../src/processes.js";
 import type { GroupSignal, ProcessExit, ProcessTable, Timers } from "../src/processes.js";
 
 const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
@@ -24,6 +24,7 @@ function fakeProcess(leavesOn: GroupSignal[]) {
   const signals: GroupSignal[] = [];
   const table: ProcessTable = {
     alive: () => true,
+    inspect: () => ({ startedAt: 0, command: "tirion" }),
     killGroup(_pid, signal) {
       signals.push(signal);
       if (leavesOn.includes(signal)) exit({ code: null, signal });
@@ -111,6 +112,7 @@ describe("terminating groups", () => {
     const sent: [number, GroupSignal][] = [];
     const table: ProcessTable = {
       alive: (pid) => !gone.has(pid),
+      inspect: (pid) => (gone.has(pid) ? null : { startedAt: 0, command: "tirion" }),
       killGroup(pid, signal) {
         sent.push([pid, signal]);
         if (pid === 1 || signal === "SIGKILL") gone.add(pid);
@@ -127,15 +129,95 @@ describe("terminating groups", () => {
     await terminateGroups([], nodeProcessTable(() => undefined), async (ms) => void sleeps.push(ms));
     expect(sleeps).toEqual([]);
   });
+
+  it("leaves a group the system refuses to signal alone, says so, and does not throw", async () => {
+    const errno = (code: string) => Object.assign(new Error(code), { code });
+    const sent: [number, unknown][] = [];
+    // Group 1 belongs to someone else: any signal to it is refused. Group 2 is ours and ignores SIGTERM.
+    const table = nodeProcessTable((pid, signal) => {
+      sent.push([pid, signal]);
+      if (pid === -1) throw errno("EPERM");
+    });
+    const said: string[] = [];
+    const refused = await terminateGroups([1, 2], table, async () => undefined, (s) => void said.push(s));
+    expect(refused).toEqual([1]);
+    expect(said).toEqual([refusedSentence(1, "SIGTERM")]);
+    expect(said[0]).toBe("The system did not let SIGTERM reach the process 1, so it is not ours and was left alone.");
+    // The refused group gets no second signal; the other one still gets SIGKILL.
+    expect(sent.filter(([, s]) => s === "SIGKILL")).toEqual([[-2, "SIGKILL"]]);
+  });
+
+  it("says a refused SIGKILL too, and reports it", async () => {
+    const said: string[] = [];
+    const table: ProcessTable = {
+      alive: () => true,
+      inspect: () => ({ startedAt: 0, command: "tirion" }),
+      killGroup: (_pid, signal) => (signal === "SIGKILL" ? "refused" : undefined),
+    };
+    expect(await terminateGroups([9], table, async () => undefined, (s) => void said.push(s))).toEqual([9]);
+    expect(said).toEqual([refusedSentence(9, "SIGKILL")]);
+  });
+
+  it("stays quiet about refusals when it is given nowhere to say them", async () => {
+    const table: ProcessTable = { alive: () => true, inspect: () => null, killGroup: () => "refused" };
+    expect(await terminateGroups([9], table, async () => undefined)).toEqual([9]);
+  });
+
+  it("says a refused watchdog signal and still reports the run as timed out", async () => {
+    const p = fakeProcess(["SIGKILL"]);
+    const said: string[] = [];
+    const table: ProcessTable = { ...p.table, killGroup: (pid, signal) => (p.table.killGroup(pid, signal), signal === "SIGKILL" ? undefined : "refused") };
+    const timers = new FakeTimers();
+    const done = watchRun(p.running, 0, { table, timers, log: (s) => void said.push(s) });
+    await flush();
+    timers.pending[0]!.fire();
+    await flush();
+    timers.pending[1]!.fire();
+    expect(await done).toMatchObject({ timedOut: true });
+    expect(said).toEqual([refusedSentence(500, "SIGTERM")]);
+  });
 });
 
 describe("the real process table and timers", () => {
   const errno = (code: string) => Object.assign(new Error(code), { code });
 
-  it("sees a process that is there and one that is not, and counts a refused look as there", () => {
+  it("sees a process that is there and one that is not, and counts a refused look as not ours", () => {
     expect(nodeProcessTable().alive(process.pid)).toBe(true);
     expect(nodeProcessTable().alive(2 ** 30)).toBe(false);
-    expect(nodeProcessTable(() => { throw errno("EPERM"); }).alive(1)).toBe(true);
+    expect(nodeProcessTable(() => { throw errno("EPERM"); }).alive(1)).toBe(false);
+  });
+
+  it("does not throw when a signal is refused, and says so in what it returns", () => {
+    const table = nodeProcessTable(() => { throw errno("EPERM"); });
+    expect(table.killGroup(1, "SIGTERM")).toBe("refused");
+    expect(table.killGroup(1, "SIGKILL")).toBe("refused");
+  });
+
+  it("reads the start and the command line of a process from ps", () => {
+    const table = nodeProcessTable(() => undefined, (pid) => (pid === 7 ? "Mon Dec 21 19:00:03 2026 /usr/local/bin/tirion exec --json  \n" : null));
+    expect(table.inspect(7)).toEqual({ startedAt: new Date(2026, 11, 21, 19, 0, 3).getTime(), command: "/usr/local/bin/tirion exec --json" });
+    expect(table.inspect(8)).toBeNull();
+    expect(nodeProcessTable(() => undefined, () => "nonsense").inspect(7)).toBeNull();
+  });
+
+  it("parses the start in the shapes ps prints it, and refuses a line that does not fit", () => {
+    expect(parsePs("Tue Jan  5 03:04:05 2027 node a.js")).toEqual({ startedAt: new Date(2027, 0, 5, 3, 4, 5).getTime(), command: "node a.js" });
+    expect(parsePs("\n\nTue Jan  5 03:04:05 2027 node a.js\nsecond line")?.command).toBe("node a.js");
+    expect(parsePs("")).toBeNull();
+    expect(parsePs("Tue Foo  5 03:04:05 2027 node a.js")).toBeNull();
+    expect(parsePs("Tue Jan  5 03:04:05 2027")).toBeNull();
+  });
+
+  it("asks the real ps about this process, and about none that is not there", () => {
+    const text = nodePs(process.pid);
+    // A machine with no ps leaves this process unseen; where there is one, it shows this one starting before now.
+    if (text !== null) {
+      const info = parsePs(text);
+      expect(info).not.toBeNull();
+      expect(info!.startedAt).toBeLessThanOrEqual(Date.now());
+      expect(info!.command).toContain("node");
+    }
+    expect(nodePs(2 ** 30)).toBeNull();
   });
 
   it("signals the group by the negative process id, and ignores a group that is already gone", () => {
@@ -144,6 +226,7 @@ describe("the real process table and timers", () => {
     expect(calls).toEqual([[-77, "SIGTERM"]]);
     expect(() => nodeProcessTable(() => { throw errno("ESRCH"); }).killGroup(77, "SIGKILL")).not.toThrow();
     expect(() => nodeProcessTable(() => { throw errno("EINVAL"); }).killGroup(77, "SIGKILL")).toThrow("EINVAL");
+    expect(nodeProcessTable(() => { throw errno("ESRCH"); }).killGroup(77, "SIGKILL")).toBeUndefined();
   });
 
   it("fires a timer, and a cancelled one never fires", async () => {

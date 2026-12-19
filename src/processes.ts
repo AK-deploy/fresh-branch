@@ -1,15 +1,28 @@
 // Process groups and the watchdog. The process table and the timers are injected, so tests use a fake table.
 // Product design: section 5 "Tirion is journaled the same way".
+import { execFileSync } from "node:child_process";
 
 /** The signals this program sends to a Tirion process group. */
 export type GroupSignal = "SIGTERM" | "SIGKILL";
 
+/** What the process table says about one process: when it started and its whole command line. */
+export interface ProcessInfo {
+  /** Milliseconds since the epoch. The system keeps whole seconds. */
+  startedAt: number;
+  command: string;
+}
+
 /** The operating system's process table, as far as this program needs it. */
 export interface ProcessTable {
-  /** True when a process with this id exists. */
+  /** True when a process with this id exists and this program may signal it. A process that refuses the look is not ours. */
   alive(pid: number): boolean;
-  /** Sends the signal to the whole process group that the process leads. A group that is already gone is not an error. */
-  killGroup(pid: number, signal: GroupSignal): void;
+  /** When the process started and its command line, or null when no process has this id. */
+  inspect(pid: number): ProcessInfo | null;
+  /**
+   * Sends the signal to the whole process group that the process leads. A group that is already gone is not an error.
+   * Returns "refused" when the system does not let this program signal it, which means the process is not ours; it never throws for that.
+   */
+  killGroup(pid: number, signal: GroupSignal): "refused" | void;
 }
 
 /** Timers that can be cancelled, so a watchdog that is not needed leaves nothing pending. */
@@ -34,21 +47,59 @@ export interface RunningProcess {
 
 type KillFn = (pid: number, signal: NodeJS.Signals | 0) => void;
 
-/** The real table, over `process.kill`. A negative id reaches the process group. */
-export function nodeProcessTable(kill: KillFn = (pid, signal) => void process.kill(pid, signal)): ProcessTable {
+/** Reads `ps -o lstart=,command= -p <pid>`: the text it prints, or null when there is no such process. */
+export type PsFn = (pid: number) => string | null;
+
+export const nodePs: PsFn = (pid) => {
+  try {
+    return execFileSync("ps", ["-o", "lstart=,command=", "-p", String(pid)], {
+      encoding: "utf8",
+      timeout: 5000,
+      env: { ...process.env, LC_ALL: "C" },
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    return null;
+  }
+};
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Reads one line of `ps -o lstart=,command=`, such as `Mon Dec 21 19:00:03 2026 /usr/bin/tirion run`. Null when it does not fit. */
+export function parsePs(text: string): ProcessInfo | null {
+  const line = text.split("\n").find((l) => l.trim() !== "");
+  const m = line === undefined ? null : /^\s*[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{2}):(\d{2}):(\d{2})\s+(\d{4})\s+(\S.*?)\s*$/.exec(line);
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[1]!);
+  if (month < 0) return null;
+  // `ps` prints the start in the machine's own time zone, which is the zone this program reads it in.
+  const startedAt = new Date(Number(m[6]), month, Number(m[2]), Number(m[3]), Number(m[4]), Number(m[5])).getTime();
+  return Number.isNaN(startedAt) ? null : { startedAt, command: m[7]! };
+}
+
+const refused = (error: unknown): boolean => (error as NodeJS.ErrnoException).code === "EPERM";
+
+/** The real table, over `process.kill` and `ps`. A negative id reaches the process group. */
+export function nodeProcessTable(kill: KillFn = (pid, signal) => void process.kill(pid, signal), ps: PsFn = nodePs): ProcessTable {
   return {
     alive(pid) {
       try {
         kill(pid, 0);
         return true;
-      } catch (error) {
-        return (error as NodeJS.ErrnoException).code === "EPERM";
+      } catch {
+        // ESRCH: gone. EPERM: it belongs to someone else, so it is not ours.
+        return false;
       }
+    },
+    inspect(pid) {
+      const text = ps(pid);
+      return text === null ? null : parsePs(text);
     },
     killGroup(pid, signal) {
       try {
         kill(-pid, signal);
       } catch (error) {
+        if (refused(error)) return "refused";
         if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
       }
     },
@@ -62,12 +113,38 @@ export const nodeTimers: Timers = {
   },
 };
 
-/** SIGTERM to each group, then SIGKILL to the ones still there after ten seconds. */
-export async function terminateGroups(pids: readonly number[], table: ProcessTable, sleep: (ms: number) => Promise<void>): Promise<void> {
-  if (pids.length === 0) return;
-  for (const pid of pids) table.killGroup(pid, "SIGTERM");
+/** The sentence for a signal the system refused: the process is not this program's own. */
+export function refusedSentence(pid: number, signal: GroupSignal): string {
+  return `The system did not let ${signal} reach the process ${pid}, so it is not ours and was left alone.`;
+}
+
+/**
+ * SIGTERM to each group, then SIGKILL to the ones still there after ten seconds. A group the system refuses to signal
+ * is not ours: it is left alone and said in `say`. Returns the ids that refused.
+ */
+export async function terminateGroups(
+  pids: readonly number[],
+  table: ProcessTable,
+  sleep: (ms: number) => Promise<void>,
+  say: (sentence: string) => void = () => undefined,
+): Promise<number[]> {
+  const left: number[] = [];
+  if (pids.length === 0) return left;
+  for (const pid of pids) {
+    if (table.killGroup(pid, "SIGTERM") === "refused") {
+      left.push(pid);
+      say(refusedSentence(pid, "SIGTERM"));
+    }
+  }
   await sleep(KILL_GRACE_MS);
-  for (const pid of pids) if (table.alive(pid)) table.killGroup(pid, "SIGKILL");
+  for (const pid of pids) {
+    if (left.includes(pid) || !table.alive(pid)) continue;
+    if (table.killGroup(pid, "SIGKILL") === "refused") {
+      left.push(pid);
+      say(refusedSentence(pid, "SIGKILL"));
+    }
+  }
+  return left;
 }
 
 /**
@@ -77,7 +154,7 @@ export async function terminateGroups(pids: readonly number[], table: ProcessTab
 export async function watchRun(
   proc: RunningProcess,
   timeoutSec: number,
-  deps: { table: ProcessTable; timers: Timers },
+  deps: { table: ProcessTable; timers: Timers; /** Where a refused signal is said. */ log?: (sentence: string) => void },
   /** The night's own limit: the run is stopped after this many milliseconds when that comes before its own limit. */
   stopAfterMs?: number,
 ): Promise<{ code: number; timedOut: boolean; nightEnded?: boolean }> {
@@ -96,13 +173,16 @@ export async function watchRun(
   cancelLimit();
   if (first === "exit") return { code: (await exit).code ?? 1, timedOut: false };
 
-  deps.table.killGroup(proc.pid, "SIGTERM");
+  const signal = (which: GroupSignal): void => {
+    if (deps.table.killGroup(proc.pid, which) === "refused") deps.log?.(refusedSentence(proc.pid, which));
+  };
+  signal("SIGTERM");
   let cancelGrace: () => void = () => undefined;
   const grace = new Promise<void>((resolve) => {
     cancelGrace = deps.timers.after(KILL_GRACE_MS, resolve);
   });
   await Promise.race([exit, grace]);
   cancelGrace();
-  if (!finished) deps.table.killGroup(proc.pid, "SIGKILL");
+  if (!finished) signal("SIGKILL");
   return { code: (await exit).code ?? 1, timedOut: true, ...(nightFirst ? { nightEnded: true } : {}) };
 }

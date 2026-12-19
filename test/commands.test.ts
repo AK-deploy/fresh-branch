@@ -137,6 +137,17 @@ describe("report", () => {
     expect(writeReport(paths, DATE).lines).toBeGreaterThan(100);
   });
 
+  it("says in the report that the plug was not pulled when the timer's witness file says it could not be", async () => {
+    const paths = seedSampleNight();
+    writeFileSync(paths.witness, `${JSON.stringify({ killed_at: "2026-12-21T22:17:58+05:30", pid: 9, step: "push", killed: false, reason: "the process 9 is not this program's worker" })}\n`, "utf8");
+    writeReport(paths, DATE);
+    expect(readFileSync(paths.report, "utf8")).toContain("The plug was not pulled: the process 9 is not this program's worker.");
+    // A witness of a kill that was made says nothing of the kind.
+    writeFileSync(paths.witness, `${JSON.stringify({ killed_at: "2026-12-21T22:17:58+05:30", pid: 9, step: "push", killed: true })}\n`, "utf8");
+    writeReport(paths, DATE);
+    expect(readFileSync(paths.report, "utf8")).not.toContain("The plug was not pulled");
+  });
+
   it("says there is nothing to report without a ledger, and exits 2 through the program", async () => {
     const io = fakeIo(root);
     expect(await runCli(["report", "--date", DATE], io)).toBe(2);
@@ -620,7 +631,7 @@ describe("the worker", () => {
     it("takes the finished result as it stands and starts no new Tirion", async () => {
       const { paths, wt } = leftBehind(completed("VERDICT: NEEDS_DECISION\nREASON: Public API."));
       const io = fakeIo(root, { env: { ...ENV, FRESH_BRANCH_WORKTREES: wt }, exec: (file) => (file === "tirion" ? fail(1, "Tirion must not run.") : ok()) });
-      io.processes = { alive: () => false, killGroup: () => undefined };
+      io.processes = { alive: () => false, inspect: () => null, killGroup: () => undefined };
       expect(await workerCommand(cmd, io)).toBe(0);
       expect(io.execCalls.some((c) => c.file === "tirion" && c.args[0] !== "storage")).toBe(false);
       const lines = readLedger(readFileSync(paths.ledger, "utf8"));
@@ -633,7 +644,11 @@ describe("the worker", () => {
       let stopped = false;
       const signals: string[] = [];
       const io = fakeIo(root, { env: { ...ENV, FRESH_BRANCH_WORKTREES: wt, FRESH_BRANCH_ORPHAN_WAIT_MIN: "1" }, exec: (file) => (file === "tirion" ? ok(completed("VERDICT: NEEDS_DECISION\nREASON: Public API.")) : ok()), onSleep: () => undefined });
-      io.processes = { alive: () => !stopped, killGroup: (_pid, signal) => void (signals.push(signal), (stopped = true)) };
+      io.processes = {
+        alive: () => !stopped,
+        inspect: () => (stopped ? null : { startedAt: Date.parse("2026-12-21T13:00:00.000Z"), command: "/usr/local/bin/tirion exec --json" }),
+        killGroup: (_pid, signal) => void (signals.push(signal), (stopped = true)),
+      };
       expect(await workerCommand(cmd, io)).toBe(0);
       expect(signals).toEqual(["SIGTERM"]);
       const lines = readLedger(readFileSync(paths.ledger, "utf8"));
@@ -1079,13 +1094,16 @@ describe("the kill timer of run", () => {
     expect(await runCli(withTimer, io)).toBe(0);
 
     expect(io.timers).toHaveLength(1);
-    expect(io.timers[0]!.args.slice(0, 9)).toEqual(["timer", "--date", DATE, "--pid", "1001", "--kill-on", "push", "--kill-before", "23:00"]);
-    expect(io.timers[0]!.args[9]).toBe("--since");
+    expect(io.timers[0]!.args.slice(0, 7)).toEqual(["timer", "--date", DATE, "--kill-on", "push", "--kill-before", "23:00"]);
+    expect(io.timers[0]!.args[7]).toBe("--since");
+    expect(io.timers[0]!.args).not.toContain("--pid");
     expect(io.started[0]!.args).not.toContain("--kill-on");
     expect(io.killed.filter((k) => k.pid === 1001)).toEqual([{ pid: 1001, signal: "SIGKILL" }]);
     expect(readWitnesses(readFileSync(paths.witness, "utf8"))).toMatchObject([{ pid: 1001, step: "push", signal: "SIGKILL" }]);
     expect(io.outs.some((line) => line.startsWith("Killed the worker 1001 at push"))).toBe(true);
-    expect(readFileSync(paths.log, "utf8")).toContain("The kill timer will stop the worker 1001 when the first push step starts before 23:00.");
+    expect(readFileSync(paths.log, "utf8")).toContain("The kill timer will stop the running worker when the first push step starts before 23:00.");
+    // The supervisor wrote the id of each worker it started; the second one's is there now.
+    expect(readFileSync(paths.workerPid, "utf8")).toBe("1002\n");
     expect(io.started).toHaveLength(2);
 
     const kill = folded.find((line) => line.kind === "kill")!;
@@ -1141,16 +1159,24 @@ describe("the kill timer of run", () => {
   });
 
   describe("the timer command", () => {
-    const timerArgs = (kind: string, before: string, extra: string[] = []) => ["timer", "--date", DATE, "--pid", "77", "--kill-on", kind, "--kill-before", before, ...extra];
+    const timerArgs = (kind: string, before: string, extra: string[] = []) => ["timer", "--date", DATE, "--kill-on", kind, "--kill-before", before, ...extra];
     const paths = () => runPaths(root, DATE);
     const seed = (...lines: string[]): void => {
       mkdirSync(paths().dir, { recursive: true });
       writeFileSync(paths().ledger, lines.map((line) => `${line}\n`).join(""), "utf8");
     };
+    /** The supervisor's side: the worker `pid` runs, and the run folder names it. */
+    const worker = (io: ReturnType<typeof fakeIo>, pid = 77, command = `node ${io.program} worker --date ${DATE}`): void => {
+      mkdirSync(paths().dir, { recursive: true });
+      writeFileSync(paths().workerPid, `${pid}\n`, "utf8");
+      io.running.set(pid, command);
+    };
+    const since = ["--since", "2026-12-21T19:00:00+05:30"];
 
     it("kills the pid once and writes its witness for a step of the kind, whatever it is called", async () => {
       seed();
       const io = fakeIo(root, { onSleep: (calls) => calls === 2 && appendFileSync(paths().ledger, `${barStart("2026-12-21T19:00:01+05:30", "open_pr")}\n`) });
+      worker(io);
       expect(await runCli(timerArgs("open-pr", "23:00"), io)).toBe(0);
       expect(io.killed).toEqual([{ pid: 77, signal: "SIGKILL" }]);
       expect(readWitnesses(readFileSync(paths().witness, "utf8"))).toMatchObject([{ pid: 77, step: "open_pr" }]);
@@ -1159,7 +1185,8 @@ describe("the kill timer of run", () => {
     it("kills for a Tirion step too, and does not kill for a push when the kind is a Tirion step", async () => {
       seed(barStart("2026-12-21T19:00:00+05:30", "push"), barStart("2026-12-21T19:00:00+05:30", "port"));
       const io = fakeIo(root);
-      expect(await runCli(timerArgs("tirion", "23:00", ["--since", "2026-12-21T19:00:00+05:30"]), io)).toBe(0);
+      worker(io);
+      expect(await runCli(timerArgs("tirion", "23:00", since), io)).toBe(0);
       expect(readWitnesses(readFileSync(paths().witness, "utf8")).map((w) => w.step)).toEqual(["port"]);
     });
 
@@ -1172,16 +1199,68 @@ describe("the kill timer of run", () => {
       expect(existsSync(paths().witness)).toBe(false);
     });
 
-    it("writes the witness first and reports a worker that is already gone", async () => {
+    it("kills the worker the supervisor started last, not the one that was running when the timer began", async () => {
       seed(barStart("2026-12-21T19:00:00+05:30"));
+      const io = fakeIo(root);
+      worker(io, 77);
+      // The first worker died and the supervisor started another, which wrote its own id.
+      io.running.delete(77);
+      worker(io, 78);
+      expect(await runCli(timerArgs("push", "23:00", since), io)).toBe(0);
+      expect(io.killed).toEqual([{ pid: 78, signal: "SIGKILL" }]);
+      expect(readWitnesses(readFileSync(paths().witness, "utf8"))).toMatchObject([{ pid: 78, killed: true }]);
+      expect(io.outs.at(-1)).toContain("Killed the worker 78 at push");
+    });
+
+    it("writes the witness only after the kill, and says so when the signal fails", async () => {
+      seed(barStart("2026-12-21T19:00:00+05:30"));
+      const order: string[] = [];
       const io = fakeIo(root, {
         onKill: () => {
-          throw new Error("kill ESRCH");
+          order.push(existsSync(paths().witness) ? "witness" : "no witness yet");
         },
       });
-      expect(await runCli(timerArgs("push", "23:00", ["--since", "2026-12-21T19:00:00+05:30"]), io)).toBe(1);
-      expect(io.errs.join("\n")).toContain("kill ESRCH");
-      expect(readWitnesses(readFileSync(paths().witness, "utf8"))).toHaveLength(1);
+      worker(io);
+      expect(await runCli(timerArgs("push", "23:00", since), io)).toBe(0);
+      expect(order).toEqual(["no witness yet"]);
+
+      rmSync(paths().witness);
+      const failing = fakeIo(root, {
+        onKill: () => {
+          throw Object.assign(new Error("kill EPERM"), { code: "EPERM" });
+        },
+      });
+      worker(failing);
+      expect(await runCli(timerArgs("push", "23:00", since), failing)).toBe(1);
+      expect(readWitnesses(readFileSync(paths().witness, "utf8"))).toMatchObject([{ pid: 77, killed: false, reason: "the system did not let the worker 77 be killed" }]);
+      expect(failing.outs.at(-1)).toContain("The plug was not pulled: the system did not let the worker 77 be killed.");
+    });
+
+    it("kills nothing and says why when the worker is gone, is another program, or has no id written", async () => {
+      seed(barStart("2026-12-21T19:00:00+05:30"));
+      const reasonAfter = async (set: (io: ReturnType<typeof fakeIo>) => void): Promise<string | undefined> => {
+        rmSync(paths().witness, { force: true });
+        rmSync(paths().workerPid, { force: true });
+        const io = fakeIo(root);
+        set(io);
+        expect(await runCli(timerArgs("push", "23:00", since), io)).toBe(1);
+        expect(io.killed).toEqual([]);
+        return readWitnesses(readFileSync(paths().witness, "utf8"))[0]?.reason;
+      };
+      expect(await reasonAfter((io) => { worker(io); io.running.delete(77); })).toBe("the worker 77 was no longer running");
+      expect(await reasonAfter((io) => worker(io, 77, "/usr/sbin/cupsd -l"))).toBe("the process 77 is not this program's worker");
+      expect(await reasonAfter((io) => worker(io, 77, `node ${io.program} timer --date ${DATE}`))).toBe("the process 77 is not this program's worker");
+      expect(await reasonAfter(() => undefined)).toBe("the supervisor had not written a worker id");
+      expect(readWitnesses(readFileSync(paths().witness, "utf8"))[0]).toMatchObject({ pid: null, killed: false });
+    });
+
+    it("reads a table with no process list as a worker that is not running", async () => {
+      seed(barStart("2026-12-21T19:00:00+05:30"));
+      const io = fakeIo(root);
+      worker(io);
+      delete (io as { processes?: unknown }).processes;
+      expect(await runCli(timerArgs("push", "23:00", since), io)).toBe(1);
+      expect(io.killed).toEqual([]);
     });
   });
 });
@@ -1300,7 +1379,7 @@ describe("pull-the-plug", () => {
     return { state: t, handle };
   }
 
-  function drill(gh: (args: string[]) => string, o: { startStep?: boolean; target?: ReturnType<typeof target> } = {}) {
+  function drill(gh: (args: string[]) => string, o: { startStep?: boolean; target?: ReturnType<typeof target>; failKill?: boolean } = {}) {
     const world = o.target ?? target();
     let release: (exit: { code: number | null; signal: string | null }) => void = () => undefined;
     const first = new Promise<{ code: number | null; signal: string | null }>((resolve) => {
@@ -1312,8 +1391,13 @@ describe("pull-the-plug", () => {
       worker: (n) => (n === 1 && o.startStep !== false ? first : { code: 0, signal: null }),
       onSleep: (calls) => {
         if (calls === 1 && o.startStep !== false) appendFileSync(plugPaths().ledger, `${barStart}\n`);
+        // A worker that dies on its own while the kill fails, so the night can end.
+        if (calls === 1 && o.failKill) release({ code: 1, signal: null });
       },
-      onKill: () => release({ code: null, signal: "SIGKILL" }),
+      onKill: () => {
+        if (o.failKill) throw Object.assign(new Error("kill EPERM"), { code: "EPERM" });
+        release({ code: null, signal: "SIGKILL" });
+      },
     });
   }
 
@@ -1324,7 +1408,8 @@ describe("pull-the-plug", () => {
     expect(await runCli(plugArgs, io)).toBe(0);
     expect(io.killed).toEqual([{ pid: 1001, signal: "SIGKILL" }]);
     const witness = readFileSync(plugPaths().witness, "utf8");
-    expect(JSON.parse(witness)).toMatchObject({ pid: 1001, step: "push", signal: "SIGKILL" });
+    expect(JSON.parse(witness)).toMatchObject({ pid: 1001, step: "push", signal: "SIGKILL", killed: true });
+    expect(readFileSync(plugPaths().workerPid, "utf8")).toBe("1002\n");
     expect(io.started).toHaveLength(2);
     // Git pushes to and reads the target by its URL, not the copy's origin.
     expect(io.started[0]!.env).toMatchObject({ FRESH_BRANCH_ROOT: join(root, "plug"), FRESH_BRANCH_WORKDIR: "/copy-clone", FRESH_BRANCH_REMOTE: "https://github.com/me/empty.git" });
@@ -1366,6 +1451,14 @@ describe("pull-the-plug", () => {
     const io = drill((args) => (args[0] === "api" ? "port/7311\n" : '[{"headRefName":"port/7311","state":"OPEN"},{"headRefName":"port/7311","state":"MERGED"}]'));
     expect(await runCli(plugArgs, io)).toBe(1);
     expect(io.outs.join("\n")).toContain("pull requests 1");
+  });
+
+  it("says the plug was not pulled when the kill cannot be made, and reads nothing from GitHub", async () => {
+    const io = drill(clean, { failKill: true });
+    expect(await runCli(plugArgs, io)).toBe(1);
+    expect(JSON.parse(readFileSync(plugPaths().witness, "utf8"))).toMatchObject({ pid: 1001, killed: false, reason: "the system did not let the worker 1001 be killed" });
+    expect(io.outs.at(-1)).toContain("The plug was not pulled: the system did not let the worker 1001 be killed.");
+    expect(io.execCalls.some((c) => c.file === "gh" && c.args[0] === "pr")).toBe(false);
   });
 
   it("says nothing was killed when the step never starts", async () => {

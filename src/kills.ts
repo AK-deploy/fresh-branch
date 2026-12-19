@@ -47,7 +47,7 @@ export function recordKills(ledger: LedgerStore, deathsText: string, witnessText
   let recorded = 0;
   for (const death of readDeaths(deathsText)) {
     if (known.has(death.t)) continue;
-    const witness = witnesses.find((w) => w.pid === death.pid);
+    const witness = witnesses.find((w) => w.killed && w.pid === death.pid);
     const inflight = inflightFrom(lines, death.t);
     const step = witness?.step ?? inflight?.step ?? "an unknown step";
     const killHms = death.t.slice(11, 19);

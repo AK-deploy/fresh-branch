@@ -42,7 +42,7 @@ export type Command =
   | ({ name: "worker" } & RunOptions)
   | { name: "report"; date: string }
   | { name: "judge-replay"; dir: string; copy?: string; project?: string }
-  | { name: "timer"; date: string; pid: number; killOn: string; killBefore: string; since?: string }
+  | { name: "timer"; date: string; killOn: string; killBefore: string; since?: string }
   | { name: "verify"; pr: number }
   | { name: "pull-the-plug"; killAt: string; target: string; pr?: number; minutes: number }
   | { name: "help" };
@@ -187,14 +187,11 @@ export function parseArgs(argv: readonly string[]): Command {
     }
     case "timer": {
       // `timer` is what `run` starts next to the supervisor.
-      const parsed = split(rest, ["date", "pid", "kill-on", "kill-before", "since"]);
+      const parsed = split(rest, ["date", "kill-on", "kill-before", "since"]);
       noPositional(parsed, name);
-      const pid = whole(parsed, "pid");
-      if (pid === undefined) throw new UsageError("The option --pid is required.");
       const command: Command = {
         name: "timer",
         date: dateOption(parsed),
-        pid,
         killOn: killOnOption(required(parsed, "kill-on")),
         killBefore: clockTime(required(parsed, "kill-before"), "time for --kill-before"),
       };

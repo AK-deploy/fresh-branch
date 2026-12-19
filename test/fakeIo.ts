@@ -17,6 +17,8 @@ export interface FakeIo extends Io {
   /** The worker pids the machine was asked to stay awake for. */
   awake: number[];
   advance(ms: number): void;
+  /** The command lines of the processes the fake machine runs, by process id. A process leaves when it is killed. */
+  running: Map<number, string>;
 }
 
 export interface FakeIoOptions {
@@ -43,8 +45,16 @@ export function fakeIo(root: string, o: FakeIoOptions = {}): FakeIo {
     io.execCalls.push({ file, args, cwd: opts?.cwd });
     return o.exec ? o.exec(file, args, opts?.cwd) : ok();
   };
+  const running = new Map<number, string>();
   const io: FakeIo = {
     root,
+    running,
+    program: "/app/cli.js",
+    processes: {
+      alive: (pid) => running.has(pid),
+      inspect: (pid) => (running.has(pid) ? { startedAt: ms, command: running.get(pid)! } : null),
+      killGroup: () => undefined,
+    },
     env: o.env ?? {},
     outs: [],
     errs: [],
@@ -71,17 +81,20 @@ export function fakeIo(root: string, o: FakeIoOptions = {}): FakeIo {
     startWorker: (args, env): WorkerHandle => {
       workers += 1;
       io.started.push({ args, env });
+      running.set(1000 + workers, `node ${io.program} ${args.join(" ")}`);
       const exit = o.worker ? o.worker(workers, args, io) : { code: 0, signal: null };
       return { pid: 1000 + workers, exited: Promise.resolve(exit) };
     },
     startTimer: (args, env): WorkerHandle => {
       timers += 1;
       io.timers.push({ args, env });
+      running.set(2000 + timers, `node ${io.program} ${args.join(" ")}`);
       const exit = o.timer ? o.timer(timers, args, io) : { code: 0, signal: null };
       return { pid: 2000 + timers, exited: Promise.resolve(exit) };
     },
     kill: (pid, signal) => {
       io.killed.push({ pid, signal });
+      running.delete(pid);
       o.onKill?.(pid, io);
     },
   };

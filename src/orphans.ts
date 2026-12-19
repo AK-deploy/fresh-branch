@@ -62,6 +62,23 @@ export interface OrphanReport {
 
 const MINUTE = 60_000;
 
+/** How long after the journal's `startedAt` a process may have started and still be that call: the system keeps whole seconds. */
+export const START_SLACK_MS = 5000;
+
+/**
+ * Whether the process the journal names is still this entry's Tirion: it is alive, its command line holds `tirion`, and it
+ * started no later than the entry's `startedAt` plus five seconds. A process id can be reused after a reboot, so
+ * anything else counts as gone. "foreign" is a process that is there but is not the entry's.
+ */
+export function callState(table: ProcessTable, entry: JournalEntry): "ours" | "foreign" | "gone" {
+  if (entry.pid === null) return "gone";
+  const info = table.inspect(entry.pid);
+  if (info === null || !table.alive(entry.pid)) return info === null ? "gone" : "foreign";
+  const began = Date.parse(entry.startedAt);
+  if (!info.command.includes("tirion") || Number.isNaN(began) || info.startedAt > began + START_SLACK_MS) return "foreign";
+  return "ours";
+}
+
 function tenths(ms: number): number {
   return Math.round((Math.max(ms, 0) / MINUTE) * 10) / 10;
 }
@@ -85,7 +102,16 @@ export async function resolveOrphans(deps: OrphanDeps): Promise<OrphanReport> {
   const state = (next: "down" | "idle"): void => void write("state", "Clerk", null, `Time state: ${next}.`, { state: next });
 
   // 1. A call that still runs is waited for; no new Tirion call starts meanwhile.
-  const running = (): JournalEntry[] => open.filter((entry) => entry.pid !== null && table.alive(entry.pid));
+  const noticed = new Set<string>();
+  const running = (): JournalEntry[] =>
+    open.filter((entry) => {
+      const state = callState(table, entry);
+      if (state === "foreign" && !noticed.has(entry.key)) {
+        noticed.add(entry.key);
+        say(`The process ${entry.pid} in the journal for ${entry.item} at ${entry.step} is not the Tirion call that started there, so it is treated as gone.`);
+      }
+      return state === "ours";
+    });
   if (running().length > 0) {
     const began = clock.now().getTime();
     const deadline = began + deps.waitMin * MINUTE;
@@ -96,8 +122,8 @@ export async function resolveOrphans(deps: OrphanDeps): Promise<OrphanReport> {
     }
     const left = running();
     if (left.length > 0) {
-      await terminateGroups(left.map((entry) => entry.pid as number), table, (ms) => clock.sleep(ms));
-      report.killed = left.length;
+      const refused = await terminateGroups(left.map((entry) => entry.pid as number), table, (ms) => clock.sleep(ms), say);
+      report.killed = left.length - refused.length;
       say(`A Tirion call from the killed worker was still running after ${deps.waitMin} min, so it was stopped.`);
     } else {
       say(`The Tirion call from the killed worker has ended after ${tenths(clock.now().getTime() - began)} min.`);

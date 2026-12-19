@@ -1,6 +1,6 @@
 // The run folder: where one night's files live, the settings the night ran with, and the ledger that also writes the log.
 // Product design: section 6 "Setup" and section 9 "In the run folders".
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createFileStore } from "./ledgerFile.js";
 import { readLedger } from "./ledger.js";
@@ -27,6 +27,8 @@ export interface RunPaths {
   deaths: string;
   /** The kill timer's own witness file. */
   witness: string;
+  /** The process id of the worker the supervisor started last. The supervisor rewrites it at every start; the timer reads it when it kills. */
+  workerPid: string;
   supervisorLog: string;
   prompts: string;
 }
@@ -50,6 +52,7 @@ export function runPathsIn(dir: string): RunPaths {
     readback: join(dir, "readback.json"),
     deaths: join(dir, "deaths.jsonl"),
     witness: join(dir, "witness.jsonl"),
+    workerPid: join(dir, "worker.pid"),
     supervisorLog: join(dir, "supervisor.log"),
     prompts: join(dir, "prompts"),
   };
@@ -71,6 +74,13 @@ export interface RunInfo {
 
 export function mkdirp(dir: string): void {
   mkdirSync(dir, { recursive: true });
+}
+
+/** Writes the id of the worker just started, whole or not at all, so the timer never reads half of it. */
+export function writeWorkerPid(paths: Pick<RunPaths, "workerPid">, pid: number): void {
+  const temp = `${paths.workerPid}.tmp`;
+  writeFileSync(temp, `${pid}\n`, "utf8");
+  renameSync(temp, paths.workerPid);
 }
 
 /** Reads a JSON file, or null when it is not there. */

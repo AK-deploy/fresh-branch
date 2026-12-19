@@ -10,9 +10,9 @@ import { createMemoryStore, readLedger } from "../src/ledger.js";
 import type { LedgerStore } from "../src/ledger.js";
 import { legId } from "../src/legs.js";
 import type { Item } from "../src/legs.js";
-import { DEFAULT_ORPHAN_WAIT_MIN, ORPHAN_CHECK_MS, orphanWaitMin, resolveOrphans } from "../src/orphans.js";
+import { DEFAULT_ORPHAN_WAIT_MIN, ORPHAN_CHECK_MS, START_SLACK_MS, callState, orphanWaitMin, resolveOrphans } from "../src/orphans.js";
 import type { OrphanDeps } from "../src/orphans.js";
-import type { GroupSignal, ProcessTable } from "../src/processes.js";
+import type { GroupSignal, ProcessInfo, ProcessTable } from "../src/processes.js";
 import { accountTime } from "../src/timeStates.js";
 import { FakeClock } from "./fakeCrew.js";
 
@@ -20,7 +20,13 @@ const START = "2026-12-21T19:00:00+05:30";
 const PID = 4242;
 const item: Item = { id: "pr:7311@08e038d", pr: 7311, title: "Fix flow arrows", createdAt: "2026-01-01T00:00:00Z", diagramType: "flowchart" };
 
-/** The process table of the test: a process leaves at a time the test sets, or on a signal, and never otherwise. */
+/** What a process that is the journal's Tirion looks like in the table: it started with the entry, and its command line holds `tirion`. */
+const TIRION: ProcessInfo = { startedAt: Date.parse("2026-12-21T13:00:01.000Z"), command: "/usr/local/bin/tirion exec --json" };
+
+/**
+ * The process table of the test: a process leaves at a time the test sets, or on a signal, and never otherwise.
+ * `looks` says what the table shows for a process that is there; by default it is the journal's Tirion.
+ */
 class FakeTable implements ProcessTable {
   signals: { pid: number; signal: GroupSignal }[] = [];
   private gone = new Set<number>();
@@ -28,14 +34,23 @@ class FakeTable implements ProcessTable {
     private clock: FakeClock,
     private exitsAt: Record<number, number> = {},
     private ignoresTerm: number[] = [],
+    private looks: Record<number, ProcessInfo> = {},
+    /** Process ids the system refuses to signal, or to look at with signal 0. */
+    private refuses: number[] = [],
   ) {}
   alive(pid: number): boolean {
-    if (this.gone.has(pid)) return false;
-    const at = this.exitsAt[pid];
-    return at === undefined || this.clock.ms < at;
+    if (this.refuses.includes(pid)) return false;
+    return this.inspect(pid) !== null;
   }
-  killGroup(pid: number, signal: GroupSignal): void {
+  inspect(pid: number): ProcessInfo | null {
+    if (this.gone.has(pid)) return null;
+    const at = this.exitsAt[pid];
+    if (at !== undefined && this.clock.ms >= at) return null;
+    return this.looks[pid] ?? TIRION;
+  }
+  killGroup(pid: number, signal: GroupSignal): "refused" | void {
     this.signals.push({ pid, signal });
+    if (this.refuses.includes(pid)) return "refused";
     if (signal === "SIGKILL" || !this.ignoresTerm.includes(pid)) this.gone.add(pid);
   }
 }
@@ -188,6 +203,82 @@ describe("a Tirion that is no longer running", () => {
     const second = await resolveOrphans(deps(new FakeTable(clock), { [failed.logPath]: log("failed") }));
     expect(second.wasted).toBe(1);
     expect(checkpoints.load(legId(item.id, "verdict"))!.wasted).toEqual({ propose: 2 });
+  });
+});
+
+describe("a process id in the journal that is no longer that Tirion", () => {
+  const entryAt = "2026-12-21T13:00:00.000Z";
+  const at = (offsetMs: number): ProcessInfo => ({ startedAt: Date.parse(entryAt) + offsetMs, command: "/usr/local/bin/tirion exec --json" });
+
+  it("counts as Tirion only when it is alive, has `tirion` in its command line and started within five seconds of the entry", () => {
+    const table = (info: ProcessInfo | null, refuses = false): ProcessTable => ({ alive: () => !refuses && info !== null, inspect: () => info, killGroup: () => undefined });
+    const e = entry();
+    expect(START_SLACK_MS).toBe(5000);
+    expect(callState(table(at(0)), e)).toBe("ours");
+    expect(callState(table(at(-60_000)), e)).toBe("ours");
+    expect(callState(table(at(5000)), e)).toBe("ours");
+    expect(callState(table(at(5001)), e)).toBe("foreign");
+    expect(callState(table({ ...at(0), command: "/usr/sbin/cupsd -l" }), e)).toBe("foreign");
+    expect(callState(table(at(0), true), e)).toBe("foreign");
+    expect(callState(table(null), e)).toBe("gone");
+    expect(callState(table(at(0)), { ...e, pid: null })).toBe("gone");
+    expect(callState(table(at(0)), { ...e, startedAt: "not a time" })).toBe("foreign");
+  });
+
+  it("after a reboot is not waited for or signalled: the entry is closed as lost and the leg is resumed", async () => {
+    leg();
+    const e = entry();
+    // The id now belongs to another program that started long after the entry.
+    const other: ProcessInfo = { startedAt: Date.parse(entryAt) + 3_600_000, command: "/usr/bin/node /srv/app.js" };
+    const table = new FakeTable(clock, {}, [], { [PID]: other });
+    const d = deps(table, { [e.logPath]: log(null) });
+    const report = await resolveOrphans(d);
+    expect(clock.sleeps).toEqual([]);
+    expect(table.signals).toEqual([]);
+    expect(report).toMatchObject({ killed: 0, waitedMs: 0, wasted: 1 });
+    expect(lines("state")).toEqual([]);
+    expect(lines("tirion.wasted")).toHaveLength(1);
+    expect(checkpoints.load(legId(item.id, "verdict"))!.wasted).toEqual({ propose: 1 });
+    expect(journal.list()[0]!.endedAt).toBeDefined();
+    expect(d.logged.join("\n")).toContain(`The process ${PID} in the journal for ${item.id} at propose is not the Tirion call that started there, so it is treated as gone.`);
+  });
+
+  it("says it once, however many times the wait looks", async () => {
+    leg();
+    const e = entry();
+    const e2 = entry({ attempt: 2, key: "k2", pid: 4343 });
+    // The second entry is ours and runs a minute; the first has been reused by another program.
+    const table = new FakeTable(clock, { 4343: clock.ms + 60_000 }, [], { [PID]: { startedAt: 0, command: "/bin/sh" }, 4343: at(0) });
+    const d = deps(table, { [e.logPath]: log(null), [e2.logPath]: log(null) });
+    await resolveOrphans(d);
+    expect(d.logged.filter((l) => l.includes("is not the Tirion call that started there"))).toHaveLength(1);
+    expect(clock.sleeps.filter((ms) => ms === ORPHAN_CHECK_MS)).toHaveLength(4);
+    expect(table.signals).toEqual([]);
+  });
+
+  it("does not wait 20 minutes for a process the system will not let it signal", async () => {
+    leg();
+    const e = entry();
+    const table = new FakeTable(clock, {}, [], {}, [PID]);
+    const d = deps(table, { [e.logPath]: log(null) });
+    const report = await resolveOrphans(d);
+    expect(clock.sleeps).toEqual([]);
+    expect(table.signals).toEqual([]);
+    expect(report.wasted).toBe(1);
+  });
+
+  it("does not throw when the system refuses the signal for a Tirion that was ours when it was looked at, and says it", async () => {
+    leg();
+    const e = entry();
+    // The table calls the process ours while the wait runs; when it is signalled, the system refuses.
+    const base = new FakeTable(clock);
+    const table: ProcessTable = { alive: (pid) => base.alive(pid), inspect: (pid) => base.inspect(pid), killGroup: (pid, signal) => (base.killGroup(pid, signal), "refused") };
+    const d = deps(table, { [e.logPath]: log(null) }, { waitMin: 1 });
+    const report = await resolveOrphans(d);
+    expect(report.killed).toBe(0);
+    expect(report.wasted).toBe(1);
+    expect(d.logged.join("\n")).toContain("so it is not ours and was left alone");
+    expect(journal.list()[0]!.endedAt).toBeDefined();
   });
 });
 

@@ -185,7 +185,7 @@ describe("detachedTirionSpawn", () => {
         return errText;
       },
       makeDir: (dir) => void dirs.push(dir),
-      table: { alive: () => true, killGroup: (_pid, signal) => void (signals.push(signal), signal === "SIGTERM" && child.emit("exit", null, "SIGTERM")) },
+      table: { alive: () => true, inspect: () => ({ startedAt: 0, command: "tirion" }), killGroup: (_pid, signal) => void (signals.push(signal), signal === "SIGTERM" && child.emit("exit", null, "SIGTERM")) },
       timers: { after: (ms, fire) => (timers.push({ ms, fire }), () => undefined) },
     };
     return { child, spawned, opened, closed, dirs, signals, timers, deps };

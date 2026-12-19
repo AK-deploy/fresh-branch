@@ -1,20 +1,28 @@
-// The kill timer, the outside witness. It writes its own file, with the time and the step, before it sends SIGKILL,
-// so the kill can be told from a crash. The worker never writes this file.
+// The kill timer, the outside witness. It writes its own file, with the time and the step, once the kill was made,
+// so the kill can be told from a crash. A kill that could not be made is a line in the same file that says so.
+// The worker never writes this file.
+// The timer kills the worker the supervisor started last: it reads that worker's id from the run folder at the moment of
+// the kill and checks that the process is this program's worker before it signals it.
 // Product design: section 6 "The timer (Q2)" and "One writer per file".
 import { readLedger } from "./ledger.js";
 import type { LedgerLine } from "./ledger.js";
 import { toIstIso } from "./ledger.js";
 
-/** What the timer wrote down before it killed the worker. One JSON line per kill. */
+/** What the timer wrote down about a kill. One JSON line per try. */
 export interface Witness {
   /** ISO time with the +05:30 offset. */
   killed_at: string;
   /** The clock time, HH:MM:SS. */
   kill_hms: string;
-  pid: number;
+  /** The worker that was killed; null when no worker could be named. */
+  pid: number | null;
   /** The step that had just started, as the legs name it. */
   step: string;
   signal: "SIGKILL";
+  /** False when the kill could not be made. A line written before this field existed was a kill. */
+  killed: boolean;
+  /** Why the kill could not be made, in plain words, with no full stop at the end. Only when `killed` is false. */
+  reason?: string;
 }
 
 export interface TimerDeps {
@@ -22,14 +30,56 @@ export interface TimerDeps {
   /** Appends text to the witness file. */
   append(path: string, text: string): void;
   now(): Date;
+  /** The id of the worker the supervisor started last, read from the run folder now; null when none is written or it is not a number. */
+  workerPid(): number | null;
+  /** The whole command line of the process, or null when no such process is running. */
+  commandOf(pid: number): string | null;
+  /** The path of this program's command line entry, which a worker's command line holds. */
+  program: string;
 }
 
-/** Writes the witness line first, then sends SIGKILL. If the write fails, nothing is killed. */
-export function fireKill(deps: TimerDeps, witnessPath: string, pid: number, step: string): Witness {
+/** Reads the worker id the supervisor wrote: one whole number, nothing else. */
+export function parseWorkerPid(text: string | null): number | null {
+  if (text === null) return null;
+  const trimmed = text.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const pid = Number(trimmed);
+  return pid > 0 ? pid : null;
+}
+
+/** Why this process may not be killed as the worker, or null when it is this program's worker. */
+function notTheWorker(deps: TimerDeps, pid: number): string | null {
+  const command = deps.commandOf(pid);
+  if (command === null) return `the worker ${pid} was no longer running`;
+  if (!command.includes(deps.program) || !/(^|\s)worker(\s|$)/.test(command)) return `the process ${pid} is not this program's worker`;
+  return null;
+}
+
+/**
+ * Kills the worker the supervisor started last, and writes the witness line only after the kill was made. The worker's id
+ * is read now, not when the timer started, and the process must be alive and be this program's worker. A kill that could
+ * not be made is a witness line that says why, and nothing else is signalled.
+ */
+export function fireKill(deps: TimerDeps, witnessPath: string, step: string): Witness {
   const at = toIstIso(deps.now());
-  const witness: Witness = { killed_at: at, kill_hms: at.slice(11, 19), pid, step, signal: "SIGKILL" };
+  const base = { killed_at: at, kill_hms: at.slice(11, 19), step, signal: "SIGKILL" as const };
+  const failed = (pid: number | null, reason: string): Witness => {
+    const witness: Witness = { ...base, pid, killed: false, reason };
+    deps.append(witnessPath, `${JSON.stringify(witness)}\n`);
+    return witness;
+  };
+  const pid = deps.workerPid();
+  if (pid === null) return failed(null, "the supervisor had not written a worker id");
+  const refusal = notTheWorker(deps, pid);
+  if (refusal !== null) return failed(pid, refusal);
+  try {
+    deps.kill(pid, "SIGKILL");
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    return failed(pid, code === "EPERM" ? `the system did not let the worker ${pid} be killed` : `the signal to the worker ${pid} failed${code ? ` (${code})` : ""}`);
+  }
+  const witness: Witness = { ...base, pid, killed: true };
   deps.append(witnessPath, `${JSON.stringify(witness)}\n`);
-  deps.kill(pid, "SIGKILL");
   return witness;
 }
 
@@ -40,14 +90,34 @@ export function readWitnesses(text: string): Witness[] {
     if (raw.trim() === "") continue;
     try {
       const value = JSON.parse(raw) as Partial<Witness>;
-      if (typeof value.killed_at === "string" && typeof value.pid === "number" && typeof value.step === "string") {
-        found.push({ killed_at: value.killed_at, kill_hms: value.kill_hms ?? value.killed_at.slice(11, 19), pid: value.pid, step: value.step, signal: "SIGKILL" });
+      const killed = value.killed !== false;
+      const pidOk = typeof value.pid === "number" || (!killed && value.pid === null);
+      if (typeof value.killed_at === "string" && pidOk && typeof value.step === "string") {
+        found.push({
+          killed_at: value.killed_at,
+          kill_hms: value.kill_hms ?? value.killed_at.slice(11, 19),
+          pid: value.pid ?? null,
+          step: value.step,
+          signal: "SIGKILL",
+          killed,
+          ...(!killed ? { reason: typeof value.reason === "string" ? value.reason : "the reason was not written" } : {}),
+        });
       }
     } catch {
       continue;
     }
   }
   return found;
+}
+
+/**
+ * The reason the plug was not pulled, from the witness file: the last line that says the kill could not be made, when no
+ * line says a kill was made. Undefined when there is nothing to say.
+ */
+export function plugNotPulled(witnessText: string): string | undefined {
+  const all = readWitnesses(witnessText);
+  if (all.some((w) => w.killed)) return undefined;
+  return all.at(-1)?.reason;
 }
 
 export interface StepWatch {
@@ -89,15 +159,14 @@ export async function waitForStep(
   }
 }
 
-/** Waits for the step to start, then writes the witness and kills the worker. Null when the step never started. */
+/** Waits for the step to start, then kills the worker and writes the witness. Null when the step never started. */
 export async function killAtStep(
   deps: TimerDeps & StepWatch,
   witnessPath: string,
-  pid: number,
   steps: readonly string[],
   opts: { pollMs: number; timeoutMs: number; cancelled?: () => boolean; since?: Date },
 ): Promise<Witness | null> {
   const step = await waitForStep(deps, steps, opts);
   if (step === null) return null;
-  return fireKill(deps, witnessPath, pid, step);
+  return fireKill(deps, witnessPath, step);
 }

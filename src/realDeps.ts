@@ -198,6 +198,8 @@ export interface Io {
   /** The folder that holds `runs/`. */
   root: string;
   env: Record<string, string | undefined>;
+  /** The path of this program's command line entry. A worker's command line holds it. */
+  program: string;
   out(line: string): void;
   err(line: string): void;
   now(): Date;
@@ -233,6 +235,7 @@ export function realIo(root: string, env: Record<string, string | undefined>, pr
   return {
     root,
     env,
+    program,
     out: (line) => void process.stdout.write(`${line}\n`),
     err: (line) => void process.stderr.write(`${line}\n`),
     now: () => new Date(),

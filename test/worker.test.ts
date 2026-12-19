@@ -198,9 +198,8 @@ describe("runNight", () => {
     expect(stepStarts(text, ["commit", "push", "open_pr"])).toBe(0);
     const killed: number[] = [];
     const witness = await killAtStep(
-      { kill: (pid) => void killed.push(pid), append: () => undefined, now: () => clock.now(), readLedger: () => text, sleep: async () => undefined },
+      { kill: (pid) => void killed.push(pid), append: () => undefined, now: () => clock.now(), readLedger: () => text, sleep: async () => undefined, workerPid: () => 42, commandOf: () => "node /cli.js worker", program: "/cli.js" },
       "/witness.jsonl",
-      42,
       ["push"],
       { pollMs: 1, timeoutMs: 0 },
     );

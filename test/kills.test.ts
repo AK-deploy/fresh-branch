@@ -65,6 +65,14 @@ describe("recordKills", () => {
     expect(kill.data).toMatchObject({ inflight_step: "push", planned: true });
   });
 
+  it("does not call a death planned because of a witness line that says the kill was not made", () => {
+    const ledger = ledgerWith(bar("port", "start", "2026-12-21T22:10:00+05:30", 1));
+    const witness = JSON.stringify({ killed_at: killedAt, pid: 9, step: "push", killed: false, reason: "the worker 9 was no longer running" });
+    recordKills(ledger, death(killedAt, 9), witness, back);
+    const kill = readLedger(ledger.read()).find((l) => l.kind === "kill")!;
+    expect(kill.data).toMatchObject({ inflight_step: "port", planned: false });
+  });
+
   it("records a death only once, however often a worker starts", () => {
     const ledger = createMemoryStore();
     expect(recordKills(ledger, death(killedAt, 9), "", back)).toBe(1);

@@ -33,7 +33,7 @@ import { renderIssue, summarise } from "./report.js";
 import { storedItems } from "./storeFacts.js";
 import type { StoredItem } from "./storeFacts.js";
 import type { Issue, ItemFacts, LedgerSummary, RunContext } from "./report.js";
-import { ledgerWithLog, mkdirp, readJson, runPaths, runPathsIn, writeJson } from "./runFolder.js";
+import { ledgerWithLog, mkdirp, readJson, runPaths, runPathsIn, writeJson, writeWorkerPid } from "./runFolder.js";
 import type { RunInfo, RunPaths, SavedQueue } from "./runFolder.js";
 import { hitSentence, scanFolder } from "./secrets.js";
 import { scrubFolder, scrubLocal } from "./localPaths.js";
@@ -45,7 +45,8 @@ import { stripSummaryFrom } from "./stripData.js";
 import { supervise } from "./supervisor.js";
 import type { WorkerHandle } from "./supervisor.js";
 import { legRunsOf, omegaBinary, writeEvidence } from "./omegaEvidence.js";
-import { killAtStep } from "./timer.js";
+import { killAtStep, parseWorkerPid, plugNotPulled } from "./timer.js";
+import type { StepWatch, TimerDeps } from "./timer.js";
 import { itemMerged, runNight } from "./worker.js";
 
 export const DEFAULT_UPSTREAM = "mermaid-js/mermaid";
@@ -175,7 +176,10 @@ function buildReport(paths: RunPaths, date: string, stripUrl: string | null = "s
   const lines = readLedger(readText(paths.ledger));
   if (lines.length === 0) throw new UsageError(`There is no ledger for ${date} at ${paths.ledger}, so there is nothing to report.`);
   const saved = readJson<SavedNight>(paths.queue);
-  const context = readJson<RunContext>(paths.context) ?? contextFor(date, saved, saved?.readBack ?? null);
+  const known = readJson<RunContext>(paths.context) ?? contextFor(date, saved, saved?.readBack ?? null);
+  // The timer's own file says when the plug could not be pulled; the ledger never hears of it.
+  const notPulled = plugNotPulled(readText(paths.witness));
+  const context = notPulled === undefined ? known : { ...known, plugNotPulled: notPulled };
   const summary = summarise(lines, context, storedAtEnd(paths, lines));
   return { lines, summary, issue: renderIssue(summary, { stripUrl }) };
 }
@@ -560,34 +564,54 @@ function workerArgs(cmd: Extract<Command, { name: "run" }>, info: RunInfo): stri
   return args;
 }
 
-/** The kill timer's own process: it watches the ledger and kills the first worker once, before `killBefore`. */
-function timerArgs(cmd: Extract<Command, { name: "run" }>, pid: number, since: Date): string[] {
-  return ["timer", "--date", cmd.date, "--pid", String(pid), "--kill-on", cmd.killOn ?? "", "--kill-before", cmd.killBefore ?? "", "--since", toIstIso(since)];
+/** The kill timer's own process: it watches the ledger and kills the worker that runs at that moment, once, before `killBefore`. */
+function timerArgs(cmd: Extract<Command, { name: "run" }>, since: Date): string[] {
+  return ["timer", "--date", cmd.date, "--kill-on", cmd.killOn ?? "", "--kill-before", cmd.killBefore ?? "", "--since", toIstIso(since)];
+}
+
+/** What the timer needs from the machine: the run folder's worker id, the process table and the ledger, read when asked. */
+function timerDeps(io: Io, paths: RunPaths): TimerDeps & StepWatch {
+  const table = io.processes ?? nodeProcessTable();
+  return {
+    kill: (pid, signal) => io.kill(pid, signal),
+    append: (path, text) => appendFileSync(path, text, "utf8"),
+    now: () => io.now(),
+    readLedger: () => readText(paths.ledger),
+    sleep: (ms) => io.sleep(ms),
+    workerPid: () => parseWorkerPid(readText(paths.workerPid) || null),
+    commandOf: (pid) => table.inspect(pid)?.command ?? null,
+    program: io.program,
+  };
+}
+
+/** The sentence for the end of a kill try: what was killed, or why the plug was not pulled. */
+function killSentence(witness: { killed: boolean; reason?: string; pid: number | null; step: string; kill_hms: string }, witnessPath: string): string {
+  if (!witness.killed) return `The plug was not pulled: ${witness.reason ?? "the reason was not written"}. The timer wrote its own record in ${witnessPath}.`;
+  return `Killed the worker ${witness.pid} at ${witness.step} at ${witness.kill_hms} IST. The timer wrote its own record in ${witnessPath} after the kill.`;
 }
 
 /**
  * What the timer process does: waits for the first step of the kind that starts at or after `since` and before the
- * deadline, then writes its witness line and sends `kill -9` to the worker's pid. It reads the ledger and writes
- * only its own witness file. It kills once.
+ * deadline, then reads the id of the worker the supervisor started last, checks that it is alive and is this program's
+ * worker, and sends `kill -9` to it. Its witness line is written after the kill was made; a kill that could not be made is
+ * a witness line that says so. It reads the ledger and writes only its own witness file. It kills once.
  */
 export async function timerCommand(cmd: Extract<Command, { name: "timer" }>, io: Io): Promise<number> {
   const paths = runPaths(io.root, cmd.date);
   mkdirp(paths.dir);
   const now = io.now();
   const deadline = endTime(cmd.date, cmd.killBefore, now);
-  const witness = await killAtStep(
-    { kill: (pid, signal) => io.kill(pid, signal), append: (path, text) => appendFileSync(path, text, "utf8"), now: () => io.now(), readLedger: () => readText(paths.ledger), sleep: (ms) => io.sleep(ms) },
-    paths.witness,
-    cmd.pid,
-    KILL_STEPS[cmd.killOn]!,
-    { pollMs: 500, timeoutMs: deadline.getTime() - now.getTime(), since: cmd.since ? new Date(cmd.since) : now },
-  );
+  const witness = await killAtStep(timerDeps(io, paths), paths.witness, KILL_STEPS[cmd.killOn]!, {
+    pollMs: 500,
+    timeoutMs: deadline.getTime() - now.getTime(),
+    since: cmd.since ? new Date(cmd.since) : now,
+  });
   if (!witness) {
     io.out(`No ${cmd.killOn} step started before ${cmd.killBefore}, so the worker was not killed.`);
     return 0;
   }
-  io.out(`Killed the worker ${witness.pid} at ${witness.step} at ${witness.kill_hms} IST. The timer wrote its own record in ${paths.witness} first.`);
-  return 0;
+  io.out(killSentence(witness, paths.witness));
+  return witness.killed ? 0 : 1;
 }
 
 /**
@@ -628,13 +652,15 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
     {
       start: () => io.startWorker(args, {}),
       started: (handle, restarts) => {
+        // The timer reads this file when it kills, so it always names the worker that runs now.
+        writeWorkerPid(paths, handle.pid);
         if (io.platform === "darwin") io.keepAwake(handle.pid);
         if (restarts === 0 && cmd.killOn !== undefined && cmd.killBefore !== undefined) {
-          timer = io.startTimer(timerArgs(cmd, handle.pid, io.now()), {});
+          timer = io.startTimer(timerArgs(cmd, io.now()), {});
           void timer.exited.then(() => {
             timerEnded = true;
           });
-          appendFileSync(paths.log, `The kill timer will stop the worker ${handle.pid} when the first ${cmd.killOn} step starts before ${cmd.killBefore}.\n`, "utf8");
+          appendFileSync(paths.log, `The kill timer will stop the running worker when the first ${cmd.killOn} step starts before ${cmd.killBefore}.\n`, "utf8");
         }
       },
       now: () => io.now(),
@@ -807,14 +833,9 @@ export async function plugCommand(cmd: Extract<Command, { name: "pull-the-plug" 
       },
       recordDeath: (death) => appendFileSync(paths.deaths, `${JSON.stringify(death)}\n`, "utf8"),
       started: (handle, restarts) => {
+        writeWorkerPid(paths, handle.pid);
         if (restarts > 0) return;
-        timer = killAtStep(
-          { kill: (pid, signal) => io.kill(pid, signal), append: (path, text) => appendFileSync(path, text, "utf8"), now: () => io.now(), readLedger: () => readText(paths.ledger), sleep: (ms) => io.sleep(ms) },
-          paths.witness,
-          handle.pid,
-          steps,
-          { pollMs: 500, timeoutMs: cmd.minutes * 60_000, cancelled: () => supervisorDone },
-        );
+        timer = killAtStep(timerDeps(io, paths), paths.witness, steps, { pollMs: 500, timeoutMs: cmd.minutes * 60_000, cancelled: () => supervisorDone });
       },
     },
     { maxRestarts: 3, restartDelayMs: 1000 },
@@ -826,9 +847,13 @@ export async function plugCommand(cmd: Extract<Command, { name: "pull-the-plug" 
     io.out(`The step ${cmd.killAt} did not start within ${cmd.minutes} minutes, so nothing was killed.`);
     return 1;
   }
+  if (!witness.killed) {
+    io.out(killSentence(witness, paths.witness));
+    return 1;
+  }
   const counts = await readPlugCounts(io, cmd.target);
   const back = result.restarts[0];
-  io.out(`Killed at ${witness.step} at ${witness.kill_hms} IST. The timer wrote its own record in ${paths.witness} first.`);
+  io.out(`Killed at ${witness.step} at ${witness.kill_hms} IST. The timer wrote its own record in ${paths.witness} after the kill.`);
   io.out(back ? `The worker was back after ${back.downSeconds} seconds.` : "The worker was not started again.");
   io.out(`Read from GitHub for ${cmd.target}: ${counts.branches} port branches, ${counts.pullRequests} pull requests, ${counts.merged} merged.`);
   io.out(`Repeated after the resume: branches ${counts.repeatedBranches}, pull requests ${counts.repeatedPullRequests}, merges ${counts.repeatedMerges}. Expected 0.`);

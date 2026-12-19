@@ -107,10 +107,11 @@ describe("the kill timer's options", () => {
   });
 
   it("reads the timer command the run starts", () => {
-    const timer = ["timer", "--date", "2026-12-21", "--pid", "4242", "--kill-on", "open-pr", "--kill-before", "23:30"];
-    expect(parseArgs(timer)).toEqual({ name: "timer", date: "2026-12-21", pid: 4242, killOn: "open-pr", killBefore: "23:30" });
+    const timer = ["timer", "--date", "2026-12-21", "--kill-on", "open-pr", "--kill-before", "23:30"];
+    expect(parseArgs(timer)).toEqual({ name: "timer", date: "2026-12-21", killOn: "open-pr", killBefore: "23:30" });
     expect(parseArgs([...timer, "--since", "2026-12-21T19:00:00.000+05:30"])).toMatchObject({ since: "2026-12-21T19:00:00.000+05:30" });
-    expect(bad(["timer", "--date", "2026-12-21", "--kill-on", "push", "--kill-before", "23:30"])).toContain("--pid is required");
+    // The worker's id is read from the run folder when the timer kills, so the timer is given none.
+    expect(bad([...timer, "--pid", "4242"])).toContain("--pid");
     expect(bad([...timer, "--since", "yesterday"])).toContain("is not a date and time");
     expect(bad(["timer", "stray", ...timer.slice(1)])).toContain("takes no argument");
   });
