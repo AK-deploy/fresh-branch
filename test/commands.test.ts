@@ -4,7 +4,10 @@ import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { USAGE } from "../src/args.js";
 import { FILE_MAP_PATH } from "../src/fileMap.js";
-import { contextFor, dayLabel, endTime, istParts, judgeCommand, keptEndSentence, latestInfo, postReport, prepareDrillTarget, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, withNightEnd, workerCommand, writeReport } from "../src/commands.js";
+import { contextFor, dayLabel, endTime, istParts, judgeCommand, keptEndSentence, latestInfo, postReport, prepareDrillTarget, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, withNightEnd, workerCommand, writeReport, writeStripPng } from "../src/commands.js";
+import { CHROME_PATH, pngCommand } from "../src/stripPng.js";
+import { pathToFileURL } from "node:url";
+import type { ExecResult } from "../src/realDeps.js";
 import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import { unreadSentence } from "../src/commands.js";
 import { LONG, grows } from "./fast.js";
@@ -139,7 +142,83 @@ describe("report", () => {
     expect(readFileSync(paths.report, "utf8").startsWith("# Report, 21 Dec: ")).toBe(true);
     expect(readFileSync(paths.strip, "utf8").startsWith("<svg")).toBe(true);
     expect(io.outs[0]).toContain("ledger lines");
-    expect(io.execCalls).toEqual([]);
+    // The only program that ran is Chrome, on the strip, at the strip's own width and height and with a minute to finish.
+    const svg = readFileSync(paths.strip, "utf8");
+    const size = /<svg[^>]* width="(\d+)" height="(\d+)"/.exec(svg)!;
+    expect(io.execCalls).toEqual([{ file: CHROME_PATH, args: pngCommand(paths.strip, paths.stripPng, Number(size[1]), Number(size[2])).slice(1), cwd: paths.dir }]);
+    expect(io.execCalls[0]!.args).toContain(`--window-size=${size[1]},${size[2]}`);
+    expect(io.execCalls[0]!.args.at(-1)).toBe(pathToFileURL(paths.strip).href);
+  });
+
+  describe("the picture of the strip", () => {
+    /** Chrome as a fake: it writes the file named by --screenshot, or answers as scripted. */
+    const chrome = (answer?: ExecResult): ((file: string, args: string[]) => ExecResult) => (file, args) => {
+      if (file !== CHROME_PATH) return ok();
+      if (answer) return answer;
+      writeFileSync(args.find((a) => a.startsWith("--screenshot="))!.slice("--screenshot=".length), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+      return ok();
+    };
+    const linkOf = (paths: ReturnType<typeof runPaths>): string => /!\[[^\]]*\]\((strip\.(?:png|svg))\)/.exec(readFileSync(paths.report, "utf8"))?.[1] ?? "none";
+
+    it("writes strip.png with a 60-second limit, and the report in the run folder links it", async () => {
+      const paths = seedSampleNight();
+      const io = fakeIo(root, { exec: chrome() });
+      expect(await reportCommand({ name: "report", date: DATE }, io)).toBe(0);
+      expect(existsSync(paths.stripPng)).toBe(true);
+      expect(linkOf(paths)).toBe("strip.png");
+      expect(io.outs[0]).toContain(paths.stripPng);
+      expect(io.errs).toEqual([]);
+    });
+
+    it("gives the program 60 seconds", async () => {
+      seedSampleNight();
+      let limit: number | undefined;
+      const io = fakeIo(root, { exec: chrome() });
+      const inner = io.exec;
+      io.exec = (file, args, opts) => {
+        limit = opts?.timeoutMs;
+        return inner(file, args, opts);
+      };
+      await reportCommand({ name: "report", date: DATE }, io);
+      expect(limit).toBe(60_000);
+    });
+
+    it.each([
+      ["Chrome is missing", fail(127, ""), `Chrome is not installed at ${CHROME_PATH}.`],
+      ["Chrome fails", fail(1, "[0101/000000.1:ERROR:gpu] no display\nmore"), "Chrome stopped with code 1: [0101/000000.1:ERROR:gpu] no display."],
+      ["Chrome takes too long", { code: 143, stdout: "", stderr: "", timedOut: true }, "Chrome did not finish within 60 seconds."],
+      ["Chrome writes no file", ok(), "Chrome finished but wrote no file."],
+    ])("says why in one sentence in run.log and on stderr, and links strip.svg, when %s", async (_name, answer, why) => {
+      const paths = seedSampleNight();
+      const io = fakeIo(root, { exec: chrome(answer) });
+      expect(await reportCommand({ name: "report", date: DATE }, io)).toBe(0);
+      const sentence = `The picture of the strip was not made, so the report has none: ${why}`;
+      expect(io.errs).toEqual([sentence]);
+      expect(readFileSync(paths.log, "utf8")).toBe(`${sentence}\n`);
+      expect(existsSync(paths.stripPng)).toBe(false);
+      expect(linkOf(paths)).toBe("strip.svg");
+      expect(io.outs[0]).not.toContain("strip.png");
+    });
+
+    it("removes a picture left by an earlier try, so the report never links one that is not this night's", async () => {
+      const paths = seedSampleNight();
+      writeFileSync(paths.stripPng, "old");
+      await reportCommand({ name: "report", date: DATE }, fakeIo(root, { exec: chrome(fail(127, "")) }));
+      expect(existsSync(paths.stripPng)).toBe(false);
+      expect(linkOf(paths)).toBe("strip.svg");
+    });
+
+    it("says the strip could not be sized, and does not start Chrome, when the SVG names no size", async () => {
+      const paths = seedSampleNight();
+      const io = fakeIo(root);
+      writeFileSync(paths.strip, "<svg>");
+      expect(await writeStripPng(io, paths)).toBe(false);
+      expect(io.errs).toEqual(["The picture of the strip was not made, so the report has none: the strip names no width and height, and no viewBox."]);
+      rmSync(paths.strip);
+      expect(await writeStripPng(io, paths)).toBe(false);
+      expect(io.errs[1]).toContain("the strip could not be read");
+      expect(io.execCalls).toEqual([]);
+    });
   });
 
   it("builds the context from the saved queue when there is no context file", () => {
@@ -851,10 +930,12 @@ describe("run", () => {
     });
     expect(await runCli(args, io)).toBe(0);
     expect(world.edits).toHaveLength(1);
-    // The posted picture is an absolute link to the pushed run folder; the report file in the run folder links to its own strip.png.
-    const stripUrl = `https://github.com/AkashKumar7902/fresh-branch/blob/runs/${DATE}/runs/${DATE}/strip.png?raw=true`;
-    expect(world.body).toContain(`](${stripUrl})`);
-    expect(readFileSync(paths.report, "utf8")).toContain(world.body.replace(stripUrl, "strip.png"));
+    // Chrome wrote no picture here, so the posted issue has no picture line at all, and the report file links the strip's SVG.
+    expect(world.body).not.toMatch(/!\[The night on one clock/);
+    expect(world.body).not.toContain("strip.png");
+    expect(io.errs.some((line) => line.startsWith("The picture of the strip was not made, so the report has none: Chrome finished but wrote no file."))).toBe(true);
+    expect(readFileSync(paths.log, "utf8")).toContain("The picture of the strip was not made");
+    expect(readFileSync(paths.report, "utf8")).toContain(`](strip.svg)`);
     expect(io.outs).toContain(`Replaced the body of issue 1 with the report.`);
     const saved = readLastReport(root)!;
     expect(saved).toMatchObject({ runId: DATE, runDate: DATE });
@@ -1036,7 +1117,7 @@ describe("run", () => {
       expect(world.edits).toEqual([]);
       expect(readLastReport(root)).toBeNull();
       // Only the read of the program's own default branch ran, before the last scrub and scan; it pushes and posts nothing.
-      expect(io.execCalls.filter((c) => !(c.file === "gh" && c.args[0] === "repo"))).toEqual([]);
+      expect(io.execCalls.filter((c) => !(c.file === "gh" && c.args[0] === "repo") && c.file !== CHROME_PATH)).toEqual([]);
       // The report is on the disk, and a later scan of the folder with the log line in it finds that same one hit.
       expect(existsSync(paths.report)).toBe(true);
     });
@@ -1052,7 +1133,7 @@ describe("run", () => {
       });
       expect(await runCli(args, io)).toBe(1);
       expect(readFileSync(paths.log, "utf8")).toMatch(/Secret scan: ledger\.jsonl line \d+ looks like a private key\./);
-      expect(io.execCalls.filter((c) => !(c.file === "gh" && c.args[0] === "repo"))).toEqual([]);
+      expect(io.execCalls.filter((c) => !(c.file === "gh" && c.args[0] === "repo") && c.file !== CHROME_PATH)).toEqual([]);
     });
   });
 
@@ -1169,6 +1250,75 @@ describe("run", () => {
       expect(await runCli(args, io)).toBe(0);
       expect(log.some((l) => /^git -c core.hooksPath=\/dev\/null (commit|push)|^gh pr create/.test(l))).toBe(false);
       expect(io.outs.join("\n")).toContain(`Pull request 12 already holds the run of ${DATE}`);
+    });
+
+    describe("the picture in the issue", () => {
+      const SHA = "1234567890abcdef1234567890abcdef12345678";
+      const rawUrl = (sha: string): string => `https://raw.githubusercontent.com/${SELF}/${sha}/runs/${DATE}/strip.png`;
+      /** Chrome writes the picture; the commit that is made is `SHA`. */
+      const withChrome = (inner: (file: string, a: string[]) => ExecResult, chrome: (a: string[]) => ExecResult | null = () => null) => (file: string, a: string[]): ExecResult => {
+        if (file === CHROME_PATH) {
+          const answer = chrome(a);
+          if (answer) return answer;
+          writeFileSync(a.find((x) => x.startsWith("--screenshot="))!.slice("--screenshot=".length), Buffer.from([0x89, 0x50]));
+          return ok();
+        }
+        if (file === "git" && a[0] === "rev-parse") return ok(`${SHA}\n`);
+        return inner(file, a);
+      };
+
+      it("links the picture by the commit that was pushed, and the report in the run folder links its own file", async () => {
+        const log: string[] = [];
+        const { exec, copy } = selfWorld(log);
+        const io = fakeIo(root, { exec: withChrome(exec), worker });
+        expect(await runCli(args, io)).toBe(0);
+        expect(copy.world.body).toContain(`](${rawUrl(SHA)})`);
+        expect(copy.world.body).not.toContain("blob/runs");
+        expect(readFileSync(runPaths(root, DATE).report, "utf8")).toContain(copy.world.body.replace(rawUrl(SHA), "strip.png"));
+        expect(io.errs).toEqual([]);
+      });
+
+      it("puts the picture in the folder that is committed", async () => {
+        const log: string[] = [];
+        const { exec } = selfWorld(log);
+        let existedAtAdd = false;
+        const io = fakeIo(root, { exec: withChrome((file, a) => ((existedAtAdd ||= file === "git" && a[0] === "add" && existsSync(runPaths(root, DATE).stripPng)), exec(file, a))), worker });
+        expect(await runCli(args, io)).toBe(0);
+        expect(existedAtAdd).toBe(true);
+      });
+
+      it("links by the head of the pull request's branch when the pull request was already there and nothing was pushed", async () => {
+        const head = "f".repeat(40);
+        const log: string[] = [];
+        const { exec, copy } = selfWorld(log, { pulls: JSON.stringify([{ number: 12, url: "u", state: "OPEN", headRefOid: head }]) });
+        const io = fakeIo(root, { exec: withChrome(exec), worker });
+        expect(await runCli(args, io)).toBe(0);
+        expect(log.some((l) => / push /.test(l))).toBe(false);
+        expect(copy.world.body).toContain(`](${rawUrl(head)})`);
+      });
+
+      it("leaves the picture line out of the issue, with no broken link, when Chrome is missing", async () => {
+        const log: string[] = [];
+        const { exec, copy } = selfWorld(log);
+        const io = fakeIo(root, { exec: withChrome(exec, () => fail(127, "")), worker });
+        expect(await runCli(args, io)).toBe(0);
+        expect(copy.world.body).not.toContain("strip.png");
+        expect(copy.world.body).not.toContain("raw.githubusercontent.com");
+        expect(copy.world.body).not.toMatch(/!\[The night on one clock/);
+        expect(copy.world.body).toContain("<summary>Timeline");
+        expect(io.errs).toEqual([`The picture of the strip was not made, so the report has none: Chrome is not installed at ${CHROME_PATH}.`]);
+        expect(readFileSync(runPaths(root, DATE).log, "utf8")).toContain("Chrome is not installed");
+        expect(readFileSync(runPaths(root, DATE).report, "utf8")).toContain("](strip.svg)");
+      });
+
+      it("leaves the picture line out when no commit holds the run folder", async () => {
+        const log: string[] = [];
+        const { exec, copy } = selfWorld(log);
+        const io = fakeIo(root, { exec: withChrome((file, a) => (file === "git" && a[0] === "status" ? ok("") : exec(file, a))), worker });
+        await runCli(args, io);
+        expect(copy.world.body).not.toContain("raw.githubusercontent.com");
+        expect(copy.world.body).not.toMatch(/!\[The night on one clock/);
+      });
     });
 
     it("says what failed and exits 1, with the report already posted", async () => {

@@ -52,7 +52,7 @@ export const USAGE = [
   "Usage: fresh-branch <command>",
   "  run --date <yyyy-mm-dd> --end <HH:MM>      Start the worker. Writes runs/<date>/ledger.jsonl and run.log.",
   "                                             Add --kill-on <push|open-pr|tirion> --kill-before <HH:MM> to start a kill timer.",
-  "  report --date <yyyy-mm-dd>                 Write runs/<date>/report.md and strip.svg from the ledger.",
+  "  report --date <yyyy-mm-dd>                 Write runs/<date>/report.md, strip.svg and strip.png from the ledger.",
   "  judge-replay <runs/yyyy-mm-dd>             Check what the report names against GitHub and SonarQube.",
   "  verify <pr>                                Run the contributor's test on the pin and on the port branch.",
   "  pull-the-plug --kill-at <step> --target <owner/repo>",

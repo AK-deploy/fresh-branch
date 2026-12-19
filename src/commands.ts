@@ -44,6 +44,7 @@ import type { LocalRoots } from "./localPaths.js";
 import { cleanOutgoing } from "./textLint.js";
 import { sonarClient } from "./sonar.js";
 import { renderStrip } from "./strip.js";
+import { CHROME_PATH, PNG_TIMEOUT_MS, pngCommand, svgSize } from "./stripPng.js";
 import { stripSummaryFrom } from "./stripData.js";
 import { supervise } from "./supervisor.js";
 import type { WorkerHandle } from "./supervisor.js";
@@ -220,7 +221,7 @@ export function storedAtEnd(paths: Pick<RunPaths, "dir">, lines: readonly Ledger
   }
 }
 
-function buildReport(paths: RunPaths, date: string, stripUrl: string | null = "strip.png"): { lines: LedgerLine[]; summary: LedgerSummary; issue: Issue } {
+function buildReport(paths: RunPaths, date: string, stripUrl: string | null): { lines: LedgerLine[]; summary: LedgerSummary; issue: Issue } {
   const lines = readLedger(readText(paths.ledger));
   if (lines.length === 0) throw new UsageError(`There is no ledger for ${date} at ${paths.ledger}, so there is nothing to report.`);
   const saved = readJson<SavedNight>(paths.queue);
@@ -232,8 +233,12 @@ function buildReport(paths: RunPaths, date: string, stripUrl: string | null = "s
   return { lines, summary, issue: renderIssue(summary, { stripUrl }) };
 }
 
+/**
+ * Writes `report.md` and `strip.svg` from the ledger. The report in the run folder links the picture `strip.png` only when
+ * that file is there, else `strip.svg`.
+ */
 export function writeReport(paths: RunPaths, date: string): { reportPath: string; stripPath: string; lines: number } {
-  const { lines, summary, issue } = buildReport(paths, date);
+  const { lines, summary, issue } = buildReport(paths, date, existsSync(paths.stripPng) ? "strip.png" : "strip.svg");
   writeFileSync(paths.report, `# ${issue.title}\n\n${issue.body}\n`, "utf8");
   writeFileSync(paths.strip, renderStrip(stripSummaryFrom(lines, summary), { width: 1280, ruler: true, footer: true }), "utf8");
   return { reportPath: paths.report, stripPath: paths.strip, lines: lines.length };
@@ -266,10 +271,63 @@ export async function postReport(io: Io, paths: RunPaths, info: RunInfo, stripUr
   return { posted: done.posted, sentence: done.sentence };
 }
 
+/** The size the SVG says it is, as the picture is drawn at that size; null with the reason when it cannot be read. */
+function pictureSize(svgPath: string): { size: { width: number; height: number } | null; reason: string } {
+  let svg: string;
+  try {
+    svg = readFileSync(svgPath, "utf8");
+  } catch (error) {
+    return { size: null, reason: `the strip could not be read (${message(error)})` };
+  }
+  const size = svgSize(svg);
+  return { size, reason: "the strip names no width and height, and no viewBox" };
+}
+
+/**
+ * Renders `strip.png` from `strip.svg` with headless Chrome, at the SVG's own size and with a time limit. Returns whether the
+ * file is there. When it is not (Chrome missing, failed, too slow, or no file written) one sentence says why, in run.log and
+ * on stderr; the report then carries no picture of its own and the issue none at all. A picture of an earlier try is removed first.
+ */
+export async function writeStripPng(io: Io, paths: RunPaths): Promise<boolean> {
+  rmSync(paths.stripPng, { force: true });
+  const reason = await renderFailure(io, paths);
+  if (reason === null) return true;
+  const sentence = `The picture of the strip was not made, so the report has none: ${reason}`;
+  appendFileSync(paths.log, `${sentence}\n`, "utf8");
+  io.err(sentence);
+  return false;
+}
+
+/** Why the picture could not be made, or null once it is. */
+async function renderFailure(io: Io, paths: RunPaths): Promise<string | null> {
+  const { size, reason } = pictureSize(paths.strip);
+  if (size === null) return `${reason}.`;
+  const [program, ...args] = pngCommand(paths.strip, paths.stripPng, size.width, size.height);
+  const run = await io.exec(program!, args, { cwd: paths.dir, timeoutMs: PNG_TIMEOUT_MS });
+  if (run.timedOut) return `Chrome did not finish within ${PNG_TIMEOUT_MS / 1000} seconds.`;
+  if (run.code === 127) return `Chrome is not installed at ${CHROME_PATH}.`;
+  if (run.code !== 0) return `Chrome stopped with code ${run.code}: ${firstLineOf(run.stderr) || "it gave no reason"}.`;
+  if (!existsSync(paths.stripPng)) return "Chrome finished but wrote no file.";
+  return null;
+}
+
+function firstLineOf(text: string): string {
+  return (text.trim().split("\n")[0] ?? "").trim().replace(/\.$/, "");
+}
+
+/** The report and the strip, and then the strip's picture. A report that was written before the picture now links it. */
+export async function writeReportWithPicture(io: Io, paths: RunPaths, date: string): Promise<{ done: ReturnType<typeof writeReport>; picture: boolean }> {
+  rmSync(paths.stripPng, { force: true });
+  const done = writeReport(paths, date);
+  const picture = await writeStripPng(io, paths);
+  if (picture) writeReport(paths, date);
+  return { done, picture };
+}
+
 export async function reportCommand(cmd: Extract<Command, { name: "report" }>, io: Io): Promise<number> {
   const paths = runPaths(io.root, cmd.date);
-  const done = writeReport(paths, cmd.date);
-  io.out(`Wrote ${done.reportPath} and ${done.stripPath} from ${done.lines} ledger lines.`);
+  const { done, picture } = await writeReportWithPicture(io, paths, cmd.date);
+  io.out(`Wrote ${done.reportPath}, ${done.stripPath}${picture ? ` and ${paths.stripPng}` : ""} from ${done.lines} ledger lines.`);
   return 0;
 }
 
@@ -788,7 +846,9 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
   }
   const hasLedger = existsSync(paths.ledger);
   if (hasLedger) await writeNightEvidence(io, paths);
-  if (hasLedger) writeReport(paths, cmd.date);
+  // The picture of the strip is rendered here too, so it is in the run folder that is scrubbed, scanned and pushed.
+  let hasPicture = false;
+  if (hasLedger) hasPicture = (await writeReportWithPicture(io, paths, cmd.date)).picture;
   // The run folder is pushed first, so the issue can link to the picture on the run branch. Everything that writes into the
   // folder happens before the scrub and the scan below, which are the last step before the commit.
   let published = true;
@@ -822,9 +882,13 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
     io.err(`The secret scan found ${hits.length} ${hits.length === 1 ? "place" : "places"} in ${paths.dir} that look like a secret, so nothing was posted or committed. The files and lines are in ${paths.log}.`);
     return 1;
   }
+  // The commit that holds the run folder, which the picture is linked by.
+  let pushedSha: string | null = null;
   if (hasLedger && selfRepo !== null && selfBranch !== null) {
     try {
-      for (const sentence of await publishRun(io.exec, { root: io.root, date: cmd.date, repo: selfRepo, baseBranch: selfBranch })) io.out(sentence);
+      const done = await publishRun(io.exec, { root: io.root, date: cmd.date, repo: selfRepo, baseBranch: selfBranch });
+      for (const sentence of done.said) io.out(sentence);
+      pushedSha = done.sha;
     } catch (error) {
       published = false;
       io.err(`The run folder ${paths.dir} could not be committed and opened as a pull request: ${message(error)}`);
@@ -833,7 +897,8 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
   let posted = true;
   if (hasLedger) {
     try {
-      const stripUrl = published && selfRepo !== null ? stripUrlOf(selfRepo, cmd.date) : null;
+      // No picture, no push or no commit to name: the issue carries no picture line at all.
+      const stripUrl = published && hasPicture && selfRepo !== null && pushedSha !== null ? stripUrlOf(selfRepo, cmd.date, pushedSha) : null;
       io.out((await postReport(io, paths, info, stripUrl)).sentence);
     } catch (error) {
       posted = false;

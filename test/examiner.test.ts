@@ -34,6 +34,8 @@ import {
   failuresSentence,
   newFailures,
   packageTestFolders,
+  conformanceSpecCandidates,
+  isSpecFileEntry,
   readPackageRun,
 } from "../src/examiner.js";
 
@@ -53,11 +55,35 @@ describe("the package tests", () => {
   const rows = parseFileMap("## Diagram packages, conformance folders, and fixture folders\n| v12 | v13 package | conformance | fixtures |\n| --- | --- | --- | --- |\n| `er` | `packages/diagram-er` | `er`, `er-layout` | `er-diagram` |\n");
 
   it("runs each changed package and the type's conformance folders, once each", () => {
-    expect(packageTestFolders(["packages/diagram-er/src/a.ts", "packages/diagram-er/b.ts", "README.md"], "er", rows)).toEqual(["packages/diagram-er", "packages/conformance/src/er", "packages/conformance/src/er-layout"]);
-    // A changed conformance package already holds its folders.
-    expect(packageTestFolders(["packages/conformance/src/er/a.spec.ts"], "er", rows)).toEqual(["packages/conformance"]);
+    // `er` is a prefix of `er-layout`, and vitest filters by substring, so `er` already selects both.
+    expect(packageTestFolders(["packages/diagram-er/src/a.ts", "packages/diagram-er/b.ts", "README.md"], "er", rows)).toEqual(["packages/diagram-er", "packages/conformance/src/er"]);
+    expect(packageTestFolders(["packages/conformance/src/er/a.spec.ts"], "er", rows)).toEqual(["packages/conformance/src/er"]);
     expect(packageTestFolders(["e2e/a.ts"], "pie", rows)).toEqual([]);
     expect(packageTestFolders(["packages/core/a.ts"], "pie")).toEqual(["packages/core"]);
+  });
+
+  it("never runs the whole conformance package", () => {
+    const flow = parseFileMap("## Diagram packages, conformance folders, and fixture folders\n| v12 | v13 package | conformance | fixtures |\n| --- | --- | --- | --- |\n| `flowchart` | `packages/diagram-flowchart` | `flowchart` | `flowchart` |\n");
+    const C = "packages/conformance";
+    const has = (...present: string[]) => (path: string) => present.includes(path);
+    // 1. A changed file under src/<dir>/ gives that folder.
+    expect(packageTestFolders([`${C}/src/sequence/deep/a.spec.ts`, `${C}/src/sequence/b.ts`], "pie", [], has())).toEqual([`${C}/src/sequence`]);
+    // 2. A spec file gives itself, a source file gives its spec file when it exists, and nothing otherwise.
+    expect(packageTestFolders([`${C}/src/gantt.spec.ts`], "pie")).toEqual([`${C}/src/gantt.spec.ts`]);
+    expect(packageTestFolders([`${C}/src/gantt.ts`], "pie", [], has(`${C}/src/gantt.spec.ts`))).toEqual([`${C}/src/gantt.spec.ts`]);
+    expect(packageTestFolders([`${C}/src/gantt.ts`], "pie", [], has())).toEqual([]);
+    // 3. Any other conformance file adds nothing beyond the type's folders.
+    const other = [`${C}/divergences/flowchart.json`, `${C}/package.json`, `${C}/captured/a.json`, `${C}/src/allowlist.json`, `${C}/src/__snapshots__/x.snap`];
+    expect(packageTestFolders(other, "pie")).toEqual([]);
+    expect(packageTestFolders(other, "flowchart", flow)).toEqual([`${C}/src/flowchart`]);
+    // 4. Every other package keeps its whole folder. 8183's shape: a plugin change plus one divergence file.
+    expect(packageTestFolders(["packages/plugin-interactions/src/a.ts", `${C}/divergences/flowchart.json`], "flowchart", flow)).toEqual(["packages/plugin-interactions", `${C}/src/flowchart`]);
+    // 5. An entry another kept entry is a prefix of is dropped, and a repeat too.
+    expect(packageTestFolders([`${C}/src/flowchart-render.spec.ts`, `${C}/src/flowchart/a.ts`, `${C}/src/flowchart/b.ts`], "flowchart", flow)).toEqual([`${C}/src/flowchart`]);
+    expect(packageTestFolders([`${C}/src/flowchart-render.spec.ts`, `${C}/src/flow.spec.ts`], "pie")).toEqual([`${C}/src/flowchart-render.spec.ts`, `${C}/src/flow.spec.ts`]);
+    expect(conformanceSpecCandidates([`${C}/src/a.ts`, `${C}/src/a.spec.ts`, `${C}/src/d/b.ts`, "packages/x/src/c.ts"])).toEqual([`${C}/src/a.spec.ts`]);
+    expect(isSpecFileEntry(`${C}/src/a.spec.ts`)).toBe(true);
+    expect(isSpecFileEntry(`${C}/src/a`)).toBe(false);
   });
 
   const result = (name: string, tests: { fullName?: string; title?: string; status: string; failureMessages?: string[] }[], extra: Record<string, unknown> = {}) => ({ name, status: tests.some((t) => t.status === "failed") ? "failed" : "passed", message: "", assertionResults: tests, ...extra });
