@@ -1,7 +1,8 @@
 // The real crew: the legs' `Crew` interface wired to git, gh, SonarQube, Tirion and the project's test command.
 // Every side effect goes through one injected function per kind (tools, shell, Tirion spawn, SonarQube client),
 // so tests replace them. Product design: section 5, the roles table and "What counts as evidence".
-import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
+import { basename, dirname, join } from "node:path";
 import { valuesKept, valuesVerdict, weakened } from "./evidence.js";
 import type { SpecFile } from "./evidence.js";
 import {
@@ -11,6 +12,7 @@ import {
   TIMER_RUNS,
   changedPackages,
   fixturesOutsideType,
+  jsonReporterArgs,
   lintErrorCount,
   lintTargets,
   networkOff,
@@ -18,14 +20,16 @@ import {
   newGeneratedSteps,
   packageTscArgs,
   regenerationCommand,
+  testOutcome,
   usesTimers,
 } from "./examiner.js";
 import type { ExamCheck } from "./examiner.js";
 import { foreignPushSentence, gitOps, isOurCommit, withoutHooks, withoutHooksFor } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
 import { TEST_TIMED_OUT, TEST_TIMEOUT_MS, portBranch } from "./legs.js";
-import type { BaseResult, Crew, GateReading, Item, PortSaid, PortTree, TirionCall, TrialMerge, Verdict } from "./legs.js";
-import { gateForbidden, proofPathsOk } from "./paths.js";
+import { NOT_JUDGED } from "./legs.js";
+import type { BaseReading, BaseResult, Crew, GateReading, Item, PortSaid, PortTree, TirionCall, TrialMerge, Verdict } from "./legs.js";
+import { gateForbidden, isCheckTooling, proofPathsOk, scriptsChanged, toolingForbidden, toolingSentence } from "./paths.js";
 import type { SonarClient } from "./sonar.js";
 import { NightEnded, NightStopped, ParkItem, ReviewerStopped, TirionStopped } from "./failures.js";
 import { cleanOutgoing } from "./textLint.js";
@@ -36,9 +40,24 @@ import type { JournalStore } from "./journal.js";
 import type { Adoption } from "./orphans.js";
 import { cleanTirionStorage, runTirion, shellRules, stoppedByOwnCheck } from "./tirion.js";
 import type { TirionSpawn } from "./tirion.js";
-import { DECISIONS_DIR, DIVERGENCES, addedEntries, checkDecisionFile, decidedSentence, chooseDecisionId, decisionIdsIn, decisionLine, decisionPath, ownerAnswerText, readGiven, writeGiven } from "./decisions.js";
+import {
+  DECISIONS_DIR,
+  DIVERGENCES,
+  addedEntries,
+  checkDecisionFile,
+  decidedSentence,
+  chooseDecisionId,
+  decisionIdsIn,
+  decisionLine,
+  decisionPath,
+  ownerAnswerText,
+  readGiven,
+  strayDecisionFiles,
+  strayDecisionSentence,
+  writeGiven,
+} from "./decisions.js";
 import type { GivenDecision } from "./decisions.js";
-import { NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, REVIEW_MODEL, REVIEW_TOOLS, parseReview, reviewPrompt } from "./reviewer.js";
+import { NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, REVIEW_MODEL, REVIEW_TOOLS, parseReview, realDecision, reviewPrompt } from "./reviewer.js";
 import type { FileMapRow } from "./fileMap.js";
 import { CAPTURE_RULE, CAPTURE_TIMEOUT_MS, captureBody, captureCommand, captureSentence, lastLines, parseCaptures, withCapture } from "./capture.js";
 import type { CaptureRun } from "./capture.js";
@@ -199,27 +218,30 @@ const VERDICT_RULES = [
 
 const VERDICTS: readonly string[] = ["ALREADY_FIXED", "VALID_TO_PORT", "NEEDS_DECISION", "OBSOLETE_IN_V13"];
 
-/** Reads `VERDICT: <name>` and `REASON: <text>` from Tirion's final text. Anything else is not a verdict. */
-export function parseVerdict(text: string): { verdict: Verdict; reason: string } {
-  const verdict = /^\s*VERDICT:\s*([A-Za-z0-9_]+)/m.exec(text)?.[1];
-  const reason = /^\s*REASON:\s*(.+)$/m.exec(text)?.[1]?.trim() ?? "";
-  if (!verdict || !VERDICTS.includes(verdict)) {
-    return { verdict: "NEEDS_DECISION", reason: "Tirion gave no verdict in a form this program can read, so a person decides." };
-  }
+/**
+ * Reads `VERDICT: <name>` and `REASON: <text>` from Tirion's final text, with the decorations the other readers accept
+ * (`**VERDICT:** X`, ``VERDICT: `X` ``, `- VERDICT: X`). Anything else is not a verdict: a null verdict, so the item is
+ * not judged.
+ */
+export function parseVerdict(text: string): { verdict: Verdict | null; reason: string } {
+  const verdict = /^[\s`*_>-]*VERDICT[`*_]*:[\s`*_]*([A-Za-z0-9_]+)/m.exec(text)?.[1];
+  const said = /^[\s`*_>-]*REASON[`*_]*:[\s`*_]*(.+)$/m.exec(text)?.[1] ?? "";
+  const reason = said.replace(/[\s`*_]+$/, "").trim();
+  if (!verdict || !VERDICTS.includes(verdict)) return { verdict: null, reason: NOT_JUDGED };
   return { verdict: verdict as Verdict, reason };
 }
 
 /** What the port and repair prompts end with: the one line the Porter finishes with. */
 export const PORT_LINE_RULE =
-  "Finish with one line: `PORT: DONE`, or `PORT: PROOF_WRONG <one sentence>` if the proof spec tests something other than the bug (for example syntax that v12 and v13 both reject), or `PORT: NEEDS_DECISION <one sentence>` if making the proof pass needs a v12 syntax or default change, public API, or loosening an existing test.";
+  "Finish with one line: `PORT: DONE`, or `PORT: PROOF_WRONG <one sentence>` if the proof spec tests something other than the bug (for example syntax that v12 and v13 both reject), or `PORT: NEEDS_DECISION <one sentence>` if making the proof pass needs a v12 syntax or default change, public API, or loosening an existing test. A tool limit, a slow command or a failing command is never NEEDS_DECISION. Ask for a capture with a CAPTURE line; for anything else you cannot do, end with `PORT: STUCK <one sentence>`.";
 
 /** The sentence a stopping PORT line carries when the Porter wrote none. */
 const NO_PORT_REASON = "The Porter gave no reason.";
 
-const PORT_LINES = /^[\s`*_>-]*PORT:[ \t]*(DONE|PROOF_WRONG|NEEDS_DECISION)\b([^\n]*)$/gm;
+const PORT_LINES = /^[\s`*_>-]*PORT:[ \t]*(DONE|PROOF_WRONG|NEEDS_DECISION|STUCK)\b([^\n]*)$/gm;
 
 /**
- * Reads the last `PORT: DONE`, `PORT: PROOF_WRONG <sentence>` or `PORT: NEEDS_DECISION <sentence>` line of the Porter's
+ * Reads the last `PORT: DONE`, `PORT: PROOF_WRONG <sentence>`, `PORT: NEEDS_DECISION <sentence>` or `PORT: STUCK <sentence>` line of the Porter's
  * final text, or null when there is none. Only that line counts: the words around it are never read.
  */
 export function parsePortLine(text: string): PortSaid | null {
@@ -228,6 +250,7 @@ export function parsePortLine(text: string): PortSaid | null {
   const sentence = (last[2] ?? "").replace(/^[\s:\u2013\u2014-]+/, "").replace(/[\s`*_]+$/, "");
   if (last[1] === "PROOF_WRONG") return { kind: "proof_wrong", sentence: sentence === "" ? NO_PORT_REASON : sentence };
   if (last[1] === "NEEDS_DECISION") return { kind: "needs_decision", sentence: sentence === "" ? NO_PORT_REASON : sentence };
+  if (last[1] === "STUCK") return { kind: "stuck", sentence: sentence === "" ? NO_PORT_REASON : sentence };
   return { kind: "done" };
 }
 
@@ -266,9 +289,21 @@ export function outputOf(problems: readonly { check: string; output?: string }[]
   return parts.length === 0 ? {} : { output: parts.join("\n\n") };
 }
 
+/** The proof as the verdict leg's proof step wrote it: each file's bytes and their SHA-256. Fixed once written. */
 interface SavedProof {
-  files: { path: string; text: string }[];
+  files: { path: string; text: string; hash?: string }[];
 }
+
+/** The SHA-256 of a text's UTF-8 bytes, in hex. */
+export function proofHash(text: string): string {
+  return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+/** The sentence that blocks a port whose proof files differ from the saved bytes. */
+export const PROOF_CHANGED = "The Porter changed the proof.";
+
+/** One test run: its result, and for a `not_run` whose tests started, the sentence that says why none ran. */
+type TestRun = { result: BaseResult; sentence?: string };
 
 function isSpec(path: string): boolean {
   return /\.spec\.ts$/.test(path);
@@ -423,21 +458,29 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return Math.round((clock().getTime() - startedAt.getTime()) / 100) / 10;
   }
 
-  /** Every test run is wrapped so the network is off. A system that cannot do it says so once, in the log. */
-  async function runTests(dir: string, specs: string[]): Promise<"pass" | "fail" | "not_run" | "timed_out"> {
-    if (specs.length === 0) return "not_run";
-    const wrapped = networkOff(platform, testProgram, [...testFixed, ...specs]);
+  /**
+   * Every test run is wrapped so the network is off. The test runner writes its JSON report beside the worktrees, and
+   * the report decides: `fail` needs a test that ran and failed, `pass` needs tests that ran with none failed or
+   * skipped. Anything else (a file that did not load, no test, all skipped) is `not_run` with the sentence why.
+   */
+  async function runTests(dir: string, specs: string[]): Promise<TestRun> {
+    if (specs.length === 0) return { result: "not_run" };
+    const report = join(config.worktrees, `${basename(dir)}.tests.json`);
+    deps.makeDir(config.worktrees);
+    // An empty file first, so a report an earlier run left is never read as this run's.
+    deps.writeFile(report, "");
+    const wrapped = networkOff(platform, testProgram, [...testFixed, ...specs, ...jsonReporterArgs(report)]);
     if (!wrapped.wrapped && !saidNetworkOn) {
       saidNetworkOn = true;
       deps.log?.(NETWORK_NOT_CUT);
     }
-    const { code, timedOut } = await shell(wrapped.command, wrapped.args, dir, { timeoutMs: TEST_TIMEOUT_MS });
+    const { code, timedOut, stdout, stderr } = await shell(wrapped.command, wrapped.args, dir, { timeoutMs: TEST_TIMEOUT_MS });
     // A run that hit its limit is its own result: it says nothing about the tests.
-    if (timedOut) return "timed_out";
-    if (code === 0) return "pass";
+    if (timedOut) return { result: "timed_out" };
     // Program not found: the worktree is not set up, which is not a result about the item.
     if (code === 127) throw new ParkItem(RUNNER_MISSING);
-    return "fail";
+    const outcome = testOutcome(deps.readFile(report), `${stdout}\n${stderr ?? ""}`);
+    return outcome.result === "not_run" ? { result: "not_run", sentence: outcome.sentence } : { result: outcome.result };
   }
 
   /**
@@ -522,6 +565,12 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     const answer = item.ownerAnswer!;
     const onBase = await tools("git", ["-C", config.workDir, "ls-tree", "--name-only", baseOf(item.pr), `${DECISIONS_DIR}/`]);
     let onMain = "";
+    try {
+      // Main as it is now: a decision merged since the last fetch takes its id.
+      await tools("git", ["-C", config.workDir, "fetch", remote, "+refs/heads/main:refs/remotes/origin/main"]);
+    } catch (error) {
+      deps.log?.(`${item.pr}: the copy's main could not be fetched before giving a decision id, so main as last fetched is read. ${error instanceof Error ? error.message : String(error)}`);
+    }
     try {
       onMain = await tools("git", ["-C", config.workDir, "ls-tree", "--name-only", "refs/remotes/origin/main", `${DECISIONS_DIR}/`]);
     } catch {
@@ -615,7 +664,10 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       return null;
     }
     const proof: SavedProof = { files: [] };
-    for (const file of files) proof.files.push({ path: file, text: (await shell("cat", [file], dir)).stdout });
+    for (const file of files) {
+      const text = (await shell("cat", [file], dir)).stdout;
+      proof.files.push({ path: file, text, hash: proofHash(text) });
+    }
     deps.writeFile(proofFileOf(item.pr), `${JSON.stringify(proof)}\n`);
     return proof.files.filter((f) => isSpec(f.path)).map((f) => f.text);
   }
@@ -812,6 +864,22 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return { found, output: kept(found.join("\n")) };
   }
 
+  /**
+   * The check tooling the port changed and the upstream pull request did not: the tooling files (`tools/**`, eslint,
+   * vitest and tsconfig files) and each `package.json` whose scripts changed. The upstream files are asked for only
+   * when there is something to clear.
+   */
+  async function toolingChanged(item: Item, dir: string, base: string, files: readonly string[]): Promise<string[]> {
+    const scripts: string[] = [];
+    for (const file of files.filter((f) => basename(f) === "package.json")) {
+      if (scriptsChanged(await showAt(dir, base, file), await readInTree(dir, file))) scripts.push(file);
+    }
+    const candidates = files.filter((f) => isCheckTooling(f) || scripts.includes(f));
+    if (candidates.length === 0) return [];
+    const upstream = (await tools("gh", ["pr", "diff", String(item.pr), "--repo", config.upstream, "--name-only"])).split("\n").map((p) => p.trim()).filter((p) => p !== "");
+    return toolingForbidden(candidates, scripts, upstream);
+  }
+
   /** The files that are still in the worktree. */
   async function present(dir: string, files: readonly string[]): Promise<string[]> {
     const kept: string[] = [];
@@ -897,7 +965,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       return { kept: kept.kept, values: kept.total };
     },
 
-    async baseRun(item): Promise<BaseResult> {
+    async baseRun(item): Promise<BaseReading> {
       const dir = await verdictTree(item);
       return runTests(dir, (await changedFiles(dir)).filter(isSpec));
     },
@@ -971,25 +1039,31 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const forbidden = gateForbidden(files);
       if (forbidden.length > 0) problems.push({ check: "allowed files", reason: `The port changes files it may not: ${forbidden.join(", ")}.` });
 
-      // Each spec is compared with the proof as the Proof step saved it, committed or not, and with the spec at the
-      // base (the pin, or main for a later round) when it was there. A proof spec that is gone counts as removed.
-      const proof = savedProof(item.pr).files.filter((f) => isSpec(f.path));
+      // The Examiner runs the port tree's own check tooling, so a port may not change it unless the upstream pull request did.
+      const tooling = await toolingChanged(item, dir, base, files);
+      if (tooling.length > 0) problems.push({ check: "check tooling", reason: toolingSentence(tooling) });
+
+      // The proof is fixed once written: every proof file must be in the port tree byte for byte as the Proof step saved it.
+      const proofFiles = savedProof(item.pr).files;
+      const changedProof: string[] = [];
+      for (const file of proofFiles) {
+        const text = await readInTree(dir, file.path);
+        if (text === null || proofHash(text) !== (file.hash ?? proofHash(file.text))) changedProof.push(file.path);
+      }
+      if (changedProof.length > 0) problems.push({ check: "proof changed", reason: PROOF_CHANGED });
+
+      // A spec the port changed is compared with the spec at the base (the pin, or main for a later round) when it was there.
       const atBase: SpecFile[] = [];
       const afterBase: SpecFile[] = [];
-      const afterProof: SpecFile[] = [];
-      const paths = [...new Set([...files.filter(isSpec), ...proof.map((f) => f.path)])];
-      for (const file of paths) {
+      for (const file of files.filter(isSpec)) {
         const old = await showAt(dir, base, file);
-        const inProof = proof.some((f) => f.path === file);
-        if (old === null && !inProof) continue; // a new spec file of the Porter's cannot have lost a test
-        // A file that is gone is left out of the "after" lists, so weakened() counts it as removed.
+        if (old === null) continue; // a new spec file of the Porter's cannot have lost a test
+        // A file that is gone is left out of the "after" list, so weakened() counts it as removed.
+        atBase.push({ path: file, text: old });
         const text = await readInTree(dir, file);
-        if (old !== null) atBase.push({ path: file, text: old });
-        if (text === null) continue;
-        if (old !== null) afterBase.push({ path: file, text });
-        if (inProof) afterProof.push({ path: file, text });
+        if (text !== null) afterBase.push({ path: file, text });
       }
-      const findings = [...weakened(atBase, afterBase), ...weakened(proof, afterProof)];
+      const findings = weakened(atBase, afterBase);
       if (findings.length > 0) {
         const kinds = [...new Set(findings.map((f) => f.kind))].join(", ");
         problems.push({ check: "weakened spec", reason: `An existing spec was weakened (${kinds}).` });
@@ -998,14 +1072,16 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const checks: ExamCheck[] = [];
       const specs = files.filter(isSpec);
       const proofStart = clock();
-      const result = await runTests(dir, specs);
+      const run = await runTests(dir, specs);
+      const result = run.result;
+      const ranSentence = run.sentence ?? proofSentence(result);
       checks.push({
         check: "proof run",
         result: result === "pass" ? "pass" : result === "not_run" ? "not_run" : "blocked",
         seconds: secondsSince(proofStart),
-        sentence: proofSentence(result),
+        sentence: ranSentence,
       });
-      if (result !== "pass") problems.push({ check: "proof run", reason: proofSentence(result) });
+      if (result !== "pass") problems.push({ check: "proof run", reason: ranSentence });
 
       // A spec that uses timers or the clock is run three times: one failure in them is a flaky test.
       if (result === "pass") {
@@ -1019,7 +1095,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           let failedRun = 0;
           let hung = false;
           for (let run = 1; run <= TIMER_RUNS && failedRun === 0; run += 1) {
-            const again = await runTests(dir, timed);
+            const again = (await runTests(dir, timed)).result;
             if (again !== "pass") {
               failedRun = run;
               hung = again === "timed_out";
@@ -1088,6 +1164,9 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
 
       // The owner's answer: the decision file is there in Mermaid's format, and the divergence entries cite it.
       const decision = givenFor(item.pr);
+      // A port may add only its own decision file, and only when the owner answered: anything else there is a decision nobody made.
+      const stray = strayDecisionFiles(files, decision?.id ?? null);
+      if (stray.length > 0) problems.push({ check: "decision file", reason: strayDecisionSentence(stray) });
       if (decision !== null) {
         const decisionStart = clock();
         const added: { file: string; entries: string[] }[] = [];
@@ -1143,7 +1222,14 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       // A Reviewer that could not run says nothing about the port: it is tried again or the item is parked, never sent to a person as a decision.
       if (run.timedOut) throw new ReviewerStopped("failed", `The Reviewer did not finish in ${REVIEW_TIMEOUT_MS / 60_000} minutes.`);
       const answer = parseReview(run.code, run.stdout);
-      if (run.code === 0 && answer.note !== NO_REVIEW_ANSWER) return answer;
+      if (run.code === 0 && answer.note !== NO_REVIEW_ANSWER) {
+        if (answer.outcome !== "decision") return answer;
+        // Only a real question is a DECISION: it names a rule or a D-id that exists in the tree; any other is a FIX.
+        const inTree = await tools("git", ["-C", dir, "ls-files", "--", `${DECISIONS_DIR}/`]);
+        const real = realDecision(answer, decisionIdsIn(inTree.split("\n")));
+        if (real.outcome !== "decision") deps.log?.(`${item.pr}: the Reviewer's DECISION names no rule and no decision, so it is read as a FIX.`);
+        return real;
+      }
       const heard = `${run.stderr ?? ""}\n${run.stdout}`;
       const limit = reviewerLimit(heard);
       if (limit !== null) throw new ReviewerStopped("window_limit", firstLineOf(heard) || "The usage limit was reached.", limit.resetAt);
@@ -1222,7 +1308,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           return { outcome: "conflict", proof: "not_run", sentence: `${branch} conflicts with main in ${conflicted.join(", ")}.` };
         }
         await install(dir);
-        const proof = await runTests(dir, specs);
+        const proof = (await runTests(dir, specs)).result;
         const said = proof === "pass" ? "passes" : proof === "fail" ? "fails" : proof === "timed_out" ? `did not finish in ${TEST_TIMEOUT_MS / 60_000} minutes` : "could not run";
         return { outcome: "clean", proof, sentence: `The proof ${said} on ${branch} merged with the current main.` };
       } finally {

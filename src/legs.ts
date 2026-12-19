@@ -109,7 +109,16 @@ export type PortTree = "fresh" | "same" | "main";
  * `proof_wrong`: the proof spec tests something other than the bug. `needs_decision`: making the proof pass needs a v12
  * syntax or default change, public API, or loosening an existing test.
  */
-export type PortSaid = { kind: "done" } | { kind: "proof_wrong"; sentence: string } | { kind: "needs_decision"; sentence: string };
+export type PortSaid = { kind: "done" } | { kind: "proof_wrong"; sentence: string } | { kind: "needs_decision"; sentence: string } | { kind: "stuck"; sentence: string };
+
+/** The start of the reason an item is parked with when the Porter ended `PORT: STUCK <sentence>`. */
+export const PORT_STUCK = "The Porter could not go on:";
+
+/** The reason of an ALREADY_FIXED verdict when a proof rewritten after `PORT: PROOF_WRONG` passes on the pin. */
+export const REWRITTEN_PASSES = "The rewritten proof passes on v13 untouched.";
+
+/** The reason a verdict carries when Tirion's answer had no verdict this program can read: the item is not judged. */
+export const NOT_JUDGED = "Tirion gave no verdict in a form this program can read, so the item is not judged.";
 
 /** A Porter's last line that stops the work: everything but `done`. */
 export type PortStop = Exclude<PortSaid, { kind: "done" }>;
@@ -128,8 +137,8 @@ export interface TrialMerge {
 export interface Crew {
   /** Push, draft pull request and merge on the copy. Always used through the look-before-act helpers. */
   git: GitOps;
-  /** Tirion in ask mode proposes a verdict. */
-  proposeVerdict(item: Item, call: TirionCall): Promise<{ verdict: Verdict; reason: string }>;
+  /** Tirion in ask mode proposes a verdict. A null verdict: its answer could not be read, so the item is not judged. */
+  proposeVerdict(item: Item, call: TirionCall): Promise<{ verdict: Verdict | null; reason: string }>;
   /** Tirion in build mode writes the contributor's test in the v13 layout. */
   writeProof(item: Item, call: TirionCall, wrong?: string): Promise<{ carried: boolean; kept: number; values: number }>;
   /**
@@ -137,8 +146,11 @@ export interface Crew {
    * passes there but the code reading says the bug is still there. The spec it writes becomes the item's proof.
    */
   reproduceProof(item: Item, call: TirionCall): Promise<{ kept: number; values: number }>;
-  /** The Examiner runs the proof on the untouched pin. */
-  baseRun(item: Item): Promise<BaseResult>;
+  /**
+   * The Examiner runs the proof on the untouched pin. A `not_run` with a sentence: the tests were started but none ran
+   * to a result (a load error, no test, all skipped), and the sentence says why.
+   */
+  baseRun(item: Item): Promise<BaseResult | BaseReading>;
   /**
    * Tirion in build mode ports the change, or repairs it when `notes` carry what SonarQube or the Reviewer said.
    * `tree` says where it works; the default is a fresh worktree. It answers with the Porter's last line; nothing
@@ -269,6 +281,8 @@ export interface VerdictOutput {
   disagree?: boolean;
   /** The proof is a spec the Reproduce step wrote, and it ran on the pin. A port-anyway ports with it. */
   rewritten?: boolean;
+  /** False when Tirion's answer had no readable verdict: the item is not judged, and is offered "Try again". */
+  judged?: false;
 }
 
 /** What the compare step says: whether the contributor's test and the code reading disagree. */
@@ -307,6 +321,13 @@ export interface PortOutput {
   decision?: string;
   /** The proof was written again after the Porter found it wrong, so the verdict worktree was made again. */
   proofRedone?: boolean;
+  /**
+   * The port leg wrote the proof itself (a port-anyway with no proof, or a rewrite after `PORT: PROOF_WRONG`): `carried`
+   * then says whether that proof kept every contributor value, and it stands in for the verdict's.
+   */
+  proofWritten?: boolean;
+  /** The proof rewritten after `PORT: PROOF_WRONG` passes on the untouched pin: the verdict is ALREADY_FIXED. */
+  alreadyFixed?: boolean;
   /** The copy pull request an earlier round opened, closed or merged since, which this port did not reuse. */
   closedPr?: number;
 }
@@ -415,7 +436,15 @@ function workflowFor(leg: LegName, options: LegOptions): AgentWorkflow {
         ? [step("proof", ITEM), step("base_run", { ...ITEM, proof: node("proof") })]
         : [];
       // A Porter that finds the proof wrong has it written once more, run on the pin, and ports again in a fresh worktree.
-      const PORTED = { ...ITEM, port: node("port"), proof_again: node("proof_again"), port_again: node("port_again") };
+      // A port-anyway's own Proof step is read at the end too: its proof stands in for the verdict's.
+      const PORTED = {
+        ...ITEM,
+        port: node("port"),
+        proof_again: node("proof_again"),
+        base_again: node("base_again"),
+        port_again: node("port_again"),
+        ...(options.proofFirst ? { first_proof: node("proof") } : {}),
+      };
       return [
         ...first,
         step("port", options.proofFirst ? { ...ITEM, base: node("base_run") } : ITEM),
@@ -460,6 +489,17 @@ const PROVABLE: ReadonlySet<Verdict> = new Set(["ALREADY_FIXED", "VALID_TO_PORT"
 
 export type BaseResult = "pass" | "fail" | "not_run" | "timed_out";
 
+/** A base run's result with the sentence a `not_run` carries when the tests started but none ran to a result. */
+export interface BaseReading {
+  result: BaseResult;
+  sentence?: string;
+}
+
+/** A base run's answer as a reading. Pure. */
+export function baseReading(answer: BaseResult | BaseReading): BaseReading {
+  return typeof answer === "string" ? { result: answer } : answer;
+}
+
 /** The sentence a not-checked item's verdict line carries. */
 export const NOT_CHECKED = "No test could run, so the item is not checked.";
 
@@ -467,7 +507,7 @@ export const NOT_CHECKED = "No test could run, so the item is not checked.";
 export const DISAGREE_SENTENCE = "the contributor's test passes on v13, but the code reading says the bug is still there";
 
 /** True when the contributor's test passed on the pin while Tirion read the bug as still there. Pure. */
-export function disagrees(proposed: { verdict: Verdict }, proof: { ran: boolean }, base: BaseResult): boolean {
+export function disagrees(proposed: { verdict: Verdict | null }, proof: { ran: boolean }, base: BaseResult): boolean {
   return proposed.verdict === "VALID_TO_PORT" && proof.ran && base === "pass";
 }
 
@@ -482,16 +522,25 @@ function overruled(shown: string, proposed: { reason: string }): string {
  * the program's own sentence about what the tests showed, followed by Tirion's reading. Pure.
  */
 export function settleVerdict(
-  proposed: { verdict: Verdict; reason: string },
+  proposed: { verdict: Verdict | null; reason: string },
   proof: { ran: boolean; carried?: boolean },
-  base: BaseResult,
+  baseAnswer: BaseResult | BaseReading,
   rewrite: { ran: boolean; result: BaseResult } = { ran: false, result: "not_run" },
 ): VerdictOutput {
+  if (proposed.verdict === null) {
+    // Nothing was judged: the item is offered "Try again", never a port.
+    return { verdict: null, reason: proposed.reason || NOT_JUDGED, checked: false, toPort: false, testSaid: null, carried: false, judged: false };
+  }
   const reading = { verdict: proposed.verdict, reason: proposed.reason };
   if (!PROVABLE.has(proposed.verdict)) {
     return { verdict: proposed.verdict, reason: proposed.reason, checked: false, toPort: false, testSaid: null, carried: false, reading };
   }
   const carried = proof.carried === true;
+  const { result: base, sentence } = baseReading(baseAnswer);
+  if (proof.ran && base === "not_run" && sentence !== undefined) {
+    // The tests started, but none ran to a result: that shows nothing, so Tirion's proposal stands, unchecked and not ported.
+    return { verdict: proposed.verdict, reason: sentence, checked: false, toPort: false, testSaid: null, carried, reading };
+  }
   if (!proof.ran || base === "not_run") {
     return { verdict: null, reason: NOT_CHECKED, checked: false, toPort: false, testSaid: null, carried, reading };
   }
@@ -566,7 +615,26 @@ export function stopOf(a: Args): string | null {
     if (again?.kind === "needs_decision") return `${PORT_NEEDS_DECISION} ${again.sentence}`;
   }
   const later = saidIn(a.send_back) ?? saidIn(a.review_send_back) ?? saidIn(a.repair);
-  return later === null ? null : `${PORT_NEEDS_DECISION} ${later.sentence}`;
+  return later === null || later.kind === "stuck" ? null : `${PORT_NEEDS_DECISION} ${later.sentence}`;
+}
+
+/**
+ * The reason the item is parked when a Porter ended `PORT: STUCK <sentence>`: it cannot do something that is no
+ * question for a maintainer. Null when no Porter call said so. Pure.
+ */
+export function stuckOf(a: Args): string | null {
+  const stuck = [a.port, a.port_again, a.send_back, a.review_send_back, a.repair].map(saidIn).find((said) => said?.kind === "stuck");
+  return stuck ? `${PORT_STUCK} ${stuck.sentence}` : null;
+}
+
+/** True when the proof rewritten after `PORT: PROOF_WRONG` passed on the untouched pin. Pure. */
+function rewrittenPasses(a: Args): boolean {
+  return saidIn(a.port)?.kind === "proof_wrong" && (a.base_again as { result?: BaseResult } | undefined)?.result === "pass";
+}
+
+/** True when the Porter stopped the work, for a decision or because it is stuck: nothing more is checked. Pure. */
+function halted(a: Args): boolean {
+  return stopOf(a) !== null || stuckOf(a) !== null;
 }
 
 /** The longest piece of a check's output the Porter is shown, in characters. */
@@ -608,6 +676,7 @@ export function lastChecks(a: Args): string[] {
 /** How the checks ended, from every check step's output. Pure. */
 export type ChecksEnd =
   | { kind: "stopped"; reason: string }
+  | { kind: "stuck"; reason: string }
   | { kind: "pass" }
   | { kind: "blocked"; exam: Exclude<Exam, { skipped: true }> }
   | { kind: "decision"; note: string }
@@ -617,6 +686,8 @@ export type ChecksEnd =
 export function checksEnd(a: Args): ChecksEnd {
   const stopped = stopOf(a);
   if (stopped !== null) return { kind: "stopped", reason: stopped };
+  const stuck = stuckOf(a);
+  if (stuck !== null) return { kind: "stuck", reason: stuck };
   const review = a.re_review as Review;
   if (review.outcome === "pass") return { kind: "pass" };
   if (review.outcome === "decision") return { kind: "decision", note: review.note };
@@ -649,7 +720,7 @@ function checkTools(crew: Crew, item: (a: Args) => Item, call: (step: string) =>
     if (!exam.green) return { outcome: "blocked", note: exam.sentence };
     return undefined;
   };
-  const stopped = (a: Args): boolean => stopOf(a) !== null;
+  const stopped = halted;
   const NOT_SENT: SendBack = { sent: false, note: "" };
   return [
     { name: "examine", skip: (a) => (active(a) ? undefined : { skipped: true }), run: (a): Promise<Exam> => crew.examine(item(a)) },
@@ -707,18 +778,21 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       { name: "propose", run: (a) => crew.proposeVerdict(item(a), call("propose")) },
       {
         name: "proof",
-        skip: (a) => (PROVABLE.has((a.proposed as { verdict: Verdict }).verdict) ? undefined : { ran: false }),
+        skip: (a) => {
+          const verdict = (a.proposed as { verdict: Verdict | null }).verdict;
+          return verdict !== null && PROVABLE.has(verdict) ? undefined : { ran: false };
+        },
         run: async (a) => ({ ran: true, ...(await crew.writeProof(item(a), call("proof"))) }),
       },
       {
         name: "base_run",
         skip: (a) => ((a.proof as { ran: boolean }).ran ? undefined : { result: "not_run" }),
-        run: async (a) => ({ result: await crew.baseRun(item(a)) }),
+        run: async (a) => baseReading(await crew.baseRun(item(a))),
       },
       {
         name: "compare",
         run: (a): CompareOutput => {
-          const proposed = a.proposed as { verdict: Verdict; reason: string };
+          const proposed = a.proposed as { verdict: Verdict | null; reason: string };
           return { disagree: disagrees(proposed, a.proof as { ran: boolean }, (a.base as { result: BaseResult }).result), reason: proposed.reason };
         },
       },
@@ -731,7 +805,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       {
         name: "reproduce_run",
         skip: (a) => ((a.reproduce as { ran: boolean }).ran ? undefined : { result: "not_run" }),
-        run: async (a) => ({ result: await crew.baseRun(item(a)) }),
+        run: async (a) => baseReading(await crew.baseRun(item(a))),
       },
       {
         name: "decide",
@@ -739,9 +813,9 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
           const reproduce = a.reproduce as { ran: boolean };
           const rerun = (a.rerun as { result: BaseResult }).result;
           return settleVerdict(
-            a.proposed as { verdict: Verdict; reason: string },
+            a.proposed as { verdict: Verdict | null; reason: string },
             a.proof as { ran: boolean; carried?: boolean },
-            (a.base as { result: BaseResult }).result,
+            a.base as BaseReading,
             { ran: reproduce.ran && rerun !== "not_run" && rerun !== "timed_out", result: rerun },
           );
         },
@@ -755,8 +829,9 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       {
         name: "base_run",
         run: async (a) => {
-          const result = await crew.baseRun(item(a));
+          const { result, sentence } = baseReading(await crew.baseRun(item(a)));
           if (result === "timed_out") throw new ParkItem(TEST_TIMED_OUT);
+          if (result === "not_run" && sentence !== undefined) throw new ParkItem(sentence);
           if (result !== "fail") throw new ParkItem(NO_FAILING_PROOF);
           return { result };
         },
@@ -773,8 +848,11 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         name: "base_again",
         skip: (a) => ((a.proof as { ran: boolean }).ran ? undefined : { result: "not_run" }),
         run: async (a) => {
-          const result = await crew.baseRun(item(a));
+          const { result, sentence } = baseReading(await crew.baseRun(item(a)));
           if (result === "timed_out") throw new ParkItem(TEST_TIMED_OUT);
+          // The rewritten proof passes on the untouched pin: the bug is not there, so the item is ALREADY_FIXED.
+          if (result === "pass") return { result };
+          if (result === "not_run" && sentence !== undefined) throw new ParkItem(sentence);
           if (result !== "fail") throw new ParkItem(NO_FAILING_PROOF);
           return { result };
         },
@@ -784,7 +862,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         skip: (a) => ((a.base as { result: BaseResult }).result === "fail" ? undefined : { ran: false }),
         run: async (a) => ({ ran: true, ...saidField(await crew.port(item(a), call("port_again"), [], undefined, round > 1 ? "main" : "fresh")) }),
       },
-      ...checkTools(crew, item, call, (a) => stopOf(a) === null),
+      ...checkTools(crew, item, call, (a) => !halted(a) && !rewrittenPasses(a)),
       {
         name: "commit",
         skip: (a) => ((a.re_review as Review).outcome === "pass" ? undefined : { skipped: true, sha: null }),
@@ -901,8 +979,9 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
     const sent = { sentBack: by.length > 0, ...(by.length > 0 ? { sentBackBy: by } : {}) };
     const end = checksEnd(a);
     switch (end.kind) {
+      // The Porter stopped the repair (for a decision, or stuck): nothing was checked or committed, and the item is parked.
       case "stopped":
-        // The Porter stopped the repair: nothing was checked or committed, and the item waits for a decision.
+      case "stuck":
         return { ...out, action: "park", sentences: [end.reason], examinerPassed: false, reviewerPassed: false, ...sent };
       case "pass":
         return { ...out, examinerPassed: true, reviewerPassed: true, ...sent };
@@ -937,7 +1016,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       },
     },
     // A repair is checked as a port is, before anything is committed or pushed.
-    ...checkTools(crew, item, call, (a) => handback(a) && stopOf(a) === null),
+    ...checkTools(crew, item, call, (a) => handback(a) && !halted(a)),
     {
       name: "commit",
       skip: (a) => (handback(a) && (a.re_review as Review).outcome === "pass" ? undefined : { skipped: true, sha: null }),
@@ -963,30 +1042,37 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
 /** What a port leg reports, apart from the pull request it opened: the Examiner's and the Reviewer's last word. Pure. */
 function portOutcome(a: Args): PortOutput {
   const it = (a.item ?? (a.input as Args).item) as Item;
-  const proofRedone = (a.proof_again as { ran?: boolean } | undefined)?.ran === true ? { proofRedone: true } : {};
-  // The Porter stopped the work: nothing was examined, and the item needs a decision.
+  const again = a.proof_again as { ran?: boolean; carried?: boolean } | undefined;
+  const first = a.first_proof as { ran?: boolean; carried?: boolean } | undefined;
+  const proofRedone = again?.ran === true ? { proofRedone: true } : {};
+  // The proof this leg wrote, newest first: its `carried` is recorded, and the one-run box reads it.
+  const written = again?.ran === true ? again : first?.ran === true ? first : null;
+  const carried = written?.carried === true;
+  const proofWritten = written === null ? {} : { proofWritten: true };
   const by = sentBackBy(a);
   const sent = { sentBack: by.length > 0, ...(by.length > 0 ? { sentBackBy: by } : {}) };
+  const nothingChecked = {
+    branch: portBranch(it),
+    fixturesOutsideType: 0,
+    checksGreen: false,
+    blockedCheck: null,
+    carried,
+    ...sent,
+    downgraded: false,
+    ready: false,
+    headSha: null,
+    prNumber: null,
+    prUrl: null,
+    ...proofRedone,
+    ...proofWritten,
+  };
+  // The rewritten proof passes on the untouched pin: the bug is not there, so nothing is ported.
+  if (rewrittenPasses(a)) return { ...nothingChecked, reason: REWRITTEN_PASSES, alreadyFixed: true };
   const end = checksEnd(a);
-  if (end.kind === "stopped") {
-    const decision = end.reason;
-    return {
-      branch: portBranch(it),
-      fixturesOutsideType: 0,
-      checksGreen: false,
-      blockedCheck: null,
-      carried: false,
-      ...sent,
-      downgraded: false,
-      ready: false,
-      reason: decision,
-      headSha: null,
-      prNumber: null,
-      prUrl: null,
-      decision,
-      ...proofRedone,
-    };
-  }
+  // The Porter stopped the work: nothing was examined, and the item needs a decision.
+  if (end.kind === "stopped") return { ...nothingChecked, reason: end.reason, decision: end.reason };
+  // The Porter is stuck: the item is parked with its sentence at the step that said it, and offered "Try again".
+  if (end.kind === "stuck") return { ...nothingChecked, reason: end.reason, parkReason: end.reason, parkStep: stuckStep(a) };
   // The last examination: after the Reviewer's fix when there was one, else the one the Reviewer read.
   const examine = a.review_examine as { green: boolean; fixturesOutsideType: number; check?: string; sentence: string };
   const review = a.re_review as Review;
@@ -1002,7 +1088,7 @@ function portOutcome(a: Args): PortOutput {
     fixturesOutsideType: examine.fixturesOutsideType,
     checksGreen: examine.green,
     blockedCheck: examine.green ? null : (examine.check ?? null),
-    carried: false,
+    carried,
     ...sent,
     downgraded: end.kind === "decision",
     ready: false,
@@ -1012,7 +1098,13 @@ function portOutcome(a: Args): PortOutput {
     prUrl: null,
     ...parked,
     ...proofRedone,
+    ...proofWritten,
   };
+}
+
+/** The port leg's step whose Porter ended `PORT: STUCK`. Pure. */
+function stuckStep(a: Args): string {
+  return (["port", "port_again", "send_back", "review_send_back"] as const).find((step) => saidIn(a[step])?.kind === "stuck") ?? "port";
 }
 
 function trialPassed(trial: TrialMerge | { skipped: true }): boolean {

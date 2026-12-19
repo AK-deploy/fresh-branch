@@ -54,6 +54,31 @@ export function parseReview(code: number, stdout: string): ReviewAnswer {
   return { outcome: last[1] === "FIX" ? "fix" : "decision", note, ...notes };
 }
 
+/**
+ * The three rules of Mermaid's AGENTS.md that `MERMAID_RULES` names: 'v12 decides syntax', 'Escalate decisions', and the
+ * line on changes that differ from v12 on purpose. A DECISION must name one of them, or a decision id.
+ */
+export const REVIEW_RULES: readonly { name: string; pattern: RegExp }[] = [
+  { name: "v12 decides syntax", pattern: /\bv12 decides syntax\b/i },
+  { name: "Escalate decisions", pattern: /\bescalate decisions\b/i },
+  { name: "differ from v12 on purpose", pattern: /\bdiffers? from v12 on purpose\b/i },
+];
+
+/** Whether the sentence names one of `REVIEW_RULES`, or a `D<n>` among the ids that exist in the tree. */
+export function namesRuleOrDecision(note: string, ids: readonly number[]): boolean {
+  if (REVIEW_RULES.some((rule) => rule.pattern.test(note))) return true;
+  return [...note.matchAll(/\bD(\d+)\b/g)].some((m) => ids.includes(Number(m[1])));
+}
+
+/**
+ * Only a real question is a DECISION: one that names a rule of `REVIEW_RULES` or a decision id that exists in the tree.
+ * Any other DECISION is read as a FIX with its sentence, so the Porter answers it.
+ */
+export function realDecision(answer: ReviewAnswer, ids: readonly number[]): ReviewAnswer {
+  if (answer.outcome !== "decision" || answer.note === NO_REVIEW_ANSWER || namesRuleOrDecision(answer.note, ids)) return answer;
+  return { ...answer, outcome: "fix" };
+}
+
 export interface ReviewInput {
   pr: number;
   title: string;
@@ -108,6 +133,6 @@ export function reviewPrompt(input: ReviewInput): string {
     "End with one line:",
     "- `PASS` when the port is right;",
     "- `FIX: <one sentence>` for such a change that the Porter can make, or a generated file edited by hand;",
-    "- `DECISION: <one sentence naming the rule or D-id>` for a case of Mermaid's rules above that no named decision answers.",
+    `- \`DECISION: <one sentence naming the rule or D-id>\` for a case of Mermaid's rules above that no named decision answers. Name the rule as ${REVIEW_RULES.map((r) => `'${r.name}'`).join(", ")}, or a D-id that exists in \`v13/docs/decisions/\`; a DECISION that names neither is read as FIX.`,
   ].join("\n");
 }

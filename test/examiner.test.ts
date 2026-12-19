@@ -9,7 +9,9 @@ import {
   fixturesOutsideType,
   generatedSteps,
   isFixturePath,
+  jsonReporterArgs,
   lintErrorCount,
+  testOutcome,
   lintTargets,
   networkOff,
   newErrorLines,
@@ -20,6 +22,42 @@ import {
   typeNamedBy,
   usesTimers,
 } from "../src/examiner.js";
+
+describe("testOutcome", () => {
+  const report = (c: Record<string, unknown>): string => JSON.stringify({ numPassedTests: 0, numFailedTests: 0, numPendingTests: 0, numTodoTests: 0, numFailedTestSuites: 0, testResults: [], ...c });
+
+  it("asks vitest for its JSON report in a file", () => {
+    expect(jsonReporterArgs("/wt/a.json")).toEqual(["--reporter=json", "--outputFile=/wt/a.json"]);
+  });
+
+  it("says fail only when a test ran and failed, and pass only when tests ran and none failed or was skipped", () => {
+    expect(testOutcome(report({ numFailedTests: 1, numPassedTests: 2 }), "")).toEqual({ result: "fail" });
+    expect(testOutcome(report({ numPassedTests: 2 }), "")).toEqual({ result: "pass" });
+  });
+
+  it("says not_run when every test was skipped", () => {
+    expect(testOutcome(report({ numPendingTests: 3 }), "")).toEqual({ result: "not_run", sentence: "Every test was skipped, so none ran." });
+    expect(testOutcome(report({ numPassedTests: 1, numTodoTests: 1 }), "")).toEqual({ result: "not_run", sentence: "1 of 2 tests were skipped, so the run does not count as passing." });
+  });
+
+  it("says not_run with the first error line when a file did not load", () => {
+    const loadError = report({ numFailedTestSuites: 1, testResults: [{ message: "\u001b[31mError: Cannot find module './a.js'\u001b[39m\n  at x", assertionResults: [] }] });
+    expect(testOutcome(loadError, "")).toEqual({ result: "not_run", sentence: "The tests did not run: Error: Cannot find module './a.js'." });
+    // A file that did not load beside one that passed is no pass either.
+    expect(testOutcome(report({ numPassedTests: 2, numFailedTestSuites: 1 }), "")).toEqual({ result: "not_run", sentence: "A test file did not load, so the run does not count as passing." });
+    expect(testOutcome(report({}), "")).toEqual({ result: "not_run", sentence: "No test ran." });
+    // A failure message on a test that did not count as run.
+    const failing = report({ testResults: [{ assertionResults: [{ failureMessages: ["", "AssertionError: boom\nmore"] }, { failureMessages: ["TypeError: x"] }] }] });
+    expect(testOutcome(failing, "")).toEqual({ result: "not_run", sentence: "The tests did not run: AssertionError: boom." });
+  });
+
+  it("says not_run with what the run printed when no report was written or it is not JSON", () => {
+    expect(testOutcome(null, "\nstarting\nSyntaxError: Unexpected token\n")).toEqual({ result: "not_run", sentence: "The tests did not run: SyntaxError: Unexpected token." });
+    expect(testOutcome("{not json", "just words")).toEqual({ result: "not_run", sentence: "The tests did not run: just words." });
+    expect(testOutcome("", "")).toEqual({ result: "not_run", sentence: "The tests wrote no report, so none ran." });
+    expect(testOutcome("42", "")).toEqual({ result: "not_run", sentence: "The tests wrote no report, so none ran." });
+  });
+});
 
 describe("regenerationCommand", () => {
   it("runs one pnpm script as `pnpm run <script>`", () => {

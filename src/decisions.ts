@@ -160,9 +160,25 @@ export function checkDecisionFile(input: DecisionFileInput): { ok: boolean; sent
     const without = entries.filter((entry) => !cites.test(entry)).length;
     if (without > 0) missing.push(`${without} divergence ${without === 1 ? "entry" : "entries"} added to ${file} ${without === 1 ? "does" : "do"} not cite ${id}.`);
   }
+  const total = input.added.reduce((sum, { entries }) => sum + entries.length, 0);
+  const entries = total === 0 ? "the port added no divergence entry" : `every divergence entry the port added cites ${id}`;
   return missing.length === 0
-    ? { ok: true, sentence: `The decision file ${path} is there, in the decisions format, and every divergence entry the port added cites ${id}.`, missing }
+    ? { ok: true, sentence: `The decision file ${path} is there, in the decisions format, and ${entries}.`, missing }
     : { ok: false, sentence: missing.join(" "), missing };
+}
+
+/**
+ * The files under `v13/docs/decisions/` a port added or changed that nobody decided: every one of them, except the
+ * port's own `D<id>.md` when the owner answered (`id` is its decision id, or null when there is no answer).
+ */
+export function strayDecisionFiles(files: readonly string[], id: number | null): string[] {
+  const own = id === null ? null : decisionPath(id);
+  return files.map((f) => f.trim().replace(/^\.\//, "")).filter((f) => f.startsWith(`${DECISIONS_DIR}/`) && f !== own);
+}
+
+/** The sentence that blocks a port which wrote decision files nobody made. */
+export function strayDecisionSentence(files: readonly string[]): string {
+  return `The port wrote a decision nobody made: ${files.join(", ")}.`;
 }
 
 /** The given decisions kept in the state store's file. Anything unreadable is an empty list. */

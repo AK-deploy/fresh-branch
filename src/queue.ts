@@ -262,7 +262,8 @@ export function recordedChecks(store: Pick<CheckpointStore, "load">, item: Item)
     examinerPassed: false,
     reviewerPassed: false,
     downgraded: port?.downgraded === true,
-    proofCarried: verdict?.carried === true,
+    // A proof the port leg wrote itself (a port-anyway's, or one rewritten after PROOF_WRONG) replaces the verdict's.
+    proofCarried: port?.proofWritten === true ? port.carried === true : verdict?.carried === true,
     fixturesOutsideType: port?.fixturesOutsideType ?? 0,
   };
   if (!port?.ready || port.headSha === null) return out;
@@ -477,7 +478,9 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
 export function resetAttempts(store: Pick<CheckpointStore, "list" | "save" | "remove">, pr: number): string[] {
   const mine = store.list().filter((record) => record.item.startsWith(`pr:${pr}@`));
   const portWork = (record: LegRecord): boolean => record.leg === "port" || /^(?:gate|merge)-\d+$/.test(record.leg) || record.leg === "merge";
-  const drop = mine.filter((record) => record.status === "parked" || portWork(record));
+  // A verdict leg whose verdict could not be read judged nothing, so "Try again" runs it again.
+  const notJudged = (record: LegRecord): boolean => record.leg === "verdict" && record.status === "finished" && (record.output as VerdictOutput | null)?.judged === false;
+  const drop = mine.filter((record) => record.status === "parked" || portWork(record) || notJudged(record));
   const dropped = new Set(drop.map((record) => record.legId));
   const nextRound = mine.some((record) => record.leg === "port");
   for (const record of mine) {

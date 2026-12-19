@@ -2,7 +2,7 @@
 import { NightStopped } from "../src/failures.js";
 import type { DraftPrRequest, GitOps, PrInfo, PrState } from "../src/gitOps.js";
 import type { ExamCheck } from "../src/examiner.js";
-import type { BaseResult, Crew, GateReading, Item, PortSaid, PortTree, RepairSource, TirionCall, TrialMerge, Verdict } from "../src/legs.js";
+import type { BaseReading, BaseResult, Crew, GateReading, Item, PortSaid, PortTree, RepairSource, TirionCall, TrialMerge, Verdict } from "../src/legs.js";
 import type { Clock } from "../src/worker.js";
 
 export class FakeClock implements Clock {
@@ -53,12 +53,15 @@ export interface Failure {
 }
 
 export interface ItemScript {
-  verdict: Verdict;
+  /** Null: Tirion's answer could not be read. */
+  verdict: Verdict | null;
   reason: string;
-  base: BaseResult;
+  base: BaseResult | BaseReading;
   /** The base run's answers in turn: the contributor's test, then the rewritten one. The last repeats. Overrides `base`. */
-  bases?: BaseResult[];
+  bases?: (BaseResult | BaseReading)[];
   carried?: boolean;
+  /** What each proof step says about the values kept, in turn; the last repeats. Overrides `carried`. */
+  carrieds?: boolean[];
   /** One reading per gate try, in order. */
   gates?: GateReading[];
   review?: "pass" | "fix" | "decision";
@@ -265,7 +268,9 @@ export class FakeCrew implements Crew {
     this.calls.push(`proof ${item.pr}`);
     this.proofWrong.push(wrong);
     this.tirion(call, `proof ${item.pr}`);
-    return { carried: this.scripts[item.pr]!.carried ?? true, kept: 5, values: 5 };
+    const script = this.scripts[item.pr]!;
+    const carried = this.turn(`carried ${item.pr}`, script.carrieds, script.carried ?? true);
+    return { carried, kept: carried ? 5 : 4, values: 5 };
   }
   async reproduceProof(item: Item, call: TirionCall) {
     this.calls.push(`reproduce ${item.pr}`);

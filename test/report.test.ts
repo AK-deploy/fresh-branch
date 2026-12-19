@@ -320,6 +320,26 @@ describe("states and empty states", () => {
     expect(body).toContain("Not checked: 7155. No test could run. Tirion's reading: VALID_TO_PORT, the parser still drops the label.");
   });
 
+  it("shows an item whose verdict could not be read as not judged, and offers only Try again", () => {
+    const reason = "Tirion gave no verdict in a form this program can read, so the item is not judged.";
+    const s = summarise(
+      [
+        line("verdict", { item: "pr:7155@f91e089", role: "Verdict", sentence: `7155: not judged. ${reason}`, data: { verdict: null, checked: false, judged: false } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      plain(),
+    );
+    const row = s.items.find((i) => i.pr === 7155)!;
+    expect(row.notJudged).toBe(reason);
+    expect(row.notChecked).toBeUndefined();
+    expect(s.boxes.map((b) => `${b.kind}:${b.pr}`)).toEqual(expect.arrayContaining(["retry:7155"]));
+    expect(s.boxes.some((b) => b.kind === "port-anyway")).toBe(false);
+    const body = renderIssue(s, { stripUrl: null }).body;
+    expect(body).toContain("Not judged (1)</summary>");
+    expect(body).toContain(`Not judged: 7155. ${reason}`);
+    expect(body).toContain("Try 7155 again. Not judged, below.");
+  });
+
   it("says did not finish when no run.end line was written", () => {
     const s = summarise([line("readback", { t: "2026-12-21T19:02:11+05:30", data: { ticked_read: 0, ticks_offered: 2, tick_time: "08:00" }, sentence: "Read back: 0 of 2 ticked on the 20 Dec report at 08:00." }), line("verdict", { t: "2026-12-21T20:30:00+05:30", item: "pr:1@abc1234", role: "Verdict", data: { verdict: "OBSOLETE_IN_V13" }, sentence: "1: OBSOLETE_IN_V13. Gone." })], plain());
     const out = renderIssue(s, { stripUrl: "s.png" });

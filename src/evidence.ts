@@ -96,10 +96,47 @@ function appearsIn(value: string, text: string): boolean {
   return new RegExp(`(?<![\\w.])${escapeRegExp(value)}(?![\\w]|\\.\\d)`).test(text);
 }
 
-/** How many of the values the contributor added in test files appear in the ported spec, and which do not. */
+/**
+ * The code with its `//` and `/* *\/` comments taken out. Quoted strings are stepped over whole, so a `//` inside
+ * one (a URL) is kept. A comment's line break is kept, so lines stay where they were.
+ */
+export function withoutComments(text: string): string {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i]!;
+    if (ch === "'" || ch === '"' || ch === "`") {
+      let j = i + 1;
+      while (j < text.length && text[j] !== ch && !(ch !== "`" && text[j] === "\n")) j += text[j] === "\\" ? 2 : 1;
+      out += text.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
+    if (ch === "/" && text[i + 1] === "/") {
+      const end = text.indexOf("\n", i);
+      i = end < 0 ? text.length : end;
+      continue;
+    }
+    if (ch === "/" && text[i + 1] === "*") {
+      const end = text.indexOf("*/", i + 2);
+      i = end < 0 ? text.length : end + 2;
+      out += " ";
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+/**
+ * How many of the values the contributor added in test files appear in the ported spec, and which do not. Only the
+ * spec's code counts: a value that is only in a comment is missing.
+ */
 export function valuesKept(contributorDiff: string, portedSpecText: string): ValuesKept {
   const values = addedLiterals(contributorDiff);
-  const missing = values.filter((value) => !appearsIn(value, portedSpecText));
+  const code = withoutComments(portedSpecText);
+  const missing = values.filter((value) => !appearsIn(value, code));
   return { kept: values.length - missing.length, total: values.length, missing };
 }
 

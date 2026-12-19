@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { MAX_REVIEW_NOTES, NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, parseNotes, parseReview, reviewPrompt } from "../src/reviewer.js";
+import { MAX_REVIEW_NOTES, NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, namesRuleOrDecision, parseNotes, parseReview, realDecision, reviewPrompt } from "../src/reviewer.js";
+
+describe("only a real question is a DECISION", () => {
+  it("keeps a DECISION that names a rule or a D-id in the tree", () => {
+    expect(namesRuleOrDecision("It changes what v12 decides syntax for.", [])).toBe(true);
+    expect(namesRuleOrDecision("Escalate decisions: a new default.", [])).toBe(true);
+    expect(namesRuleOrDecision("The result differs from v12 on purpose.", [])).toBe(true);
+    expect(namesRuleOrDecision("It contradicts D226.", [226])).toBe(true);
+    expect(namesRuleOrDecision("It contradicts D999.", [226])).toBe(false);
+    const answer = { outcome: "decision" as const, note: "It contradicts D226." };
+    expect(realDecision(answer, [226])).toEqual(answer);
+  });
+
+  it("reads a DECISION that names neither as a FIX with its sentence", () => {
+    expect(realDecision({ outcome: "decision", note: "The tests are slow." }, [1, 2])).toEqual({ outcome: "fix", note: "The tests are slow." });
+    // No answer at all, a PASS and a FIX stay as they are.
+    expect(realDecision({ outcome: "decision", note: NO_REVIEW_ANSWER }, [])).toEqual({ outcome: "decision", note: NO_REVIEW_ANSWER });
+    expect(realDecision({ outcome: "pass", note: "" }, [])).toEqual({ outcome: "pass", note: "" });
+  });
+});
 
 const BASE = { pr: 7513, title: "fix(er): keep the label", url: "https://github.com/mermaid-js/mermaid/pull/7513", rules: "Mermaid's rules.", checks: ["The generated files check found nothing the pin did not have."], base: "1234567", diff: "+a\n" };
 

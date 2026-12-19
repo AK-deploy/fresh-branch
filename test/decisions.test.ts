@@ -11,9 +11,22 @@ import {
   nextDecisionId,
   ownerAnswerText,
   readGiven,
+  strayDecisionFiles,
+  strayDecisionSentence,
   writeGiven,
 } from "../src/decisions.js";
 import type { GivenDecision } from "../src/decisions.js";
+
+describe("decision files nobody made", () => {
+  const files = ["v13/docs/decisions/D999.md", "./v13/docs/decisions/D953.md", "v13/docs/decisions/README.md", "packages/a.ts"];
+  it("lets a port with an owner's answer add only its own D<n>.md", () => {
+    expect(strayDecisionFiles(files, 953)).toEqual(["v13/docs/decisions/D999.md", "v13/docs/decisions/README.md"]);
+  });
+  it("lets a port with no owner's answer add nothing there", () => {
+    expect(strayDecisionFiles(files, null)).toEqual(["v13/docs/decisions/D999.md", "v13/docs/decisions/D953.md", "v13/docs/decisions/README.md"]);
+    expect(strayDecisionSentence(["v13/docs/decisions/D999.md"])).toBe("The port wrote a decision nobody made: v13/docs/decisions/D999.md.");
+  });
+});
 
 const GIVEN: GivenDecision = { pr: 8579, item: "pr:8579@ffc35e3", id: 953, login: "owner", at: "2026-12-21T20:00:00Z", url: "https://github.com/fresh-branch/copy/issues/1", question: "It rejects `0x5`, which v12 accepts (D226)." };
 

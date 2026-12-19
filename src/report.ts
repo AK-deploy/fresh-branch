@@ -84,6 +84,8 @@ export interface SummaryItem {
   disagree?: { reading: string };
   /** No test could run, so the item got no verdict. The sentence says what Tirion read. */
   notChecked?: string;
+  /** Tirion's verdict could not be read, so the item is not judged and is offered "Try again". The sentence says so. */
+  notJudged?: string;
   tirionMin?: number;
   /** Whole minutes the item took, from the time-state lines that name it. */
   minutes?: number;
@@ -462,7 +464,8 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
     switch (line.kind) {
       case "verdict": {
         const verdict = str(data.verdict);
-        if (w && data.verdict === null) w.item.notChecked = line.sentence.replace(/^\d+: (?:not checked\. )?/, "");
+        if (w && data.verdict === null && data.judged === false) w.item.notJudged = line.sentence.replace(/^\d+: (?:not judged\. )?/, "");
+        else if (w && data.verdict === null) w.item.notChecked = line.sentence.replace(/^\d+: (?:not checked\. )?/, "");
         if (w && data.rewritten === true) w.item.proofRewritten = true;
         if (w && isVerdict(verdict)) {
           w.item.verdictRead = verdict;
@@ -487,6 +490,14 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
         w.downgradedTo = "NEEDS_DECISION";
         const said = str(data.reason) ?? line.sentence.replace(/^\d+: /, "");
         if (said) w.item.quote = { text: said, role: "Porter" };
+        break;
+      }
+      case "port.already_fixed": {
+        // The proof rewritten after the Porter found it wrong passes on the pin: the item is ALREADY_FIXED.
+        if (!w) break;
+        w.downgradedTo = "ALREADY_FIXED";
+        w.item.testSaid = "passes";
+        w.item.proofRewritten = true;
         break;
       }
       case "base.run": {
@@ -805,7 +816,8 @@ function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToD
   // A parked item is offered a retry, never a port-anyway: its port already started and stopped at a stage.
   for (const i of items) if (i.verdict === "NEEDS_DECISION" && i.copyPr === undefined && i.state !== "parked") add("port-anyway", i.pr);
   for (const i of items) if (i.sweep?.result === "disagree" && i.copyPr === undefined && i.state !== "parked") add("sweep-port", i.pr);
-  for (const i of items) if (i.state === "parked" || i.mergeConflict === true) add("retry", i.pr);
+  // A parked item, and one whose verdict could not be read, is offered "Try again"; the latter never a port-anyway.
+  for (const i of items) if (i.state === "parked" || i.mergeConflict === true || (i.notJudged !== undefined && i.verdict === undefined)) add("retry", i.pr);
   const waiting = items.some((i) => i.verdict === "VALID_TO_PORT" && i.state !== "merged");
   if (context.mergeCap > 0 && (waiting || moreToDo)) add("own-merges", null);
   if (capReached || items.some((i) => i.state === "over_cap")) add("cap", null);
@@ -938,6 +950,7 @@ function boxText(s: LedgerSummary, box: Box): string {
     }
     case "retry":
       if (it?.mergeConflict === true) return `Port ${pr} again. It conflicts with main after an earlier merge.`;
+      if (it?.notJudged !== undefined && it.state !== "parked") return `Try ${pr} again. Not judged, below.`;
       return `Try ${pr} again. Parked, below.`;
     case "own-merges":
       return `Let the next run merge up to ${s.mergeCap} of its own ports: every contributor's value kept, all three checks green.`;
@@ -1336,8 +1349,12 @@ function bucketFold(s: LedgerSummary): string[] {
   const notChecked = s.items.filter((i) => i.notChecked !== undefined && i.verdict === undefined);
   const notCheckedHead = notChecked.length > 0 ? ` · Not checked (${notChecked.length})` : "";
   const notCheckedRows = notChecked.map((i) => `Not checked: ${i.pr}. ${esc(i.notChecked ?? "")}`);
-  return fold(`${heads}${notCheckedHead}`, [
+  const notJudged = s.items.filter((i) => i.notJudged !== undefined && i.verdict === undefined);
+  const notJudgedHead = notJudged.length > 0 ? ` · Not judged (${notJudged.length})` : "";
+  const notJudgedRows = notJudged.map((i) => `Not judged: ${i.pr}. ${esc(i.notJudged ?? "")}`);
+  return fold(`${heads}${notCheckedHead}${notJudgedHead}`, [
     ...notCheckedRows,
+    ...notJudgedRows,
     `Parked: ${parked.length ? list(parked.map(parkedWhere)) : "none"}`,
     `Over the cap: ${over.length ? list(over.map(copyLabel)) : "none"}`,
     `Refused: ${s.refused.length ? `${list(s.refused.map((r) => String(r.pr)))}${generatedClause}` : "none"}`,

@@ -6,7 +6,7 @@ import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import type { CheckpointStore } from "../src/checkpoints.js";
 import { createMemoryStore, readLedger } from "../src/ledger.js";
 import type { LedgerStore } from "../src/ledger.js";
-import { LegStopped, NO_FAILING_PROOF } from "../src/legs.js";
+import { LegStopped, NOT_JUDGED, NO_FAILING_PROOF } from "../src/legs.js";
 import { portAgainForAnswers, resetAttempts } from "../src/queue.js";
 import { accountTime } from "../src/timeStates.js";
 import { itemMerged, itemRound, oldestFirst, runNight } from "../src/worker.js";
@@ -1038,6 +1038,43 @@ describe("port anyway", () => {
     const sentence = "6100: not checked. No test could run. Tirion's reading: VALID_TO_PORT, The parser still drops the label.";
     expect(lines("verdict").map((l) => [l.sentence, l.data, l.loud])).toEqual([[sentence, { verdict: null, checked: false, proposed: "VALID_TO_PORT", reason: "The parser still drops the label." }, true]]);
     expect(logs.filter((l) => l.includes(sentence))).toHaveLength(1);
+  });
+
+  it("writes a not-judged verdict line for an answer with no readable verdict, and offers only Try again", async () => {
+    const held = byPr(6100);
+    crew.scripts[held.pr] = { verdict: null, reason: NOT_JUDGED, base: "fail" };
+    await night({ items: [held], merges: [] });
+    expect(lines("verdict").map((l) => [l.sentence, l.data])).toEqual([[`6100: not judged. ${NOT_JUDGED}`, { verdict: null, checked: false, judged: false }]]);
+    expect(crew.calls.filter((c) => c.endsWith(" 6100"))).toEqual(["propose 6100"]);
+    const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
+    expect(report.items.find((i) => i.pr === 6100)?.notJudged).toBe(NOT_JUDGED);
+    const boxes = report.boxes.map((b) => `${b.kind}:${b.pr}`);
+    expect(boxes).toContain("retry:6100");
+    expect(boxes).not.toContain("port-anyway:6100");
+    // Try again runs the verdict leg once more.
+    expect(resetAttempts(store, 6100)).toContain(legId(held.id, "verdict"));
+  });
+
+  it("makes the item ALREADY_FIXED when the proof rewritten after PROOF_WRONG passes on v13 untouched", async () => {
+    crew.scripts[P6970.pr] = { ...crew.scripts[P6970.pr]!, bases: ["fail", "pass"], says: [{ kind: "proof_wrong", sentence: "No label." }] };
+    const summary = await night({ items: [P6970], merges: [] });
+    expect(lines("port.already_fixed").map((l) => [l.sentence, l.data])).toEqual([["6970: ALREADY_FIXED. The rewritten proof passes on v13 untouched.", { verdict: "ALREADY_FIXED", test_said: "passes", rewritten: true }]]);
+    expect(lines("port.needs_decision")).toEqual([]);
+    expect(summary.parked).toEqual([]);
+    expect(crew.count("push")).toBe(0);
+    const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
+    expect(report.items.find((i) => i.pr === 6970)).toMatchObject({ testSaid: "passes", proofRewritten: true });
+  });
+
+  it("parks the item with the Porter's sentence when it ends PORT: STUCK, and offers Try again, never a decision", async () => {
+    crew.scripts[P6970.pr] = { ...crew.scripts[P6970.pr]!, says: [{ kind: "stuck", sentence: "The capture tool hit its limit." }] };
+    await night({ items: [P6970], merges: [] });
+    expect(lines("port.needs_decision")).toEqual([]);
+    expect(lines("item.parked").map((l) => l.sentence).join(" ")).toContain("The Porter could not go on: The capture tool hit its limit.");
+    const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
+    const boxes = report.boxes.map((b) => `${b.kind}:${b.pr}`);
+    expect(boxes).toContain("retry:6970");
+    expect(boxes).not.toContain("port-anyway:6970");
   });
 
   it("leaves the other items to their verdicts", async () => {

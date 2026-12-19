@@ -162,6 +162,8 @@ export function phaseFromStore(store: CheckpointStore, item: Item, now: number, 
 
 /** How the loud rule names a verdict line that carries no verdict. */
 const NOT_CHECKED_KEY = "not checked";
+/** How the loud rule names a verdict line whose verdict could not be read. */
+const NOT_JUDGED_KEY = "not judged";
 
 /** The line for an item no test could check, such as `7155: not checked. No test could run. Tirion's reading: VALID_TO_PORT, <reason>.` */
 export function notCheckedSentence(item: Pick<Item, "pr">, v: Pick<VerdictOutput, "reading">): string {
@@ -266,9 +268,15 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     const at = { item, leg, superstep };
     if (step === "decide") {
       const v = output as VerdictOutput;
-      const said = v.verdict ?? NOT_CHECKED_KEY;
+      const said = v.verdict ?? (v.judged === false ? NOT_JUDGED_KEY : NOT_CHECKED_KEY);
       const loud = loudDefault("verdict", { verdict: said, verdictsSeen: [...verdictsSeen] });
       verdictsSeen.add(said);
+      if (v.verdict === null && v.judged === false) {
+        const sentence = `${item.pr}: not judged. ${v.reason}`;
+        log("Verdict", item, sentence);
+        write({ ...at, kind: "verdict", role: "Verdict", sentence, data: { verdict: null, checked: false, judged: false }, loud });
+        return;
+      }
       if (v.verdict === null) {
         const sentence = notCheckedSentence(item, v);
         log("Verdict", item, sentence);
@@ -301,7 +309,9 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       write({ ...at, kind: "base.run", role: "Examiner", sentence: `${item.pr}: ${whose} ${testSaid} on v13 untouched.`, data: { test_said: testSaid, ...rewritten }, loud });
     } else if (step === "open_pr") {
       const port = output as PortOutput;
-      if (port.decision !== undefined) {
+      if (port.alreadyFixed === true) {
+        write({ ...at, kind: "port.already_fixed", role: "Examiner", sentence: `${item.pr}: ALREADY_FIXED. ${port.reason}`, data: { verdict: "ALREADY_FIXED", test_said: "passes", rewritten: true } });
+      } else if (port.decision !== undefined) {
         write({ ...at, kind: "port.needs_decision", role: "Porter", sentence: `${item.pr}: ${port.decision}`, data: { verdict: "NEEDS_DECISION", reason: port.decision } });
       } else if (port.ready) {
         const closed = port.closedPr === undefined ? "" : ` #${port.closedPr} was closed, so it was not reused.`;

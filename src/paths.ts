@@ -67,3 +67,49 @@ function isForbidden(path: string): boolean {
 export function gateForbidden(files: readonly string[]): string[] {
   return files.filter((file) => isForbidden(normalizePath(file)));
 }
+
+/**
+ * Whether the path is the check tooling the Examiner runs from the port's own tree: anything under `tools/`, the
+ * eslint, vitest and vitest workspace configs, and any `tsconfig*.json`. A `package.json` counts only when its
+ * scripts changed, which `scriptsChanged` decides.
+ */
+export function isCheckTooling(path: string): boolean {
+  const clean = normalizePath(path);
+  const name = posix.basename(clean);
+  if (clean === "tools" || clean.startsWith("tools/")) return true;
+  return /^(?:eslint\.config|vitest\.config|vitest\.workspace)\.[\w.]+$/.test(name) || /^tsconfig.*\.json$/.test(name);
+}
+
+/** Whether the `scripts` of a `package.json` differ between the two texts. Text that is not JSON counts as changed. */
+export function scriptsChanged(before: string | null, after: string | null): boolean {
+  const scripts = (text: string | null): string | null => {
+    if (text === null) return JSON.stringify(null);
+    try {
+      const parsed = JSON.parse(text) as { scripts?: unknown };
+      return JSON.stringify(parsed?.scripts ?? null);
+    } catch {
+      return null;
+    }
+  };
+  const [was, now] = [scripts(before), scripts(after)];
+  return was === null || now === null || was !== now;
+}
+
+/**
+ * The check tooling a port may not change: the tooling files it changed (`packageScripts` holds the `package.json`
+ * files whose scripts changed), except those the upstream pull request changed too. In the order given.
+ */
+export function toolingForbidden(files: readonly string[], packageScripts: readonly string[], upstreamFiles: readonly string[]): string[] {
+  const upstream = new Set(upstreamFiles.map(normalizePath));
+  const scripts = new Set(packageScripts.map(normalizePath));
+  return files.filter((file) => {
+    const path = normalizePath(file);
+    if (upstream.has(path)) return false;
+    return isCheckTooling(path) || scripts.has(path);
+  });
+}
+
+/** The sentence that blocks a port which changed check tooling. */
+export function toolingSentence(files: readonly string[]): string {
+  return `The port changed check tooling: ${files.join(", ")}.`;
+}

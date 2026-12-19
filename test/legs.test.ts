@@ -7,7 +7,10 @@ import { fileCheckpointStore } from "../src/checkpoints.js";
 import type { CheckpointStore } from "../src/checkpoints.js";
 import {
   LegStopped,
+  NOT_JUDGED,
   NO_FAILING_PROOF,
+  PORT_STUCK,
+  REWRITTEN_PASSES,
   TEST_TIMED_OUT,
   commitMarker,
   commitOnce,
@@ -186,6 +189,20 @@ describe("the verdict leg's decide step, with a fake crew", () => {
     const c = crew({ bases: ["pass", "not_run"] });
     const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
     expect(out).toMatchObject({ verdict: "NEEDS_DECISION", rewritten: false, disagree: true });
+  });
+  it("a proof that did not load or whose tests were all skipped: the proposed verdict stands with the sentence", async () => {
+    const sentence = "The tests did not run: Error: Cannot find module.";
+    const c = crew({ verdict: "ALREADY_FIXED", reason: "Fixed in v13.", base: { result: "not_run", sentence } });
+    const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
+    expect(out).toMatchObject({ verdict: "ALREADY_FIXED", reason: sentence, checked: false, toPort: false, testSaid: null });
+    expect(steps(c)).toEqual(["proof 6970", "base 6970"]);
+    expect(settleVerdict({ verdict: "VALID_TO_PORT", reason: "r" }, { ran: true }, { result: "not_run", sentence: "Every test was skipped, so none ran." })).toMatchObject({ verdict: "VALID_TO_PORT", reason: "Every test was skipped, so none ran.", toPort: false });
+  });
+  it("an answer with no readable verdict: not judged, no proof, never a port", async () => {
+    const c = crew({ verdict: null, reason: NOT_JUDGED });
+    const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
+    expect(out).toMatchObject({ verdict: null, judged: false, toPort: false, checked: false, reason: NOT_JUDGED });
+    expect(steps(c)).toEqual([]);
   });
   it("no test could run: no verdict, with Tirion's reading kept", async () => {
     const c = crew({ base: "not_run" });
@@ -435,10 +452,55 @@ describe("runLeg", () => {
     expect(out.parkReason).toBeUndefined();
   });
 
-  it("parks a leg whose rewritten proof does not fail on the pin", async () => {
-    const c = crew({ says: [{ kind: "proof_wrong", sentence: "No label." }], bases: ["pass"] });
+  it("parks a leg whose rewritten proof did not run on the pin", async () => {
+    const c = crew({ says: [{ kind: "proof_wrong", sentence: "No label." }], bases: ["not_run"] });
     const error = await runLeg(deps(c), ITEM, "port", {}).catch((e: unknown) => e);
     expect(((error as LegStopped).failure as Error).message).toBe(NO_FAILING_PROOF);
+    // A run whose tests started but none ran parks with the sentence that says why.
+    const loadError = crew({ says: [{ kind: "proof_wrong", sentence: "No label." }], bases: [{ result: "not_run", sentence: "The tests did not run: Error: Cannot find module." }] });
+    const parked = await runLeg(deps(loadError), { ...ITEM, id: "pr:6970@ccccccc" }, "port", {}).catch((e: unknown) => e);
+    expect(((parked as LegStopped).failure as Error).message).toBe("The tests did not run: Error: Cannot find module.");
+  });
+
+  it("makes the item ALREADY_FIXED when the proof rewritten after PROOF_WRONG passes on the pin", async () => {
+    const c = crew({ says: [{ kind: "proof_wrong", sentence: "No label." }], bases: ["pass"] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ alreadyFixed: true, reason: REWRITTEN_PASSES, ready: false, proofRedone: true, proofWritten: true });
+    expect(out.decision).toBeUndefined();
+    expect(c.calls.filter((n) => /^(port|examine|review)\b/.test(n))).toEqual(["port 6970"]);
+    expect(c.count("commit")).toBe(0);
+  });
+
+  it("records whether the rewritten proof kept every value, for the one-run box", async () => {
+    const c = crew({ says: [{ kind: "proof_wrong", sentence: "No label." }, { kind: "done" }], bases: ["fail"], carrieds: [false] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: true, proofWritten: true, carried: false });
+    const kept = crew({ says: [{ kind: "proof_wrong", sentence: "No label." }, { kind: "done" }], bases: ["fail"], carrieds: [true] });
+    expect((await runLeg(deps(kept), { ...ITEM, id: "pr:6970@ddddddd" }, "port", {})).output).toMatchObject({ proofWritten: true, carried: true });
+    // A port that wrote no proof of its own leaves the verdict's.
+    const plain = (await runLeg(deps(crew()), { ...ITEM, id: "pr:6970@eeeeeee" }, "port", {})).output as PortOutput;
+    expect(plain.proofWritten).toBeUndefined();
+  });
+
+  it("parks the item with the Porter's sentence when it ends PORT: STUCK, never as a decision", async () => {
+    const c = crew({ says: [{ kind: "stuck", sentence: "The capture tool hit its limit." }] });
+    const out = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: false, parkReason: `${PORT_STUCK} The capture tool hit its limit.`, parkStep: "port" });
+    expect(out.decision).toBeUndefined();
+    expect(c.calls.filter((n) => n.startsWith("examine"))).toEqual([]);
+    expect(c.count("commit")).toBe(0);
+    // A send-back's Porter that is stuck parks there.
+    const later = crew({ green: false, says: [{ kind: "done" }, { kind: "stuck", sentence: "It cannot run the capture." }] });
+    const sent = (await runLeg(deps(later), { ...ITEM, id: "pr:6970@fffffff" }, "port", {})).output as PortOutput;
+    expect(sent).toMatchObject({ parkReason: `${PORT_STUCK} It cannot run the capture.`, parkStep: "send_back" });
+    expect(sent.decision).toBeUndefined();
+  });
+
+  it("parks a gate repair whose Porter is stuck, without checking or committing it", async () => {
+    const c = crew({ says: [{ kind: "stuck", sentence: "The linter hit its limit." }] });
+    const out = (await runLeg(deps(c), ITEM, "gate-1", { attempt: 1, branch: "port/6970", headSha: "abc", prNumber: 2, reading: NEW_ISSUES_GATE })).output as GateOutput;
+    expect(out).toMatchObject({ action: "park", sentences: [`${PORT_STUCK} The linter hit its limit.`] });
+    expect(c.count("commit")).toBe(0);
   });
 
   it("stops a gate repair the Porter says needs a decision, without checking or committing it", async () => {

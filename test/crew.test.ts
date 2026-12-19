@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseJsonl } from "../src/tirion.js";
-import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, NO_REVIEWER_LINE, PORT_LINE_RULE, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, firstLineOf, reviewerLimit, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
+import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, NO_REVIEWER_LINE, PORT_LINE_RULE, PROOF_CHANGED, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, proofHash, firstLineOf, reviewerLimit, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
-import { TEST_TIMED_OUT, commitMarker, commitOnce } from "../src/legs.js";
+import { NOT_JUDGED, TEST_TIMED_OUT, commitMarker, commitOnce } from "../src/legs.js";
 import type { Item, TirionCall } from "../src/legs.js";
 import type { JournalEntry, JournalStore } from "../src/journal.js";
 import type { Adoption } from "../src/orphans.js";
@@ -15,6 +15,8 @@ const diff = readFileSync(new URL("./fixtures/pr8514.diff", import.meta.url), "u
 const item: Item = { id: "pr:7311@08e038d", pr: 7311, title: "Fix flow arrows", createdAt: "2026-01-01T00:00:00Z", diagramType: "flowchart" };
 const call = (step: string): TirionCall => ({ item: item.id, leg: "verdict", step, attempt: 1, key: `${item.id}/verdict/${step}/1` });
 const SPEC = "packages/mermaid/src/diagrams/flowchart/flowDb.spec.ts";
+/** The arguments that make vitest write its JSON report for the worktree `tree`. */
+const JSON_ARGS = (tree: string): string[] => ["--reporter=json", `--outputFile=/wt/${tree}.tests.json`];
 
 const config: CrewConfig = {
   copy: "fresh-branch/copy",
@@ -46,12 +48,24 @@ interface World {
   written: Record<string, string>;
   /** What each tool call answers, by a regex on "tool args". First match wins; a thrown string rejects. */
   answers: [RegExp, string | Error][];
-  shellAnswer: (command: string, args: string[], cwd: string) => { code: number; stdout: string; stderr?: string; timedOut?: boolean };
+  shellAnswer: (command: string, args: string[], cwd: string) => { code: number; stdout: string; stderr?: string; timedOut?: boolean; report?: string };
   tirionOut: string;
   tirionCode: number;
   /** What Tirion wrote to its error output. */
   tirionErr?: string;
   sonar: Partial<SonarClient>;
+}
+
+/** A vitest JSON report with these counts. */
+function reportOf(c: { passed?: number; failed?: number; skipped?: number; failedSuites?: number; message?: string }): string {
+  return JSON.stringify({
+    numPassedTests: c.passed ?? 0,
+    numFailedTests: c.failed ?? 0,
+    numPendingTests: c.skipped ?? 0,
+    numTodoTests: 0,
+    numFailedTestSuites: c.failedSuites ?? 0,
+    testResults: c.message === undefined ? [] : [{ message: c.message, assertionResults: [] }],
+  });
 }
 
 function world(over: Partial<World> = {}): World {
@@ -73,7 +87,14 @@ function crewFor(w: World, extra: Partial<CrewDeps> = {}, crewConfig: CrewConfig
     },
     shell: async (command, args, cwd, opts) => {
       w.shells.push({ command, args, cwd, ...(opts?.timeoutMs === undefined ? {} : { timeoutMs: opts.timeoutMs }) });
-      return w.shellAnswer(command, args, cwd);
+      const answer = w.shellAnswer(command, args, cwd);
+      // A test run writes vitest's JSON report: the answer's own, else one test that passed (exit 0) or failed.
+      const out = args.find((a) => a.startsWith("--outputFile="))?.slice("--outputFile=".length);
+      if (out !== undefined && !answer.timedOut && answer.code !== 127) {
+        w.written[out] = answer.report ?? reportOf(answer.code === 0 ? { passed: 1 } : { failed: 1 });
+      }
+      const { report: _report, ...rest } = answer;
+      return rest;
     },
     tirion: async () => ({ code: w.tirionCode, stdout: w.tirionOut, ...(w.tirionErr === undefined ? {} : { stderr: w.tirionErr }) }),
     sonar: w.sonar as SonarClient,
@@ -124,8 +145,15 @@ describe("the small readers", () => {
     for (const name of ["ALREADY_FIXED", "VALID_TO_PORT", "NEEDS_DECISION", "OBSOLETE_IN_V13"]) {
       expect(parseVerdict(`Words.\nVERDICT: ${name}\nREASON: Because.`), name).toEqual({ verdict: name, reason: "Because." });
     }
-    expect(parseVerdict("VERDICT: OBSOLETE_IN_V\nREASON: x").verdict).toBe("NEEDS_DECISION");
-    expect(parseVerdict("VERDICT: OBSOLETE_IN_V130\nREASON: x").verdict).toBe("NEEDS_DECISION");
+    expect(parseVerdict("VERDICT: OBSOLETE_IN_V\nREASON: x").verdict).toBeNull();
+    expect(parseVerdict("VERDICT: OBSOLETE_IN_V130\nREASON: x").verdict).toBeNull();
+  });
+
+  it("reads the decorations the other readers accept", () => {
+    expect(parseVerdict("**VERDICT:** OBSOLETE_IN_V13\n**REASON:** v13 removed it.")).toEqual({ verdict: "OBSOLETE_IN_V13", reason: "v13 removed it." });
+    expect(parseVerdict("VERDICT: `ALREADY_FIXED`\nREASON: `Fixed.`")).toEqual({ verdict: "ALREADY_FIXED", reason: "Fixed." });
+    expect(parseVerdict("- VERDICT: VALID_TO_PORT\n- REASON: The bug survives.")).toEqual({ verdict: "VALID_TO_PORT", reason: "The bug survives." });
+    expect(parseVerdict("> __VERDICT__: NEEDS_DECISION\nREASON: A default.").verdict).toBe("NEEDS_DECISION");
   });
 
   it("reads the OBSOLETE_IN_V13 verdict of pull request 8899 from Tirion's recorded stream", () => {
@@ -136,9 +164,9 @@ describe("the small readers", () => {
     expect(out.reason).toContain("v13 removed");
   });
 
-  it("sends anything else to a person", () => {
-    expect(parseVerdict("I think it is fine.").verdict).toBe("NEEDS_DECISION");
-    expect(parseVerdict("VERDICT: MAYBE\nREASON: x").verdict).toBe("NEEDS_DECISION");
+  it("reads anything else as not judged, never as a decision", () => {
+    expect(parseVerdict("I think it is fine.")).toEqual({ verdict: null, reason: NOT_JUDGED });
+    expect(parseVerdict("VERDICT: MAYBE\nREASON: x")).toEqual({ verdict: null, reason: NOT_JUDGED });
     expect(parseVerdict("VERDICT: VALID_TO_PORT").reason).toBe("");
   });
 
@@ -275,7 +303,8 @@ describe("the Verdict and the worktree", () => {
     // A fresh worktree at the pin, with the contributor's proof laid over it before Tirion starts.
     expect(ran(w, /-C \/wt\/pr-7311-verdict checkout --force --detach 1234567/)).toBe(true);
     expect(w.written[`/wt/pr-7311-verdict/${SPEC}`]).toBe("it('passes', () => {});");
-    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: "it('shows the bug', () => { expect(1).toBe(2); });" }] });
+    const bug = "it('shows the bug', () => { expect(1).toBe(2); });";
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: bug, hash: proofHash(bug) }] });
   });
 
   it("throws a Reproduce step's spec away when it is outside the allowed paths", async () => {
@@ -329,7 +358,7 @@ describe("the Verdict and the worktree", () => {
       await crewFor(w).port(item, call("port"), []);
       expect(promptOf(w)).toContain(PORT_LINE_RULE);
       expect(PORT_LINE_RULE).toBe(
-        "Finish with one line: `PORT: DONE`, or `PORT: PROOF_WRONG <one sentence>` if the proof spec tests something other than the bug (for example syntax that v12 and v13 both reject), or `PORT: NEEDS_DECISION <one sentence>` if making the proof pass needs a v12 syntax or default change, public API, or loosening an existing test.",
+        "Finish with one line: `PORT: DONE`, or `PORT: PROOF_WRONG <one sentence>` if the proof spec tests something other than the bug (for example syntax that v12 and v13 both reject), or `PORT: NEEDS_DECISION <one sentence>` if making the proof pass needs a v12 syntax or default change, public API, or loosening an existing test. A tool limit, a slow command or a failing command is never NEEDS_DECISION. Ask for a capture with a CAPTURE line; for anything else you cannot do, end with `PORT: STUCK <one sentence>`.",
       );
       const repair = portWorld("PORT: DONE");
       await crewFor(repair).port(item, call("repair"), ["new issues: 1"]);
@@ -345,6 +374,8 @@ describe("the Verdict and the worktree", () => {
       expect(parsePortLine("PORT: PROOF_WRONG First.\nPORT: DONE")).toEqual({ kind: "done" });
       expect(parsePortLine("PORT: PROOF_WRONG")).toEqual({ kind: "proof_wrong", sentence: "The Porter gave no reason." });
       expect(parsePortLine("PORT: NEEDS_DECISION")).toEqual({ kind: "needs_decision", sentence: "The Porter gave no reason." });
+      expect(parsePortLine("Work.\nPORT: STUCK The capture tool hit its limit.")).toEqual({ kind: "stuck", sentence: "The capture tool hit its limit." });
+      expect(parsePortLine("PORT: STUCK")).toEqual({ kind: "stuck", sentence: "The Porter gave no reason." });
       expect(parsePortLine("I think this needs a maintainer's decision.")).toBeNull();
       expect(parsePortLine("The line PORT: DONE is not at a line start.")).toBeNull();
       expect(parsePortLine("PORT: MAYBE")).toBeNull();
@@ -621,7 +652,8 @@ describe("the Proof", () => {
     expect(out).toMatchObject({ carried: true, kept: out.values });
     expect(Object.keys(w.written).some((p) => p.endsWith("pr-7311.diff"))).toBe(true);
     // The proof is kept outside every worktree, so a fresh port worktree can carry it.
-    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: diff }] });
+    // Its bytes and their hash: the proof is fixed once written.
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: diff, hash: proofHash(diff) }] });
   });
 
   it("says it was rewritten when a value is missing from the spec", async () => {
@@ -643,13 +675,30 @@ describe("the Proof", () => {
 describe("the base run", () => {
   const spec: [RegExp, string][] = [[/diff --name-only/, `${SPEC}\n`]];
 
-  it("reads pass and fail from the test's exit code, in the verdict worktree as the proof left it", async () => {
+  it("reads pass and fail from vitest's JSON report, in the verdict worktree as the proof left it", async () => {
     for (const [code, expected] of [[0, "pass"], [1, "fail"]] as const) {
       const w = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code, stdout: "" }) });
-      expect(await crewFor(w).baseRun(item)).toBe(expected);
-      expect(w.shells[0]).toMatchObject({ command: "./node_modules/.bin/vitest", args: ["run", SPEC], cwd: "/wt/pr-7311-verdict" });
+      expect(await crewFor(w).baseRun(item)).toEqual({ result: expected });
+      expect(w.shells[0]).toMatchObject({ command: "./node_modules/.bin/vitest", args: ["run", SPEC, ...JSON_ARGS("pr-7311-verdict")], cwd: "/wt/pr-7311-verdict" });
       expect(ran(w, /clean/)).toBe(false);
     }
+  });
+
+  it("says not_run with the first error line when a spec did not load, though the exit code is not zero", async () => {
+    const report = reportOf({ failedSuites: 1, message: "Error: Cannot find module './flowDb.js'\n    at load (vitest)" });
+    const w = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code: 1, stdout: "", report }) });
+    expect(await crewFor(w).baseRun(item)).toEqual({ result: "not_run", sentence: "The tests did not run: Error: Cannot find module './flowDb.js'." });
+  });
+
+  it("says not_run when every test was skipped, though the exit code is zero", async () => {
+    const w = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code: 0, stdout: "", report: reportOf({ skipped: 2 }) }) });
+    expect(await crewFor(w).baseRun(item)).toEqual({ result: "not_run", sentence: "Every test was skipped, so none ran." });
+  });
+
+  it("says not_run with the first error line when no report was written, and never reads an earlier run's report", async () => {
+    const w = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code: 1, stdout: "", stderr: "\nSyntaxError: Unexpected token\n", report: "" }) });
+    w.written["/wt/pr-7311-verdict.tests.json"] = reportOf({ passed: 3 });
+    expect(await crewFor(w).baseRun(item)).toEqual({ result: "not_run", sentence: "The tests did not run: SyntaxError: Unexpected token." });
   });
 
   it("parks the item when the test runner is not found in the worktree (exit 127), not a not-checked result", async () => {
@@ -669,13 +718,13 @@ describe("the base run", () => {
 
   it("does not run when no spec file changed", async () => {
     const w = world();
-    expect(await crewFor(w).baseRun(item)).toBe("not_run");
+    expect(await crewFor(w).baseRun(item)).toEqual({ result: "not_run" });
     expect(w.shells).toEqual([]);
   });
 
   it("gives the test run 10 minutes and says timed_out, never fail or pass, when it hit its limit", async () => {
     const w = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code: 1, stdout: "", timedOut: true }) });
-    expect(await crewFor(w).baseRun(item)).toBe("timed_out");
+    expect(await crewFor(w).baseRun(item)).toEqual({ result: "timed_out" });
     expect(w.shells[0]).toMatchObject({ command: "./node_modules/.bin/vitest", timeoutMs: 600_000 });
   });
 });
@@ -752,24 +801,37 @@ describe("the Porter and the Examiner", () => {
     expect((await crewFor(noSpec).examine(item)).sentence).toContain("no spec file");
   });
 
-  it("3. compares an uncommitted proof spec with the proof as the Proof step saved it", async () => {
-    // The spec is new on the pin and not committed yet, so only the saved proof can show what the Porter removed.
+  it("3. blocks any change to the proof the Proof step saved, byte for byte", async () => {
+    // The spec is new on the pin and not committed yet, so only the saved proof can show what the Porter changed.
     const looser = 'it("a", () => { expect(1).toBe(1); });\nit("b", () => { });\n';
-    const exam = async (now: string | null) => {
+    const exam = async (now: string | null, saved: Record<string, unknown> = { path: SPEC, text: twoTests, hash: proofHash(twoTests) }) => {
       const w = world({
         answers: [[/diff --name-only/, ""], [/ls-files --others/, `${SPEC}\n`], [/show 1234567:/, new Error("no such path")]],
         shellAnswer: (c) => (c === "cat" ? (now === null ? { code: 1, stdout: "" } : { code: 0, stdout: now }) : { code: 0, stdout: "" }),
       });
-      w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [{ path: SPEC, text: twoTests }] });
+      w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [saved] });
       return crewFor(w).examine(item);
     };
-    const weak = await exam(looser);
-    expect(weak).toMatchObject({ green: false, check: "weakened spec" });
-    expect(weak.sentence).toContain("expects-dropped");
-    expect((await exam(oneTest)).sentence).toContain("tests-dropped");
-    expect((await exam(twoTests.replace('it("b"', 'it.skip("b"'))).sentence).toContain("skip-added");
-    expect((await exam(null)).sentence).toContain("file-removed");
-    expect((await exam(`${twoTests}it("c", () => { expect(3).toBe(3); });\n`)).green).toBe(true);
+    const changes = [
+      looser,
+      oneTest,
+      twoTests.replace('it("b"', 'it.skip("b"'),
+      // The three changes a count of tests and expects cannot see.
+      twoTests.replace('it("b"', 'it.fails("b"'),
+      twoTests.replace("expect(2).toBe(2)", "expect(2).not.toBe(3)"),
+      twoTests.replace("expect(2).toBe(2)", "expect(2).toBe(5)"),
+      `${twoTests}it("c", () => { expect(3).toBe(3); });\n`,
+      null,
+    ];
+    for (const now of changes) {
+      const out = await exam(now);
+      expect(out, String(now)).toMatchObject({ green: false, check: "proof changed" });
+      expect(out.sentence).toBe(PROOF_CHANGED);
+    }
+    expect((await exam(twoTests)).green).toBe(true);
+    // A proof saved before hashes were kept is compared with its bytes.
+    expect((await exam(twoTests, { path: SPEC, text: twoTests })).green).toBe(true);
+    expect((await exam(oneTest, { path: SPEC, text: twoTests })).sentence).toBe(PROOF_CHANGED);
   });
 
   it("3. still compares a spec that was there at the pin with the pin", async () => {
@@ -873,7 +935,7 @@ describe("the trial merge (point 2)", () => {
     expect(trial).toEqual({ outcome: "clean", proof: "pass", sentence: "The proof passes on port/7311 merged with the current main." });
     expect(ran(w, /git -C \/work fetch origin \+refs\/heads\/main:refs\/remotes\/origin\/main refs\/heads\/port\/7311/)).toBe(true);
     expect(ran(w, /worktree add --detach \/wt\/pr-7311-trial 8bd6ead/)).toBe(true);
-    expect(w.shells.map((s) => [s.command, ...s.args].join(" "))).toEqual(["git -c core.hooksPath=/dev/null merge --no-commit --no-ff origin/main", `./node_modules/.bin/vitest run ${SPEC}`]);
+    expect(w.shells.map((s) => [s.command, ...s.args].join(" "))).toEqual(["git -c core.hooksPath=/dev/null merge --no-commit --no-ff origin/main", ["./node_modules/.bin/vitest", "run", SPEC, ...JSON_ARGS("pr-7311-trial")].join(" ")]);
     expect(w.shells.every((s) => s.cwd === "/wt/pr-7311-trial")).toBe(true);
     expect(ran(w, /worktree remove --force \/wt\/pr-7311-trial/)).toBe(true);
     expect(ran(w, /push|merge --abort/)).toBe(false);
@@ -969,6 +1031,20 @@ describe("the Reviewer", () => {
     const prompt = w.shells.find((s) => s.command === "claude")!.args[1]!;
     expect(prompt).toContain('owner answered "It accepts input v12 rejects." on 2026-12-22 in https://github.com/fresh-branch/copy/issues/1');
     expect(prompt).toContain("Decided in D953 (https://github.com/fresh-branch/copy/issues/1).");
+  });
+
+  it("reads a DECISION that names no rule and no decision in the tree as a FIX with its sentence", async () => {
+    const logs: string[] = [];
+    const w = world({ shellAnswer: () => ({ code: 0, stdout: "DECISION: The capture is slow." }) });
+    expect(await crewFor(w, { log: (l) => logs.push(l) }).review(item)).toEqual({ outcome: "fix", note: "The capture is slow." });
+    expect(logs).toEqual(["7311: the Reviewer's DECISION names no rule and no decision, so it is read as a FIX."]);
+    // One that names a D-id the tree has, or one of the rules, stays a DECISION.
+    const named = world({ shellAnswer: () => ({ code: 0, stdout: "DECISION: It contradicts D226." }), answers: [[/ls-files -- v13\/docs\/decisions\//, "v13/docs/decisions/D226.md\n"]] });
+    expect(await crewFor(named).review(item)).toMatchObject({ outcome: "decision", note: "It contradicts D226." });
+    const rule = world({ shellAnswer: () => ({ code: 0, stdout: "DECISION: Escalate decisions: it changes a default." }) });
+    expect(await crewFor(rule).review(item)).toMatchObject({ outcome: "decision" });
+    const unknown = world({ shellAnswer: () => ({ code: 0, stdout: "DECISION: It contradicts D999." }), answers: [[/ls-files -- v13\/docs\/decisions\//, "v13/docs/decisions/D226.md\n"]] });
+    expect(await crewFor(unknown).review(item)).toMatchObject({ outcome: "fix" });
   });
 
   it("gives the Reviewer's run 15 minutes", async () => {
@@ -1179,6 +1255,46 @@ describe("the owner's decision (point 2)", () => {
     const w = world({ answers: [[/diff --name-only/, ""]] });
     const exam = await crewFor(w).examine(item);
     expect(exam.checks!.some((c) => c.check === "decision file")).toBe(false);
+  });
+
+  it("blocks a port that adds D999.md with no owner's answer", async () => {
+    const w = world({ answers: [[/diff --name-only/, "v13/docs/decisions/D999.md\n"]] });
+    const exam = await crewFor(w).examine(item);
+    expect(exam).toMatchObject({ green: false });
+    expect(exam.check).toContain("decision file");
+    expect(exam.sentence).toContain("The port wrote a decision nobody made: v13/docs/decisions/D999.md.");
+  });
+
+  it("lets a port with an owner's answer add only its own decision file, and says when it added no divergence entry", async () => {
+    const w = world({
+      answers: [[/diff --name-only/, "v13/docs/decisions/D953.md\nv13/docs/decisions/D226.md\n"]],
+      shellAnswer: (c, args) => (c === "cat" && args[0] === "v13/docs/decisions/D953.md" ? { code: 0, stdout: GOOD_FILE } : { code: 0, stdout: "" }),
+    });
+    w.written["/wt/decisions.json"] = JSON.stringify({ given: [given(953)] });
+    const exam = await crewFor(w).examine(item);
+    expect(exam.sentence).toContain("The port wrote a decision nobody made: v13/docs/decisions/D226.md.");
+    expect(exam.sentence).not.toContain("D953.md.");
+    expect(exam.checks!.find((c) => c.check === "decision file")).toMatchObject({
+      result: "pass",
+      sentence: "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and the port added no divergence entry.",
+    });
+  });
+
+  it("fetches the copy's main before it reads the ids taken there", async () => {
+    const w = treeWorld();
+    await crewFor(w).port({ ...item, ownerAnswer: answer }, call("port"), []);
+    const lines = w.tools.map(([tool, args]) => `${tool} ${(args as string[]).join(" ")}`);
+    const fetched = lines.findIndex((l) => /-C \/work fetch origin \+refs\/heads\/main:refs\/remotes\/origin\/main$/.test(l));
+    const read = lines.findIndex((l) => /ls-tree --name-only refs\/remotes\/origin\/main/.test(l));
+    expect(fetched).toBeGreaterThanOrEqual(0);
+    expect(fetched).toBeLessThan(read);
+    // A fetch that fails leaves main as last fetched, and says so.
+    const offline = treeWorld();
+    offline.answers.unshift([/fetch origin \+refs\/heads\/main/, new Error("no network")]);
+    const logs: string[] = [];
+    await crewFor(offline, { log: (l) => logs.push(l) }).port({ ...item, ownerAnswer: answer }, call("port"), []);
+    expect(stored(offline).map((g) => g.id)).toEqual([953]);
+    expect(logs.some((l) => l.startsWith("7311: the copy's main could not be fetched before giving a decision id"))).toBe(true);
   });
 });
 
@@ -1430,18 +1546,53 @@ describe("the Examiner's code checks", () => {
     const run = w.shells.find((s) => s.command === "sandbox-exec")!;
     expect(run.args[0]).toBe("-p");
     expect(run.args[1]).toBe("(version 1)(allow default)(deny network-outbound (remote ip))");
-    expect(run.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC]);
+    expect(run.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC, ...JSON_ARGS("pr-7311")]);
     expect(w.shells.some((s) => s.command === "./node_modules/.bin/vitest")).toBe(false);
     // The contributor's test on the pin is wrapped too.
     const base = exam({ changed: [SPEC] });
     await crewWith(base, { platform: "darwin" }).baseRun(item);
-    expect(base.shells.find((s) => s.command === "sandbox-exec")?.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC]);
+    expect(base.shells.find((s) => s.command === "sandbox-exec")?.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC, ...JSON_ARGS("pr-7311-verdict")]);
   });
 
   it("1. wraps the proof of a trial merge in the sandbox profile", async () => {
     const w = world({ answers: [[/diff --name-only/, `${SPEC}\n`]] });
     await crewFor(w, { platform: "darwin" }).trialMerge(item, "abc1234");
-    expect(w.shells.find((s) => s.command === "sandbox-exec")?.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC]);
+    expect(w.shells.find((s) => s.command === "sandbox-exec")?.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC, ...JSON_ARGS("pr-7311-trial")]);
+  });
+
+  it("blocks a port that changes the check tooling the Examiner runs, unless the upstream pull request changed it too", async () => {
+    const pkg = (test: string) => JSON.stringify({ name: "mermaid", scripts: { test } });
+    const tooling = (upstream: string) => {
+      const w = exam({ changed: [SPEC, "tools/workspace/check-generated-cli.ts", "packages/mermaid/vitest.config.ts", "package.json", "packages/a/package.json"] });
+      const shellAnswer = w.shellAnswer;
+      w.shellAnswer = (command, args, cwd) => {
+        if (command === "cat" && args[0] === "package.json") return { code: 0, stdout: pkg("true") };
+        if (command === "cat" && args[0] === "packages/a/package.json") return { code: 0, stdout: pkg("vitest") };
+        return shellAnswer(command, args, cwd);
+      };
+      w.answers.unshift([/show 1234567:(packages\/a\/)?package\.json/, pkg("vitest")], [/pr diff 7311 --repo mermaid-js\/mermaid --name-only/, upstream]);
+      return w;
+    };
+    const blocked = await crewWith(tooling("")).examine(item);
+    expect(blocked).toMatchObject({ green: false });
+    expect(blocked.check).toContain("check tooling");
+    expect(blocked.sentence).toContain("The port changed check tooling: tools/workspace/check-generated-cli.ts, packages/mermaid/vitest.config.ts, package.json.");
+    const upstream = await crewWith(tooling("tools/workspace/check-generated-cli.ts\npackages/mermaid/vitest.config.ts\npackage.json\n")).examine(item);
+    expect(upstream.check ?? "").not.toContain("check tooling");
+    // No tooling changed: the upstream files are not asked for.
+    const plain = exam();
+    await crewWith(plain).examine(item);
+    expect(ran(plain, /--name-only$/)).toBe(false);
+  });
+
+  it("blocks a proof run whose tests were all skipped, with the sentence", async () => {
+    const w = exam();
+    const shellAnswer = w.shellAnswer;
+    w.shellAnswer = (command, args, cwd) => (command.endsWith("vitest") ? { code: 0, stdout: "", report: JSON.stringify({ numPassedTests: 0, numFailedTests: 0, numPendingTests: 2 }) } : shellAnswer(command, args, cwd));
+    const out = await crewWith(w).examine(item);
+    expect(out).toMatchObject({ green: false, check: "proof run" });
+    expect(out.sentence).toContain("Every test was skipped, so none ran.");
+    expect(out.checks!.find((c) => c.check === "proof run")).toMatchObject({ result: "not_run", sentence: "Every test was skipped, so none ran." });
   });
 
   it("1. runs without it elsewhere and says so once in the log", async () => {

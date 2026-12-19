@@ -235,6 +235,12 @@ describe("recordedChecks", () => {
     expect(out).toEqual({ headSha: "a2", examinerPassed: true, reviewerPassed: true, downgraded: false, proofCarried: false, fixturesOutsideType: 1 });
   });
 
+  it("takes the carried of a proof the port leg wrote itself over the verdict's, for the one-run box", () => {
+    expect(recordedChecks(store({ verdict: { carried: true }, port }), item).proofCarried).toBe(true);
+    expect(recordedChecks(store({ verdict: { carried: true }, port: { ...port, proofWritten: true, carried: false } }), item).proofCarried).toBe(false);
+    expect(recordedChecks(store({ verdict: { carried: false }, port: { ...port, proofWritten: true, carried: true } }), item).proofCarried).toBe(true);
+  });
+
   it("records a repair the Reviewer downgraded, and a port that never opened", () => {
     expect(recordedChecks(store({ port, "gate-1": { action: "park", headSha: "a1", examinerPassed: true, reviewerPassed: false, downgraded: true } }), item)).toMatchObject({ reviewerPassed: false, downgraded: true });
     expect(recordedChecks(store({ port: { ready: false, headSha: null, downgraded: true } }), item)).toMatchObject({ headSha: null, examinerPassed: false, downgraded: true });

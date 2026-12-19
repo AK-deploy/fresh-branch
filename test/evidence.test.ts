@@ -1,6 +1,28 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { addedLiterals, valuesKept, valuesVerdict, weakened } from "../src/evidence.js";
+import { addedLiterals, valuesKept, valuesVerdict, weakened, withoutComments } from "../src/evidence.js";
+
+describe("values kept only in code", () => {
+  const contributor = ['+++ b/packages/mermaid/src/diagrams/flowchart/flowDb.spec.ts', '+    expect(parse("A-->|lbl|B")).toBe(42);'].join("\n");
+
+  it("does not count a value that is only in a comment", () => {
+    const inComments = '// was: parse("A-->|lbl|B") gave 42\nit("a", () => {\n  /* 42 */\n  expect(1).toBe(1);\n});\n';
+    const kept = valuesKept(contributor, inComments);
+    expect(kept.total).toBeGreaterThan(0);
+    expect(kept.kept).toBe(0);
+    expect(kept.missing.length).toBe(kept.total);
+    const inCode = 'it("a", () => {\n  expect(parse("A-->|lbl|B")).toBe(42);\n});\n';
+    expect(valuesKept(contributor, inCode)).toMatchObject({ kept: kept.total, missing: [] });
+  });
+
+  it("takes comments out and keeps strings, a URL's // included, and the lines where they were", () => {
+    expect(withoutComments("a // one\nb /* two\nthree */ c")).toBe("a \nb   c");
+    expect(withoutComments('const u = "http://x"; // c\nconst t = `a//b`;')).toBe('const u = "http://x"; \nconst t = `a//b`;');
+    expect(withoutComments("x = 'it\\'s' // no")).toBe("x = 'it\\'s' ");
+    expect(withoutComments("open /* never closed")).toBe("open  ");
+    expect(withoutComments("end // last")).toBe("end ");
+  });
+});
 
 const pr8514 = readFileSync(new URL("./fixtures/pr8514.diff", import.meta.url), "utf8");
 

@@ -138,6 +138,76 @@ export function lintErrorCount(output: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
+// ---- test runs ----
+
+/** The arguments that make vitest write its JSON report to `file`. */
+export function jsonReporterArgs(file: string): string[] {
+  return ["--reporter=json", `--outputFile=${file}`];
+}
+
+/** What a test run showed: `fail` and `pass` only when tests ran; `not_run` carries the sentence that says why not. */
+export type TestOutcome = { result: "pass" | "fail" } | { result: "not_run"; sentence: string };
+
+function count(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+/** The first line of a text that names an error, else its first line that says something. Empty when there is none. */
+function firstErrorLine(text: string): string {
+  const lines = text.replaceAll(ANSI, "").split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== "");
+  return lines.find((l) => /error|cannot|failed/i.test(l)) ?? lines[0] ?? "";
+}
+
+/** The first error line of a vitest JSON report: a suite's message, else a test's failure message. */
+function reportError(report: { testResults?: unknown }): string {
+  const results = Array.isArray(report.testResults) ? (report.testResults as { message?: unknown; assertionResults?: unknown }[]) : [];
+  for (const result of results) {
+    if (typeof result?.message === "string" && result.message.trim() !== "") return firstErrorLine(result.message);
+  }
+  for (const result of results) {
+    const assertions = Array.isArray(result?.assertionResults) ? (result.assertionResults as { failureMessages?: unknown }[]) : [];
+    for (const a of assertions) {
+      const messages = Array.isArray(a?.failureMessages) ? a.failureMessages.filter((m): m is string => typeof m === "string" && m.trim() !== "") : [];
+      if (messages.length > 0) return firstErrorLine(messages[0]!);
+    }
+  }
+  return "";
+}
+
+function notRun(why: string): TestOutcome {
+  return { result: "not_run", sentence: /[.!?]$/.test(why) ? why : `${why}.` };
+}
+
+/**
+ * Reads vitest's JSON report (`json`, null when none was written) and what the run printed. `fail`: at least one test
+ * ran and one failed. `pass`: at least one ran, and none failed or was skipped, and every file loaded. Anything else
+ * (a file that did not load, no test that ran, tests skipped) is `not_run`, with the first error line when there is one.
+ */
+export function testOutcome(json: string | null, printed: string): TestOutcome {
+  let report: Record<string, unknown> | null = null;
+  try {
+    const parsed: unknown = json ? JSON.parse(json) : null;
+    report = typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    report = null;
+  }
+  if (report === null) {
+    const line = firstErrorLine(printed);
+    return notRun(line === "" ? "The tests wrote no report, so none ran" : `The tests did not run: ${line}`);
+  }
+  const passed = count(report.numPassedTests);
+  const failed = count(report.numFailedTests);
+  const skipped = count(report.numPendingTests) + count(report.numTodoTests);
+  const ran = passed + failed;
+  if (ran > 0 && failed > 0) return { result: "fail" };
+  const error = reportError(report);
+  if (ran > 0 && skipped === 0 && count(report.numFailedTestSuites) === 0 && error === "") return { result: "pass" };
+  if (error !== "") return notRun(`The tests did not run: ${error}`);
+  if (ran === 0 && skipped > 0) return notRun("Every test was skipped, so none ran");
+  if (skipped > 0) return notRun(`${skipped} of ${ran + skipped} tests were skipped, so the run does not count as passing`);
+  return notRun(ran > 0 ? "A test file did not load, so the run does not count as passing" : "No test ran");
+}
+
 // ---- timer tests ----
 
 const TIMER_WORDS = /\b(?:useFakeTimers|setTimeout|setInterval)\b|\bDate\.now\b/;

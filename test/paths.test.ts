@@ -1,5 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { gateForbidden, normalizePath, proofPathsOk } from "../src/paths.js";
+import { gateForbidden, isCheckTooling, normalizePath, proofPathsOk, scriptsChanged, toolingForbidden, toolingSentence } from "../src/paths.js";
+
+describe("check tooling", () => {
+  it("names the tools, the eslint, vitest and tsconfig files, wherever they are", () => {
+    for (const path of ["tools/workspace/check-generated-cli.ts", "./tools", "eslint.config.js", "packages/a/eslint.config.mjs", "vitest.config.ts", "vitest.workspace.ts", "tsconfig.json", "packages/a/tsconfig.build.json"]) {
+      expect(isCheckTooling(path), path).toBe(true);
+    }
+    for (const path of ["packages/tools/a.ts", "src/vitest.ts", "package.json", "tsconfig.ts"]) expect(isCheckTooling(path), path).toBe(false);
+  });
+
+  it("says package.json changed only when its scripts did", () => {
+    const before = JSON.stringify({ name: "a", scripts: { test: "vitest" } });
+    expect(scriptsChanged(before, JSON.stringify({ name: "b", scripts: { test: "vitest" } }))).toBe(false);
+    expect(scriptsChanged(before, JSON.stringify({ name: "a", scripts: { test: "true" } }))).toBe(true);
+    expect(scriptsChanged(null, JSON.stringify({ name: "a" }))).toBe(false);
+    expect(scriptsChanged(null, before)).toBe(true);
+    expect(scriptsChanged(before, "{ not json")).toBe(true);
+  });
+
+  it("blocks the tooling the port changed unless the upstream pull request changed the same file", () => {
+    const files = ["tools/workspace/check-generated-cli.ts", "vitest.config.ts", "packages/a/package.json", "package.json", "packages/a/src/a.ts"];
+    expect(toolingForbidden(files, ["packages/a/package.json"], ["./vitest.config.ts"])).toEqual(["tools/workspace/check-generated-cli.ts", "packages/a/package.json"]);
+    expect(toolingSentence(["tools/x.ts", "tsconfig.json"])).toBe("The port changed check tooling: tools/x.ts, tsconfig.json.");
+  });
+});
 
 describe("normalizePath", () => {
   it("resolves dots, backslashes and leading slashes", () => {
