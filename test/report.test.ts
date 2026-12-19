@@ -312,6 +312,40 @@ describe("states and empty states", () => {
     expect(body).toContain(`Port 6970 anyway: ${reason}`);
   });
 
+  it.each(["unknown", "Unknown", " ", ""])("prints no type in parentheses for an item whose diagram type is %j", (diagramType) => {
+    const item = "pr:6970@f91e089";
+    const s = summarise(
+      [
+        line("verdict", { item, role: "Verdict", sentence: "6970: NEEDS_DECISION. Padding still changes thickness.", data: { verdict: "NEEDS_DECISION", checked: false, proposed: "VALID_TO_PORT" } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      plain({ items: [{ pr: 6970, id: item, title: "t", diagramType }] }),
+    );
+    const body = renderIssue(s, { stripUrl: null }).body;
+    expect(body).toContain("Port 6970 anyway: ");
+    expect(body).not.toMatch(/\(unknown\)|\(\s*\)|\(Unknown\)/);
+    // A named type is still shown.
+    const named = summarise(
+      [
+        line("verdict", { item, role: "Verdict", sentence: "6970: NEEDS_DECISION. Padding still changes thickness.", data: { verdict: "NEEDS_DECISION", checked: false, proposed: "VALID_TO_PORT" } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      plain({ items: [{ pr: 6970, id: item, title: "t", diagramType: "gantt" }] }),
+    );
+    expect(renderIssue(named, { stripUrl: null }).body).toContain("Port 6970 (gantt) anyway: ");
+  });
+
+  it("shows no unknown type on the sweep-port, merge and held lines of the sample night when every type is unknown", () => {
+    const unknownContext = { ...context, items: (context.items ?? []).map((i) => ({ ...i, diagramType: "unknown" })) };
+    const body = renderIssue(summarise(lines, unknownContext), images).body;
+    expect(body).not.toMatch(/unknown/i);
+    expect(body).toMatch(/- \[ \] Port 7234\. Mermaid's sweep says/);
+    expect(body).toMatch(/- \[ \] Port 6100 anyway: /);
+    expect(body).toMatch(/- \[ \] Merge 7311 \(#6\)\./);
+    expect(body).toContain("fixtures outside its diagram type");
+    expect(body).toContain("the contributor's diagram: a parse error at the pin");
+  });
+
   it("2. offers port-anyway for an item whose port the Porter or the Reviewer ended NEEDS_DECISION, but not for one that was pushed", () => {
     const porter = "pr:8010@08e038d";
     const reviewer = "pr:7513@08e038d";

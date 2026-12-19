@@ -1061,10 +1061,16 @@ function byPr(s: LedgerSummary, pr: number | null): SummaryItem | undefined {
   return pr === null ? undefined : s.items.find((i) => i.pr === pr);
 }
 
+/** A diagram type worth printing: the ledger and the store write `unknown` for one nobody could name, which the report leaves out. */
+function namedType(type: string | undefined): string | undefined {
+  return type === undefined || type.trim() === "" || type.trim().toLowerCase() === "unknown" ? undefined : type;
+}
+
 function boxText(s: LedgerSummary, box: Box): string {
   const it = byPr(s, box.pr);
   const pr = box.pr ?? 0;
-  const type = it?.diagramType === undefined ? undefined : esc(it.diagramType);
+  const named = namedType(it?.diagramType);
+  const type = named === undefined ? undefined : esc(named);
   switch (box.kind) {
     case "merge": {
       const inside = [it?.copyPr === undefined ? "" : `#${it.copyPr}`, type ?? ""].filter((part) => part !== "").join(", ");
@@ -1221,7 +1227,7 @@ function buckets(s: LedgerSummary): Bucket[] {
         .map((i) =>
           i.blockedBy && i.fixturesOutside === 0
             ? `${i.pr}. The Examiner's ${esc(i.blockedBy.check)} check failed. ${esc(i.blockedBy.reason)}`.trim()
-            : `${i.pr}. Its port changed ${i.fixturesOutside} fixtures outside ${esc(i.diagramType ?? "its diagram type")}.`,
+            : `${i.pr}. Its port changed ${i.fixturesOutside} fixtures outside ${esc(namedType(i.diagramType) ?? "its diagram type")}.`,
         )
         .join(" "),
       empty: held.length === 0,
@@ -1374,7 +1380,8 @@ function pairLines(s: LedgerSummary, images: ReportImages): string[] {
   let clause = "";
   if (misread.includes(pair.pr)) clause = misread.length === 1 ? ", the one misread" : `, one of the ${misread.length === 2 ? "two" : misread.length} misread`;
   const was = pair.baseError ? ` (was "${esc(firstErrorLine(pair.baseError))}" on v13)` : "";
-  const type = pair.diagramType ? ` ${esc(pair.diagramType)}` : "";
+  const pairType = namedType(pair.diagramType);
+  const type = pairType ? ` ${esc(pairType)}` : "";
   return [
     `${pair.pr}${clause}, draws after the port${was}.`,
     "",
@@ -1490,7 +1497,7 @@ function decisionRow(i: SummaryItem): string {
   if (i.quote) detail = `"${esc(i.quote.text)}" (${i.quote.role})`;
   else if (i.fixturesOutside > 0) {
     const split = Object.entries(i.fixturesOutsideTypes ?? {}).map(([type, n]) => `${n} in ${esc(type)}`);
-    detail = `port changes ${i.fixturesOutside} fixtures outside ${esc(i.diagramType ?? "its diagram type")}${split.length ? `, ${split.join(", ")}` : ""}`;
+    detail = `port changes ${i.fixturesOutside} fixtures outside ${esc(namedType(i.diagramType) ?? "its diagram type")}${split.length ? `, ${split.join(", ")}` : ""}`;
   }
   return joinParts([String(i.pr), titleOf(i), test, readAs(i), detail, link("receipt", i.receiptUrl), link("upstream", i.upstreamUrl)]);
 }

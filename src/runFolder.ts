@@ -15,6 +15,8 @@ export interface RunPaths {
   log: string;
   report: string;
   strip: string;
+  /** The picture of the strip, rendered from `strip` at the end of the night; absent when it could not be rendered. */
+  stripPng: string;
   /** What the night ran with: the copy, the upstream, the SonarQube project, the pin. */
   info: string;
   /** The queue as Intake handed it on, written once so a restart works the same queue. */
@@ -46,6 +48,7 @@ export function runPathsIn(dir: string): RunPaths {
     log: join(dir, "run.log"),
     report: join(dir, "report.md"),
     strip: join(dir, "strip.svg"),
+    stripPng: join(dir, "strip.png"),
     info: join(dir, "run.json"),
     queue: join(dir, "queue.json"),
     context: join(dir, "context.json"),
