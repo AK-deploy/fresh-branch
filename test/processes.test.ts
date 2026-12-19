@@ -1,5 +1,6 @@
+import { spawn } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { KILL_GRACE_MS, WATCHDOG_GRACE_SEC, nodeProcessTable, nodePs, nodeTimers, parsePs, refusedSentence, terminateGroups, watchRun } from "../src/processes.js";
+import { KILL_GRACE_MS, PS_LOCALE, WATCHDOG_GRACE_SEC, nodeProcessTable, nodePs, nodeTimers, parsePs, psEscaped, refusedSentence, terminateGroups, watchRun } from "../src/processes.js";
 import type { GroupSignal, ProcessExit, ProcessTable, Timers } from "../src/processes.js";
 import { LONG, grows } from "./fast.js";
 
@@ -216,7 +217,43 @@ describe("the real process table and timers", () => {
     const table = nodeProcessTable(() => undefined, (pid) => (pid === 7 ? "Mon Dec 21 19:00:03 2026 /usr/local/bin/tirion exec --json  \n" : null));
     expect(table.inspect(7)).toEqual({ startedAt: new Date(2026, 11, 21, 19, 0, 3).getTime(), command: "/usr/local/bin/tirion exec --json" });
     expect(table.inspect(8)).toBeNull();
-    expect(nodeProcessTable(() => undefined, () => "nonsense").inspect(7)).toBeNull();
+    // A line that cannot be read is not a process that is gone.
+    expect(nodeProcessTable(() => undefined, () => "nonsense").inspect(7)).toBe("unknown");
+  });
+
+  it("says unknown, not gone, when ps could not be run or timed out", () => {
+    const failing = (error: unknown) => nodeProcessTable(() => undefined, () => { throw error; });
+    expect(failing(Object.assign(new Error("spawn ps ENOENT"), { code: "ENOENT" })).inspect(7)).toBe("unknown");
+    expect(failing(Object.assign(new Error("spawnSync ps ETIMEDOUT"), { code: "ETIMEDOUT", status: null })).inspect(7)).toBe("unknown");
+    expect(failing(new Error("odd")).inspect(7)).toBe("unknown");
+  });
+
+  it("runs ps under a UTF-8 locale", () => {
+    expect(PS_LOCALE).toBe("en_US.UTF-8");
+  });
+
+  it("writes a path as the C locale's ps prints it", () => {
+    expect(psEscaped("dé café/cli.js")).toBe("dM-CM-) cafM-CM-)/cli.js");
+    expect(psEscaped("/app/cli.js")).toBe("/app/cli.js");
+    // A byte whose low seven bits are a control character gets the caret form.
+    expect(psEscaped("\u0100")).toBe("M-DM-^@");
+  });
+
+  it("reads a path with letters outside ASCII from the real ps as it is", async () => {
+    const child = spawn(process.execPath, ["-e", "setTimeout(() => {}, 4000)", "dé café/cli.js"], { stdio: "ignore" });
+    try {
+      const pid = child.pid!;
+      let text: string | null = null;
+      try {
+        text = nodePs(pid);
+      } catch {
+        return;
+      }
+      // Where there is no ps or no such locale, nothing is claimed; macOS keeps the path whole under UTF-8.
+      if (text !== null && process.platform === "darwin") expect(parsePs(text)?.command).toContain("dé café/cli.js");
+    } finally {
+      child.kill();
+    }
   });
 
   it("parses the start in the shapes ps prints it, and refuses a line that does not fit", () => {

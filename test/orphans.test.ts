@@ -206,6 +206,49 @@ describe("a Tirion that is no longer running", () => {
   });
 });
 
+describe("a process table that could not be read", () => {
+  /** `ps` fails for every process, while `kill(pid, 0)` shows the process alive until `exitsAt`. */
+  function unreadable(exitsAt: number): ProcessTable & { signals: { pid: number; signal: GroupSignal }[] } {
+    const signals: { pid: number; signal: GroupSignal }[] = [];
+    return { signals, alive: () => clock.ms < exitsAt, inspect: () => "unknown", killGroup: (pid, signal) => void signals.push({ pid, signal }) };
+  }
+
+  it("is not gone while kill says the process is alive, and is gone when it is not", () => {
+    const e = entry();
+    expect(callState(unreadable(Infinity), e)).toBe("unknown");
+    expect(callState(unreadable(0), e)).toBe("gone");
+    expect(callState(unreadable(Infinity), { ...e, pid: null })).toBe("gone");
+  });
+
+  it("is waited for like a running call, with a line in the log, and no new call starts beside it", async () => {
+    leg();
+    const e = entry();
+    const table = unreadable(clock.ms + 50_000);
+    const d = deps(table, { [e.logPath]: log(null) });
+    const report = await resolveOrphans(d);
+    expect(clock.sleeps).toEqual([15_000, 15_000, 15_000, 15_000]);
+    expect(table.signals).toEqual([]);
+    expect(report.killed).toBe(0);
+    expect(lines("state").map((l) => l.data.state)).toEqual(["down", "idle"]);
+    const said = d.logged.join("\n");
+    expect(said).toContain(`The process ${PID} in the journal for ${item.id} at propose is running but the process table could not be read for it`);
+    expect(said.split("could not be read for it")).toHaveLength(2);
+    expect(said).toContain("has ended after 1 min");
+  });
+
+  it("is not signalled when it is still there after the wait, because it was never read as the call", async () => {
+    leg();
+    const e = entry();
+    const table = unreadable(Infinity);
+    const d = deps(table, { [e.logPath]: log(null) }, { waitMin: 1 });
+    const report = await resolveOrphans(d);
+    expect(table.signals).toEqual([]);
+    expect(report.killed).toBe(0);
+    expect(d.logged.join("\n")).toContain(`The process ${PID} in the journal for ${item.id} at propose was still running after 1 min but could not be read from the process table, so it was left alone.`);
+    expect(d.logged.join("\n")).not.toContain("so it was stopped");
+  });
+});
+
 describe("a process id in the journal that is no longer that Tirion", () => {
   const entryAt = "2026-12-21T13:00:00.000Z";
   const at = (offsetMs: number): ProcessInfo => ({ startedAt: Date.parse(entryAt) + offsetMs, command: "/usr/local/bin/tirion exec --json" });

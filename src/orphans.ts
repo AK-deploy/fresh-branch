@@ -68,12 +68,15 @@ export const START_SLACK_MS = 5000;
 /**
  * Whether the process the journal names is still this entry's Tirion: it is alive, its command line holds `tirion`, and it
  * started no later than the entry's `startedAt` plus five seconds. A process id can be reused after a reboot, so
- * anything else counts as gone. "foreign" is a process that is there but is not the entry's.
+ * anything else counts as gone. "foreign" is a process that is there but is not the entry's. "unknown" is a process that
+ * `kill(pid, 0)` shows alive but that `ps` could not be read for: it may be the call, so it is waited for like one.
  */
-export function callState(table: ProcessTable, entry: JournalEntry): "ours" | "foreign" | "gone" {
+export function callState(table: ProcessTable, entry: JournalEntry): "ours" | "foreign" | "gone" | "unknown" {
   if (entry.pid === null) return "gone";
   const info = table.inspect(entry.pid);
-  if (info === null || !table.alive(entry.pid)) return info === null ? "gone" : "foreign";
+  if (info === null) return "gone";
+  if (info === "unknown") return table.alive(entry.pid) ? "unknown" : "gone";
+  if (!table.alive(entry.pid)) return "foreign";
   const began = Date.parse(entry.startedAt);
   if (!info.command.includes("tirion") || Number.isNaN(began) || info.startedAt > began + START_SLACK_MS) return "foreign";
   return "ours";
@@ -104,6 +107,7 @@ export async function resolveOrphans(deps: OrphanDeps): Promise<OrphanReport> {
 
   // 1. A call that still runs is waited for; no new Tirion call starts meanwhile.
   const noticed = new Set<string>();
+  const unreadNoticed = new Set<string>();
   const running = (): JournalEntry[] =>
     open.filter((entry) => {
       const state = callState(table, entry);
@@ -111,7 +115,11 @@ export async function resolveOrphans(deps: OrphanDeps): Promise<OrphanReport> {
         noticed.add(entry.key);
         say(`The process ${entry.pid} in the journal for ${entry.item} at ${entry.step} is not the Tirion call that started there, so it is treated as gone.`);
       }
-      return state === "ours";
+      if (state === "unknown" && !unreadNoticed.has(entry.key)) {
+        unreadNoticed.add(entry.key);
+        say(`The process ${entry.pid} in the journal for ${entry.item} at ${entry.step} is running but the process table could not be read for it, so it is treated as the Tirion call that started there.`);
+      }
+      return state === "ours" || state === "unknown";
     });
   if (running().length > 0) {
     const began = clock.now().getTime();
@@ -123,9 +131,16 @@ export async function resolveOrphans(deps: OrphanDeps): Promise<OrphanReport> {
     }
     const left = running();
     if (left.length > 0) {
-      const refused = await terminateGroups(left.map((entry) => entry.pid as number), table, (ms) => clock.sleep(ms), say);
-      report.killed = left.length - refused.length;
-      say(`A Tirion call from the killed worker was still running after ${deps.waitMin} min, so it was stopped.`);
+      // Only a process that was read as the call is stopped. One that could not be read may belong to someone else.
+      const ours = left.filter((entry) => callState(table, entry) === "ours");
+      if (ours.length > 0) {
+        const refused = await terminateGroups(ours.map((entry) => entry.pid as number), table, (ms) => clock.sleep(ms), say);
+        report.killed = ours.length - refused.length;
+        say(`A Tirion call from the killed worker was still running after ${deps.waitMin} min, so it was stopped.`);
+      }
+      for (const entry of left.filter((e) => !ours.includes(e))) {
+        say(`The process ${entry.pid} in the journal for ${entry.item} at ${entry.step} was still running after ${deps.waitMin} min but could not be read from the process table, so it was left alone.`);
+      }
     } else {
       say(`The Tirion call from the killed worker has ended after ${tenths(clock.now().getTime() - began)} min.`);
     }

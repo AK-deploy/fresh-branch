@@ -8,6 +8,7 @@ import { readLedger } from "./ledger.js";
 import type { LedgerLine } from "./ledger.js";
 import { toIstIso } from "./ledger.js";
 import { jsonLine, lines } from "./lineText.js";
+import { psEscaped } from "./processes.js";
 
 /** What the timer wrote down about a kill. One JSON line per try. */
 export interface Witness {
@@ -33,8 +34,8 @@ export interface TimerDeps {
   now(): Date;
   /** The id of the worker the supervisor started last, read from the run folder now; null when none is written or it is not a number. */
   workerPid(): number | null;
-  /** The whole command line of the process, or null when no such process is running. */
-  commandOf(pid: number): string | null;
+  /** The whole command line of the process, null when no such process is running, or undefined when the process table could not be read. */
+  commandOf(pid: number): string | null | undefined;
   /** The path of this program's command line entry, which a worker's command line holds. */
   program: string;
 }
@@ -51,8 +52,11 @@ export function parseWorkerPid(text: string | null): number | null {
 /** Why this process may not be killed as the worker, or null when it is this program's worker. */
 function notTheWorker(deps: TimerDeps, pid: number): string | null {
   const command = deps.commandOf(pid);
+  if (command === undefined) return `the process table could not be read for the process ${pid}, so it was not killed`;
   if (command === null) return `the worker ${pid} was no longer running`;
-  if (!command.includes(deps.program) || !/(^|\s)worker(\s|$)/.test(command)) return `the process ${pid} is not this program's worker`;
+  // The path is looked for as it is and as `ps` prints it where it does not print UTF-8, so a folder such as `dé café` still matches.
+  const holdsProgram = command.includes(deps.program) || command.includes(psEscaped(deps.program));
+  if (!holdsProgram || !/(^|\s)worker(\s|$)/.test(command)) return `the process ${pid} is not this program's worker`;
   return null;
 }
 

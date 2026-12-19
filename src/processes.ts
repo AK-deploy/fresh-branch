@@ -17,8 +17,11 @@ export interface ProcessInfo {
 export interface ProcessTable {
   /** True when a process with this id exists and this program may signal it. A process that refuses the look is not ours. */
   alive(pid: number): boolean;
-  /** When the process started and its command line, or null when no process has this id. */
-  inspect(pid: number): ProcessInfo | null;
+  /**
+   * When the process started and its command line, or null when `ps` says no process has this id. "unknown" when `ps` could
+   * not be run or its answer could not be read: that says nothing about whether the process is there.
+   */
+  inspect(pid: number): ProcessInfo | null | "unknown";
   /**
    * Sends the signal to the whole process group that the process leads. A group that is already gone is not an error.
    * Returns "refused" when the system does not let this program signal it, which means the process is not ours; it never throws for that.
@@ -48,21 +51,49 @@ export interface RunningProcess {
 
 type KillFn = (pid: number, signal: NodeJS.Signals | 0) => void;
 
-/** Reads `ps -o lstart=,command= -p <pid>`: the text it prints, or null when there is no such process. */
+/**
+ * Reads `ps -o lstart=,command= -p <pid>`: the text it prints, or null when there is no such process (`ps` ends with 1 and
+ * prints nothing). It throws when `ps` could not be run, ran out of time or failed in any other way.
+ */
 export type PsFn = (pid: number) => string | null;
+
+/**
+ * The locale is UTF-8, so `ps` prints a path with letters outside ASCII as it is. Under `LC_ALL=C` macOS prints each such byte
+ * as `M-` and a character, and the path of a real worker no longer matches.
+ */
+export const PS_LOCALE = "en_US.UTF-8";
 
 export const nodePs: PsFn = (pid) => {
   try {
     return execFileSync(PS, ["-o", "lstart=,command=", "-p", String(pid)], {
       encoding: "utf8",
       timeout: 5000,
-      env: { ...process.env, LC_ALL: "C" },
+      env: { ...process.env, LC_ALL: PS_LOCALE },
       stdio: ["ignore", "pipe", "ignore"],
     });
-  } catch {
-    return null;
+  } catch (error) {
+    const failure = error as { status?: number | null; stdout?: string | Buffer | null };
+    if (failure.status === 1 && String(failure.stdout ?? "").trim() === "") return null;
+    throw error;
   }
 };
+
+/**
+ * A text as `ps` prints it under a locale that is not UTF-8: each byte outside ASCII becomes `M-` and the character of the
+ * byte with its high bit off (`é` is `M-CM-)`), or `M-^` and a letter for the lowest ones. A path is compared both ways.
+ */
+export function psEscaped(text: string): string {
+  let out = "";
+  for (const byte of Buffer.from(text, "utf8")) {
+    if (byte < 0x80) {
+      out += String.fromCharCode(byte);
+      continue;
+    }
+    const low = byte & 0x7f;
+    out += low < 0x20 ? `M-^${String.fromCharCode(low + 0x40)}` : `M-${String.fromCharCode(low)}`;
+  }
+  return out;
+}
 
 /** The start of a `ps -o lstart=` line, such as `Mon Dec 21 19:00:03 2026 `, with the space after it. */
 const PS_START = /^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{2}):(\d{2}):(\d{2})\s+(\d{4})\s+/;
@@ -101,8 +132,15 @@ export function nodeProcessTable(kill: KillFn = (pid, signal) => void process.ki
       }
     },
     inspect(pid) {
-      const text = ps(pid);
-      return text === null ? null : parsePs(text);
+      let text: string | null;
+      try {
+        text = ps(pid);
+      } catch {
+        return "unknown";
+      }
+      if (text === null) return null;
+      // A process that is there but whose line cannot be read is not a process that is gone.
+      return parsePs(text) ?? "unknown";
     },
     killGroup(pid, signal) {
       try {

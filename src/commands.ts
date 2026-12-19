@@ -615,7 +615,10 @@ function timerDeps(io: Io, paths: RunPaths): TimerDeps & StepWatch {
     readLedger: () => readText(paths.ledger),
     sleep: (ms) => io.sleep(ms),
     workerPid: () => parseWorkerPid(readText(paths.workerPid) || null),
-    commandOf: (pid) => table.inspect(pid)?.command ?? null,
+    commandOf: (pid) => {
+      const info = table.inspect(pid);
+      return info === "unknown" ? undefined : (info?.command ?? null);
+    },
     program: io.program,
   };
 }
@@ -813,8 +816,9 @@ export async function readPlugCounts(io: Io, target: string): Promise<PlugCounts
 export const DRILL_ISSUE = 1;
 
 /**
- * Gets a judge's repository ready for the drill, one step at a time, each looking before it acts: a `main` (the pin
- * commit, pushed normally and never forced), issues turned on, and the decision issue. Returns the number of the
+ * Gets a judge's repository ready for the drill, one step at a time, each looking before it acts: the pin commit on the
+ * default branch (read from GitHub; an empty repository gets `main`, made its default), pushed normally and never forced,
+ * issues turned on, and the decision issue. Returns the number of the
  * decision issue and one sentence for each step.
  */
 export async function prepareDrillTarget(io: Io, target: string, pin: string): Promise<{ issue: number; said: string[] }> {
@@ -827,18 +831,26 @@ export async function prepareDrillTarget(io: Io, target: string, pin: string): P
   const workDir = workDirOf(io);
   const said: string[] = [];
 
-  const ref = "refs/heads/main";
-  const hasMain = (await run("git", ["ls-remote", "--heads", url, ref], workDir)).split("\n").some((line) => line.trim().split(/\s+/)[1] === ref);
-  if (hasMain) {
-    said.push(`${target} already has a main branch, so nothing was pushed.`);
+  // The worker reads the target's default branch, so the pin goes there. An empty repository has none: it gets `main`, set as the default.
+  const flags = JSON.parse(await run("gh", ["repo", "view", target, "--json", "hasIssuesEnabled,defaultBranchRef"])) as { hasIssuesEnabled?: boolean; defaultBranchRef?: { name?: unknown } | null };
+  const named = flags.defaultBranchRef?.name;
+  const hasDefault = typeof named === "string" && named.trim() !== "";
+  const branch = hasDefault ? named.trim() : "main";
+  const ref = `refs/heads/${branch}`;
+  const hasBranch = (await run("git", ["ls-remote", "--heads", url, ref], workDir)).split("\n").some((line) => line.trim().split(/\s+/)[1] === ref);
+  if (hasBranch) {
+    said.push(`${target} already has a ${branch} branch, so nothing was pushed.`);
   } else {
     const sha = (await run("git", ["rev-parse", "--verify", `${pin}^{commit}`], workDir)).trim();
-    // A plain push: the remote has no main, so there is nothing to overwrite, and a force is never used.
+    // A plain push: the remote has no such branch, so there is nothing to overwrite, and a force is never used.
     await run("git", ["push", url, `${sha}:${ref}`], workDir);
-    said.push(`${target} had no main branch, so the pin commit ${pin} was pushed as main.`);
+    said.push(`${target} had no ${branch} branch, so the pin commit ${pin} was pushed as ${branch}.`);
+  }
+  if (!hasDefault) {
+    await run("gh", ["repo", "edit", target, "--default-branch", branch]);
+    said.push(`${target} had no default branch, so ${branch} was made its default branch.`);
   }
 
-  const flags = JSON.parse(await run("gh", ["repo", "view", target, "--json", "hasIssuesEnabled"])) as { hasIssuesEnabled?: boolean };
   if (flags.hasIssuesEnabled === true) {
     said.push(`Issues are already on for ${target}, so nothing was changed.`);
   } else {
@@ -906,9 +918,11 @@ export async function plugCommand(cmd: Extract<Command, { name: "pull-the-plug" 
     return 1;
   }
   const counts = await readPlugCounts(io, cmd.target);
-  const back = result.restarts[0];
+  // The restart that followed this drill's own kill is the one that replaced the killed worker. An earlier crash's restart is not it,
+  // and a supervisor that had already used its restarts on crashes made none.
+  const back = result.restarts.find((restart) => restart.pid === witness.pid);
   io.out(`Killed at ${witness.step} at ${witness.kill_hms} IST. The timer wrote its own record in ${paths.witness} after the kill.`);
-  io.out(back ? `The worker was back after ${back.downSeconds} seconds.` : "The worker was not started again.");
+  io.out(back ? `The worker ${back.pid} that the drill killed was back after ${back.downSeconds} seconds.` : `The worker ${witness.pid} was not started again after the kill, so the drill failed${result.gaveUp ? " (the supervisor had already used its restarts)" : ""}.`);
   io.out(`Read from GitHub for ${cmd.target}: ${counts.branches} port branches, ${counts.pullRequests} pull requests, ${counts.merged} merged.`);
   io.out(`Repeated after the resume: branches ${counts.repeatedBranches}, pull requests ${counts.repeatedPullRequests}, merges ${counts.repeatedMerges}. Expected 0.`);
   io.out("No SonarQube step runs in this drill.");

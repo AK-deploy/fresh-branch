@@ -37,7 +37,7 @@ function harness(workerPid: number | null = 4242, table: Record<number, string> 
     },
     now: () => new Date(ms),
     workerPid: () => state.workerPid,
-    commandOf: (pid: number) => state.table[pid] ?? null,
+    commandOf: (pid: number): string | null | undefined => state.table[pid] ?? null,
     program: PROGRAM,
     readLedger: () => store.read(),
     sleep: async (n: number) => {
@@ -80,6 +80,26 @@ describe("fireKill", () => {
       expect(fireKill(h.deps, "w.jsonl", "push")).toMatchObject({ killed: false, reason: "the process 4242 is not this program's worker" });
       expect(h.killed).toEqual([]);
     }
+  });
+
+  it("knows its worker by a path with letters outside ASCII, as ps prints it in either locale", () => {
+    const program = "/Users/a/dé café/cli.js";
+    for (const shown of [program, "/Users/a/dM-CM-) cafM-CM-)/cli.js"]) {
+      const h = harness(4242, { 4242: `node ${shown} worker --date x` });
+      h.deps.program = program;
+      expect(fireKill(h.deps, "w.jsonl", "push")).toMatchObject({ pid: 4242, killed: true });
+      expect(h.killed).toEqual([{ pid: 4242, signal: "SIGKILL" }]);
+    }
+    const other = harness(4242, { 4242: "node /Users/a/other/cli.js worker" });
+    other.deps.program = program;
+    expect(fireKill(other.deps, "w.jsonl", "push")).toMatchObject({ killed: false });
+  });
+
+  it("does not kill, and says why, when the process table could not be read", () => {
+    const h = harness();
+    h.deps.commandOf = () => undefined;
+    expect(fireKill(h.deps, "w.jsonl", "push")).toMatchObject({ pid: 4242, killed: false, reason: "the process table could not be read for the process 4242, so it was not killed" });
+    expect(h.killed).toEqual([]);
   });
 
   it("says so when no worker id was written", () => {

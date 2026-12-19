@@ -1482,10 +1482,12 @@ describe("pull-the-plug", () => {
   const barStart = JSON.stringify({ t: "2026-12-21T19:00:05+05:30", leg: "pr:7311@08e038d/port", superstep: 1, kind: "bar", role: "Gate", item: "pr:7311@08e038d", sentence: "Gate started push.", loud: false, data: { action: "start", step: "push" } });
 
   /** A judge's repository as GitHub would show it: what it has, and every push, edit and issue made on it. */
-  function target(has: { main?: boolean; issues?: boolean; issue?: boolean } = { main: true, issues: true, issue: true }) {
-    const t = { main: has.main === true, issues: has.issues === true, issue: has.issue === true, pushes: [] as string[][], edits: [] as string[][], created: 0 };
+  function target(has: { main?: boolean; issues?: boolean; issue?: boolean; defaultBranch?: string } = { main: true, issues: true, issue: true }) {
+    // `main` is whether the repository has its default branch yet; `defaultSet` is whether GitHub names one.
+    const name = has.defaultBranch ?? "main";
+    const t = { main: has.main === true, defaultSet: has.main === true, name, issues: has.issues === true, issue: has.issue === true, pushes: [] as string[][], edits: [] as string[][], created: 0 };
     const handle = (file: string, args: string[]): ReturnType<typeof ok> | undefined => {
-      if (file === "git" && args[0] === "ls-remote") return ok(t.main ? `${"a".repeat(40)}\trefs/heads/main\n` : "");
+      if (file === "git" && args[0] === "ls-remote") return ok(t.main ? `${"a".repeat(40)}\trefs/heads/${t.name}\n` : "");
       if (file === "git" && args[0] === "rev-parse") return ok(`${"b".repeat(40)}\n`);
       if (file === "git" && args.includes("push")) {
         t.pushes.push(args);
@@ -1493,10 +1495,11 @@ describe("pull-the-plug", () => {
         return ok();
       }
       if (file !== "gh") return undefined;
-      if (args[0] === "repo" && args[1] === "view") return ok(JSON.stringify({ hasIssuesEnabled: t.issues }));
+      if (args[0] === "repo" && args[1] === "view") return ok(JSON.stringify({ hasIssuesEnabled: t.issues, defaultBranchRef: t.defaultSet ? { name: t.name } : null }));
       if (args[0] === "repo" && args[1] === "edit") {
         t.edits.push(args);
-        t.issues = true;
+        if (args.includes("--default-branch")) t.defaultSet = true;
+        else t.issues = true;
         return ok();
       }
       if (args[0] === "issue" && args[1] === "list") return ok(JSON.stringify(t.issue ? [{ number: 1 }] : []));
@@ -1510,7 +1513,10 @@ describe("pull-the-plug", () => {
     return { state: t, handle };
   }
 
-  function drill(gh: (args: string[]) => string, o: { startStep?: boolean; target?: ReturnType<typeof target>; failKill?: boolean } = {}) {
+  function drill(gh: (args: string[]) => string, o: { startStep?: boolean; target?: ReturnType<typeof target>; failKill?: boolean; crashes?: number } = {}) {
+    // `crashes` workers die on their own at once, before the one the drill kills.
+    const crashes = o.crashes ?? 0;
+    let stepped = false;
     const world = o.target ?? target();
     let release: (exit: { code: number | null; signal: string | null }) => void = () => undefined;
     const first = new Promise<{ code: number | null; signal: string | null }>((resolve) => {
@@ -1519,11 +1525,13 @@ describe("pull-the-plug", () => {
     return fakeIo(root, {
       env: { ...ENV, FRESH_BRANCH_WORKDIR: "/copy-clone" },
       exec: (file, args) => world.handle(file, args) ?? (file === "gh" ? ok(gh(args)) : ok()),
-      worker: (n) => (n === 1 && o.startStep !== false ? first : { code: 0, signal: null }),
-      onSleep: (calls) => {
-        if (calls === 1 && o.startStep !== false) appendFileSync(plugPaths().ledger, `${barStart}\n`);
+      worker: (n) => (n <= crashes ? { code: 1, signal: null } : n === crashes + 1 && o.startStep !== false ? first : { code: 0, signal: null }),
+      onSleep: (_calls, io) => {
+        if (stepped || io.started.length <= crashes) return;
+        stepped = true;
+        if (o.startStep !== false) appendFileSync(plugPaths().ledger, `${barStart}\n`);
         // A worker that dies on its own while the kill fails, so the night can end.
-        if (calls === 1 && o.failKill) release({ code: 1, signal: null });
+        if (o.failKill) release({ code: 1, signal: null });
       },
       onKill: () => {
         if (o.failKill) throw Object.assign(new Error("kill EPERM"), { code: "EPERM" });
@@ -1552,6 +1560,24 @@ describe("pull-the-plug", () => {
     expect(text).toContain("No SonarQube step");
   });
 
+  it("reports the restart that followed its own kill, not the one after an earlier crash", async () => {
+    const io = drill(clean, { crashes: 1 });
+    expect(await runCli(plugArgs, io)).toBe(0);
+    expect(io.killed).toEqual([{ pid: 1002, signal: "SIGKILL" }]);
+    expect(io.started).toHaveLength(3);
+    expect(io.outs.join("\n")).toMatch(/The worker 1002 that the drill killed was back after \d+ seconds\./);
+    expect(io.outs.join("\n")).not.toContain("The worker 1001 that the drill killed");
+  });
+
+  it("fails with a sentence when the supervisor had used its restarts on crashes and the killed worker was not started again", async () => {
+    const io = drill(clean, { crashes: 3 });
+    expect(await runCli(plugArgs, io)).toBe(1);
+    expect(io.killed).toEqual([{ pid: 1004, signal: "SIGKILL" }]);
+    expect(io.started).toHaveLength(4);
+    expect(io.outs.join("\n")).toContain("The worker 1004 was not started again after the kill, so the drill failed (the supervisor had already used its restarts).");
+    expect(io.outs.join("\n")).not.toContain("was back after");
+  });
+
   it("makes an empty target ready first: pushes the pin as main once, turns issues on, makes the decision issue, and repeats none of it", async () => {
     const world = target({});
     const io = drill(clean, { target: world });
@@ -1559,15 +1585,28 @@ describe("pull-the-plug", () => {
     const { state } = world;
     expect(state.pushes).toEqual([["-c", "core.hooksPath=/dev/null", "push", "https://github.com/me/empty.git", `${"b".repeat(40)}:refs/heads/main`]]);
     expect(state.pushes.flat()).not.toContain("--force");
-    expect(state.edits).toEqual([["repo", "edit", "me/empty", "--enable-issues"]]);
+    expect(state.edits).toEqual([["repo", "edit", "me/empty", "--default-branch", "main"], ["repo", "edit", "me/empty", "--enable-issues"]]);
     expect(state.created).toBe(1);
     expect(io.outs.join("\n")).toContain("had no main branch, so the pin commit 08e038d was pushed as main.");
+    expect(io.outs.join("\n")).toContain("had no default branch, so main was made its default branch.");
     // The same target a second time: each step looks and finds its work done.
     const again = fakeIo(root, { env: ENV, exec: (file, args) => world.handle(file, args) ?? ok() });
     const done = await prepareDrillTarget(again, "me/empty", "08e038d");
     expect(done.issue).toBe(1);
     expect(done.said).toEqual(["me/empty already has a main branch, so nothing was pushed.", "Issues are already on for me/empty, so nothing was changed.", "Issue 1 already exists on me/empty, so none was made."]);
-    expect([state.pushes.length, state.edits.length, state.created]).toEqual([1, 1, 1]);
+    expect([state.pushes.length, state.edits.length, state.created]).toEqual([1, 2, 1]);
+  });
+
+  it("pushes the pin to the branch GitHub names as the default, and sets none when there is one", async () => {
+    const world = target({ main: false, issues: true, issue: true, defaultBranch: "trunk" });
+    world.state.defaultSet = true;
+    const io = fakeIo(root, { env: ENV, exec: (file, args) => world.handle(file, args) ?? ok() });
+    const first = await prepareDrillTarget(io, "me/empty", "08e038d");
+    expect(world.state.pushes).toEqual([["-c", "core.hooksPath=/dev/null", "push", "https://github.com/me/empty.git", `${"b".repeat(40)}:refs/heads/trunk`]]);
+    expect(world.state.edits).toEqual([]);
+    expect(first.said[0]).toBe("me/empty had no trunk branch, so the pin commit 08e038d was pushed as trunk.");
+    expect((await prepareDrillTarget(io, "me/empty", "08e038d")).said[0]).toBe("me/empty already has a trunk branch, so nothing was pushed.");
+    expect(world.state.pushes).toHaveLength(1);
   });
 
   it("fails plainly when GitHub names no issue it made, or git cannot read the target", async () => {
