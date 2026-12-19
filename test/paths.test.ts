@@ -9,6 +9,14 @@ describe("check tooling", () => {
     for (const path of ["packages/tools/a.ts", "src/vitest.ts", "package.json", "tsconfig.ts"]) expect(isCheckTooling(path), path).toBe(false);
   });
 
+  it("names the files that change lint or the install: eslint suppressions, the pnpm hooks, patches and settings", () => {
+    for (const path of ["eslint-suppressions.json", "packages/a/eslint-suppressions.json", ".pnpmfile.cjs", "patches/dagre-d3-es@7.0.11.patch", "./patches", ".npmrc", "packages/a/.npmrc", "pnpm-workspace.yaml"]) {
+      expect(isCheckTooling(path), path).toBe(true);
+    }
+    for (const path of ["packages/a/src/patches/a.ts", "eslint-suppressions.ts", "pnpmfile.cjs", "pnpm-lock.yaml"]) expect(isCheckTooling(path), path).toBe(false);
+    expect(toolingForbidden(["eslint-suppressions.json", ".pnpmfile.cjs", "patches/x.patch", "packages/x/src/foo.ts"], [], ["patches/x.patch"])).toEqual(["eslint-suppressions.json", ".pnpmfile.cjs"]);
+  });
+
   it("says package.json changed only when its scripts did", () => {
     const before = JSON.stringify({ name: "a", scripts: { test: "vitest" } });
     expect(scriptsChanged(before, JSON.stringify({ name: "b", scripts: { test: "vitest" } }))).toBe(false);

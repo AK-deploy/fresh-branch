@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseJsonl } from "../src/tirion.js";
-import { slowCommandNote, DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, NO_REVIEWER_LINE, PORT_LINE_RULE, PROOF_CHANGED, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, proofHash, firstLineOf, reviewerLimit, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
+import { addedCases } from "../src/proofCases.js";
+import { proofNotLaidSentence, slowCommandNote, DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, NO_REVIEWER_LINE, PORT_LINE_RULE, PROOF_CHANGED, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, proofHash, firstLineOf, reviewerLimit, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
 import { LONG, grows } from "./fast.js";
 
@@ -387,13 +388,15 @@ describe("the Verdict and the worktree", () => {
     expect(ran(w, /-C \/wt\/pr-7311-verdict checkout --force --detach 1234567/)).toBe(true);
     expect(w.written[`/wt/pr-7311-verdict/${SPEC}`]).toBe("it('passes', () => {});");
     const bug = "it('shows the bug', () => { expect(1).toBe(2); });";
-    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: bug, hash: proofHash(bug) }] });
+    // The spec is the Reproduce step's own, not the contributor's: it is recorded as not carried.
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: bug, hash: proofHash(bug), cases: [{ at: 0, removed: [""], added: [bug] }] }], carried: false });
+    expect(await crewFor(w).proofCarried!(item)).toBe(false);
   });
 
   it("throws a Reproduce step's spec away when it is outside the allowed paths", async () => {
     const w = world({ answers: [[/pr diff/, diff], [/diff --name-only/, "packages/mermaid/src/flowDb.ts\n"]], tirionOut: completed("done") });
     expect(await crewFor(w).reproduceProof(item, call("reproduce"))).toEqual({ kept: 0, values: 0 });
-    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [] });
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [], carried: false });
   });
 
   it("takes a proof whose run Tirion's own completion check stopped, when the spec was written (the real .err of PR 7513)", async () => {
@@ -729,14 +732,16 @@ describe("the Proof", () => {
   const files = (list: string): [RegExp, string][] => [[/diff --name-only/, list]];
 
   it("says the test is carried when every value the contributor added is in the spec", async () => {
-    const w = world({ answers: [[/pr diff/, diff], ...files(`${SPEC}\n`)], shellAnswer: () => ({ code: 0, stdout: diff }), tirionOut: completed("done") });
+    const w = world({ answers: [[/pr diff/, diff], ...files(`${SPEC}\n`), [/show 1234567:/, new Error("no such path")]], shellAnswer: () => ({ code: 0, stdout: diff }), tirionOut: completed("done") });
     const out = await crewFor(w).writeProof(item, call("proof"));
     expect(out.values).toBeGreaterThan(0);
     expect(out).toMatchObject({ carried: true, kept: out.values });
     expect(Object.keys(w.written).some((p) => p.endsWith("pr-7311.diff"))).toBe(true);
     // The proof is kept outside every worktree, so a fresh port worktree can carry it.
-    // Its bytes and their hash: the proof is fixed once written.
-    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: diff, hash: proofHash(diff) }] });
+    // Its bytes and their hash: the proof is fixed once written. The cases it added at the pin (here a new spec), and
+    // whether it kept every value, recorded next to it.
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: diff, hash: proofHash(diff), cases: [{ at: 0, removed: [], added: diff.split("\n") }] }], carried: true });
+    expect(await crewFor(w).proofCarried!(item)).toBe(true);
   });
 
   it("says it was rewritten when a value is missing from the spec", async () => {
@@ -751,7 +756,59 @@ describe("the Proof", () => {
     expect(await crewFor(w).writeProof(item, call("proof"))).toEqual({ carried: false, kept: 0, values: 0 });
     expect(ran(w, /reset --hard/)).toBe(false);
     expect(w.tools.filter(([, args]) => (args as string[]).includes("clean"))).toHaveLength(2);
-    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [] });
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [], carried: false });
+  });
+
+  it("says nothing about carried for a proof saved before it was recorded", async () => {
+    const w = world();
+    expect(await crewFor(w).proofCarried!(item)).toBeNull();
+    w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [{ path: SPEC, text: "x" }] });
+    expect(await crewFor(w).proofCarried!(item)).toBeNull();
+  });
+
+  describe("a proof that adds .fails, .skip, .todo or .only of its own", () => {
+    const PIN_SPEC = "import { it, expect } from 'vitest';\n\nit('old', () => {\n  expect(0).toBe(0);\n});\n";
+    const contributor = [`diff --git a/${SPEC} b/${SPEC}`, `--- a/${SPEC}`, `+++ b/${SPEC}`, "@@ -3 +3 @@", "+it.skip('only on LA time', () => {});", "+it('keeps the label', () => {", "+  expect(label('A-->|lbl|B')).toBe('lbl');", "+});"].join("\n");
+    const good = `${PIN_SPEC}it.skip('only on LA time', () => {});\nit('keeps the label', () => {\n  expect(label('A-->|lbl|B')).toBe('lbl');\n});\n`;
+    const inverted = good.replace("it('keeps the label'", "it.fails('keeps the label'");
+    const proofWorld = (first: string, second: string) => {
+      let calls = 0;
+      const w = world({ answers: [[/pr diff/, contributor], ...files(`${SPEC}\n`), [/show 1234567:/, PIN_SPEC]], tirionOut: completed("done") });
+      w.shellAnswer = (command) => (command === "cat" ? { code: 0, stdout: calls <= 1 ? first : second } : { code: 0, stdout: "" });
+      const deps: Partial<CrewDeps> = {
+        tirion: async () => {
+          calls += 1;
+          return { code: 0, stdout: w.tirionOut };
+        },
+      };
+      return { w, deps, calls: () => calls };
+    };
+
+    it("keeps the contributor's own skipped case and asks nothing more", async () => {
+      const { w, deps, calls } = proofWorld(good, good);
+      expect(await crewFor(w, deps).writeProof(item, call("proof"))).toMatchObject({ carried: true });
+      expect(calls()).toBe(1);
+    });
+
+    it("rejects a proof that added it.fails, and asks the Proof step once more with what to leave out", async () => {
+      const { w, deps, calls } = proofWorld(inverted, good);
+      const logs: string[] = [];
+      expect(await crewFor(w, { ...deps, log: (l) => logs.push(l) }).writeProof(item, call("proof"))).toMatchObject({ carried: true });
+      expect(calls()).toBe(2);
+      expect(w.written["/prompts/pr_7311_08e038d_verdict_proof_1-again.md"]).toContain("The proof added .fails(, which the contributor's test does not use.");
+      expect(w.written["/prompts/pr_7311_08e038d_verdict_proof_1.md"]).not.toContain("The proof added");
+      expect(logs).toContain("7311: the proof added .fails(, which the contributor's test does not use, so the Proof step is asked once more.");
+      expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!).files[0].text).toBe(good);
+    });
+
+    it("parks the item when the second proof adds one again, and keeps no proof", async () => {
+      const { w, deps, calls } = proofWorld(inverted, good.replace("it('keeps", "it.only('keeps"));
+      const error = await crewFor(w, deps).writeProof(item, call("proof")).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ParkItem);
+      expect((error as Error).message).toBe("The Proof step added .only to the contributor's test twice, so the proof was not kept.");
+      expect(calls()).toBe(2);
+      expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [], carried: false });
+    });
   });
 });
 
@@ -771,6 +828,18 @@ describe("the base run", () => {
     const report = reportOf({ failedSuites: 1, message: "Error: Cannot find module './flowDb.js'\n    at load (vitest)" });
     const w = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code: 1, stdout: "", report }) });
     expect(await crewFor(w).baseRun(item)).toEqual({ result: "not_run", sentence: "The tests did not run: Error: Cannot find module './flowDb.js'." });
+  });
+
+  it("says not_run with the first error line when the tests passed but vitest caught an unhandled error (exit 1)", async () => {
+    const report = readFileSync(new URL("./fixtures/vitest-unhandled.json", import.meta.url), "utf8");
+    const w = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code: 1, stdout: "Error: bug still here\nVitest caught 1 unhandled error during the test run.", report }) });
+    expect(await crewFor(w).baseRun(item)).toEqual({ result: "not_run", sentence: "The tests passed, but the run ended with an error: Error: bug still here." });
+    // The same report with exit code 0 is a pass, and so is a run whose only skipped case is the contributor's.
+    const ok = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code: 0, stdout: "", report }) });
+    expect(await crewFor(ok).baseRun(item)).toEqual({ result: "pass" });
+    const zone = readFileSync(new URL("./fixtures/vitest-zone.json", import.meta.url), "utf8");
+    const skipped = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code: 0, stdout: "", report: zone }) });
+    expect(await crewFor(skipped).baseRun(item)).toEqual({ result: "pass" });
   });
 
   it("says not_run when every test was skipped, though the exit code is zero", async () => {
@@ -959,6 +1028,70 @@ describe("the Porter and the Examiner", () => {
     await crewFor(none).port(item, call("port"), [], undefined, "base");
     expect(ran(none, new RegExp(`checkout --force -B port/7311 ${MAIN}`))).toBe(true);
     expect(ran(none, /read-tree/)).toBe(false);
+  });
+
+  describe("two ports put their proof in the same spec (flowDb.spec.ts), and A merged before B's next round", () => {
+    const MAIN = "ma1n000";
+    const PIN_SPEC = "describe('flowDb', () => {\n  it('old', () => {\n    expect(0).toBe(0);\n  });\n});\n";
+    const add = (...cases: string[]): string => PIN_SPEC.replace(/\n\}\);\n$/, `\n${cases.join("\n")}\n});\n`);
+    const A = ["  it('A one', () => {\n    expect(1).toBe(1);\n  });", "  it('A two', () => {\n    expect(2).toBe(2);\n  });"];
+    const B = ["  it('B', () => {\n    expect(3).toBe(3);\n  });"];
+    const proofB = add(...B);
+    const onMain = add(...A);
+    const laid = add(...A, ...B);
+    const roundTwo = (mainSpec: string | Error, saved: Record<string, unknown> = { path: SPEC, text: proofB, hash: proofHash(proofB), cases: addedCases(PIN_SPEC, proofB) }) => {
+      const w = world({
+        tirionOut: completed("done"),
+        answers: [
+          ...remoteAnswers("Port 7311\n\nFresh-Branch-Leg: 7311-abc1234-port"),
+          [/rev-parse refs\/remotes\/origin\/main/, `${MAIN}\n`],
+          [/--git-path MERGE_HEAD/, "/work/.git/worktrees/pr-7311/MERGE_HEAD\n"],
+          [/show 1234567:/, PIN_SPEC],
+          [new RegExp(`show ${MAIN}:`), mainSpec],
+        ],
+      });
+      w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [saved] });
+      return w;
+    };
+
+    it("lays B's added cases onto the spec as it is on main, so A's merged tests stay", async () => {
+      const w = roundTwo(onMain);
+      await crewFor(w).port(item, { ...call("port"), leg: "port" }, [], undefined, "base");
+      expect(w.written[`/wt/pr-7311/${SPEC}`]).toBe(laid);
+      // A proof saved before its cases were kept is laid from its bytes and the pin's file the same way.
+      const old = roundTwo(onMain, { path: SPEC, text: proofB });
+      await crewFor(old).port(item, { ...call("port"), leg: "port" }, [], undefined, "base");
+      expect(old.written[`/wt/pr-7311/${SPEC}`]).toBe(laid);
+    });
+
+    it("examines the laid spec as the fixed proof, and B's whole saved file as a changed and weakened one", async () => {
+      const exam = async (inTree: string) => {
+        const w = roundTwo(onMain);
+        w.answers.unshift([/diff --name-only/, `${SPEC}\n`], [/worktree list/, "worktree /wt/pr-7311\n"]);
+        w.written["/wt/pr-7311.base"] = `${MAIN}\n`;
+        w.shellAnswer = (c) => ({ code: 0, stdout: c === "cat" ? inTree : "" });
+        return crewFor(w).examine(item);
+      };
+      expect(await exam(laid)).toMatchObject({ green: true });
+      const whole = await exam(proofB);
+      expect(whole.sentence).toContain(PROOF_CHANGED);
+      expect(whole.sentence).toContain("tests-dropped");
+    });
+
+    it("parks the item, before Tirion runs, when the cases cannot be laid onto main", async () => {
+      const w = roundTwo(new Error("no such path"));
+      const error = await crewFor(w).port(item, { ...call("port"), leg: "port" }, [], undefined, "base").catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ParkItem);
+      expect((error as Error).message).toBe(proofNotLaidSentence(SPEC, "main"));
+      expect((error as Error).message).toBe(`The proof's cases in ${SPEC} could not be laid onto ${SPEC} as it is on main, so the port was not started.`);
+      expect(w.shells.some((s) => s.command === "tirion")).toBe(false);
+      // The examination of such a tree says the proof changed.
+      const exam = roundTwo(new Error("no such path"));
+      exam.answers.unshift([/diff --name-only/, `${SPEC}\n`], [/worktree list/, "worktree /wt/pr-7311\n"]);
+      exam.written["/wt/pr-7311.base"] = `${MAIN}\n`;
+      exam.shellAnswer = (c) => ({ code: 0, stdout: c === "cat" ? proofB : "" });
+      expect((await crewFor(exam).examine(item)).sentence).toContain(PROOF_CHANGED);
+    });
   });
 
   it("6. tells the Porter when the Reviewer sent the port back", async () => {
@@ -1167,6 +1300,25 @@ describe("the Reviewer", () => {
     expect(await crewFor(rule).review(item)).toMatchObject({ outcome: "decision" });
     const unknown = world({ shellAnswer: () => ({ code: 0, stdout: "DECISION: It contradicts D999." }), answers: [[/ls-files -- v13\/docs\/decisions\//, "v13/docs/decisions/D226.md\n"]] });
     expect(await crewFor(unknown).review(item)).toMatchObject({ outcome: "fix" });
+  });
+
+  it("keeps a DECISION naming a row of v13/docs/DECISIONS.md (D1 to D632 have no file) as a DECISION", async () => {
+    const table = "# Decisions\n\n| ID | Decision |\n|----|----|\n| D2 | Compat contract: syntax sacred. |\n| D270 | Gantt reads the host's local time. |\n| D508 | Something. |\n";
+    const said = (note: string) => (command: string, args: string[]) =>
+      command === "cat" ? (args[0] === "v13/docs/DECISIONS.md" ? { code: 0, stdout: table } : { code: 1, stdout: "" }) : { code: 0, stdout: `DECISION: ${note}` };
+    for (const note of ["The port makes gantt read UTC instead of host local time, which contradicts D270.", "It breaks D508.", "It breaks the compat contract of D2."]) {
+      const w = world({ shellAnswer: said(note), answers: [[/ls-files -- v13\/docs\/decisions\//, "v13/docs/decisions/D633.md\nv13/docs/decisions/D952.md\n"]] });
+      expect(await crewFor(w).review(item)).toMatchObject({ outcome: "decision", note });
+      expect(w.shells.some((s) => s.command === "cat" && s.args[0] === "v13/docs/DECISIONS.md" && s.cwd === "/wt/pr-7311")).toBe(true);
+    }
+    // A D-id in neither the table nor the files is still a FIX, and so is any id when DECISIONS.md is missing.
+    const w = world({ shellAnswer: said("It breaks D600."), answers: [[/ls-files -- v13\/docs\/decisions\//, "v13/docs/decisions/D633.md\n"]] });
+    expect(await crewFor(w).review(item)).toMatchObject({ outcome: "fix" });
+    const noTable = world({ shellAnswer: (c) => (c === "cat" ? { code: 1, stdout: "" } : { code: 0, stdout: "DECISION: It breaks D508." }) });
+    expect(await crewFor(noTable).review(item)).toMatchObject({ outcome: "fix" });
+    // A file id still counts.
+    const file = world({ shellAnswer: said("It breaks D952."), answers: [[/ls-files -- v13\/docs\/decisions\//, "v13/docs/decisions/D952.md\n"]] });
+    expect(await crewFor(file).review(item)).toMatchObject({ outcome: "decision" });
   });
 
   it("gives the Reviewer's run 15 minutes", async () => {
@@ -1410,6 +1562,23 @@ describe("the owner's decision (point 2)", () => {
       result: "pass",
       sentence: "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and the port added no divergence entry.",
     });
+  });
+
+  it("lets a port with an owner's answer append `Replaced by D<id>.` to the decision it replaces, and nothing else there", async () => {
+    const D850 = "# D850: Gantt reads host time\n\nGantt reads the host's local time.\n\n(Knut, 2026-12-01, spec #1100.)\n";
+    const exam = async (now: string, answered = true) => {
+      const w = world({
+        answers: [[/diff --name-only/, "v13/docs/decisions/D953.md\nv13/docs/decisions/D850.md\n"], [/show 1234567:v13\/docs\/decisions\/D850.md/, D850], [/show 1234567:/, new Error("no such path")]],
+        shellAnswer: (c, args) => (c !== "cat" ? { code: 0, stdout: "" } : args[0] === "v13/docs/decisions/D953.md" ? { code: 0, stdout: GOOD_FILE } : args[0] === "v13/docs/decisions/D850.md" ? { code: 0, stdout: now } : { code: 1, stdout: "" }),
+      });
+      if (answered) w.written["/wt/decisions.json"] = JSON.stringify({ given: [given(953)] });
+      return crewFor(w).examine(item);
+    };
+    expect((await exam(`${D850}\nReplaced by D953.\n`)).sentence).not.toContain("nobody made");
+    expect((await exam(`${D850}\nReplaced by D953.\n`)).check).not.toContain("decision file");
+    expect((await exam(`${D850}\nReplaced by D952.\n`)).sentence).toContain("The port wrote a decision nobody made: v13/docs/decisions/D850.md.");
+    expect((await exam(D850.replace("local", "UTC") + "\nReplaced by D953.\n")).sentence).toContain("The port wrote a decision nobody made: v13/docs/decisions/D850.md.");
+    expect((await exam(`${D850}\nReplaced by D953.\n`, false)).sentence).toContain("The port wrote a decision nobody made: v13/docs/decisions/D953.md, v13/docs/decisions/D850.md.");
   });
 
   it("fetches the copy's main before it reads the ids taken there", async () => {

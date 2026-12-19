@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { addedLiterals, valuesKept, valuesVerdict, weakened, withoutComments } from "../src/evidence.js";
+import { addedLiterals, proofMarkersAdded, proofMarkersSentence, valuesKept, valuesVerdict, weakened, withoutComments } from "../src/evidence.js";
 import { LONG, grows } from "./fast.js";
 
 describe("number literals", () => {
@@ -138,6 +138,34 @@ describe("valuesKept", () => {
   });
 });
 
+describe("the modifiers a proof added", () => {
+  const diff = (...added: string[]): string =>
+    ["diff --git a/src/flowDb.spec.ts b/src/flowDb.spec.ts", "--- a/src/flowDb.spec.ts", "+++ b/src/flowDb.spec.ts", "@@ -1 +1 @@", ...added.map((l) => `+${l}`), "diff --git a/src/a.ts b/src/a.ts", "+++ b/src/a.ts", "+x.skip(1); y.only(); z.fails();"].join("\n");
+
+  it("finds .fails(, .skip, .todo and .only the proof added beyond the contributor's own", () => {
+    const contributor = diff("it('keeps the label', () => { expect(label()).toBe('a'); });");
+    expect(proofMarkersAdded(contributor, "it('keeps the label', () => { expect(label()).toBe('a'); });")).toEqual([]);
+    expect(proofMarkersAdded(contributor, "it.fails('keeps the label', () => { expect(label()).toBe('a'); });")).toEqual([".fails("]);
+    expect(proofMarkersAdded(contributor, "it.skip('a', f);\ntest.todo('b');\ndescribe.only('c', f);\nit.concurrent.fails ('d', f);")).toEqual([".fails(", ".skip", ".todo", ".only"]);
+    // A product file's text in the diff is not the contributor's test.
+    expect(proofMarkersAdded(contributor, "it.skip('a', f);")).toEqual([".skip"]);
+  });
+
+  it("keeps the contributor's own skips and comments out of it", () => {
+    const contributor = diff("it.skip('only on LA time', f);", "describe.runIf(la)('dst', f);", "it('x', f);");
+    expect(proofMarkersAdded(contributor, "it.skip('only on LA time', f);\ndescribe.runIf(la)('dst', f);\nit('x', f);")).toEqual([]);
+    expect(proofMarkersAdded(contributor, "it.skip('only on LA time', f);\nit.skip('x', f);")).toEqual([".skip"]);
+    expect(proofMarkersAdded(contributor, "// it.only('x') was tried\n/* test.todo('y') */\nit('x', f);")).toEqual([]);
+    expect(proofMarkersAdded(contributor, "it.skipIf(ci)('x', f);")).toEqual([]);
+  });
+
+  it("says what to write instead", () => {
+    expect(proofMarkersSentence([".fails(", ".skip"])).toBe(
+      "The proof added .fails(, .skip, which the contributor's test does not use. Write the contributor's cases as plain tests that run and pass only when the bug is fixed: no .fails, .skip, .todo or .only of your own.",
+    );
+  });
+});
+
 describe("weakened", () => {
   const spec = (path: string, text: string) => ({ path, text });
   const base = "describe('d', () => {\n  it('a', () => {\n    expect(1).toBe(1);\n    expect(2).toBe(2);\n  });\n  test('b', () => {\n    expect(3).toBe(3);\n  });\n});\n";
@@ -174,6 +202,12 @@ describe("weakened", () => {
     ];
     const kinds = weakened([old], after).map((f) => `${f.kind}:${f.path}`);
     expect(kinds).toEqual(["skip-added:a.spec.ts", "only-added:new.spec.ts", "todo-added:new.spec.ts"]);
+  });
+
+  it("does not count it.fails as a test, and finds .fails added: it( to it.fails( weakens a spec", () => {
+    const after = base.replace("it('a'", "it.fails('a'");
+    const kinds = weakened([spec("a.spec.ts", base)], [spec("a.spec.ts", after)]).map((f) => f.kind);
+    expect(kinds).toEqual(["tests-dropped", "fails-added"]);
   });
 
   it("does not flag a skip that was already there", () => {

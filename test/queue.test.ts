@@ -241,6 +241,16 @@ describe("recordedChecks", () => {
     expect(recordedChecks(store({ verdict: { carried: false }, port: { ...port, proofWritten: true, carried: true } }), item).proofCarried).toBe(true);
   });
 
+  it("takes the carried recorded with the saved proof file over anything else, so a reset port leg never falls back to the verdict's", () => {
+    // Round 1 rewrote the proof after PROOF_WRONG and dropped a value; "Port 6970 again" reset the port leg; round 2 ran no
+    // proof step of its own but recorded the saved proof's carried when its port started.
+    expect(recordedChecks(store({ verdict: { carried: true }, port: { ...port, proofCarried: false } }), item).proofCarried).toBe(false);
+    expect(recordedChecks(store({ verdict: { carried: true }, port: { ...port, proofWritten: true, carried: true, proofCarried: false } }), item).proofCarried).toBe(false);
+    expect(recordedChecks(store({ verdict: { carried: false }, port: { ...port, proofCarried: true } }), item).proofCarried).toBe(true);
+    // A port leg from before that record still falls back as it did.
+    expect(recordedChecks(store({ verdict: { carried: true }, port: { ...port, proofCarried: "yes" } }), item).proofCarried).toBe(true);
+  });
+
   it("records a repair the Reviewer downgraded, and a port that never opened", () => {
     expect(recordedChecks(store({ port, "gate-1": { action: "park", headSha: "a1", examinerPassed: true, reviewerPassed: false, downgraded: true } }), item)).toMatchObject({ reviewerPassed: false, downgraded: true });
     expect(recordedChecks(store({ port: { ready: false, headSha: null, downgraded: true } }), item)).toMatchObject({ headSha: null, examinerPassed: false, downgraded: true });

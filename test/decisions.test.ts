@@ -5,7 +5,10 @@ import {
   chooseDecisionId,
   decidedSentence,
   decisionIdsIn,
+  decisionIdsInTable,
   decisionLine,
+  onlyReplacedBy,
+  replacedByLine,
   decisionPath,
   istDate,
   nextDecisionId,
@@ -25,6 +28,49 @@ describe("decision files nobody made", () => {
   it("lets a port with no owner's answer add nothing there", () => {
     expect(strayDecisionFiles(files, null)).toEqual(["v13/docs/decisions/D999.md", "v13/docs/decisions/D953.md", "v13/docs/decisions/README.md"]);
     expect(strayDecisionSentence(["v13/docs/decisions/D999.md"])).toBe("The port wrote a decision nobody made: v13/docs/decisions/D999.md.");
+  });
+
+  it("lets a port with an owner's answer point an existing decision to its own, as the decisions README says", () => {
+    const withPointer = ["v13/docs/decisions/D953.md", "./v13/docs/decisions/D850.md", "v13/docs/decisions/D851.md"];
+    expect(strayDecisionFiles(withPointer, 953, ["v13/docs/decisions/D850.md"])).toEqual(["v13/docs/decisions/D851.md"]);
+    // With no answer of its own, a port cannot replace anything.
+    expect(strayDecisionFiles(withPointer, null, ["v13/docs/decisions/D850.md"])).toEqual(["v13/docs/decisions/D953.md", "v13/docs/decisions/D850.md", "v13/docs/decisions/D851.md"]);
+  });
+
+  it("reads a change that only appends `Replaced by D<id>.` naming the port's own id, as the copy's D634 and D668 have it", () => {
+    const d850 = "# D850: Gantt reads host time\n\nGantt reads the host's local time.\n\n(Knut, 2026-12-01, spec #1100.)\n";
+    expect(replacedByLine(953)).toBe("Replaced by D953.");
+    expect(onlyReplacedBy(d850, `${d850}\nReplaced by D953.\n`, 953)).toBe(true);
+    expect(onlyReplacedBy(d850, `${d850}Replaced by D953.`, 953)).toBe(true);
+    expect(onlyReplacedBy(d850.replace(/\n$/, ""), `${d850}\n\nReplaced by D953.\n\n`, 953)).toBe(true);
+    // Another id, another line, an edit of the old text, a new file or no decision of its own: not a pointer.
+    expect(onlyReplacedBy(d850, `${d850}\nReplaced by D952.\n`, 953)).toBe(false);
+    expect(onlyReplacedBy(d850, `${d850}\nReplaced by D953 for the betas.\n`, 953)).toBe(false);
+    expect(onlyReplacedBy(d850, `${d850}\nIt also covers pie.\nReplaced by D953.\n`, 953)).toBe(false);
+    expect(onlyReplacedBy(d850, `${d850.replace("local", "UTC")}\nReplaced by D953.\n`, 953)).toBe(false);
+    expect(onlyReplacedBy(d850, d850, 953)).toBe(false);
+    expect(onlyReplacedBy(null, "Replaced by D953.\n", 953)).toBe(false);
+    expect(onlyReplacedBy(d850, null, 953)).toBe(false);
+    expect(onlyReplacedBy(d850, `${d850}\nReplaced by D953.\n`, null)).toBe(false);
+  });
+});
+
+describe("the rows of DECISIONS.md", () => {
+  it("reads the id of each row that starts with | D<n> |, and nothing else", () => {
+    const table = [
+      "# Decisions",
+      "",
+      "| ID | Decision |",
+      "|----|----------|",
+      "| D1 | v13 is the next major of the `mermaid` npm package. |",
+      "| D2 | Compat contract: syntax sacred (refined by D22). |",
+      "|D270| Gantt reads the host's time. |",
+      "See D508 below.",
+      "  | D9 | indented, not a row start |",
+      "| D508 | Something. |",
+    ].join("\r\n");
+    expect(decisionIdsInTable(table)).toEqual([1, 2, 270, 508]);
+    expect(decisionIdsInTable(null)).toEqual([]);
   });
 });
 

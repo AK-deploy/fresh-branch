@@ -30,21 +30,51 @@ describe("testOutcome", () => {
     expect(jsonReporterArgs("/wt/a.json")).toEqual(["--reporter=json", "--outputFile=/wt/a.json"]);
   });
 
-  it("says fail only when a test ran and failed, and pass only when tests ran and none failed or was skipped", () => {
+  const fixture = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
+
+  it("says fail only when a test ran and failed, and pass when tests ran, none failed and the run exited 0", () => {
     expect(testOutcome(report({ numFailedTests: 1, numPassedTests: 2 }), "")).toEqual({ result: "fail" });
+    expect(testOutcome(report({ numFailedTests: 1, numPassedTests: 2 }), "", 1)).toEqual({ result: "fail" });
     expect(testOutcome(report({ numPassedTests: 2 }), "")).toEqual({ result: "pass" });
+    expect(testOutcome(report({ numPassedTests: 2 }), "", 0)).toEqual({ result: "pass" });
   });
 
-  it("says not_run when every test was skipped", () => {
+  it("says pass when a test ran and none failed although the contributor's own cases were skipped", () => {
+    expect(testOutcome(report({ numPassedTests: 1, numTodoTests: 1 }), "", 0)).toEqual({ result: "pass" });
+    expect(testOutcome(report({ numPassedTests: 1, numPendingTests: 3 }), "", 0)).toEqual({ result: "pass" });
+    // vitest 4's real report of ganttDb-like spec: a runIf(false) describe beside the proof that passed.
+    expect(testOutcome(fixture("vitest-zone.json"), "", 0)).toEqual({ result: "pass" });
+  });
+
+  it("says not_run only when no test ran", () => {
     expect(testOutcome(report({ numPendingTests: 3 }), "")).toEqual({ result: "not_run", sentence: "Every test was skipped, so none ran." });
-    expect(testOutcome(report({ numPassedTests: 1, numTodoTests: 1 }), "")).toEqual({ result: "not_run", sentence: "1 of 2 tests were skipped, so the run does not count as passing." });
+    expect(testOutcome(report({ numPendingTests: 3 }), "", 0)).toEqual({ result: "not_run", sentence: "Every test was skipped, so none ran." });
   });
 
-  it("says not_run with the first error line when a file did not load", () => {
+  it("says error, with the first error line, when the run exited non-zero and no test failed (an unhandled error)", () => {
+    const printed = "\n⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯\nError: bug still here\n ❯ unhandled.spec.ts:2:18\nVitest caught 1 unhandled error during the test run.\n";
+    // The real report says success: true and no failed test; only the exit code shows the error.
+    expect(JSON.parse(fixture("vitest-unhandled.json"))).toMatchObject({ success: true, numFailedTests: 0 });
+    expect(testOutcome(fixture("vitest-unhandled.json"), printed, 1)).toEqual({ result: "error", sentence: "The tests passed, but the run ended with an error: Error: bug still here." });
+    expect(testOutcome(fixture("vitest-unhandled.json"), "", 1)).toEqual({ result: "error", sentence: "The tests passed, but the run ended with exit code 1." });
+    // No test ran and the exit code is not zero: an error, which still counts as not run.
+    expect(testOutcome(report({ numPendingTests: 2 }), "Error: Vitest failed to start", 1)).toEqual({ result: "error", sentence: "The tests did not run: Error: Vitest failed to start." });
+    expect(testOutcome(report({}), "", 2)).toEqual({ result: "error", sentence: "No test ran, and the run ended with exit code 2." });
+    // The same report with exit code 0, or with no exit code known, is a pass.
+    expect(testOutcome(fixture("vitest-unhandled.json"), printed, 0)).toEqual({ result: "pass" });
+  });
+
+  it("says error or not_run with the first error line when a file did not load", () => {
     const loadError = report({ numFailedTestSuites: 1, testResults: [{ message: "\u001b[31mError: Cannot find module './a.js'\u001b[39m\n  at x", assertionResults: [] }] });
     expect(testOutcome(loadError, "")).toEqual({ result: "not_run", sentence: "The tests did not run: Error: Cannot find module './a.js'." });
+    expect(testOutcome(loadError, "", 1)).toEqual({ result: "error", sentence: "The tests did not run: Error: Cannot find module './a.js'." });
+    expect(testOutcome(fixture("vitest-newmod.json"), "", 1)).toEqual({ result: "error", sentence: "The tests did not run: Cannot find module './helperAddedByThePr' imported from /tmp/verify/vt/newmod.spec.ts." });
     // A file that did not load beside one that passed is no pass either.
-    expect(testOutcome(report({ numPassedTests: 2, numFailedTestSuites: 1 }), "")).toEqual({ result: "not_run", sentence: "A test file did not load, so the run does not count as passing." });
+    expect(testOutcome(report({ numPassedTests: 2, numFailedTestSuites: 1 }), "")).toEqual({ result: "error", sentence: "A test file did not load, so the run does not count as passing." });
+    expect(testOutcome(report({ numPassedTests: 2, numFailedTestSuites: 1, testResults: [{ message: "SyntaxError: x" }] }), "", 1)).toEqual({
+      result: "error",
+      sentence: "The tests passed, but the run ended with an error: SyntaxError: x.",
+    });
     expect(testOutcome(report({}), "")).toEqual({ result: "not_run", sentence: "No test ran." });
     // A failure message on a test that did not count as run.
     const failing = report({ testResults: [{ assertionResults: [{ failureMessages: ["", "AssertionError: boom\nmore"] }, { failureMessages: ["TypeError: x"] }] }] });

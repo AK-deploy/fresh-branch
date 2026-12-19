@@ -150,6 +150,11 @@ export interface Crew {
    */
   reproduceProof(item: Item, call: TirionCall): Promise<{ kept: number; values: number }>;
   /**
+   * Whether the proof saved for the item kept every value the contributor added, as recorded next to it when it was
+   * saved. Null when nothing was recorded (no proof, or one saved before this was kept).
+   */
+  proofCarried?(item: Item): Promise<boolean | null>;
+  /**
    * The Examiner runs the proof on the untouched pin. A `not_run` with a sentence: the tests were started but none ran
    * to a result (a load error, no test, all skipped), and the sentence says why.
    */
@@ -329,6 +334,12 @@ export interface PortOutput {
    * then says whether that proof kept every contributor value, and it stands in for the verdict's.
    */
   proofWritten?: boolean;
+  /**
+   * Whether the proof file this leg ported with kept every contributor value: the `carried` of the proof it wrote, else
+   * the one recorded next to the saved proof when the leg started its port. The one-run box reads this before anything
+   * else, so a port leg reset by "Port N again" never falls back to the verdict's earlier result.
+   */
+  proofCarried?: boolean;
   /** The proof rewritten after `PORT: PROOF_WRONG` passes on the untouched pin: the verdict is ALREADY_FIXED. */
   alreadyFixed?: boolean;
   /** The copy pull request an earlier round opened, closed or merged since, which this port did not reuse. */
@@ -840,7 +851,15 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         },
       },
       // A later round starts from the copy's current base branch, on top of the port branch.
-      { name: "port", run: async (a) => ({ done: true, ...saidField(await crew.port(item(a), call("port"), [], undefined, round > 1 ? "base" : "fresh")) }) },
+      {
+        name: "port",
+        run: async (a) => {
+          const said = saidField(await crew.port(item(a), call("port"), [], undefined, round > 1 ? "base" : "fresh"));
+          // The proof this port carries is the one saved now: its recorded `carried` is kept with the step.
+          const saved = (await crew.proofCarried?.(item(a))) ?? null;
+          return { done: true, ...said, ...(saved === null ? {} : { proofCarried: saved }) };
+        },
+      },
       // The Porter said the proof tests something other than the bug: the proof is written once more with its sentence.
       {
         name: "proof_again",
@@ -1052,6 +1071,9 @@ function portOutcome(a: Args): PortOutput {
   const written = again?.ran === true ? again : first?.ran === true ? first : null;
   const carried = written?.carried === true;
   const proofWritten = written === null ? {} : { proofWritten: true };
+  // The proof file the port carries: the one this leg wrote, else the one saved when its port started.
+  const saved = (a.port as { proofCarried?: unknown } | undefined)?.proofCarried;
+  const proofCarried = written !== null ? { proofCarried: carried } : typeof saved === "boolean" ? { proofCarried: saved } : {};
   const by = sentBackBy(a);
   const sent = { sentBack: by.length > 0, ...(by.length > 0 ? { sentBackBy: by } : {}) };
   const nothingChecked = {
@@ -1068,6 +1090,7 @@ function portOutcome(a: Args): PortOutput {
     prUrl: null,
     ...proofRedone,
     ...proofWritten,
+    ...proofCarried,
   };
   // The rewritten proof passes on the untouched pin: the bug is not there, so nothing is ported.
   if (rewrittenPasses(a)) return { ...nothingChecked, reason: REWRITTEN_PASSES, alreadyFixed: true };
@@ -1102,6 +1125,7 @@ function portOutcome(a: Args): PortOutput {
     ...parked,
     ...proofRedone,
     ...proofWritten,
+    ...proofCarried,
   };
 }
 

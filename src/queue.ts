@@ -262,8 +262,10 @@ export function recordedChecks(store: Pick<CheckpointStore, "load">, item: Item)
     examinerPassed: false,
     reviewerPassed: false,
     downgraded: port?.downgraded === true,
-    // A proof the port leg wrote itself (a port-anyway's, or one rewritten after PROOF_WRONG) replaces the verdict's.
-    proofCarried: port?.proofWritten === true ? port.carried === true : verdict?.carried === true,
+    // The proof file the port carries decides: its `carried` as recorded with the port leg, which a later round records
+    // again from the saved proof file. A port leg from before that record falls back to a proof it wrote itself (a
+    // port-anyway's, or one rewritten after PROOF_WRONG), and then to the verdict's.
+    proofCarried: typeof port?.proofCarried === "boolean" ? port.proofCarried : port?.proofWritten === true ? port.carried === true : verdict?.carried === true,
     fixturesOutsideType: port?.fixturesOutsideType ?? 0,
   };
   if (!port?.ready || port.headSha === null) return out;

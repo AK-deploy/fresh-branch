@@ -3,7 +3,9 @@
 // so tests replace them. Product design: section 5, the roles table and "What counts as evidence".
 import { createHash } from "node:crypto";
 import { basename, dirname, join } from "node:path";
-import { valuesKept, valuesVerdict, weakened } from "./evidence.js";
+import { proofMarkersAdded, proofMarkersSentence, valuesKept, valuesVerdict, weakened } from "./evidence.js";
+import { addedCases, layCases } from "./proofCases.js";
+import type { ProofCase } from "./proofCases.js";
 import type { SpecFile } from "./evidence.js";
 import {
   NETWORK_NOT_CUT,
@@ -47,9 +49,12 @@ import {
   checkDecisionFile,
   decidedSentence,
   chooseDecisionId,
+  DECISIONS_TABLE,
   decisionIdsIn,
+  decisionIdsInTable,
   decisionLine,
   decisionPath,
+  onlyReplacedBy,
   ownerAnswerText,
   readGiven,
   strayDecisionFiles,
@@ -328,9 +333,25 @@ export function outputOf(problems: readonly { check: string; output?: string }[]
   return parts.length === 0 ? {} : { output: parts.join("\n\n") };
 }
 
-/** The proof as the verdict leg's proof step wrote it: each file's bytes and their SHA-256. Fixed once written. */
+/**
+ * The proof as the verdict leg's proof step wrote it: each file's bytes at the pin and their SHA-256, and the cases it
+ * added to the file as it is at the pin, which a later round lays onto the file as it is on the base. Fixed once
+ * written. `carried`: whether this proof kept every value the contributor added, recorded next to it when it was
+ * saved; the one-run box reads it. Missing in a proof saved before it was recorded.
+ */
 interface SavedProof {
-  files: { path: string; text: string; hash?: string }[];
+  files: { path: string; text: string; hash?: string; cases?: ProofCase[] }[];
+  carried?: boolean;
+}
+
+/** The sentence that parks a later round's port whose proof cannot be laid onto the spec as it is on the base branch. */
+export function proofNotLaidSentence(path: string, baseBranch: string): string {
+  return `The proof's cases in ${path} could not be laid onto ${path} as it is on ${baseBranch}, so the port was not started.`;
+}
+
+/** The sentence that parks an item whose Proof step added a modifier of its own twice. */
+export function proofMarkersTwiceSentence(markers: readonly string[]): string {
+  return `The Proof step added ${markers.join(", ")} to the contributor's test twice, so the proof was not kept.`;
 }
 
 /** The SHA-256 of a text's UTF-8 bytes, in hex. */
@@ -391,6 +412,16 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   function savedProof(pr: number): SavedProof {
     const text = deps.readFile(proofFileOf(pr));
     return text ? (JSON.parse(text) as SavedProof) : { files: [] };
+  }
+
+  function writeSavedProof(pr: number, proof: SavedProof): void {
+    deps.makeDir(config.worktrees);
+    deps.writeFile(proofFileOf(pr), `${JSON.stringify(proof)}\n`);
+  }
+
+  /** Records next to the saved proof whether it kept every value the contributor added. */
+  function recordCarried(pr: number, carried: boolean): void {
+    writeSavedProof(pr, { ...savedProof(pr), carried });
   }
 
   /** The base branch's ref on the copy, as fetched. */
@@ -460,9 +491,33 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       deps.makeDir(config.worktrees);
       deps.writeFile(baseFileOf(item.pr), `${baseSha}\n`);
     }
-    layProof(item.pr, dir);
+    // The proof's cases go onto each spec as it is on the base, so tests another merged port added there stay.
+    for (const file of await proofOnBase(item.pr, dir)) {
+      if (file.text === null) throw new ParkItem(proofNotLaidSentence(file.path, config.baseBranch));
+      deps.makeDir(dirname(join(dir, file.path)));
+      deps.writeFile(join(dir, file.path), file.text);
+    }
     await install(dir);
     return dir;
+  }
+
+  /**
+   * Each proof file as the port must carry it, with its hash: on the pin, the saved bytes; on a later round's base, the
+   * saved cases laid onto the file as it is on that base. `text` is null for a file whose cases cannot be laid there.
+   */
+  async function proofOnBase(pr: number, dir: string): Promise<{ path: string; text: string | null; hash: string | null }[]> {
+    const base = baseOf(pr);
+    const out: { path: string; text: string | null; hash: string | null }[] = [];
+    for (const file of savedProof(pr).files) {
+      if (base === pin) {
+        out.push({ path: file.path, text: file.text, hash: file.hash ?? proofHash(file.text) });
+        continue;
+      }
+      const atPin = await showAt(dir, pin, file.path);
+      const laid = layCases(await showAt(dir, base, file.path), atPin, file.cases ?? addedCases(atPin, file.text), file.text);
+      out.push({ path: file.path, text: laid, hash: laid === null ? null : proofHash(laid) });
+    }
+    return out;
   }
 
   /** The worktree as the last attempt left it; made fresh only when it is missing. */
@@ -504,8 +559,9 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
 
   /**
    * Every test run is wrapped so the network is off. The test runner writes its JSON report beside the worktrees, and
-   * the report decides: `fail` needs a test that ran and failed, `pass` needs tests that ran with none failed or
-   * skipped. Anything else (a file that did not load, no test, all skipped) is `not_run` with the sentence why.
+   * the report and the exit code decide: `fail` needs a test that ran and failed, `pass` needs tests that ran with none
+   * failed and an exit code of 0. Anything else (a file that did not load, an unhandled error, no test, all skipped) is
+   * `not_run` with the sentence why.
    */
   async function runTests(dir: string, specs: string[]): Promise<TestRun> {
     if (specs.length === 0) return { result: "not_run" };
@@ -523,8 +579,10 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     if (timedOut) return { result: "timed_out" };
     // Program not found: the worktree is not set up, which is not a result about the item.
     if (code === 127) throw new ParkItem(RUNNER_MISSING);
-    const outcome = testOutcome(deps.readFile(report), `${stdout}\n${stderr ?? ""}`);
-    return outcome.result === "not_run" ? { result: "not_run", sentence: outcome.sentence } : { result: outcome.result };
+    // The exit code is read too: vitest's JSON report says success with an unhandled error, and only the exit code shows it.
+    const outcome = testOutcome(deps.readFile(report), `${stdout}\n${stderr ?? ""}`, code);
+    // An error ended the run with no failed test: that counts as not run, never as a pass.
+    return outcome.result === "not_run" || outcome.result === "error" ? { result: "not_run", sentence: outcome.sentence } : { result: outcome.result };
   }
 
   /** By item: the command of the shell call that took the last port or repair session down, until the next attempt says so. */
@@ -703,25 +761,26 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   }
 
   /**
-   * Keeps the spec files the worktree changed as the item's proof, outside every worktree. A proof outside the allowed
-   * paths is thrown away and an empty proof is saved. Returns the spec texts, or null when the proof was thrown away.
+   * Keeps the spec files the worktree changed as the item's proof, outside every worktree: each file's bytes, and the
+   * cases it added to the file as it is at the pin. A proof outside the allowed paths is thrown away and an empty proof
+   * is saved. Returns the spec texts and the lines the proof added, or null when the proof was thrown away.
    */
-  async function saveProof(item: Item, dir: string): Promise<string[] | null> {
+  async function saveProof(item: Item, dir: string): Promise<{ specs: string[]; added: string } | null> {
     const files = await changedFiles(dir);
-    deps.makeDir(config.worktrees);
     if (!proofPathsOk(files, item.diagramType)) {
       // The verdict worktree is detached at the pin, so throwing the work away moves no branch.
       await scrub(dir);
-      deps.writeFile(proofFileOf(item.pr), `${JSON.stringify({ files: [] } satisfies SavedProof)}\n`);
+      writeSavedProof(item.pr, { files: [], carried: false });
       return null;
     }
     const proof: SavedProof = { files: [] };
     for (const file of files) {
       const text = (await shell("cat", [file], dir)).stdout;
-      proof.files.push({ path: file, text, hash: proofHash(text) });
+      proof.files.push({ path: file, text, hash: proofHash(text), cases: addedCases(await showAt(dir, pin, file), text) });
     }
-    deps.writeFile(proofFileOf(item.pr), `${JSON.stringify(proof)}\n`);
-    return proof.files.filter((f) => isSpec(f.path)).map((f) => f.text);
+    writeSavedProof(item.pr, proof);
+    const added = proof.files.flatMap((f) => (f.cases ?? []).flatMap((c) => c.added)).join("\n");
+    return { specs: proof.files.filter((f) => isSpec(f.path)).map((f) => f.text), added };
   }
 
   /**
@@ -968,26 +1027,37 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       deps.makeDir(config.prompts);
       deps.writeFile(diffFile, diff);
       // The proof prompt only writes the test: the porting steps belong to the port and repair prompts.
-      const { dir, checkStopped } = await tirionStep(
-        "build",
-        call,
-        verdictTreeOf(item.pr),
-        () => freshVerdictTree(item, false),
+      const prompt = (markers: readonly string[]): string =>
         [
           `Write the contributor's test from pull request ${item.pr} in this tree's layout. Their diff is in ${diffFile}.`,
           proofPlaces(item),
           // A porter that found this proof wrong says why, so the new proof does not repeat the mistake.
           ...(wrong === undefined ? [] : [`A porter found this proof wrong: ${wrong}`]),
           "Keep every string and number the contributor added. Do not change the product code.",
+          // The first proof added a modifier of its own: the step is asked once more, with what to leave out.
+          ...(markers.length === 0 ? [] : [proofMarkersSentence(markers)]),
           DO_NOT_RUN_PROOF,
-        ].join("\n"),
-        "proof",
-      );
-      if (checkStopped) await acceptCheckStop(item, call, dir);
-      const specText = await saveProof(item, dir);
-      if (specText === null) return { carried: false, kept: 0, values: 0 };
-      const kept = valuesKept(diff, specText.join("\n"));
-      return { carried: valuesVerdict(kept) === "carried", kept: kept.kept, values: kept.total };
+        ].join("\n");
+      let markers: string[] = [];
+      for (const again of [false, true]) {
+        const step = again ? { ...call, key: `${call.key}-again` } : call;
+        const { dir, checkStopped } = await tirionStep("build", step, verdictTreeOf(item.pr), () => freshVerdictTree(item, false), prompt(markers), "proof");
+        if (checkStopped) await acceptCheckStop(item, step, dir);
+        const saved = await saveProof(item, dir);
+        if (saved === null) return { carried: false, kept: 0, values: 0 };
+        // A `.fails(`, `.skip`, `.todo` or `.only` the proof added, not the contributor, changes what the test shows.
+        markers = proofMarkersAdded(diff, saved.added);
+        if (markers.length === 0) {
+          const kept = valuesKept(diff, saved.specs.join("\n"));
+          const carried = valuesVerdict(kept) === "carried";
+          recordCarried(item.pr, carried);
+          return { carried, kept: kept.kept, values: kept.total };
+        }
+        deps.log?.(`${item.pr}: the proof added ${markers.join(", ")}, which the contributor's test does not use${again ? ", again" : ", so the Proof step is asked once more"}.`);
+      }
+      // Still there after the second ask: the proof is not kept, and the item is parked with the reason.
+      writeSavedProof(item.pr, { files: [], carried: false });
+      throw new ParkItem(proofMarkersTwiceSentence(markers));
     },
 
     async reproduceProof(item, call) {
@@ -1012,10 +1082,17 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         "proof",
       );
       if (checkStopped) await acceptCheckStop(item, call, dir);
-      const specText = await saveProof(item, dir);
-      if (specText === null) return { kept: 0, values: 0 };
-      const kept = valuesKept(diff, specText.join("\n"));
+      const saved = await saveProof(item, dir);
+      if (saved === null) return { kept: 0, values: 0 };
+      // The Reproduce step's spec is not the contributor's own test, so it is never carried.
+      recordCarried(item.pr, false);
+      const kept = valuesKept(diff, saved.specs.join("\n"));
       return { kept: kept.kept, values: kept.total };
+    },
+
+    async proofCarried(item) {
+      const carried = savedProof(item.pr).carried;
+      return typeof carried === "boolean" ? carried : null;
     },
 
     async baseRun(item): Promise<BaseReading> {
@@ -1097,12 +1174,12 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const tooling = await toolingChanged(item, dir, base, files);
       if (tooling.length > 0) problems.push({ check: "check tooling", reason: toolingSentence(tooling) });
 
-      // The proof is fixed once written: every proof file must be in the port tree byte for byte as the Proof step saved it.
-      const proofFiles = savedProof(item.pr).files;
+      // The proof is fixed once written: every proof file must be in the port tree byte for byte as the Proof step saved
+      // it, or, on a later round's base, as its saved cases laid onto that base's file.
       const changedProof: string[] = [];
-      for (const file of proofFiles) {
+      for (const file of await proofOnBase(item.pr, dir)) {
         const text = await readInTree(dir, file.path);
-        if (text === null || proofHash(text) !== (file.hash ?? proofHash(file.text))) changedProof.push(file.path);
+        if (text === null || file.hash === null || proofHash(text) !== file.hash) changedProof.push(file.path);
       }
       if (changedProof.length > 0) problems.push({ check: "proof changed", reason: PROOF_CHANGED });
 
@@ -1218,8 +1295,15 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
 
       // The owner's answer: the decision file is there in Mermaid's format, and the divergence entries cite it.
       const decision = givenFor(item.pr);
-      // A port may add only its own decision file, and only when the owner answered: anything else there is a decision nobody made.
-      const stray = strayDecisionFiles(files, decision?.id ?? null);
+      // A port may add only its own decision file, and only when the owner answered: anything else there is a decision
+      // nobody made. The one change it may make to an existing decision is the README's `Replaced by D<id>.` line.
+      const replaced: string[] = [];
+      if (decision !== null) {
+        for (const file of strayDecisionFiles(files, decision.id)) {
+          if (decisionIdsIn([file]).length > 0 && onlyReplacedBy(await showAt(dir, base, file), await readInTree(dir, file), decision.id)) replaced.push(file);
+        }
+      }
+      const stray = strayDecisionFiles(files, decision?.id ?? null, replaced);
       if (stray.length > 0) problems.push({ check: "decision file", reason: strayDecisionSentence(stray) });
       if (decision !== null) {
         const decisionStart = clock();
@@ -1279,8 +1363,10 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       if (run.code === 0 && answer.note !== NO_REVIEW_ANSWER) {
         if (answer.outcome !== "decision") return answer;
         // Only a real question is a DECISION: it names a rule or a D-id that exists in the tree; any other is a FIX.
+        // The ids are the decision files and the rows of DECISIONS.md, where the earlier decisions (D1 to D632) live.
         const inTree = await tools("git", ["-C", dir, "ls-files", "--", `${DECISIONS_DIR}/`]);
-        const real = realDecision(answer, decisionIdsIn(inTree.split("\n")));
+        const ids = [...decisionIdsIn(inTree.split("\n")), ...decisionIdsInTable(await readInTree(dir, DECISIONS_TABLE))];
+        const real = realDecision(answer, ids);
         if (real.outcome !== "decision") deps.log?.(`${item.pr}: the Reviewer's DECISION names no rule and no decision, so it is read as a FIX.`);
         return real;
       }

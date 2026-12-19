@@ -69,14 +69,25 @@ export function gateForbidden(files: readonly string[]): string[] {
 }
 
 /**
- * Whether the path is the check tooling the Examiner runs from the port's own tree: anything under `tools/`, the
- * eslint, vitest and vitest workspace configs, and any `tsconfig*.json`. A `package.json` counts only when its
- * scripts changed, which `scriptsChanged` decides.
+ * Files that change what the checks or the install do, wherever they are: ESLint reads `eslint-suppressions.json` from
+ * its working folder, and pnpm runs `.pnpmfile.cjs` and reads `.npmrc` and `pnpm-workspace.yaml` at install.
+ */
+const TOOLING_NAMES: ReadonlySet<string> = new Set(["eslint-suppressions.json", ".pnpmfile.cjs", ".npmrc", "pnpm-workspace.yaml"]);
+
+/** Folders at the root whose every file is check tooling: the project's tools, and the patches pnpm applies at install. */
+const TOOLING_FOLDERS: readonly string[] = ["tools", "patches"];
+
+/**
+ * Whether the path is the check tooling the Examiner runs from the port's own tree: anything under `tools/` or
+ * `patches/`, the eslint, vitest and vitest workspace configs, `eslint-suppressions.json`, `.pnpmfile.cjs`, `.npmrc`,
+ * `pnpm-workspace.yaml` and any `tsconfig*.json`. A `package.json` counts only when its scripts changed, which
+ * `scriptsChanged` decides.
  */
 export function isCheckTooling(path: string): boolean {
   const clean = normalizePath(path);
   const name = posix.basename(clean);
-  if (clean === "tools" || clean.startsWith("tools/")) return true;
+  if (TOOLING_FOLDERS.some((folder) => clean === folder || clean.startsWith(`${folder}/`))) return true;
+  if (TOOLING_NAMES.has(name)) return true;
   return /^(?:eslint\.config|vitest\.config|vitest\.workspace)\.[\w.]+$/.test(name) || /^tsconfig.*\.json$/.test(name);
 }
 

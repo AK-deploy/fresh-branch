@@ -500,6 +500,26 @@ describe("runLeg", () => {
     // A port that wrote no proof of its own leaves the verdict's.
     const plain = (await runLeg(deps(crew()), { ...ITEM, id: "pr:6970@eeeeeee" }, "port", {})).output as PortOutput;
     expect(plain.proofWritten).toBeUndefined();
+    expect(plain.proofCarried).toBeUndefined();
+  });
+
+  it("records the carried of the proof file saved when the port started, so a later round never uses the verdict's", async () => {
+    // Round 2 after "Port 6970 again": the port leg was reset and writes no proof, but the saved proof was rewritten.
+    const c: Crew = crew();
+    const asked: number[] = [];
+    c.proofCarried = async (it) => (asked.push(it.pr), false);
+    const out = (await runLeg(deps(c as FakeCrew), ITEM, "port", {})).output as PortOutput;
+    expect(out).toMatchObject({ ready: true, proofCarried: false, carried: false });
+    expect(out.proofWritten).toBeUndefined();
+    expect(asked).toEqual([6970]);
+    // A proof this leg wrote after PROOF_WRONG is the one carried, whatever was saved before.
+    const rewritten: Crew = crew({ says: [{ kind: "proof_wrong", sentence: "No label." }, { kind: "done" }], bases: ["fail"], carrieds: [true] });
+    rewritten.proofCarried = async () => false;
+    expect((await runLeg(deps(rewritten as FakeCrew), { ...ITEM, id: "pr:6970@fffffff" }, "port", {})).output).toMatchObject({ proofWritten: true, carried: true, proofCarried: true });
+    // Nothing recorded next to the proof: nothing is added.
+    const none: Crew = crew();
+    none.proofCarried = async () => null;
+    expect(((await runLeg(deps(none as FakeCrew), { ...ITEM, id: "pr:6970@0000000" }, "port", {})).output as PortOutput).proofCarried).toBeUndefined();
   });
 
   it("parks the item with the Porter's sentence when it ends PORT: STUCK, never as a decision", async () => {

@@ -147,8 +147,12 @@ export function jsonReporterArgs(file: string): string[] {
   return ["--reporter=json", `--outputFile=${file}`];
 }
 
-/** What a test run showed: `fail` and `pass` only when tests ran; `not_run` carries the sentence that says why not. */
-export type TestOutcome = { result: "pass" | "fail" } | { result: "not_run"; sentence: string };
+/**
+ * What a test run showed: `fail` and `pass` only when tests ran; `not_run` carries the sentence that says why not.
+ * `error`: the run ended with a non-zero exit code and no failed test (an unhandled error, a file that did not load).
+ * It carries the first error line and counts as not run, never as a pass.
+ */
+export type TestOutcome = { result: "pass" | "fail" } | { result: "not_run" | "error"; sentence: string };
 
 function count(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
@@ -180,12 +184,18 @@ function notRun(why: string): TestOutcome {
   return { result: "not_run", sentence: /[.!?]$/.test(why) ? why : `${why}.` };
 }
 
+function errorOutcome(sentence: string): TestOutcome {
+  return { result: "error", sentence: /[.!?]$/.test(sentence) ? sentence : `${sentence}.` };
+}
+
 /**
- * Reads vitest's JSON report (`json`, null when none was written) and what the run printed. `fail`: at least one test
- * ran and one failed. `pass`: at least one ran, and none failed or was skipped, and every file loaded. Anything else
- * (a file that did not load, no test that ran, tests skipped) is `not_run`, with the first error line when there is one.
+ * Reads vitest's JSON report (`json`, null when none was written), what the run printed and its exit code (null when
+ * not known). `fail`: at least one test ran and one failed. `pass`: at least one test ran, none failed, every file
+ * loaded and the run exited 0. Skipped cases do not matter: the proof's bytes are fixed, so a skip in it is the
+ * contributor's own. vitest's JSON reporter says success with unhandled errors, so a non-zero exit with no failed test
+ * is `error` with the first error line. `not_run`: no test ran, or no report was written.
  */
-export function testOutcome(json: string | null, printed: string): TestOutcome {
+export function testOutcome(json: string | null, printed: string, exitCode: number | null = null): TestOutcome {
   let report: Record<string, unknown> | null = null;
   try {
     const parsed: unknown = json ? JSON.parse(json) : null;
@@ -201,13 +211,24 @@ export function testOutcome(json: string | null, printed: string): TestOutcome {
   const failed = count(report.numFailedTests);
   const skipped = count(report.numPendingTests) + count(report.numTodoTests);
   const ran = passed + failed;
-  if (ran > 0 && failed > 0) return { result: "fail" };
+  if (failed > 0) return { result: "fail" };
   const error = reportError(report);
-  if (ran > 0 && skipped === 0 && count(report.numFailedTestSuites) === 0 && error === "") return { result: "pass" };
-  if (error !== "") return notRun(`The tests did not run: ${error}`);
-  if (ran === 0 && skipped > 0) return notRun("Every test was skipped, so none ran");
-  if (skipped > 0) return notRun(`${skipped} of ${ran + skipped} tests were skipped, so the run does not count as passing`);
-  return notRun(ran > 0 ? "A test file did not load, so the run does not count as passing" : "No test ran");
+  const exitedBadly = exitCode !== null && exitCode !== 0;
+  if (ran === 0) {
+    const said = error !== "" ? `The tests did not run: ${error}` : skipped > 0 ? "Every test was skipped, so none ran" : "No test ran";
+    return exitedBadly ? errorOutcome(error !== "" ? said : withLine(said, printed, exitCode)) : notRun(said);
+  }
+  if (!exitedBadly && count(report.numFailedTestSuites) === 0 && error === "") return { result: "pass" };
+  // Tests ran and none failed, yet the run did not end well: a file that did not load, or an error outside every test.
+  const line = error !== "" ? error : firstErrorLine(printed);
+  if (line !== "") return errorOutcome(`The tests passed, but the run ended with an error: ${line}`);
+  return errorOutcome(exitedBadly ? `The tests passed, but the run ended with exit code ${exitCode}` : "A test file did not load, so the run does not count as passing");
+}
+
+/** The sentence, with the first error line the run printed, else its exit code. */
+function withLine(sentence: string, printed: string, exitCode: number | null): string {
+  const line = firstErrorLine(printed);
+  return line !== "" ? `The tests did not run: ${line}` : `${sentence}, and the run ended with exit code ${exitCode}`;
 }
 
 // ---- timer tests ----

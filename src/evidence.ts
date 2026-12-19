@@ -161,7 +161,7 @@ export interface SpecFile {
   text: string;
 }
 
-export type WeakeningKind = "file-removed" | "tests-dropped" | "expects-dropped" | "skip-added" | "only-added" | "todo-added";
+export type WeakeningKind = "file-removed" | "tests-dropped" | "expects-dropped" | "skip-added" | "only-added" | "todo-added" | "fails-added";
 
 export interface WeakeningFinding {
   kind: WeakeningKind;
@@ -179,13 +179,54 @@ function count(text: string, pattern: RegExp): number {
   return [...text.matchAll(pattern)].length;
 }
 
-const TEST_CALL = /(?<![.\w$])(?:it|test)(?:\.(?:each|concurrent|sequential|fails|skip|only|todo))*\s*\(/g;
+// `it.fails(` is not counted: such a test passes when its body fails, so it inverts what it checks.
+const TEST_CALL = /(?<![.\w$])(?:it|test)(?:\.(?:each|concurrent|sequential|skip|only|todo))*\s*\(/g;
 const EXPECT_CALL = /(?<![.\w$])expect\s*\(/g;
 const MARKERS: ReadonlyArray<{ word: string; kind: WeakeningKind }> = [
   { word: "skip", kind: "skip-added" },
   { word: "only", kind: "only-added" },
   { word: "todo", kind: "todo-added" },
+  { word: "fails", kind: "fails-added" },
 ];
+
+/** The modifiers a proof may not add to the contributor's test: each inverts, hides or narrows what it checks. */
+const PROOF_MARKERS: ReadonlyArray<{ name: string; pattern: RegExp }> = [
+  { name: ".fails(", pattern: /\.fails\s*\(/g },
+  { name: ".skip", pattern: /\.skip\b/g },
+  { name: ".todo", pattern: /\.todo\b/g },
+  { name: ".only", pattern: /\.only\b/g },
+];
+
+/** The lines a unified diff added to test files, joined. */
+function addedTestLines(diffText: string): string {
+  const added: string[] = [];
+  let inTestFile = false;
+  for (const line of lines(diffText)) {
+    if (line.startsWith("+++ ")) {
+      const target = line.slice(4).trim();
+      inTestFile = target !== "/dev/null" && TEST_FILE.test(target);
+      continue;
+    }
+    if (inTestFile && line.startsWith("+")) added.push(line.slice(1));
+  }
+  return added.join("\n");
+}
+
+/**
+ * The modifiers (`.fails(`, `.skip`, `.todo`, `.only`) the proof added that the contributor did not write: for each,
+ * whether the code the proof added at the pin (`proofAdded`) uses it more often than the lines the contributor's diff
+ * added to test files. Comments do not count. Empty when the proof added none of its own.
+ */
+export function proofMarkersAdded(contributorDiff: string, proofAdded: string): string[] {
+  const theirs = withoutComments(addedTestLines(contributorDiff));
+  const ours = withoutComments(proofAdded);
+  return PROOF_MARKERS.filter(({ pattern }) => count(ours, pattern) > count(theirs, pattern)).map(({ name }) => name);
+}
+
+/** The sentence that sends a proof back for the modifiers it added. */
+export function proofMarkersSentence(markers: readonly string[]): string {
+  return `The proof added ${markers.join(", ")}, which the contributor's test does not use. Write the contributor's cases as plain tests that run and pass only when the bug is fixed: no .fails, .skip, .todo or .only of your own.`;
+}
 
 /**
  * Findings where a spec file got weaker. For every spec present before, the count of `it(` and `test(`

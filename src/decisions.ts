@@ -34,6 +34,19 @@ export function decisionPath(id: number): string {
   return `${DECISIONS_DIR}/D${id}.md`;
 }
 
+/** Where Mermaid keeps its earlier decisions, one table row each (`| D1 | ... |`). */
+export const DECISIONS_TABLE = "v13/docs/DECISIONS.md";
+
+/** The ids of the rows of `DECISIONS.md`: each line that starts with `| D<n> |`. */
+export function decisionIdsInTable(text: string | null): number[] {
+  const ids: number[] = [];
+  for (const line of splitLines(text ?? "")) {
+    const m = /^\|\s*D(\d+)\s*\|/.exec(line);
+    if (m) ids.push(Number(m[1]));
+  }
+  return ids;
+}
+
 /** The ids of the `D<n>.md` files among these names or paths. */
 export function decisionIdsIn(names: readonly string[]): number[] {
   const ids: number[] = [];
@@ -170,11 +183,39 @@ export function checkDecisionFile(input: DecisionFileInput): { ok: boolean; sent
 
 /**
  * The files under `v13/docs/decisions/` a port added or changed that nobody decided: every one of them, except the
- * port's own `D<id>.md` when the owner answered (`id` is its decision id, or null when there is no answer).
+ * port's own `D<id>.md` when the owner answered (`id` is its decision id, or null when there is no answer), and the
+ * existing decision files in `replaced` whose change only appends `Replaced by D<id>.` (see `onlyReplacedBy`), as the
+ * decisions README tells a replacing decision to do.
  */
-export function strayDecisionFiles(files: readonly string[], id: number | null): string[] {
+export function strayDecisionFiles(files: readonly string[], id: number | null, replaced: readonly string[] = []): string[] {
   const own = id === null ? null : decisionPath(id);
-  return files.map((f) => f.trim().replace(/^\.\//, "")).filter((f) => f.startsWith(`${DECISIONS_DIR}/`) && f !== own);
+  const clean = (f: string): string => f.trim().replace(/^\.\//, "");
+  const pointers = new Set(id === null ? [] : replaced.map(clean));
+  return files.map(clean).filter((f) => f.startsWith(`${DECISIONS_DIR}/`) && f !== own && !pointers.has(f));
+}
+
+/** The line a replacing decision adds to the decision it replaces, as the decisions README says. */
+export function replacedByLine(id: number): string {
+  return `Replaced by D${id}.`;
+}
+
+/**
+ * Whether a port's change to an existing decision file only appends the line `Replaced by D<id>.` naming the port's own
+ * decision: the old text stays as it was, blank lines and the final line break aside. A file that was not there, or a
+ * port with no decision of its own, never qualifies.
+ */
+export function onlyReplacedBy(before: string | null, after: string | null, id: number | null): boolean {
+  if (before === null || after === null || id === null) return false;
+  const trimmed = (text: string): string[] => {
+    const all = splitLines(text);
+    while (all.length > 0 && all.at(-1)!.trim() === "") all.pop();
+    return all;
+  };
+  const was = trimmed(before);
+  const now = trimmed(after);
+  if (now.length === 0 || now.at(-1)!.trim() !== replacedByLine(id)) return false;
+  const kept = trimmed(now.slice(0, -1).join("\n"));
+  return kept.length === was.length && kept.every((line, i) => line === was[i]);
 }
 
 /** The sentence that blocks a port which wrote decision files nobody made. */
