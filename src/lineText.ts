@@ -1,0 +1,61 @@
+// Small readers for text from upstream or from a model, each taking time in proportion to the text, so no hostile
+// input can make them slow. They replace regular expressions such as `/[.\s]+$/` that backtrack on long runs.
+
+/** The characters a model may put before a label at the start of a line: quotes, list markers, bold and italics. */
+export const LINE_LEAD = "`*_>-";
+/** The characters a model may put around a word: backticks, bold and italics. */
+export const DECORATION = "`*_";
+
+/** Whether one character is white space, as `\s` reads it. */
+export function isSpace(ch: string): boolean {
+  return ch !== "" && ch.trim() === "";
+}
+
+/** Whether one character is a letter, a digit or an underscore, as `\w` reads it. */
+export function isWordChar(ch: string | undefined): boolean {
+  if (ch === undefined || ch.length !== 1) return false;
+  const code = ch.charCodeAt(0);
+  return (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95;
+}
+
+function dropped(ch: string, chars: string, spaces: boolean): boolean {
+  return chars.includes(ch) || (spaces && isSpace(ch));
+}
+
+/** The text without the run of `chars` (and of white space, when `spaces` is true) at its end. */
+export function trimEndOf(text: string, chars: string, spaces = false): string {
+  let end = text.length;
+  while (end > 0 && dropped(text[end - 1]!, chars, spaces)) end -= 1;
+  return text.slice(0, end);
+}
+
+/** The text without the run of `chars` (and of white space, when `spaces` is true) at its start. */
+export function trimStartOf(text: string, chars: string, spaces = false): string {
+  let start = 0;
+  while (start < text.length && dropped(text[start]!, chars, spaces)) start += 1;
+  return text.slice(start);
+}
+
+/** The text without the runs of `chars` (and of white space, when `spaces` is true) at both ends. */
+export function trimOf(text: string, chars: string, spaces = false): string {
+  return trimStartOf(trimEndOf(text, chars, spaces), chars, spaces);
+}
+
+/** A sentence without its closing full stops and white space, ready for a new full stop. */
+export function withoutStop(text: string): string {
+  return trimEndOf(text, ".", true);
+}
+
+/**
+ * The rest of one line after `word`, when the line starts with it after white space and the characters of `LINE_LEAD`;
+ * otherwise null. `PORT:` read from `` - **PORT:** DONE `` is `** DONE`.
+ */
+export function afterLead(line: string, word: string): string | null {
+  const start = trimStartOf(line, LINE_LEAD, true);
+  return start.startsWith(word) ? start.slice(word.length) : null;
+}
+
+/** The lines of a text, split where a regular expression's `^` and `$` would see a line end. */
+export function linesOf(text: string): string[] {
+  return text.split(/[\n\r\u2028\u2029]/);
+}

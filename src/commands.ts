@@ -48,6 +48,7 @@ import { legRunsOf, omegaBinary, writeEvidence } from "./omegaEvidence.js";
 import { killAtStep, parseWorkerPid, plugNotPulled } from "./timer.js";
 import type { StepWatch, TimerDeps } from "./timer.js";
 import { itemMerged, runNight } from "./worker.js";
+import { withoutStop } from "./lineText.js";
 
 export const DEFAULT_UPSTREAM = "mermaid-js/mermaid";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -333,23 +334,27 @@ function writeIntakeLines(ledger: ReturnType<typeof ledgerWithLog>, date: string
   let step = Math.max(0, ...earlier.filter((l) => l.leg === "run").map((l) => l.superstep));
   const ignored = back.record?.ignored ?? [];
   const notes = back.notes ?? [];
+  const next = (): number => {
+    step += 1;
+    return step;
+  };
   if (back.unread) {
     // The decision issue could not be read: one line says so, and the ticks wait for the next night.
     const readDate = dayLabel(back.unread.runDate);
     const sentence = unreadSentence(back.unread.runDate, back.unread.reason);
-    appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", `Read back: ${sentence}`, { prev: readDate, ticked_read: 0, ticks_offered: back.ticksOffered, tick_time: null, ignored: 0, unread: sentence }));
+    appendLine(ledger, ledgerLine(t, next(), "readback", "Intake", `Read back: ${sentence}`, { prev: readDate, ticked_read: 0, ticks_offered: back.ticksOffered, tick_time: null, ignored: 0, unread: sentence }));
   } else if (back.record?.runId) {
     const readDate = back.record.runDate ? dayLabel(back.record.runDate) : dayLabel(date, -1);
-    appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", `Read back: ${back.tickedRead} of ${back.ticksOffered} ticked on the ${readDate} report at ${back.tickTime}.${notes.map((n) => ` ${n}`).join("")}`, { prev: readDate, ticked_read: back.tickedRead, ticks_offered: back.ticksOffered, tick_time: back.tickTime, ignored: ignored.length, ...(notes.length > 0 ? { notes } : {}) }));
+    appendLine(ledger, ledgerLine(t, next(), "readback", "Intake", `Read back: ${back.tickedRead} of ${back.ticksOffered} ticked on the ${readDate} report at ${back.tickTime}.${notes.map((n) => ` ${n}`).join("")}`, { prev: readDate, ticked_read: back.tickedRead, ticks_offered: back.ticksOffered, tick_time: back.tickTime, ignored: ignored.length, ...(notes.length > 0 ? { notes } : {}) }));
   } else {
     // No report was ever recorded, so there is none to name.
-    appendLine(ledger, ledgerLine(t, (step += 1), "readback", "Intake", "Read back: no earlier report.", { prev: null, ticked_read: 0, ticks_offered: 0, tick_time: null, ignored: ignored.length }));
+    appendLine(ledger, ledgerLine(t, next(), "readback", "Intake", "Read back: no earlier report.", { prev: null, ticked_read: 0, ticks_offered: 0, tick_time: null, ignored: ignored.length }));
   }
   for (const tick of ignored) {
-    appendLine(ledger, { ...ledgerLine(t, (step += 1), "readback.ignored", "Intake", `Ignored the tick on box ${tick.marker}. ${tick.reason}`, { marker: tick.marker, login: tick.login, time: tick.time, reason: tick.reason }), loud: false });
+    appendLine(ledger, { ...ledgerLine(t, next(), "readback.ignored", "Intake", `Ignored the tick on box ${tick.marker}. ${tick.reason}`, { marker: tick.marker, login: tick.login, time: tick.time, reason: tick.reason }), loud: false });
   }
   for (const refused of saved.refused) {
-    appendLine(ledger, ledgerLine(t, (step += 1), "intake.refused", "Intake", `${refused.pr}: refused. ${refusalSentence(refused.reason)}`, { pr: refused.pr, reason: refused.reason }));
+    appendLine(ledger, ledgerLine(t, next(), "intake.refused", "Intake", `${refused.pr}: refused. ${refusalSentence(refused.reason)}`, { pr: refused.pr, reason: refused.reason }));
   }
 }
 
@@ -384,7 +389,7 @@ export function unreadBack(last: LastReport | null, reason: string): ReadBack {
 
 /** The read-back line's sentence when the ticks of the report from `runDate` could not be read. */
 export function unreadSentence(runDate: string, reason: string): string {
-  return `The ticks on the ${dayLabel(runDate)} report could not be read: ${reason.replace(/[.\s]+$/, "")}. They count next night.`;
+  return `The ticks on the ${dayLabel(runDate)} report could not be read: ${withoutStop(reason)}. They count next night.`;
 }
 
 /** What the supervisor starts: one run of the worker, which ends when the queue is done or the end time passes. */
@@ -501,7 +506,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
       } catch (error) {
         // The night runs without ticks. The report's ticks are not used up: the next read-back finds them in the issue's
         // edit history, since the next report replaces the body.
-        const reason = firstSentence(error).replace(/[.\s]+$/, "");
+        const reason = withoutStop(firstSentence(error));
         io.err(`The decision issue could not be read, so the night runs without ticks: ${message(error)}`);
         back = unreadBack(last, reason);
         if (last) markUnread(root, last);
@@ -661,7 +666,7 @@ export async function writeNightEvidence(io: Io, paths: RunPaths): Promise<void>
     );
     if (done.written.length > 0) io.out(`Wrote Omega's evidence for ${done.written.length} leg ${done.written.length === 1 ? "run" : "runs"} in ${outDir}.`);
   } catch (error) {
-    log(`Omega's evidence could not be collected: ${message(error).replace(/[.\s]+$/, "")}.`);
+    log(`Omega's evidence could not be collected: ${withoutStop(message(error))}.`);
   }
 }
 

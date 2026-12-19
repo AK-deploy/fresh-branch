@@ -2,6 +2,7 @@
 // `<root>`, `<worktrees>` and `~` in every text that leaves (the issue, pull requests, commit messages, the run folder).
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { trimEndOf } from "./lineText.js";
 
 export interface LocalRoots {
   /** The folder that holds `runs/` and `state/`. */
@@ -13,7 +14,7 @@ export interface LocalRoots {
 }
 
 function withoutTrailingSlash(path: string): string {
-  return path.length > 1 ? path.replace(/[\\/]+$/, "") : path;
+  return path.length > 1 ? trimEndOf(path, "\\/") : path;
 }
 
 function escapeRegExp(text: string): string {

@@ -1,6 +1,21 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COLOURS, decisions, renderStrip, STRIP_ROLES, type StripSummary } from "../src/strip.js";
+import { nbspInParentheses } from "../src/strip.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("nbspInParentheses", () => {
+  it("makes the spaces inside each (...) pair non-breaking as before", () => {
+    expect(nbspInParentheses("a (b c) d (e (f g) h) i (j k")).toBe("a (b\u00a0c) d (e\u00a0(f\u00a0g) h) i (j k");
+    expect(nbspInParentheses(") a b (")).toBe(") a b (");
+  });
+
+  it("is quick on a long run of opening parentheses", () => {
+    const { value, ms } = timed(() => nbspInParentheses(`${"( ".repeat(LONG)}`));
+    expect(value).toBe("( ".repeat(LONG));
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 
 const night = JSON.parse(readFileSync(new URL("./fixtures/strip-night.json", import.meta.url), "utf8")) as StripSummary;
 

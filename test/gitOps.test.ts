@@ -22,6 +22,16 @@ import {
   withoutHooksFor,
   type ToolRunner,
 } from "../src/gitOps.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("bodyHash on long hostile text", () => {
+  it("ignores trailing white space as before, and is quick on a long run of it that does not end the body", () => {
+    expect(bodyHash("a\r\n\n  \t")).toBe(bodyHash("a"));
+    const { value, ms } = timed(() => bodyHash(`${" ".repeat(LONG)}x`));
+    expect(value).not.toBe(bodyHash("x"));
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 
 const SHA = "2913d57e5e3c3304c41c316d4841dba613925408";
 const OTHER = "0000000000000000000000000000000000000001";

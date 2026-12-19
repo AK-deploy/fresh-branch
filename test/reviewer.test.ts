@@ -1,5 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { MAX_REVIEW_NOTES, NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, namesRuleOrDecision, parseNotes, parseReview, realDecision, reviewPrompt } from "../src/reviewer.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("the Reviewer's lines on long hostile text", () => {
+  it("reads decorated PASS, FIX, DECISION and NOTE lines as before", () => {
+    expect(parseReview(0, "> **FIX:** rename the helper. **\nNOTE: `name` it plainly.\n- NOTE : second\nNOTES: no")).toEqual({
+      outcome: "fix",
+      note: "rename the helper.",
+      notes: ["name` it plainly.", "second"],
+    });
+    expect(parseReview(0, "FIX: a\n**PASS**.")).toEqual({ outcome: "pass", note: "" });
+    expect(parseReview(0, "FIX: a\nPASS but\nPASSED\nFIXES: b").note).toBe("a");
+    expect(parseReview(0, "DECISION:  **")).toEqual({ outcome: "decision", note: NO_REVIEW_ANSWER });
+  });
+
+  it("is quick on long runs of blank lines, spaces and decorations", () => {
+    const { value, ms } = timed(() => [
+      parseReview(0, `${"\n".repeat(LONG)}x`),
+      parseReview(0, `FIX: a${" *".repeat(LONG)}b`),
+      parseReview(0, `PASS${" ".repeat(LONG)}x`),
+      parseNotes(`${"\n".repeat(LONG)}NOTE: a`),
+      parseNotes(`NOTE:${" `".repeat(LONG)}`),
+    ]);
+    expect(value[0]).toEqual({ outcome: "decision", note: NO_REVIEW_ANSWER });
+    expect(value[1]).toEqual({ outcome: "fix", note: `a${" *".repeat(LONG)}b` });
+    expect(value[2]).toEqual({ outcome: "decision", note: NO_REVIEW_ANSWER });
+    expect(value[3]).toEqual(["a"]);
+    expect(value[4]).toEqual([]);
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 
 describe("only a real question is a DECISION", () => {
   it("keeps a DECISION that names a rule or a D-id in the tree", () => {

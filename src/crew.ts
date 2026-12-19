@@ -61,6 +61,8 @@ import { NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, REVIEW_MODEL, REVIEW_TOOLS, parseR
 import type { FileMapRow } from "./fileMap.js";
 import { CAPTURE_RULE, CAPTURE_TIMEOUT_MS, captureBody, captureCommand, captureSentence, lastLines, parseCaptures, withCapture } from "./capture.js";
 import type { CaptureRun } from "./capture.js";
+import { afterLead, DECORATION, isWordChar, linesOf, trimEndOf, trimStartOf } from "./lineText.js";
+import { TEST } from "./systemTools.js";
 
 /**
  * Runs a program in a folder and reports its exit code and standard output, and its error output when it has some.
@@ -226,11 +228,31 @@ const VERDICTS: readonly string[] = ["ALREADY_FIXED", "VALID_TO_PORT", "NEEDS_DE
  * not judged.
  */
 export function parseVerdict(text: string): { verdict: Verdict | null; reason: string } {
-  const verdict = /^[\s`*_>-]*VERDICT[`*_]*:[\s`*_]*([A-Za-z0-9_]+)/m.exec(text)?.[1];
-  const said = /^[\s`*_>-]*REASON[`*_]*:[\s`*_]*(.+)$/m.exec(text)?.[1] ?? "";
-  const reason = said.replace(/[\s`*_]+$/, "").trim();
+  const verdict = labelled(text, "VERDICT", (value) => /^\w+/.exec(value)?.[0] ?? null) ?? undefined;
+  const said = labelled(text, "REASON", (value) => value) ?? "";
+  const reason = trimEndOf(said, DECORATION, true).trim();
   if (!verdict || !VERDICTS.includes(verdict)) return { verdict: null, reason: NOT_JUDGED };
   return { verdict: verdict as Verdict, reason };
+}
+
+/**
+ * The first value of a `LABEL: value` line, read one line at a time: the label may carry decorations before its colon
+ * (`**VERDICT:**`), and a value left empty on its line is looked for on the lines after it, past blank ones. `read` takes
+ * the value from the text after the colon and its decorations, or says null so the next line is tried.
+ */
+function labelled(text: string, label: string, read: (value: string) => string | null): string | null {
+  const lines = linesOf(text);
+  for (let i = 0; i < lines.length; i += 1) {
+    const after = afterLead(lines[i]!, label);
+    if (after === null) continue;
+    const rest = trimStartOf(after, DECORATION);
+    if (!rest.startsWith(":")) continue;
+    let value = trimStartOf(rest.slice(1), DECORATION, true);
+    for (let j = i + 1; value === "" && j < lines.length; j += 1) value = trimStartOf(lines[j]!, DECORATION, true);
+    const found = value === "" ? null : read(value);
+    if (found !== null) return found;
+  }
+  return null;
 }
 
 /** What the port and repair prompts end with: the one line the Porter finishes with. */
@@ -240,19 +262,29 @@ export const PORT_LINE_RULE =
 /** The sentence a stopping PORT line carries when the Porter wrote none. */
 const NO_PORT_REASON = "The Porter gave no reason.";
 
-const PORT_LINES = /^[\s`*_>-]*PORT:[ \t]*(DONE|PROOF_WRONG|NEEDS_DECISION|STUCK)\b([^\n]*)$/gm;
+const PORT_WORDS = ["DONE", "PROOF_WRONG", "NEEDS_DECISION", "STUCK"] as const;
+
+/** The word and the rest of one `PORT: <word> ...` line, or null when the line is not one. */
+function portLine(line: string): [string, string] | null {
+  const after = afterLead(line, "PORT:");
+  if (after === null) return null;
+  const rest = trimStartOf(after, " \t");
+  const word = PORT_WORDS.find((w) => rest.startsWith(w) && !isWordChar(rest[w.length]));
+  return word === undefined ? null : [word, rest.slice(word.length)];
+}
 
 /**
  * Reads the last `PORT: DONE`, `PORT: PROOF_WRONG <sentence>`, `PORT: NEEDS_DECISION <sentence>` or `PORT: STUCK <sentence>` line of the Porter's
  * final text, or null when there is none. Only that line counts: the words around it are never read.
  */
 export function parsePortLine(text: string): PortSaid | null {
-  const last = [...text.matchAll(PORT_LINES)].at(-1);
+  let last: [string, string] | null = null;
+  for (const line of text.split("\n")) last = portLine(line) ?? last;
   if (!last) return null;
-  const sentence = (last[2] ?? "").replace(/^[\s:\u2013\u2014-]+/, "").replace(/[\s`*_]+$/, "");
-  if (last[1] === "PROOF_WRONG") return { kind: "proof_wrong", sentence: sentence === "" ? NO_PORT_REASON : sentence };
-  if (last[1] === "NEEDS_DECISION") return { kind: "needs_decision", sentence: sentence === "" ? NO_PORT_REASON : sentence };
-  if (last[1] === "STUCK") return { kind: "stuck", sentence: sentence === "" ? NO_PORT_REASON : sentence };
+  const sentence = trimEndOf(trimStartOf(last[1], ":\u2013\u2014-", true), DECORATION, true);
+  if (last[0] === "PROOF_WRONG") return { kind: "proof_wrong", sentence: sentence === "" ? NO_PORT_REASON : sentence };
+  if (last[0] === "NEEDS_DECISION") return { kind: "needs_decision", sentence: sentence === "" ? NO_PORT_REASON : sentence };
+  if (last[0] === "STUCK") return { kind: "stuck", sentence: sentence === "" ? NO_PORT_REASON : sentence };
   return { kind: "done" };
 }
 
@@ -838,7 +870,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   async function typesCheck(item: Item, dir: string, files: readonly string[], checks: ExamCheck[]): Promise<{ found: string[]; output: string } | null> {
     const packages: string[] = [];
     for (const name of changedPackages(files)) {
-      if ((await shell("test", ["-f", `packages/${name}/tsconfig.json`], dir)).code === 0) packages.push(name);
+      if ((await shell(TEST, ["-f", `packages/${name}/tsconfig.json`], dir)).code === 0) packages.push(name);
     }
     if (packages.length === 0) {
       deps.log?.(`${item.pr}: the port changed no package with a tsconfig.json, so no type check ran.`);
@@ -890,7 +922,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   /** The files that are still in the worktree. */
   async function present(dir: string, files: readonly string[]): Promise<string[]> {
     const kept: string[] = [];
-    for (const file of files) if ((await shell("test", ["-f", file], dir)).code === 0) kept.push(file);
+    for (const file of files) if ((await shell(TEST, ["-f", file], dir)).code === 0) kept.push(file);
     return kept;
   }
 
@@ -1014,9 +1046,10 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       // The Porter's last line. No line on a run that ended ok is as good as DONE. A stop leaves the tree as it is: the
       // work is not finished, so nothing is regenerated and no capture runs.
       const said = parsePortLine(text) ?? { kind: "done" as const };
-      if (said.kind !== "done") return said;
-      await regenerate(item, dir);
-      await runCaptures(item, dir, text);
+      if (said.kind === "done") {
+        await regenerate(item, dir);
+        await runCaptures(item, dir, text);
+      }
       return said;
     },
 

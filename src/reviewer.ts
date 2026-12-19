@@ -3,6 +3,7 @@
 // checks that ran on this exact tree, and the diff against the base.
 import { decidedSentence, decisionPath, istDate } from "./decisions.js";
 import type { GivenDecision } from "./decisions.js";
+import { afterLead, DECORATION, isWordChar, trimEndOf, trimOf, trimStartOf } from "./lineText.js";
 
 /** The tools the Reviewer may use: reading, and three read-only git commands. */
 export const REVIEW_TOOLS = "Read,Grep,Glob,Bash(git diff:*),Bash(git show:*),Bash(git log:*)";
@@ -23,14 +24,39 @@ export const MAX_REVIEW_NOTES = 5;
  */
 export type ReviewAnswer = { outcome: "pass" | "fix" | "decision"; note: string; notes?: string[] };
 
-const REVIEW_LINE = /^[\s`*_>-]*(PASS|FIX|DECISION)\b[ \t]*(:?)([^\n]*)$/gm;
-const NOTE_LINE = /^[\s`*_>-]*NOTE[ \t]*:([^\n]*)$/gm;
+const REVIEW_WORDS = ["PASS", "FIX", "DECISION"] as const;
+
+/** One `PASS`, `FIX ...` or `DECISION ...` line: its word, its colon or "", and the rest. Null for any other line. */
+interface ReviewLine {
+  word: string;
+  colon: string;
+  rest: string;
+}
+
+function reviewLine(line: string): ReviewLine | null {
+  for (const word of REVIEW_WORDS) {
+    const after = afterLead(line, word);
+    if (after === null || isWordChar(after[0])) continue;
+    const rest = trimStartOf(after, " \t");
+    return rest.startsWith(":") ? { word, colon: ":", rest: rest.slice(1) } : { word, colon: "", rest };
+  }
+  return null;
+}
+
+/** The text after `NOTE:` on a line that carries one, or null. */
+function noteLine(line: string): string | null {
+  const after = afterLead(line, "NOTE");
+  if (after === null) return null;
+  const rest = trimStartOf(after, " \t");
+  return rest.startsWith(":") ? rest.slice(1) : null;
+}
 
 /** The `NOTE: <sentence>` lines of the Reviewer's answer, in order, the first `MAX_REVIEW_NOTES` of them. */
 export function parseNotes(stdout: string): string[] {
   const notes: string[] = [];
-  for (const m of stdout.matchAll(NOTE_LINE)) {
-    const text = m[1]!.replace(/^[\s`*_]+/, "").replace(/[\s`*_]+$/, "");
+  for (const line of stdout.split("\n")) {
+    const said = noteLine(line);
+    const text = said === null ? "" : trimOf(said, DECORATION, true);
     if (text !== "") notes.push(text);
   }
   return notes.slice(0, MAX_REVIEW_NOTES);
@@ -45,13 +71,17 @@ export function parseReview(code: number, stdout: string): ReviewAnswer {
   if (code !== 0) return { outcome: "decision", note: NO_REVIEW_ANSWER };
   const kept = parseNotes(stdout);
   const notes = kept.length > 0 ? { notes: kept } : {};
-  const lines = [...stdout.matchAll(REVIEW_LINE)].filter((m) => m[1] === "PASS" ? m[2] === "" && m[3]!.trim().replace(/[`*_.]+$/, "") === "" : m[2] === ":");
+  const lines = stdout
+    .split("\n")
+    .map(reviewLine)
+    .filter((m): m is ReviewLine => m !== null)
+    .filter((m) => (m.word === "PASS" ? m.colon === "" && trimEndOf(m.rest.trim(), "`*_.") === "" : m.colon === ":"));
   const last = lines.at(-1);
   if (!last) return { outcome: "decision", note: NO_REVIEW_ANSWER, ...notes };
-  if (last[1] === "PASS") return { outcome: "pass", note: "", ...notes };
-  const note = last[3]!.replace(/^[\s`*_]+/, "").replace(/[\s`*_]+$/, "");
+  if (last.word === "PASS") return { outcome: "pass", note: "", ...notes };
+  const note = trimOf(last.rest, DECORATION, true);
   if (note === "") return { outcome: "decision", note: NO_REVIEW_ANSWER, ...notes };
-  return { outcome: last[1] === "FIX" ? "fix" : "decision", note, ...notes };
+  return { outcome: last.word === "FIX" ? "fix" : "decision", note, ...notes };
 }
 
 /**

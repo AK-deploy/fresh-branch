@@ -146,8 +146,29 @@ export function resetTimeOf(data: Record<string, unknown>): number | null {
     if (at !== null) return at;
   }
   const message = typeof data.message === "string" ? data.message : "";
-  const iso = /resets?\D{0,20}(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))/i.exec(message)?.[1];
+  const iso = isoAfterReset(message);
   return iso ? asTime(iso) : null;
+}
+
+const ISO_TIME = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})/iy;
+
+/**
+ * The first ISO time that follows "reset" or "resets" with at most 20 other characters, none a digit, between them, as
+ * `/resets?\D{0,20}(<iso time>)/i` reads it. The word is found first and the time read at the first digit after it.
+ */
+export function isoAfterReset(message: string): string | undefined {
+  for (const word of message.matchAll(/reset/gi)) {
+    const after = word.index + word[0].length;
+    let at = after;
+    while (at < message.length && at - after <= 21 && !/\d/.test(message[at]!)) at += 1;
+    // "resets" lets one more character through: its "s" is not among the 20.
+    const most = /s/i.test(message[after] ?? "") ? 21 : 20;
+    if (at - after > most) continue;
+    ISO_TIME.lastIndex = at;
+    const iso = ISO_TIME.exec(message)?.[0];
+    if (iso !== undefined) return iso;
+  }
+  return undefined;
 }
 
 function outcomeOf(status: string): TirionOutcome {

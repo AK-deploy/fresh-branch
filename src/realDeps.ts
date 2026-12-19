@@ -14,6 +14,7 @@ import type { CommandRunner } from "./github.js";
 import type { FetchJson } from "./sonar.js";
 import type { TirionSpawn } from "./tirion.js";
 import type { WorkerHandle } from "./supervisor.js";
+import { CAFFEINATE } from "./systemTools.js";
 
 export interface ExecResult {
   code: number;
@@ -225,7 +226,7 @@ type SpawnFn = typeof spawn;
 
 /** `caffeinate -dimsu -w <pid>`: the machine stays awake until that process ends. A machine without the program carries on. */
 export function holdAwake(pid: number, spawnFn: SpawnFn = spawn): void {
-  const child = spawnFn("caffeinate", ["-dimsu", "-w", String(pid)], { stdio: "ignore", detached: true });
+  const child = spawnFn(CAFFEINATE, ["-dimsu", "-w", String(pid)], { stdio: "ignore", detached: true });
   child.once("error", () => undefined);
   child.unref();
 }

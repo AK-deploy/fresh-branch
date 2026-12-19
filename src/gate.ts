@@ -163,7 +163,8 @@ function answer(allowed: boolean, reason: MergeReason): MergeAnswer {
  * No merge is ever allowed that nothing ticked covers.
  */
 export function mergeAllowed(item: MergeCandidate, ticks: Ticks, cap: number, mergedSoFar: number): MergeAnswer {
-  if (!(cap > 0)) return answer(false, "no_cap");
+  // A cap that is not a number is no cap.
+  if (Number.isNaN(cap) || cap <= 0) return answer(false, "no_cap");
   if (mergedSoFar >= cap) return answer(false, "cap_reached");
   if (!item.gatePassed) return answer(false, "gate_not_passed");
   if (!item.checksGreen) return answer(false, "checks_not_green");

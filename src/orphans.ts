@@ -92,7 +92,8 @@ export async function resolveOrphans(deps: OrphanDeps): Promise<OrphanReport> {
 
   let superstep = Math.max(0, ...readLedger(ledger.read()).filter((l) => l.leg === "run").map((l) => l.superstep));
   const write = (kind: EventKind, role: Role, item: string | null, sentence: string, data: Record<string, unknown>): LedgerLine => {
-    const line: LedgerLine = { t: toIstIso(clock.now()), leg: "run", superstep: (superstep += 1), kind, role, item, sentence, loud: loudDefault(kind), data };
+    superstep += 1;
+    const line: LedgerLine = { t: toIstIso(clock.now()), leg: "run", superstep, kind, role, item, sentence, loud: loudDefault(kind), data };
     appendLine(ledger, line);
     return line;
   };

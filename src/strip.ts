@@ -202,15 +202,29 @@ function hm(t: number): string {
   return two(d.getUTCHours()) + ":" + two(d.getUTCMinutes());
 }
 
+/** The text with each space inside a `(...)` pair made non-breaking, read with one pass and no pattern. */
+export function nbspInParentheses(s: string): string {
+  let out = "";
+  let from = 0;
+  for (;;) {
+    const open = s.indexOf("(", from);
+    const close = open < 0 ? -1 : s.indexOf(")", open + 1);
+    if (close < 0) break;
+    out += s.slice(from, open) + s.slice(open, close + 1).replaceAll(" ", "\u00a0");
+    from = close + 1;
+  }
+  return out + s.slice(from);
+}
+
 /** The log's sentences, set for reading: Mermaid's verdict tokens become their words, quotes curl. */
 function say(s: string): string {
-  return s
+  const words = s
     .replace(/: downgraded to NEEDS_DECISION\./, ": downgraded, yours\u00a0to\u00a0decide.")
     .replace(/: NEEDS_DECISION\./, ": yours\u00a0to\u00a0decide.")
     .replace(/: ALREADY_FIXED\./, ": already fixed.")
     .replace(/: OBSOLETE_IN_V13\./, ": obsolete in v13.")
-    .replace(/: VALID_TO_PORT\./, ": valid to port.")
-    .replace(/\(([^)]*)\)/g, (m) => m.replace(/ /g, "\u00a0"))
+    .replace(/: VALID_TO_PORT\./, ": valid to port.");
+  return nbspInParentheses(words)
     .replace(/(^|[\s(])"/g, "$1\u201c")
     .replace(/"/g, "\u201d")
     .replace(/'/g, "\u2019");

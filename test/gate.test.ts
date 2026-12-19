@@ -11,6 +11,14 @@ import {
   type Ticks,
 } from "../src/gate.js";
 import { sonarClient } from "../src/sonar.js";
+
+describe("mergeAllowed with a cap that is not a positive number", () => {
+  it("allows no merge, as before", () => {
+    const item: MergeCandidate = { pr: 1, gatePassed: true, proofCarried: true, fixturesOutsideType: 0, checksGreen: true };
+    for (const cap of [0, -1, Number.NaN]) expect(mergeAllowed(item, { prs: [1], oneRunBox: false }, cap, 0)).toMatchObject({ allowed: false, reason: "no_cap" });
+    expect(mergeAllowed(item, { prs: [1], oneRunBox: false }, 1, 0).allowed).toBe(true);
+  });
+});
 import type { GateResult, NewIssue } from "../src/sonar.js";
 
 function fixture(name: string): unknown {

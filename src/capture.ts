@@ -1,6 +1,7 @@
 // The v12 capture, run in code. `pnpm capture:v12 <type>` takes minutes (232 seconds for class), longer than a Tirion
 // shell command may run, so the Porter only names the captures its port needs with `CAPTURE: <type>` lines and the
 // program runs them after the Porter's call. Pure; the crew runs the command.
+import { afterLead, trimEndOf, trimStartOf } from "./lineText.js";
 
 /** What the port and repair prompts say about the capture. */
 export const CAPTURE_RULE =
@@ -13,7 +14,15 @@ export const CAPTURE_TAIL_LINES = 40;
 
 const TYPE = /^[A-Za-z][A-Za-z0-9-]*$/;
 const TYPE_AND_REASON = /^([A-Za-z][A-Za-z0-9-]*)[ \t]*:[ \t]*(\S.*)$/;
-const CAPTURE_LINES = /^[\s`*_>-]*CAPTURE:[ \t]*([^\n]*)$/gm;
+/** The words after `CAPTURE:` on each line that carries one, read one line at a time. */
+function captureWords(text: string): string[] {
+  const words: string[] = [];
+  for (const line of text.split("\n")) {
+    const rest = afterLead(line, "CAPTURE:");
+    if (rest !== null) words.push(trimStartOf(rest, " \t"));
+  }
+  return words;
+}
 
 /**
  * The `CAPTURE: <type>` lines of the Porter's final text, which may carry a reason, `CAPTURE: <type>: <reason>`: the valid
@@ -23,13 +32,14 @@ export function parseCaptures(text: string): { types: string[]; bad: string[]; r
   const types: string[] = [];
   const bad: string[] = [];
   const reasons: Record<string, string> = {};
-  for (const m of text.matchAll(CAPTURE_LINES)) {
-    const word = m[1]!.trim().replace(/[`*_.]+$/, "").replace(/^[`*_]+/, "");
+  for (const said of captureWords(text)) {
+    const word = trimStartOf(trimEndOf(said.trim(), "`*_."), "`*_");
     const withReason = TYPE_AND_REASON.exec(word);
     const type = withReason?.[1] ?? word;
     if (TYPE.test(type)) {
       if (!types.includes(type)) types.push(type);
-      const reason = withReason?.[2]?.trim().replace(/[`*_]+$/, "");
+      const given = withReason?.[2];
+    const reason = given === undefined ? undefined : trimEndOf(given.trim(), "`*_");
       if (reason && reasons[type] === undefined) reasons[type] = reason;
     } else bad.push(word);
   }
@@ -54,7 +64,7 @@ export interface CaptureRun {
 
 /** The last `count` lines of a command's output. */
 export function lastLines(output: string, count = CAPTURE_TAIL_LINES): string {
-  return output.replace(/\s+$/, "").split("\n").slice(-count).join("\n");
+  return output.trimEnd().split("\n").slice(-count).join("\n");
 }
 
 /** The ledger sentence for one capture. */
@@ -68,7 +78,7 @@ export function captureSentence(run: CaptureRun): string {
 export function captureBody(runs: readonly CaptureRun[]): string[] {
   return runs
     .filter((run) => run.code === 0)
-    .map((run) => `Rewrote the v12 capture of ${run.type} with \`pnpm --filter @mermaid-js/conformance capture:v12 ${run.type}\`, ${run.reason ? `because the Porter said: ${run.reason.replace(/[.]+$/, "")}.` : "because the port adds or changes a fixture that this capture reads, or a spec reported it stale."}`);
+    .map((run) => `Rewrote the v12 capture of ${run.type} with \`pnpm --filter @mermaid-js/conformance capture:v12 ${run.type}\`, ${run.reason ? `because the Porter said: ${trimEndOf(run.reason, ".")}.` : "because the port adds or changes a fixture that this capture reads, or a spec reported it stale."}`);
 }
 
 /** The kept captures with this run in place of an earlier run of the same type. */

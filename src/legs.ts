@@ -34,6 +34,7 @@ import { journalKey } from "./tirion.js";
 import type { OwnerAnswer } from "./decisions.js";
 import type { ReviewAnswer } from "./reviewer.js";
 import { portBody } from "./prBody.js";
+import { trimEndOf, trimOf } from "./lineText.js";
 
 export type Verdict = "ALREADY_FIXED" | "VALID_TO_PORT" | "NEEDS_DECISION" | "OBSOLETE_IN_V13";
 
@@ -238,7 +239,7 @@ export function portBranch(item: Item): string {
  * text cleaning changes it: the leg `pr:7311@08e038d/port` gives `Fresh-Branch-Leg: 7311-08e038d-port`.
  */
 export function commitMarker(id: string): string {
-  const tag = id.replace(/^pr:/, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const tag = trimOf(id.replace(/^pr:/, "").replace(/[^A-Za-z0-9]+/g, "-"), "-");
   return `Fresh-Branch-Leg: ${tag}`;
 }
 
@@ -263,7 +264,7 @@ export async function commitOnce(
 export async function editIssueOnce(crew: Crew, marker: string, line: string): Promise<{ edited: boolean }> {
   const body = await crew.readIssue();
   if (body.includes(marker)) return { edited: false };
-  await crew.editIssue(`${body.replace(/\n*$/, "")}\n\n${line} ${marker}\n`);
+  await crew.editIssue(`${trimEndOf(body, "\n")}\n\n${line} ${marker}\n`);
   return { edited: true };
 }
 

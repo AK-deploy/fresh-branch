@@ -1,5 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { CAPTURE_RULE, captureBody, captureCommand, captureSentence, lastLines, parseCaptures, withCapture } from "../src/capture.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("capture readers on long hostile text", () => {
+  it("read decorated CAPTURE lines as before", () => {
+    expect(parseCaptures("Done.\n> **CAPTURE: class: the fixture changed.**\r\n  - CAPTURE:\t`flowchart`\nCAPTURE: no way\nsay CAPTURE: pie")).toEqual({
+      types: ["class", "flowchart"],
+      bad: ["no way"],
+      reasons: { class: "the fixture changed" },
+    });
+    expect(lastLines("a\nb\nc \n\n", 2)).toBe("b\nc");
+    expect(captureBody([{ type: "pie", seconds: 1, code: 0, reason: "it changed..." }])[0]).toContain("because the Porter said: it changed.");
+  });
+
+  it("are quick on long runs of blank lines, spaces and full stops", () => {
+    const { value, ms } = timed(() => [
+      parseCaptures(`${"\n".repeat(LONG)}x`),
+      parseCaptures(`CAPTURE: ${" ".repeat(LONG)}x`),
+      parseCaptures(`CAPTURE: pie: ${"`".repeat(LONG)}x`),
+      lastLines(`${" ".repeat(LONG)}x`),
+      captureBody([{ type: "pie", seconds: 1, code: 0, reason: `${".".repeat(LONG)}x` }]),
+    ]);
+    expect(value[0]).toEqual({ types: [], bad: [], reasons: {} });
+    expect(value[1]).toEqual({ types: ["x"], bad: [], reasons: {} });
+    expect(value[2]).toEqual({ types: ["pie"], bad: [], reasons: { pie: `${"`".repeat(LONG)}x` } });
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 
 describe("the CAPTURE lines", () => {
   it("reads each valid type once, in order, and keeps the words that are not a type", () => {

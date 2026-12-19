@@ -45,6 +45,10 @@ export function recordKills(ledger: LedgerStore, deathsText: string, witnessText
   const witnesses = readWitnesses(witnessText);
   let superstep = Math.max(0, ...lines.filter((l) => l.leg === "run").map((l) => l.superstep));
   let recorded = 0;
+  const next = (): number => {
+    superstep += 1;
+    return superstep;
+  };
   for (const death of readDeaths(deathsText)) {
     if (known.has(death.t)) continue;
     const witness = witnesses.find((w) => w.killed && w.pid === death.pid);
@@ -57,14 +61,14 @@ export function recordKills(ledger: LedgerStore, deathsText: string, witnessText
     appendLine(ledger, {
       ...base,
       t: death.t,
-      superstep: (superstep += 1),
+      superstep: next(),
       kind: "kill",
       sentence: `Killed ${killHms} during ${step}. Back ${backIso.slice(11, 19)}.`,
       loud: true,
       data: { kill_at: death.t, kill_hms: killHms, inflight_step: step, planned: witness !== undefined, down_s: downS },
     });
-    appendLine(ledger, { ...base, role: "Clerk", item: null, t: death.t, superstep: (superstep += 1), kind: "state", sentence: "Time state: down.", loud: false, data: { state: "down" } });
-    appendLine(ledger, { ...base, role: "Clerk", item: null, t: backIso, superstep: (superstep += 1), kind: "state", sentence: "Time state: idle.", loud: false, data: { state: "idle" } });
+    appendLine(ledger, { ...base, role: "Clerk", item: null, t: death.t, superstep: next(), kind: "state", sentence: "Time state: down.", loud: false, data: { state: "down" } });
+    appendLine(ledger, { ...base, role: "Clerk", item: null, t: backIso, superstep: next(), kind: "state", sentence: "Time state: idle.", loud: false, data: { state: "idle" } });
     recorded += 1;
   }
   return recorded;

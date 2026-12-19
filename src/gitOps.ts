@@ -334,7 +334,7 @@ export function issueOps(run: ToolRunner, config: GitOpsConfig): IssueOps {
 
 /** A hash of an issue body that ignores the line ends GitHub may rewrite and trailing blank lines. */
 export function bodyHash(body: string): string {
-  return createHash("sha256").update(body.replaceAll("\r\n", "\n").replace(/\s+$/, "")).digest("hex");
+  return createHash("sha256").update(body.replaceAll("\r\n", "\n").trimEnd()).digest("hex");
 }
 
 /**

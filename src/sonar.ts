@@ -206,7 +206,7 @@ export function sonarClient(fetchJson: FetchJson): SonarClient {
               if (measure["metric"] === "new_uncovered_lines") lines = Number(value);
               if (measure["metric"] === "new_coverage") coverage = Number(value);
             }
-            if (!(lines > 0)) continue;
+            if (Number.isNaN(lines) || lines <= 0) continue;
             const path = text(component["path"]) ?? stripProject(projectKey, text(component["key"]) ?? "");
             files.push({ file: path, uncoveredLines: lines, coverage });
           }

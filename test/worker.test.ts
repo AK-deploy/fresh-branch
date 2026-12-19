@@ -11,6 +11,19 @@ import { portAgainForAnswers, resetAttempts } from "../src/queue.js";
 import { accountTime } from "../src/timeStates.js";
 import { itemMerged, itemRound, oldestFirst, runNight } from "../src/worker.js";
 import type { NightOptions } from "../src/worker.js";
+import { notCheckedSentence } from "../src/worker.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("notCheckedSentence", () => {
+  it("ends Tirion's reason with one full stop as before, and is quick on a long run of spaces", () => {
+    expect(notCheckedSentence({ pr: 7155 }, { reading: { verdict: "VALID_TO_PORT", reason: " it is fine. . " } })).toBe("7155: not checked. No test could run. Tirion's reading: VALID_TO_PORT, it is fine.");
+    expect(notCheckedSentence({ pr: 7155 }, { reading: { verdict: "VALID_TO_PORT", reason: " . " } })).toBe("7155: not checked. No test could run. Tirion's reading: VALID_TO_PORT.");
+    const reason = `a${" .".repeat(LONG)}x`;
+    const { value, ms } = timed(() => notCheckedSentence({ pr: 7155 }, { reading: { verdict: "VALID_TO_PORT", reason } }));
+    expect(value).toContain(`${reason}.`);
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 import { NightEnded, ParkItem, ReviewerStopped, TirionStopped } from "../src/failures.js";
 import { legId } from "../src/legs.js";
 import { killAtStep, stepStarts } from "../src/timer.js";

@@ -1,5 +1,6 @@
 // Argument parsing for the command line, in plain TypeScript. Nothing here reads the environment or the disk.
 // Product design: section 9 "Judge experience" (the commands) and section 6 "Setup".
+import { trimEndOf } from "./lineText.js";
 
 /** Raised for anything the person typed wrong. The message is a plain sentence they can act on. */
 export class UsageError extends Error {
@@ -212,7 +213,7 @@ export function parseArgs(argv: readonly string[]): Command {
       const dir = parsed.positional[0];
       if (dir === undefined) throw new UsageError("The command judge-replay needs a run folder, such as runs/2026-12-21.");
       if (parsed.positional.length > 1) throw new UsageError("The command judge-replay takes one run folder.");
-      const command: Command = { name: "judge-replay", dir: dir.replace(/\/+$/, "") };
+      const command: Command = { name: "judge-replay", dir: trimEndOf(dir, "/") };
       const copy = parsed.flags.get("copy");
       if (copy !== undefined) command.copy = repoOption(copy, "copy");
       const project = parsed.flags.get("project");

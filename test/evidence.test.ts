@@ -1,6 +1,17 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { addedLiterals, valuesKept, valuesVerdict, weakened, withoutComments } from "../src/evidence.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("number literals", () => {
+  it("reads hex, decimal and fraction forms as before, and long numbers quickly", () => {
+    const diff = (line: string): string => `diff --git a/src/a.test.ts b/src/a.test.ts\n--- a/src/a.test.ts\n+++ b/src/a.test.ts\n@@ -1 +1 @@\n+${line}\n`;
+    expect(addedLiterals(diff("f(0x1F_ff, 1_000.5e-3, .5E2, 12, 0)"))).toEqual(["0x1F_ff", "1_000.5e-3", ".5E2", "12", "0"]);
+    const { value, ms } = timed(() => addedLiterals(diff(`f(${"1".repeat(LONG)}e, .${"2".repeat(LONG)}x)`)));
+    expect(value).toEqual(["1".repeat(LONG), `.${"2".repeat(LONG)}`]);
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 
 describe("values kept only in code", () => {
   const contributor = ['+++ b/packages/mermaid/src/diagrams/flowchart/flowDb.spec.ts', '+    expect(parse("A-->|lbl|B")).toBe(42);'].join("\n");

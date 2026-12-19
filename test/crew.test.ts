@@ -3,6 +3,35 @@ import { describe, expect, it } from "vitest";
 import { parseJsonl } from "../src/tirion.js";
 import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, NO_REVIEWER_LINE, PORT_LINE_RULE, PROOF_CHANGED, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, proofHash, firstLineOf, reviewerLimit, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("the Porter's and the verdict's lines on long hostile text", () => {
+  it("read decorated labels, and a value on a later line, as before", () => {
+    expect(parseVerdict("Thinking.\n**VERDICT:** `VALID_TO_PORT`\n- REASON: the fix is missing **")).toEqual({ verdict: "VALID_TO_PORT", reason: "the fix is missing" });
+    expect(parseVerdict("VERDICT:\n\n  OBSOLETE_IN_V13\nREASON:\n  it is gone.")).toEqual({ verdict: "OBSOLETE_IN_V13", reason: "it is gone." });
+    expect(parseVerdict("VERDICT: !\nVERDICT: ALREADY_FIXED\nREASON: x").verdict).toBe("ALREADY_FIXED");
+    expect(parsePortLine("PORT: DONE\n- **PORT: STUCK** \u2014 the build is slow. **")).toEqual({ kind: "stuck", sentence: "** \u2014 the build is slow." });
+    expect(parsePortLine("PORT: STUCK: the build is slow.\nPORT: DONEX")).toEqual({ kind: "stuck", sentence: "the build is slow." });
+    expect(parsePortLine("I said PORT: DONE")).toBeNull();
+  });
+
+  it("are quick on long runs of blank lines, spaces and decorations", () => {
+    const { value, ms } = timed(() => [
+      parseVerdict(`${"\n".repeat(LONG)}x`),
+      parseVerdict(`VERDICT:${"\n".repeat(LONG)}`),
+      parseVerdict(`${"REASON:\n".repeat(LONG)}`),
+      parseVerdict(`VERDICT: VALID_TO_PORT\nREASON: a${" `".repeat(LONG)}b`),
+      parsePortLine(`${"\n".repeat(LONG)}x`),
+      parsePortLine(`PORT: STUCK ${" ".repeat(LONG)}x`),
+    ]);
+    expect(value[0]).toMatchObject({ verdict: null });
+    expect(value[1]).toMatchObject({ verdict: null });
+    expect(value[3]).toEqual({ verdict: "VALID_TO_PORT", reason: `a${" `".repeat(LONG)}b` });
+    expect(value[4]).toBeNull();
+    expect(value[5]).toEqual({ kind: "stuck", sentence: "x" });
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 import { NOT_JUDGED, TEST_TIMED_OUT, commitMarker, commitOnce } from "../src/legs.js";
 import type { Item, TirionCall } from "../src/legs.js";
 import type { JournalEntry, JournalStore } from "../src/journal.js";
@@ -1572,7 +1601,7 @@ describe("the Examiner's code checks", () => {
       answers: [[/diff --name-only/, `${(script.changed ?? [SPEC]).join("\n")}\n`], [/show/, twoTests]],
       shellAnswer: (command, args, cwd) => {
         if (command === "cat") return { code: 0, stdout: script.specText ?? twoTests };
-        if (command === "test") {
+        if (command === "/bin/test") {
           const name = /^packages\/([^/]+)\/tsconfig\.json$/.exec(args[1] ?? "")?.[1];
           return { code: name === undefined || script.tsconfigs === undefined || script.tsconfigs.includes(name) ? 0 : 1, stdout: "" };
         }
@@ -1602,7 +1631,7 @@ describe("the Examiner's code checks", () => {
   it("1. wraps every test run in the sandbox profile that blocks outside network access on a Mac", async () => {
     const w = exam();
     await crewWith(w, { platform: "darwin" }).examine(item);
-    const run = w.shells.find((s) => s.command === "sandbox-exec")!;
+    const run = w.shells.find((s) => s.command === "/usr/bin/sandbox-exec")!;
     expect(run.args[0]).toBe("-p");
     expect(run.args[1]).toBe("(version 1)(allow default)(deny network-outbound (remote ip))");
     expect(run.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC, ...JSON_ARGS("pr-7311")]);
@@ -1610,13 +1639,13 @@ describe("the Examiner's code checks", () => {
     // The contributor's test on the pin is wrapped too.
     const base = exam({ changed: [SPEC] });
     await crewWith(base, { platform: "darwin" }).baseRun(item);
-    expect(base.shells.find((s) => s.command === "sandbox-exec")?.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC, ...JSON_ARGS("pr-7311-verdict")]);
+    expect(base.shells.find((s) => s.command === "/usr/bin/sandbox-exec")?.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC, ...JSON_ARGS("pr-7311-verdict")]);
   });
 
   it("1. wraps the proof of a trial merge in the sandbox profile", async () => {
     const w = world({ answers: [[/diff --name-only/, `${SPEC}\n`]] });
     await crewFor(w, { platform: "darwin" }).trialMerge(item, "abc1234");
-    expect(w.shells.find((s) => s.command === "sandbox-exec")?.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC, ...JSON_ARGS("pr-7311-trial")]);
+    expect(w.shells.find((s) => s.command === "/usr/bin/sandbox-exec")?.args.slice(2)).toEqual(["./node_modules/.bin/vitest", "run", SPEC, ...JSON_ARGS("pr-7311-trial")]);
   });
 
   it("blocks a port that changes the check tooling the Examiner runs, unless the upstream pull request changed it too", async () => {
@@ -1660,7 +1689,7 @@ describe("the Examiner's code checks", () => {
     const crew = crewWith(w, { platform: "linux", log: (line) => log.push(line) });
     await crew.examine(item);
     await crew.baseRun(item);
-    expect(w.shells.some((s) => s.command === "sandbox-exec")).toBe(false);
+    expect(w.shells.some((s) => s.command === "/usr/bin/sandbox-exec")).toBe(false);
     expect(log).toEqual(["This system is not a Mac, so the tests run with the network on."]);
   });
 

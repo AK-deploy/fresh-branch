@@ -4,6 +4,35 @@ import { readLedger } from "../src/ledger.js";
 import type { IssueEdit } from "../src/github.js";
 import type { LastReport } from "../src/lastReport.js";
 import { judgeTicks, nextRunActions, parseTicks, whoTicked } from "../src/readback.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("parseTicks, read in parts", () => {
+  it("reads a box line with its hidden id at the end as before", () => {
+    expect(parseTicks("* [x] Merge it <!--fb:2026-12-21:merge:7311-->  \n- [ ] Raise <!-- fb:r_1.a-b:cap -->")).toEqual([
+      { id: "2026-12-21:merge:7311", kind: "merge", pr: 7311, ticked: true },
+      { id: "r_1.a-b:cap", kind: "cap", pr: null, ticked: false },
+    ]);
+    for (const line of [
+      "- [x] a --> b <!-- fb:2026-12-21:merge:7311 -->",
+      "- [x] a <!-- fb:2026-12-21:merge:7311 --> x",
+      "- [x] a <!-- fb:2026-12-21:merge:7311 --> -->",
+      "- [x] a <!-- fb:2026-12-21:merge:7311:9 -->",
+      "- [x] a <!-- fb:_x:merge:7311 -->",
+      "- [x] a <!-- fb:2026-12-21:Merge:7311 -->",
+      "- [x] a <!-- fb:2026-12-21:merge:73a -->",
+      "- [x] a <!-- xb:2026-12-21:merge:7311 -->",
+      "-[x] a <!-- fb:2026-12-21:merge:7311 -->",
+    ]) {
+      expect(parseTicks(line)).toEqual([]);
+    }
+  });
+
+  it("is quick on a long box line with no id, or a comment that never closes", () => {
+    const { value, ms } = timed(() => [parseTicks(`- [ ] ${"a".repeat(LONG)}`), parseTicks(`- [ ] <!--${" ".repeat(LONG)}`), parseTicks(`- [ ] ${"<!-".repeat(LONG)}`)]);
+    expect(value).toEqual([[], [], []]);
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 import { boxId, renderIssue, summarise, type RunContext } from "../src/report.js";
 
 const read = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");

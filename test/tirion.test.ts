@@ -17,6 +17,27 @@ import {
   type TirionResult,
 } from "../src/tirion.js";
 import { parseVerdict } from "../src/crew.js";
+import { isoAfterReset } from "../src/tirion.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("the reset time in a message", () => {
+  it("is read after 'reset' or 'resets' with at most 20 other characters between, as before", () => {
+    expect(resetTimeOf({ message: "Limit hit; it resets at 2026-12-21T23:00:00+05:30." })).toBe(Date.parse("2026-12-21T23:00:00+05:30"));
+    expect(isoAfterReset(`reset${" ".repeat(20)}2026-12-21t23:00z`)).toBe("2026-12-21t23:00z");
+    expect(isoAfterReset(`reset${" ".repeat(21)}2026-12-21T23:00Z`)).toBeUndefined();
+    expect(isoAfterReset(`RESETS${" ".repeat(20)}2026-12-21T23:00:01.5Z`)).toBe("2026-12-21T23:00:01.5Z");
+    expect(isoAfterReset(`resets${" ".repeat(21)}2026-12-21T23:00Z`)).toBeUndefined();
+    expect(isoAfterReset("reset 1 then reset at 2026-12-21T23:00Z")).toBe("2026-12-21T23:00Z");
+    expect(isoAfterReset(`reset ${"x".repeat(30)} reset 2026-12-21T23:00Z`)).toBe("2026-12-21T23:00Z");
+    expect(isoAfterReset("reset at 2026-12-21")).toBeUndefined();
+  });
+
+  it("is quick on a long run of the word or of digits after it", () => {
+    const { value, ms } = timed(() => [isoAfterReset("reset".repeat(LONG)), isoAfterReset(`reset ${"1".repeat(LONG)}`), resetTimeOf({ message: `resets${" 2026-12-21".repeat(LONG)}` })]);
+    expect(value).toEqual([undefined, undefined, null]);
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 import type { JournalEntry, JournalStore } from "../src/journal.js";
 
 describe("clearing Tirion's code index", () => {

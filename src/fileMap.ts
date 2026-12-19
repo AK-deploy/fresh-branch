@@ -2,6 +2,7 @@
 // the copy's migration skill at the start of a night. Pure parsing here; the one read is the caller's.
 import { normalizePath } from "./paths.js";
 import { canonicalType } from "./diagramTypes.js";
+import { trimEndOf } from "./lineText.js";
 
 /** Where the map is in the copy. */
 export const FILE_MAP_PATH = ".agents/skills/migrate-pr-v13/references/file-map.md";
@@ -62,7 +63,7 @@ export function parseFileMap(text: string): FileMapRow[] {
     const fixtures = namesIn(cells[columns.fixtures] ?? "");
     if (conformance.length === 0 && fixtures.length === 0) continue;
     const packages = columns.pkg >= 0 ? namesIn(cells[columns.pkg] ?? "") : [];
-    const pkg = packages.length === 1 ? normalizePath(packages[0]!).replace(/\/+$/, "") : "";
+    const pkg = packages.length === 1 ? trimEndOf(normalizePath(packages[0]!), "/") : "";
     rows.push({ v12: first[1].trim(), pkg, conformance, fixtures });
   }
   return rows;
@@ -75,7 +76,7 @@ export function fileMapMissing(path: string, reason: string): string {
 
 /** Reads the map from the copy's folder. A missing file, or one with no table row, is an error whose sentence names the file. */
 export function loadFileMap(copyDir: string, readFile: (path: string) => string | null): FileMapRow[] {
-  const path = `${copyDir.replace(/\/+$/, "")}/${FILE_MAP_PATH}`;
+  const path = `${trimEndOf(copyDir, "/")}/${FILE_MAP_PATH}`;
   const text = readFile(path);
   if (text === null || text === "") throw new Error(fileMapMissing(path, "was not found in the copy"));
   const rows = parseFileMap(text);

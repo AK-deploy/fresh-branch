@@ -86,7 +86,7 @@ describe("changed packages", () => {
 describe("networkOff", () => {
   it("runs the command under sandbox-exec with the profile on a Mac", () => {
     expect(networkOff("darwin", "vitest", ["run", "a.spec.ts"])).toEqual({
-      command: "sandbox-exec",
+      command: "/usr/bin/sandbox-exec",
       args: ["-p", NETWORK_OFF_PROFILE, "vitest", "run", "a.spec.ts"],
       wrapped: true,
     });

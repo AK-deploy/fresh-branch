@@ -1,6 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { KILL_GRACE_MS, WATCHDOG_GRACE_SEC, nodeProcessTable, nodePs, nodeTimers, parsePs, refusedSentence, terminateGroups, watchRun } from "../src/processes.js";
 import type { GroupSignal, ProcessExit, ProcessTable, Timers } from "../src/processes.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("parsePs on long hostile text", () => {
+  it("reads the start and the command as before", () => {
+    expect(parsePs("\n  Mon Dec 21 19:00:03 2026   /usr/bin/tirion run  --x  \n")).toEqual({
+      startedAt: new Date(2026, 11, 21, 19, 0, 3).getTime(),
+      command: "/usr/bin/tirion run  --x",
+    });
+    expect(parsePs("Mon Dec 21 19:00:03 2026")).toBeNull();
+    expect(parsePs("Mon Dec 21 19:00:03 2026 a\rb")).toBeNull();
+    expect(parsePs("Mon Xyz 21 19:00:03 2026 a")).toBeNull();
+  });
+
+  it("is quick on a command with a long run of spaces inside it, or after the year", () => {
+    const { value, ms } = timed(() => [parsePs(`Mon Dec 21 19:00:03 2026 a${" ".repeat(LONG)}b`), parsePs(`Mon Dec 21 19:00:03 2026${" ".repeat(LONG)}`)]);
+    expect(value[0]?.command).toBe(`a${" ".repeat(LONG)}b`);
+    expect(value[1]).toBeNull();
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 
 const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
 

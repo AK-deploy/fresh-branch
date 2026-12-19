@@ -5,6 +5,7 @@ import type { LedgerLine } from "./ledger.js";
 import { accountTime, TIME_STATES, type MinutesByState } from "./timeStates.js";
 import type { StoredItem } from "./storeFacts.js";
 import { issueText } from "./textLint.js";
+import { linesOf, withoutStop } from "./lineText.js";
 
 export const VERDICTS = ["VALID_TO_PORT", "NEEDS_DECISION", "ALREADY_FIXED", "OBSOLETE_IN_V13"] as const;
 export type Verdict = (typeof VERDICTS)[number];
@@ -830,7 +831,8 @@ function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToD
   const rounds = new Map<BoxKind, Box[]>();
   for (const box of offered) rounds.set(box.kind, [...(rounds.get(box.kind) ?? []), box]);
   let shown = 0;
-  for (let round = 0; shown < MAX_SHOWN_BOXES; round += 1) {
+  let round = 0;
+  while (shown < MAX_SHOWN_BOXES) {
     let any = false;
     for (const kind of BOX_KINDS) {
       const box = rounds.get(kind)?.[round];
@@ -842,6 +844,7 @@ function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToD
       }
     }
     if (!any) break;
+    round += 1;
   }
   return offered;
 }
@@ -1105,8 +1108,18 @@ function secondsBetween(from: string, to: string): number {
   return (toSeconds(to) - toSeconds(from) + 86400) % 86400;
 }
 
+/** The words between the first `(` of a line and its last `)`, as `/\((.+)\)/` reads them, or undefined. */
+export function inParentheses(text: string): string | undefined {
+  for (const line of linesOf(text)) {
+    const open = line.indexOf("(");
+    const close = line.lastIndexOf(")");
+    if (open >= 0 && close > open + 1) return line.slice(open + 1, close);
+  }
+  return undefined;
+}
+
 function plugLine(k: KillFacts): string {
-  const inside = /\((.+)\)/.exec(k.step)?.[1];
+  const inside = inParentheses(k.step);
   const where = esc(inside ? `a ${inside}` : k.step || "a step");
   const head = `Plug pulled at ${esc(k.hms)}${k.planned ? " as planned" : ""}, during ${where}${k.item === undefined ? "" : ` on ${esc(String(k.item))}`}.`;
   if (k.resumeHms === undefined) return `${head} It did not come back before the run ended.`;
@@ -1438,7 +1451,7 @@ export function renderIssue(summary: LedgerSummary, images: ReportImages): Issue
 
   out.push("### Went wrong", "", ...wentWrong(s), "");
   if (s.kill?.planned) out.push(plugLine(s.kill), "");
-  if (s.plugNotPulled !== undefined) out.push(`The plug was not pulled: ${esc(s.plugNotPulled.replace(/[.\s]+$/, ""))}.`, "");
+  if (s.plugNotPulled !== undefined) out.push(`The plug was not pulled: ${esc(withoutStop(s.plugNotPulled))}.`, "");
 
   out.push("### Done", "", readBackLine(s));
   const queue = queueLine(s);

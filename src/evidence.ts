@@ -19,7 +19,16 @@ function readQuoted(line: string, start: number): { end: number; value: string }
   return null;
 }
 
-const NUMBER_AT = /^(?:0[xX][\da-fA-F_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)/;
+// A number literal at the start of a text is one of three forms, tried in this order: hex, decimal, and a fraction
+// that starts with its point.
+const HEX_AT = /^0[xX][\da-fA-F_]+/;
+const DECIMAL_AT = /^\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?/;
+const FRACTION_AT = /^\.\d+(?:[eE][+-]?\d+)?/;
+
+/** The number literal at the start of the text, or null when it starts with none. */
+function numberAt(text: string): string | null {
+  return (HEX_AT.exec(text) ?? DECIMAL_AT.exec(text) ?? FRACTION_AT.exec(text))?.[0] ?? null;
+}
 const IDENT_CHAR = /[\w$.]/;
 
 /** The string and numeric literals on one line of code, in order. Text after `//` is ignored. */
@@ -38,10 +47,10 @@ function literalsOnLine(line: string): string[] {
     }
     const startsNumber = /\d/.test(ch) || (ch === "." && /\d/.test(line[i + 1] ?? ""));
     if (startsNumber && (i === 0 || !IDENT_CHAR.test(line[i - 1]))) {
-      const match = NUMBER_AT.exec(line.slice(i));
+      const match = numberAt(line.slice(i));
       if (match !== null) {
-        found.push(match[0]);
-        i += match[0].length;
+        found.push(match);
+        i += match.length;
         continue;
       }
     }
@@ -178,8 +187,8 @@ const MARKERS: ReadonlyArray<{ word: string; kind: WeakeningKind }> = [
 
 /**
  * Findings where a spec file got weaker. For every spec present before, the count of `it(` and `test(`
- * calls and of `expect(` calls must not drop and the file must still exist. No `.skip`, `.only` or `.todo`
- * may be added in any spec, new files included. Commented-out code is not counted.
+ * calls and of `expect(` calls must not drop and the file must still exist. No skip, only or to-do modifier
+ * may be added to a test in any spec, new files included. Commented-out code is not counted.
  */
 export function weakened(beforeSpecs: readonly SpecFile[], afterSpecs: readonly SpecFile[]): WeakeningFinding[] {
   const findings: WeakeningFinding[] = [];

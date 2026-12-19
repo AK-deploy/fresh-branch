@@ -33,7 +33,33 @@ export interface NextRunActions {
 
 // The run id is a date in a real report, but GitHub's own recorded fixtures use other words, so any word without a colon is read.
 // The box is one line: its text holds no comment marker of its own, and its hidden id is the last thing on the line.
-const TASK_LINE = /^\s*[-*+]\s+\[([ xX])\]\s(?:(?!<!--|-->).)*<!--\s*fb:([0-9A-Za-z][0-9A-Za-z._-]*):([a-z-]+)(?::([0-9]+)(?:@([0-9a-f]{7,40}))?)?\s*-->\s*$/;
+// A line is read in parts: the box, the first comment on the line, and the hidden id inside it.
+const TASK_BOX = /^\s*[-*+]\s+\[([ xX])\]\s/;
+const RUN_ID = /^[\dA-Za-z][\w.-]*$/;
+const KIND = /^[a-z-]+$/;
+const PR_AND_HEAD = /^(\d+)(?:@([\da-f]{7,40}))?$/;
+
+/** The parts of a task-list line with a hidden box id: the mark, the run id, the kind, the pull request and the head. */
+type TaskParts = [string, string, string, string, string | undefined, string | undefined];
+
+function taskParts(raw: string): TaskParts | null {
+  const box = TASK_BOX.exec(raw);
+  if (!box) return null;
+  const rest = raw.slice(box[0].length);
+  const open = rest.indexOf("<!--");
+  if (open < 0) return null;
+  const text = rest.slice(0, open);
+  if (text.includes("-->") || /[\n\r\u2028\u2029]/.test(text)) return null;
+  const comment = rest.slice(open + 4).trimEnd();
+  if (!comment.endsWith("-->")) return null;
+  const id = comment.slice(0, -3).trim();
+  if (!id.startsWith("fb:")) return null;
+  const [date = "", kind = "", prPart, ...more] = id.slice(3).split(":");
+  if (more.length > 0 || !RUN_ID.test(date) || !KIND.test(kind)) return null;
+  if (prPart === undefined) return [box[0], box[1]!, date, kind, undefined, undefined];
+  const pr = PR_AND_HEAD.exec(prPart);
+  return pr ? [box[0], box[1]!, date, kind, pr[1], pr[2]] : null;
+}
 const boxKinds: readonly string[] = BOX_KINDS;
 const NEEDS_PR: ReadonlySet<string> = new Set(["merge", "port-anyway", "sweep-port", "retry"]);
 
@@ -52,9 +78,9 @@ export function parseTicks(issueBody: string): Tick[] {
 }
 
 function parseLine(raw: string): Tick | null {
-  const m = TASK_LINE.exec(raw);
+  const m = taskParts(raw);
   if (!m) return null;
-  const [, mark, date, kind, pr, head] = m as unknown as [string, string, string, string, string | undefined, string | undefined];
+  const [, mark, date, kind, pr, head] = m;
   if (!boxKinds.includes(kind)) return null;
   const needsPr = NEEDS_PR.has(kind);
   if (needsPr !== (pr !== undefined)) return null;

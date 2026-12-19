@@ -6,6 +6,18 @@ import { USAGE } from "../src/args.js";
 import { FILE_MAP_PATH } from "../src/fileMap.js";
 import { contextFor, dayLabel, endTime, istParts, judgeCommand, latestInfo, postReport, prepareDrillTarget, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, withNightEnd, workerCommand, writeReport } from "../src/commands.js";
 import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
+import { unreadSentence } from "../src/commands.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("unreadSentence", () => {
+  it("ends the reason with one full stop as before, and is quick on a long run of spaces", () => {
+    expect(unreadSentence("2026-12-21", "the token is missing. \n")).toBe(`The ticks on the ${dayLabel("2026-12-21")} report could not be read: the token is missing. They count next night.`);
+    const reason = `a${" .".repeat(LONG)}x`;
+    const { value, ms } = timed(() => unreadSentence("2026-12-21", reason));
+    expect(value).toContain(`${reason}. They count next night.`);
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 import { fileJournal } from "../src/journal.js";
 import { recordKills } from "../src/kills.js";
 import { readLedger, toIstIso } from "../src/ledger.js";

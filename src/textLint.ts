@@ -11,12 +11,23 @@ export interface OutgoingFinding {
   index: number;
 }
 
-const UPSTREAM_NUMBER = /(?<!copy)#\d+(?![\w])/g;
+const UPSTREAM_NUMBER = /(?<!copy)#\d+(?!\w)/g;
 
 const UPSTREAM_LINK =
   /(?<![\w./-])(?:https?:\/\/)?(?:[\w-]+\.)*github\.com\/mermaid-js(?![\w-])[^\s)>\]"'`]*/gi;
 
-const HANDLE = /(?<![\w.+@-])@[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}(?:\/[\w-]+(?:[.-][\w]+)*)?/g;
+// A handle is read in two parts: the user or organisation, and the `/team` that may follow it.
+const HANDLE = /(?<![\w.+@-])@[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}/g;
+const TEAM = /\/[\w-]+(?:[.-]\w+)*/y;
+
+/** Every `@handle` and `@org/team` in the text. */
+function handles(text: string): OutgoingFinding[] {
+  return collect(text, HANDLE, "handle", () => true).map((found) => {
+    TEAM.lastIndex = found.index + found.text.length;
+    const team = TEAM.exec(text)?.[0] ?? "";
+    return { ...found, text: found.text + team };
+  });
+}
 
 /** A fenced block or an inline backtick span; the fence is taken first, and an unclosed one runs to the end. */
 const CODE_SPAN = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)/g;
@@ -100,10 +111,13 @@ export function issueText(text: string, options: { inCode?: boolean } = {}): str
     .trim();
   // Inside a code span nothing is read as Markdown, so only the backtick that would end it is taken out.
   if (options.inCode) return line.replaceAll("`", "'");
-  return line
-    .replace(/[`[\]<>]/g, (c) => (c === "<" ? "&lt;" : c === ">" ? "&gt;" : `\\${c}`))
-    .replace(/^(?:(?:[-+*]|\d+[.)]|#{1,6})(?=\s|$)|(?:[-=*_~]{2,})(?=\s*$))/, (start) => `\\${start}`);
+  const escaped = line.replace(/[`[\]<>]/g, (c) => (c === "<" ? "&lt;" : c === ">" ? "&gt;" : `\\${c}`));
+  return LIST_START.test(escaped) || RULE_LINE.test(escaped) ? `\\${escaped}` : escaped;
 }
+
+// What would make a line of the issue a list item or heading, or a rule: each gets a backslash before it.
+const LIST_START = /^(?:[-+*]|\d+[.)]|#{1,6})(?=\s|$)/;
+const RULE_LINE = /^[-=*_~]{2,}(?=\s*$)/;
 
 export interface LintOptions {
   /** Do not count a bare `#123` (a number on the copy itself); a number in another repository is still found. */
@@ -121,7 +135,7 @@ export function lintOutgoing(text: string, options: LintOptions = {}): OutgoingF
   const findings = [
     ...collect(plain, options.keepNumbers ? CROSS_REF : UPSTREAM_NUMBER, "upstream-number", () => true),
     ...collect(plain, UPSTREAM_LINK, "upstream-link", (link) => !isRedirectLink(link)),
-    ...collect(plain, HANDLE, "handle", () => true),
+    ...handles(plain),
   ];
   return findings.sort((a, b) => a.index - b.index);
 }

@@ -6,6 +6,7 @@ import { isInsideRow, rowOfPath, rowOfType } from "./fileMap.js";
 import type { FileMapRow } from "./fileMap.js";
 import { normalizePath } from "./paths.js";
 import { diagramTypeOf } from "./queue.js";
+import { SANDBOX_EXEC } from "./systemTools.js";
 
 /** One check's line for the ledger: what it was, how it came out and how long it took. */
 export interface ExamCheck {
@@ -29,7 +30,7 @@ export const NETWORK_OFF_PROFILE = "(version 1)(allow default)(deny network-outb
  */
 export function networkOff(platform: string, command: string, args: readonly string[]): { command: string; args: string[]; wrapped: boolean } {
   if (platform !== "darwin") return { command, args: [...args], wrapped: false };
-  return { command: "sandbox-exec", args: ["-p", NETWORK_OFF_PROFILE, command, ...args], wrapped: true };
+  return { command: SANDBOX_EXEC, args: ["-p", NETWORK_OFF_PROFILE, command, ...args], wrapped: true };
 }
 
 /** The sentence written once to the log when tests cannot be run with the network off. */

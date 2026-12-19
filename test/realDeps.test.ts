@@ -272,7 +272,7 @@ describe("holdAwake", () => {
       return child;
     }) as unknown as typeof spawn;
     holdAwake(4242, spawnFn);
-    expect(calls).toEqual([["caffeinate", ["-dimsu", "-w", "4242"], { stdio: "ignore", detached: true }]]);
+    expect(calls).toEqual([["/usr/bin/caffeinate", ["-dimsu", "-w", "4242"], { stdio: "ignore", detached: true }]]);
     expect(unrefs).toBe(1);
     expect(() => child.emit("error", new Error("not found"))).not.toThrow();
   });

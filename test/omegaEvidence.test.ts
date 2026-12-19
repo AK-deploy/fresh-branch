@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evidenceFileName, legRunsOf, omegaBinary, writeEvidence } from "../src/omegaEvidence.js";
 import type { EvidenceDeps } from "../src/omegaEvidence.js";
+import { FAST_MS, LONG, timedAsync } from "./fast.js";
 import type { ExecResult } from "../src/realDeps.js";
 
 const LEG = "pr:7311@08e038d/port";
@@ -111,6 +112,21 @@ describe("writeEvidence", () => {
     const done = await writeEvidence(h.deps, { ...job, legs: [{ legId: LEG, runId: "r" }] });
     expect(h.logs).toEqual([`Omega evidence for the leg ${LEG} could not be written to ${job.outDir}/pr:7311@08e038d_port.json: disk full.`]);
     expect(done).toEqual({ written: [], failed: [LEG] });
+  });
+
+  it("is quick on an error with a long run of spaces and full stops inside it", async () => {
+    const why = `Bad${" .".repeat(LONG)}x`;
+    const h = harness(() => ({ code: 1, stdout: "", stderr: why }));
+    const read = await timedAsync(() => writeEvidence(h.deps, { ...job, legs: [{ legId: LEG, runId: "r" }] }));
+    expect(h.logs).toEqual([`Omega evidence for the leg ${LEG} could not be read: ${why}.`]);
+    expect(read.ms).toBeLessThan(FAST_MS);
+    const w = harness(() => good("{}"));
+    w.deps.writeFile = () => {
+      throw new Error(why);
+    };
+    const written = await timedAsync(() => writeEvidence(w.deps, { ...job, legs: [{ legId: LEG, runId: "r" }] }));
+    expect(w.logs[0]).toMatch(/x\.$/);
+    expect(written.ms).toBeLessThan(FAST_MS);
   });
 
   it("does nothing, and makes no folder, when the night had no legs", async () => {

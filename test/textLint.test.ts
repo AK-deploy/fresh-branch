@@ -1,5 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { cleanOutgoing, issueText, lintOutgoing } from "../src/textLint.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("handles and line starts on long hostile text", () => {
+  it("reads a handle with its team, and escapes a list or rule start, as before", () => {
+    expect(lintOutgoing("ask @org/team-name.x2. and @a-b- now").map((f) => f.text)).toEqual(["@org/team-name.x2", "@a-b"]);
+    expect(issueText("1. one")).toBe("\\1. one");
+    expect(issueText("## two")).toBe("\\## two");
+    expect(issueText("--- ")).toBe("\\---");
+    expect(issueText("-- x")).toBe("-- x");
+    expect(issueText("1.x")).toBe("1.x");
+  });
+
+  it("is quick on a long team name, a long name and a long rule", () => {
+    const { value, ms } = timed(() => [
+      lintOutgoing(`@a/${"a-".repeat(LONG)}`).map((f) => f.text.length),
+      lintOutgoing(`@${"a".repeat(LONG)}`).map((f) => f.text.length),
+      issueText(`${"-".repeat(LONG)}x`).startsWith("\\"),
+      issueText("=".repeat(LONG)).startsWith("\\"),
+    ]);
+    expect(value).toEqual([[3 + 2 * LONG], [40], false, true]);
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 
 const texts = (s: string) => lintOutgoing(s).map((f) => f.text);
 

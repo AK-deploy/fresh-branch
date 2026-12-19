@@ -4,6 +4,25 @@ import type { LedgerLine } from "../src/ledger.js";
 import { readLedger } from "../src/ledger.js";
 import { parseTicks } from "../src/readback.js";
 import { renderIssue, stateWord, summarise, type LedgerSummary, type RunContext } from "../src/report.js";
+import { inParentheses } from "../src/report.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("inParentheses", () => {
+  it("reads from the first ( of a line to its last ) as before", () => {
+    expect(inParentheses("port (pnpm test) and (lint)")).toBe("pnpm test) and (lint");
+    expect(inParentheses("()x)")).toBe(")x");
+    expect(inParentheses("()(")).toBeUndefined();
+    expect(inParentheses("(a\nb)")).toBeUndefined();
+    expect(inParentheses("no\n(yes)")).toBe("yes");
+    expect(inParentheses("port")).toBeUndefined();
+  });
+
+  it("is quick on a long run of opening parentheses", () => {
+    const { value, ms } = timed(() => inParentheses("(".repeat(LONG)));
+    expect(value).toBeUndefined();
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 
 const read = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 const lines = readLedger(read("sample-night.ledger.jsonl"));

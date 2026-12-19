@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { UsageError, parseArgs, validDate } from "../src/args.js";
+import { FAST_MS, LONG, timed } from "./fast.js";
+
+describe("a run folder with a long run of slashes", () => {
+  it("drops the slashes at its end as before, and is quick when the run does not reach the end", () => {
+    expect(parseArgs(["judge-replay", "runs/x///"])).toEqual({ name: "judge-replay", dir: "runs/x" });
+    const hostile = `runs${"/".repeat(LONG)}x`;
+    const { value, ms } = timed(() => parseArgs(["judge-replay", hostile]));
+    expect(value).toEqual({ name: "judge-replay", dir: hostile });
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
 
 const bad = (argv: string[]): string => {
   try {

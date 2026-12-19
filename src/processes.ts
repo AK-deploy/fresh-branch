@@ -1,6 +1,7 @@
 // Process groups and the watchdog. The process table and the timers are injected, so tests use a fake table.
 // Product design: section 5 "Tirion is journaled the same way".
 import { execFileSync } from "node:child_process";
+import { PS } from "./systemTools.js";
 
 /** The signals this program sends to a Tirion process group. */
 export type GroupSignal = "SIGTERM" | "SIGKILL";
@@ -52,7 +53,7 @@ export type PsFn = (pid: number) => string | null;
 
 export const nodePs: PsFn = (pid) => {
   try {
-    return execFileSync("ps", ["-o", "lstart=,command=", "-p", String(pid)], {
+    return execFileSync(PS, ["-o", "lstart=,command=", "-p", String(pid)], {
       encoding: "utf8",
       timeout: 5000,
       env: { ...process.env, LC_ALL: "C" },
@@ -63,18 +64,26 @@ export const nodePs: PsFn = (pid) => {
   }
 };
 
+/** The start of a `ps -o lstart=` line, such as `Mon Dec 21 19:00:03 2026 `, with the space after it. */
+const PS_START = /^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{2}):(\d{2}):(\d{2})\s+(\d{4})\s+/;
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Reads one line of `ps -o lstart=,command=`, such as `Mon Dec 21 19:00:03 2026 /usr/bin/tirion run`. Null when it does not fit. */
 export function parsePs(text: string): ProcessInfo | null {
   const line = text.split("\n").find((l) => l.trim() !== "");
-  const m = line === undefined ? null : /^\s*[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{2}):(\d{2}):(\d{2})\s+(\d{4})\s+(\S.*?)\s*$/.exec(line);
+  if (line === undefined) return null;
+  // The start is read with a pattern of fixed parts; the command is the rest of the line, read without a pattern.
+  const trimmed = line.trim();
+  const m = PS_START.exec(trimmed);
   if (!m) return null;
+  const command = trimmed.slice(m[0].length);
+  if (/[\r\u2028\u2029]/.test(command)) return null;
   const month = MONTHS.indexOf(m[1]!);
   if (month < 0) return null;
   // `ps` prints the start in the machine's own time zone, which is the zone this program reads it in.
   const startedAt = new Date(Number(m[6]), month, Number(m[2]), Number(m[3]), Number(m[4]), Number(m[5])).getTime();
-  return Number.isNaN(startedAt) ? null : { startedAt, command: m[7]! };
+  return Number.isNaN(startedAt) ? null : { startedAt, command };
 }
 
 const refused = (error: unknown): boolean => (error as NodeJS.ErrnoException).code === "EPERM";

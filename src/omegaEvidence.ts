@@ -6,6 +6,7 @@ import { join } from "node:path";
 import type { LegRecord } from "./checkpoints.js";
 import type { LedgerLine } from "./ledger.js";
 import type { Exec } from "./realDeps.js";
+import { withoutStop } from "./lineText.js";
 
 /** The program that gives the evidence: `FRESH_BRANCH_OMEGA`, else `omega` on the PATH. */
 export function omegaBinary(env: Record<string, string | undefined>): string {
@@ -85,7 +86,7 @@ export async function writeEvidence(deps: EvidenceDeps, job: EvidenceJob): Promi
     const done = await deps.exec(job.omega, args, job.timeoutMs === undefined ? {} : { timeoutMs: job.timeoutMs });
     if (done.code !== 0) {
       const why = firstLine(done.stderr) || `the command ended with code ${done.code}`;
-      deps.log(`Omega evidence for the leg ${leg.legId} could not be read: ${why.replace(/[.\s]+$/, "")}.`);
+      deps.log(`Omega evidence for the leg ${leg.legId} could not be read: ${withoutStop(why)}.`);
       result.failed.push(leg.legId);
       continue;
     }
@@ -93,7 +94,7 @@ export async function writeEvidence(deps: EvidenceDeps, job: EvidenceJob): Promi
     try {
       deps.writeFile(path, done.stdout.endsWith("\n") ? done.stdout : `${done.stdout}\n`);
     } catch (error) {
-      deps.log(`Omega evidence for the leg ${leg.legId} could not be written to ${path}: ${(error instanceof Error ? error.message : String(error)).replace(/[.\s]+$/, "")}.`);
+      deps.log(`Omega evidence for the leg ${leg.legId} could not be written to ${path}: ${withoutStop(error instanceof Error ? error.message : String(error))}.`);
       result.failed.push(leg.legId);
       continue;
     }

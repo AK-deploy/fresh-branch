@@ -21,6 +21,7 @@ import { formatLogLine } from "./runLog.js";
 import type { CompareOutput, Crew, GateOutput, Item, LegName, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
 import type { TimeState } from "./timeStates.js";
 import type { OwnerAnswer } from "./decisions.js";
+import { withoutStop } from "./lineText.js";
 
 export interface Clock {
   now(): Date;
@@ -167,7 +168,7 @@ const NOT_JUDGED_KEY = "not judged";
 
 /** The line for an item no test could check, such as `7155: not checked. No test could run. Tirion's reading: VALID_TO_PORT, <reason>.` */
 export function notCheckedSentence(item: Pick<Item, "pr">, v: Pick<VerdictOutput, "reading">): string {
-  const reason = v.reading?.reason.trim().replace(/[.\s]+$/, "") ?? "";
+  const reason = v.reading ? withoutStop(v.reading.reason.trim()) : "";
   const reading = v.reading ? ` Tirion's reading: ${v.reading.verdict}${reason === "" ? "" : `, ${reason}`}.` : "";
   return `${item.pr}: not checked. No test could run.${reading}`;
 }
@@ -542,7 +543,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         store.save(record);
         const spent = failure.kind === "no_answer" ? tries.noAnswer >= MAX_REVIEWER_NO_ANSWER : tries.failed >= MAX_REVIEWER_FAILURES;
         if (spent) {
-          park(record, item, step, `The Reviewer could not run: ${failure.message.replace(/[\s.]+$/, "")}.`);
+          park(record, item, step, `The Reviewer could not run: ${withoutStop(failure.message)}.`);
           return { kind: "parked" };
         }
         if (failure.kind === "no_answer") {
@@ -558,7 +559,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
           write({ kind: "window.wait", role: "Reviewer", item, sentence: `Claude window: waited ${minutes} min, until ${resetHm}, then ${step ?? "the step"} ran again for ${item.pr}.`, data: { window_wait_min: minutes, reset_hm: resetHm, leg_id: id, step } });
           setState("window", item);
         } else {
-          log("Reviewer", item, `${item.pr}: the Reviewer could not run (${failure.message.replace(/[\s.]+$/, "")}), so it runs again in ${minutes} min.`);
+          log("Reviewer", item, `${item.pr}: the Reviewer could not run (${withoutStop(failure.message)}), so it runs again in ${minutes} min.`);
           setState("waiting", item);
         }
         if (until > now) await clock.sleep(until - now);
