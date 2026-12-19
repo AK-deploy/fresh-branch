@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_7be9491c-e6cb-498d-b1d4-cda8d3edcbb8",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:30:42.291Z",
+    "updatedAt": "2026-12-19T14:30:42.291Z",
+    "startedAt": "2026-12-19T14:29:57.164Z",
+    "endedAt": "2026-12-19T14:30:42.271Z",
+    "input": {
+      "item": {
+        "id": "pr:8561@f0264b6",
+        "pr": 8561,
+        "title": "fix(venn): allow identifiers starting with keyword prefixes followed by a hyphen",
+        "createdAt": "2026-10-26T06:46:34Z",
+        "diagramType": "venn",
+        "author": "SwastikTripathi"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893:0:input",
+        "runId": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7be9491c-e6cb-498d-b1d4-cda8d3edcbb8",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:29:57.164Z",
+        "endedAt": "2026-12-19T14:29:57.164Z",
+        "input": {
+          "item": {
+            "id": "pr:8561@f0264b6",
+            "pr": 8561,
+            "title": "fix(venn): allow identifiers starting with keyword prefixes followed by a hyphen",
+            "createdAt": "2026-10-26T06:46:34Z",
+            "diagramType": "venn",
+            "author": "SwastikTripathi"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8561@f0264b6",
+            "pr": 8561,
+            "title": "fix(venn): allow identifiers starting with keyword prefixes followed by a hyphen",
+            "createdAt": "2026-10-26T06:46:34Z",
+            "diagramType": "venn",
+            "author": "SwastikTripathi"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7c2a4486-80fb-408b-8ea8-0743954705c4"
+        ]
+      },
+      {
+        "id": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893:1:propose",
+        "runId": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7be9491c-e6cb-498d-b1d4-cda8d3edcbb8",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:29:57.165Z",
+        "endedAt": "2026-12-19T14:30:42.245Z",
+        "input": {
+          "item": {
+            "id": "pr:8561@f0264b6",
+            "pr": 8561,
+            "title": "fix(venn): allow identifiers starting with keyword prefixes followed by a hyphen",
+            "createdAt": "2026-10-26T06:46:34Z",
+            "diagramType": "venn",
+            "author": "SwastikTripathi"
+          }
+        },
+        "output": {
+          "id": "tool_call_84700588-cab1-4deb-a7ca-34bd7681eec5",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 45064,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_84700588-cab1-4deb-a7ca-34bd7681eec5",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 45064,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ce976722-2d9b-481b-98c1-5fdca6f04b4f"
+        ]
+      },
+      {
+        "id": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893:2:proof",
+        "runId": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7be9491c-e6cb-498d-b1d4-cda8d3edcbb8",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:30:42.247Z",
+        "endedAt": "2026-12-19T14:30:42.252Z",
+        "input": {
+          "id": "tool_call_84700588-cab1-4deb-a7ca-34bd7681eec5",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 45064,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4acf160b-e4a6-4aec-8070-bb80eb72b65f",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4acf160b-e4a6-4aec-8070-bb80eb72b65f",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_20ca568d-5c2f-40b8-912f-f2d485d54c07"
+        ]
+      },
+      {
+        "id": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893:3:base_run",
+        "runId": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7be9491c-e6cb-498d-b1d4-cda8d3edcbb8",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:30:42.252Z",
+        "endedAt": "2026-12-19T14:30:42.257Z",
+        "input": {
+          "id": "tool_call_4acf160b-e4a6-4aec-8070-bb80eb72b65f",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_647df976-e749-4eb6-b3b9-2d6f4affad4e",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_647df976-e749-4eb6-b3b9-2d6f4affad4e",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_cb206f98-6e46-4461-aac4-d3cbdfd7c686"
+        ]
+      },
+      {
+        "id": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893:4:compare",
+        "runId": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7be9491c-e6cb-498d-b1d4-cda8d3edcbb8",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:30:42.258Z",
+        "endedAt": "2026-12-19T14:30:42.260Z",
+        "input": {
+          "id": "tool_call_647df976-e749-4eb6-b3b9-2d6f4affad4e",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_279350f6-99af-44e7-8814-b3fcc98f77b2",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_279350f6-99af-44e7-8814-b3fcc98f77b2",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a006bfd0-38a3-454b-b398-35f7e9b6d599"
+        ]
+      },
+      {
+        "id": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893:5:reproduce",
+        "runId": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7be9491c-e6cb-498d-b1d4-cda8d3edcbb8",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:30:42.261Z",
+        "endedAt": "2026-12-19T14:30:42.263Z",
+        "input": {
+          "id": "tool_call_279350f6-99af-44e7-8814-b3fcc98f77b2",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1bf382aa-c20a-483b-8218-2475b7d40908",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1bf382aa-c20a-483b-8218-2475b7d40908",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8427571a-7231-4b40-af65-8f0814836a9a"
+        ]
+      },
+      {
+        "id": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893:6:reproduce_run",
+        "runId": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7be9491c-e6cb-498d-b1d4-cda8d3edcbb8",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:30:42.263Z",
+        "endedAt": "2026-12-19T14:30:42.266Z",
+        "input": {
+          "id": "tool_call_1bf382aa-c20a-483b-8218-2475b7d40908",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_089c284f-bcbd-4bc1-a1fc-dceff92ead6c",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_089c284f-bcbd-4bc1-a1fc-dceff92ead6c",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_df33ff39-e10e-4ab4-8a90-12bcfdf92d63"
+        ]
+      },
+      {
+        "id": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893:7:decide",
+        "runId": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7be9491c-e6cb-498d-b1d4-cda8d3edcbb8",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:30:42.266Z",
+        "endedAt": "2026-12-19T14:30:42.269Z",
+        "input": {
+          "id": "tool_call_089c284f-bcbd-4bc1-a1fc-dceff92ead6c",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_da89bffc-ebfe-4d4d-9687-f4a5d175d012",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_da89bffc-ebfe-4d4d-9687-f4a5d175d012",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fc7b806a-16c3-4291-b0d0-5c65358b73a2"
+        ]
+      },
+      {
+        "id": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893:8:final",
+        "runId": "workflow_run_d7261ae3-88a7-4d28-b246-b0da66426893",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7be9491c-e6cb-498d-b1d4-cda8d3edcbb8",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:30:42.270Z",
+        "endedAt": "2026-12-19T14:30:42.270Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `set-theory`-style identifiers that v12's runtime rejects with a lexical error, which v13 reproduces on purpose (`lexer.spec.ts:76`). That changes accepted input against v12 (\"v12 decides syntax\", \"Escalate decisions\"), and no D-id covers it, so a maintainer must answer in a new `D<n>.md`."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_37ffc86b-4cf2-47fc-8b3f-91cfdd6c1dbf",
+          "workflow_checkpoint_ba3975c8-a50b-4234-ae05-3cc7ac0fa5a4"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_7c2a4486-80fb-408b-8ea8-0743954705c4",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:29:57.164Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ce976722-2d9b-481b-98c1-5fdca6f04b4f",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:30:42.246Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_20ca568d-5c2f-40b8-912f-f2d485d54c07",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:30:42.252Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_cb206f98-6e46-4461-aac4-d3cbdfd7c686",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:30:42.257Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a006bfd0-38a3-454b-b398-35f7e9b6d599",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:30:42.260Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8427571a-7231-4b40-af65-8f0814836a9a",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:30:42.263Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_df33ff39-e10e-4ab4-8a90-12bcfdf92d63",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:30:42.266Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fc7b806a-16c3-4291-b0d0-5c65358b73a2",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:30:42.269Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_37ffc86b-4cf2-47fc-8b3f-91cfdd6c1dbf",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:30:42.270Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_ba3975c8-a50b-4234-ae05-3cc7ac0fa5a4",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:30:42.271Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8561@f0264b6/verdict",
+      "runId": "pr:8561@f0264b6/verdict"
+    }
+  }
+}

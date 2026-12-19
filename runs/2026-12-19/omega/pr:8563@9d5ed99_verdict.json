@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_d8ea75d3-14a4-4f6e-855f-815ba70acc47",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:31:44.095Z",
+    "updatedAt": "2026-12-19T14:31:44.095Z",
+    "startedAt": "2026-12-19T14:30:52.326Z",
+    "endedAt": "2026-12-19T14:31:43.927Z",
+    "input": {
+      "item": {
+        "id": "pr:8563@9d5ed99",
+        "pr": 8563,
+        "title": "fix(venn): remove lexer rule that swallowed single-char tokens before %%",
+        "createdAt": "2026-10-26T06:55:28Z",
+        "diagramType": "venn",
+        "author": "SwastikTripathi"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b:0:input",
+        "runId": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d8ea75d3-14a4-4f6e-855f-815ba70acc47",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:30:52.326Z",
+        "endedAt": "2026-12-19T14:30:52.326Z",
+        "input": {
+          "item": {
+            "id": "pr:8563@9d5ed99",
+            "pr": 8563,
+            "title": "fix(venn): remove lexer rule that swallowed single-char tokens before %%",
+            "createdAt": "2026-10-26T06:55:28Z",
+            "diagramType": "venn",
+            "author": "SwastikTripathi"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8563@9d5ed99",
+            "pr": 8563,
+            "title": "fix(venn): remove lexer rule that swallowed single-char tokens before %%",
+            "createdAt": "2026-10-26T06:55:28Z",
+            "diagramType": "venn",
+            "author": "SwastikTripathi"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ac6ae514-88f6-4f4b-a4b5-d2ba8b6a49c5"
+        ]
+      },
+      {
+        "id": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b:1:propose",
+        "runId": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d8ea75d3-14a4-4f6e-855f-815ba70acc47",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:30:52.327Z",
+        "endedAt": "2026-12-19T14:31:43.478Z",
+        "input": {
+          "item": {
+            "id": "pr:8563@9d5ed99",
+            "pr": 8563,
+            "title": "fix(venn): remove lexer rule that swallowed single-char tokens before %%",
+            "createdAt": "2026-10-26T06:55:28Z",
+            "diagramType": "venn",
+            "author": "SwastikTripathi"
+          }
+        },
+        "output": {
+          "id": "tool_call_d931eb34-5d66-4653-b5a3-12d8b9e10691",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 51108,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d931eb34-5d66-4653-b5a3-12d8b9e10691",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 51108,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6189d5fd-3d49-4225-9760-c668fd4efc6d"
+        ]
+      },
+      {
+        "id": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b:2:proof",
+        "runId": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d8ea75d3-14a4-4f6e-855f-815ba70acc47",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:31:43.483Z",
+        "endedAt": "2026-12-19T14:31:43.500Z",
+        "input": {
+          "id": "tool_call_d931eb34-5d66-4653-b5a3-12d8b9e10691",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 51108,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b13022a4-e2a4-4018-8811-6dae5a9e9df1",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b13022a4-e2a4-4018-8811-6dae5a9e9df1",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9cd6f5ff-0b51-4d13-9715-8e22f4506dfc"
+        ]
+      },
+      {
+        "id": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b:3:base_run",
+        "runId": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d8ea75d3-14a4-4f6e-855f-815ba70acc47",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:31:43.503Z",
+        "endedAt": "2026-12-19T14:31:43.560Z",
+        "input": {
+          "id": "tool_call_b13022a4-e2a4-4018-8811-6dae5a9e9df1",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6eb744ea-0ca8-413b-be04-93c81731b8bf",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6eb744ea-0ca8-413b-be04-93c81731b8bf",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c22ce12d-9a7b-4aee-b8aa-a7871e370bc6"
+        ]
+      },
+      {
+        "id": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b:4:compare",
+        "runId": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d8ea75d3-14a4-4f6e-855f-815ba70acc47",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:31:43.575Z",
+        "endedAt": "2026-12-19T14:31:43.657Z",
+        "input": {
+          "id": "tool_call_6eb744ea-0ca8-413b-be04-93c81731b8bf",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f6abb822-e31b-498b-9838-69fd768e05a2",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f6abb822-e31b-498b-9838-69fd768e05a2",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9e19af6f-f490-47e9-afc7-54ca730fdde5"
+        ]
+      },
+      {
+        "id": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b:5:reproduce",
+        "runId": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d8ea75d3-14a4-4f6e-855f-815ba70acc47",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:31:43.696Z",
+        "endedAt": "2026-12-19T14:31:43.787Z",
+        "input": {
+          "id": "tool_call_f6abb822-e31b-498b-9838-69fd768e05a2",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_901e6ca8-908f-49f6-a9e0-d80e13269c5d",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_901e6ca8-908f-49f6-a9e0-d80e13269c5d",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_55122e6b-ea42-47b8-b670-4b3146b8f494"
+        ]
+      },
+      {
+        "id": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b:6:reproduce_run",
+        "runId": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d8ea75d3-14a4-4f6e-855f-815ba70acc47",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:31:43.790Z",
+        "endedAt": "2026-12-19T14:31:43.882Z",
+        "input": {
+          "id": "tool_call_901e6ca8-908f-49f6-a9e0-d80e13269c5d",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1c8de797-1862-40f3-a170-604333c49028",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1c8de797-1862-40f3-a170-604333c49028",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fe100733-903e-4668-8ab3-18db4375edfa"
+        ]
+      },
+      {
+        "id": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b:7:decide",
+        "runId": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d8ea75d3-14a4-4f6e-855f-815ba70acc47",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:31:43.889Z",
+        "endedAt": "2026-12-19T14:31:43.918Z",
+        "input": {
+          "id": "tool_call_1c8de797-1862-40f3-a170-604333c49028",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_704b88b7-6ff9-4504-b221-46abaabbc10c",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_704b88b7-6ff9-4504-b221-46abaabbc10c",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ba5ace5f-8270-463d-8553-3548db4633eb"
+        ]
+      },
+      {
+        "id": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b:8:final",
+        "runId": "workflow_run_f3bce419-83ce-46fb-b575-276d72bd661b",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d8ea75d3-14a4-4f6e-855f-815ba70acc47",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:31:43.921Z",
+        "endedAt": "2026-12-19T14:31:43.923Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's venn lexer deliberately reproduces v12's `[^\\}]%%` comment rule that eats the preceding character (pinned in `lexer.spec.ts`), so removing it would change results for input v12's runtime accepts (a kept identifier and a new error for `set A:%%x`), which AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer, and no D-id covers it."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_18641498-9b5e-42d3-8135-78cbfeceec6c",
+          "workflow_checkpoint_4c89074e-91cb-465d-b960-1c9059ca0d91"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_ac6ae514-88f6-4f4b-a4b5-d2ba8b6a49c5",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:30:52.326Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6189d5fd-3d49-4225-9760-c668fd4efc6d",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:31:43.481Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9cd6f5ff-0b51-4d13-9715-8e22f4506dfc",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:31:43.501Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c22ce12d-9a7b-4aee-b8aa-a7871e370bc6",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:31:43.560Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9e19af6f-f490-47e9-afc7-54ca730fdde5",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:31:43.679Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_55122e6b-ea42-47b8-b670-4b3146b8f494",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:31:43.787Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fe100733-903e-4668-8ab3-18db4375edfa",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:31:43.883Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ba5ace5f-8270-463d-8553-3548db4633eb",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:31:43.918Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_18641498-9b5e-42d3-8135-78cbfeceec6c",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:31:43.923Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_4c89074e-91cb-465d-b960-1c9059ca0d91",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:31:43.927Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8563@9d5ed99/verdict",
+      "runId": "pr:8563@9d5ed99/verdict"
+    }
+  }
+}

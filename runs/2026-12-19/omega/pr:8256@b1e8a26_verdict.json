@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_8f060a91-1392-4d3c-ac86-1c1936e6c700",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:10:55.765Z",
+    "updatedAt": "2026-12-19T14:10:55.765Z",
+    "startedAt": "2026-12-19T14:09:16.469Z",
+    "endedAt": "2026-12-19T14:10:55.707Z",
+    "input": {
+      "item": {
+        "id": "pr:8256@b1e8a26",
+        "pr": 8256,
+        "title": "fix(xychart): support accented Latin axis labels",
+        "createdAt": "2026-09-12T17:03:42Z",
+        "diagramType": "xychart",
+        "author": "pentaoa"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf:0:input",
+        "runId": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_8f060a91-1392-4d3c-ac86-1c1936e6c700",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:09:16.470Z",
+        "endedAt": "2026-12-19T14:09:16.470Z",
+        "input": {
+          "item": {
+            "id": "pr:8256@b1e8a26",
+            "pr": 8256,
+            "title": "fix(xychart): support accented Latin axis labels",
+            "createdAt": "2026-09-12T17:03:42Z",
+            "diagramType": "xychart",
+            "author": "pentaoa"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8256@b1e8a26",
+            "pr": 8256,
+            "title": "fix(xychart): support accented Latin axis labels",
+            "createdAt": "2026-09-12T17:03:42Z",
+            "diagramType": "xychart",
+            "author": "pentaoa"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_47d06ed1-e282-4944-b327-49e41be557b3"
+        ]
+      },
+      {
+        "id": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf:1:propose",
+        "runId": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_8f060a91-1392-4d3c-ac86-1c1936e6c700",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:09:16.472Z",
+        "endedAt": "2026-12-19T14:10:55.482Z",
+        "input": {
+          "item": {
+            "id": "pr:8256@b1e8a26",
+            "pr": 8256,
+            "title": "fix(xychart): support accented Latin axis labels",
+            "createdAt": "2026-09-12T17:03:42Z",
+            "diagramType": "xychart",
+            "author": "pentaoa"
+          }
+        },
+        "output": {
+          "id": "tool_call_6242d619-33a2-4c7a-ae40-79e4fb393e4f",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+          },
+          "metadata": {
+            "durationMs": 98972,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6242d619-33a2-4c7a-ae40-79e4fb393e4f",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+          },
+          "metadata": {
+            "durationMs": 98972,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e49f0f85-7dc4-4e76-9aaf-3f0990bbd8d9"
+        ]
+      },
+      {
+        "id": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf:2:proof",
+        "runId": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_8f060a91-1392-4d3c-ac86-1c1936e6c700",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:10:55.487Z",
+        "endedAt": "2026-12-19T14:10:55.518Z",
+        "input": {
+          "id": "tool_call_6242d619-33a2-4c7a-ae40-79e4fb393e4f",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+          },
+          "metadata": {
+            "durationMs": 98972,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_725176b2-0f1f-4d11-9b82-f42f6017da30",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_725176b2-0f1f-4d11-9b82-f42f6017da30",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_396e879b-e706-488d-a153-b02189536911"
+        ]
+      },
+      {
+        "id": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf:3:base_run",
+        "runId": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_8f060a91-1392-4d3c-ac86-1c1936e6c700",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:10:55.520Z",
+        "endedAt": "2026-12-19T14:10:55.579Z",
+        "input": {
+          "id": "tool_call_725176b2-0f1f-4d11-9b82-f42f6017da30",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_52fe43e4-b112-4bbc-b3da-4a1de874ca3d",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_52fe43e4-b112-4bbc-b3da-4a1de874ca3d",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f5d4d9eb-6a02-404b-9cdc-1cf18cf6eb69"
+        ]
+      },
+      {
+        "id": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf:4:compare",
+        "runId": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_8f060a91-1392-4d3c-ac86-1c1936e6c700",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:10:55.581Z",
+        "endedAt": "2026-12-19T14:10:55.611Z",
+        "input": {
+          "id": "tool_call_52fe43e4-b112-4bbc-b3da-4a1de874ca3d",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_03c1b884-a939-4dfb-9ec1-d3a92f4e0eb5",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_03c1b884-a939-4dfb-9ec1-d3a92f4e0eb5",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4a5ad162-8c0e-44af-b00a-9d985250b1d4"
+        ]
+      },
+      {
+        "id": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf:5:reproduce",
+        "runId": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_8f060a91-1392-4d3c-ac86-1c1936e6c700",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:10:55.614Z",
+        "endedAt": "2026-12-19T14:10:55.650Z",
+        "input": {
+          "id": "tool_call_03c1b884-a939-4dfb-9ec1-d3a92f4e0eb5",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b6ec4ff1-d25f-4492-b3c9-df096e49d5b2",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b6ec4ff1-d25f-4492-b3c9-df096e49d5b2",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f59c84a5-627b-4f6c-8745-cf84dfeeb042"
+        ]
+      },
+      {
+        "id": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf:6:reproduce_run",
+        "runId": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_8f060a91-1392-4d3c-ac86-1c1936e6c700",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:10:55.651Z",
+        "endedAt": "2026-12-19T14:10:55.673Z",
+        "input": {
+          "id": "tool_call_b6ec4ff1-d25f-4492-b3c9-df096e49d5b2",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7289606b-ea6e-4456-8c44-203a00b15ca6",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7289606b-ea6e-4456-8c44-203a00b15ca6",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_95e14bf4-1209-4c12-ae4f-c7574bd57d5d"
+        ]
+      },
+      {
+        "id": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf:7:decide",
+        "runId": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_8f060a91-1392-4d3c-ac86-1c1936e6c700",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:10:55.674Z",
+        "endedAt": "2026-12-19T14:10:55.699Z",
+        "input": {
+          "id": "tool_call_7289606b-ea6e-4456-8c44-203a00b15ca6",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_49b9d3f8-322c-42c6-a2aa-8946b5c7f19a",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_49b9d3f8-322c-42c6-a2aa-8946b5c7f19a",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6a4937f2-86db-4b76-a7b2-480d3c4e7d1a"
+        ]
+      },
+      {
+        "id": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf:8:final",
+        "runId": "workflow_run_1dcf4270-c73c-4375-9d1c-d3aa2796a7cf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_8f060a91-1392-4d3c-ac86-1c1936e6c700",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:10:55.702Z",
+        "endedAt": "2026-12-19T14:10:55.705Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_aaecd375-d4a7-4c2a-b626-8abec1351975",
+          "workflow_checkpoint_bed21e61-e0cd-470e-b741-9184eaa96759"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_47d06ed1-e282-4944-b327-49e41be557b3",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:09:16.471Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e49f0f85-7dc4-4e76-9aaf-3f0990bbd8d9",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:10:55.485Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_396e879b-e706-488d-a153-b02189536911",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:10:55.518Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f5d4d9eb-6a02-404b-9cdc-1cf18cf6eb69",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:10:55.579Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4a5ad162-8c0e-44af-b00a-9d985250b1d4",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:10:55.612Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f59c84a5-627b-4f6c-8745-cf84dfeeb042",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:10:55.650Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_95e14bf4-1209-4c12-ae4f-c7574bd57d5d",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:10:55.673Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6a4937f2-86db-4b76-a7b2-480d3c4e7d1a",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:10:55.700Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_aaecd375-d4a7-4c2a-b626-8abec1351975",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:10:55.705Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_bed21e61-e0cd-470e-b741-9184eaa96759",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:10:55.708Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8256@b1e8a26/verdict",
+      "runId": "pr:8256@b1e8a26/verdict"
+    }
+  }
+}

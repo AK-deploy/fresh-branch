@@ -1,0 +1,48 @@
+diff --git a/.changeset/xychart-orientation-case.md b/.changeset/xychart-orientation-case.md
+new file mode 100644
+index 00000000000..e947c0acccd
+--- /dev/null
++++ b/.changeset/xychart-orientation-case.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: xychart-beta accepts `HORIZONTAL`/`Horizontal` orientation case-insensitively and renders a horizontal chart
+diff --git a/packages/mermaid/src/diagrams/xychart/xychartDb.spec.ts b/packages/mermaid/src/diagrams/xychart/xychartDb.spec.ts
+index 7187aa2f879..6847cad6244 100644
+--- a/packages/mermaid/src/diagrams/xychart/xychartDb.spec.ts
++++ b/packages/mermaid/src/diagrams/xychart/xychartDb.spec.ts
+@@ -39,6 +39,19 @@ describe('xychartDb', () => {
+     ]);
+   });
+ 
++  it.each(['horizontal', 'HORIZONTAL', 'Horizontal'])(
++    'treats orientation %s as horizontal regardless of case',
++    (orientation) => {
++      db.setOrientation(orientation);
++      expect(db.getChartConfig().chartOrientation).toBe('horizontal');
++    }
++  );
++
++  it('falls back to vertical for vertical orientation in any case', () => {
++    db.setOrientation('VERTICAL');
++    expect(db.getChartConfig().chartOrientation).toBe('vertical');
++  });
++
+   describe('data length validation with band axis', () => {
+     it('should truncate bar data when it exceeds the number of x-axis categories', () => {
+       // Set up 3 categories but provide 5 data points
+diff --git a/packages/mermaid/src/diagrams/xychart/xychartDb.ts b/packages/mermaid/src/diagrams/xychart/xychartDb.ts
+index bd7f4b5dacf..b898a41dc5c 100644
+--- a/packages/mermaid/src/diagrams/xychart/xychartDb.ts
++++ b/packages/mermaid/src/diagrams/xychart/xychartDb.ts
+@@ -79,7 +79,7 @@ function setTmpSVGG(SVGG: SVGGroup) {
+   tmpSVGGroup = SVGG;
+ }
+ function setOrientation(orientation: string) {
+-  if (orientation === 'horizontal') {
++  if (orientation.toLowerCase() === 'horizontal') {
+     xyChartConfig.chartOrientation = 'horizontal';
+   } else {
+     xyChartConfig.chartOrientation = 'vertical';

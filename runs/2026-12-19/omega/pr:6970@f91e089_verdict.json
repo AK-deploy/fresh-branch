@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_a28150c2-b53f-4f82-b68f-1ed0ec2e0374",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:04:49.172Z",
+    "updatedAt": "2026-12-19T13:04:49.172Z",
+    "startedAt": "2026-12-19T13:03:44.149Z",
+    "endedAt": "2026-12-19T13:04:49.159Z",
+    "input": {
+      "item": {
+        "id": "pr:6970@f91e089",
+        "pr": 6970,
+        "title": "fix(sankey): prevent link thickness changes with showValues",
+        "createdAt": "2025-09-21T22:50:07Z",
+        "diagramType": "sankey",
+        "author": "faeezshaikh"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e:0:input",
+        "runId": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a28150c2-b53f-4f82-b68f-1ed0ec2e0374",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T13:03:44.157Z",
+        "endedAt": "2026-12-19T13:03:44.166Z",
+        "input": {
+          "item": {
+            "id": "pr:6970@f91e089",
+            "pr": 6970,
+            "title": "fix(sankey): prevent link thickness changes with showValues",
+            "createdAt": "2025-09-21T22:50:07Z",
+            "diagramType": "sankey",
+            "author": "faeezshaikh"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:6970@f91e089",
+            "pr": 6970,
+            "title": "fix(sankey): prevent link thickness changes with showValues",
+            "createdAt": "2025-09-21T22:50:07Z",
+            "diagramType": "sankey",
+            "author": "faeezshaikh"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_35012c54-696c-4b42-bc13-674cedb1baa9"
+        ]
+      },
+      {
+        "id": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e:1:propose",
+        "runId": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a28150c2-b53f-4f82-b68f-1ed0ec2e0374",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T13:03:44.175Z",
+        "endedAt": "2026-12-19T13:04:49.048Z",
+        "input": {
+          "item": {
+            "id": "pr:6970@f91e089",
+            "pr": 6970,
+            "title": "fix(sankey): prevent link thickness changes with showValues",
+            "createdAt": "2025-09-21T22:50:07Z",
+            "diagramType": "sankey",
+            "author": "faeezshaikh"
+          }
+        },
+        "output": {
+          "id": "tool_call_1047f666-d1e0-4584-be59-8ca61dfcf213",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+          },
+          "metadata": {
+            "durationMs": 64657,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1047f666-d1e0-4584-be59-8ca61dfcf213",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+          },
+          "metadata": {
+            "durationMs": 64657,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b37879ef-b267-4c4c-bf8d-00227245bee2"
+        ]
+      },
+      {
+        "id": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e:2:proof",
+        "runId": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a28150c2-b53f-4f82-b68f-1ed0ec2e0374",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:04:49.052Z",
+        "endedAt": "2026-12-19T13:04:49.072Z",
+        "input": {
+          "id": "tool_call_1047f666-d1e0-4584-be59-8ca61dfcf213",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+          },
+          "metadata": {
+            "durationMs": 64657,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f0172ddc-b36f-467c-93b2-fdac7ca41737",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f0172ddc-b36f-467c-93b2-fdac7ca41737",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4ab2df5b-9745-48ad-9ddf-142b361ae78c"
+        ]
+      },
+      {
+        "id": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e:3:base_run",
+        "runId": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a28150c2-b53f-4f82-b68f-1ed0ec2e0374",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:04:49.074Z",
+        "endedAt": "2026-12-19T13:04:49.088Z",
+        "input": {
+          "id": "tool_call_f0172ddc-b36f-467c-93b2-fdac7ca41737",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_82fe148f-f7da-4035-8f18-2446162d01ae",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_82fe148f-f7da-4035-8f18-2446162d01ae",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f138cb8d-e8b8-4aff-8a1b-301fc04b05a1"
+        ]
+      },
+      {
+        "id": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e:4:compare",
+        "runId": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a28150c2-b53f-4f82-b68f-1ed0ec2e0374",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:04:49.091Z",
+        "endedAt": "2026-12-19T13:04:49.103Z",
+        "input": {
+          "id": "tool_call_82fe148f-f7da-4035-8f18-2446162d01ae",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7df29c8d-c210-499a-8606-20e590755f81",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7df29c8d-c210-499a-8606-20e590755f81",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0100d589-c9a0-4609-9b97-f22c23879c75"
+        ]
+      },
+      {
+        "id": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e:5:reproduce",
+        "runId": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a28150c2-b53f-4f82-b68f-1ed0ec2e0374",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:04:49.105Z",
+        "endedAt": "2026-12-19T13:04:49.119Z",
+        "input": {
+          "id": "tool_call_7df29c8d-c210-499a-8606-20e590755f81",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ddee0a6f-eb2e-4508-b1cc-91cfd1b54776",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ddee0a6f-eb2e-4508-b1cc-91cfd1b54776",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_35c77c87-a6b2-482f-9899-ffb4bda2cfeb"
+        ]
+      },
+      {
+        "id": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e:6:reproduce_run",
+        "runId": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a28150c2-b53f-4f82-b68f-1ed0ec2e0374",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:04:49.120Z",
+        "endedAt": "2026-12-19T13:04:49.132Z",
+        "input": {
+          "id": "tool_call_ddee0a6f-eb2e-4508-b1cc-91cfd1b54776",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_fcbbd835-086c-4cbf-ad1a-bede0625ebcd",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_fcbbd835-086c-4cbf-ad1a-bede0625ebcd",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_197b8f31-4140-41b8-94c2-17ba375d184b"
+        ]
+      },
+      {
+        "id": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e:7:decide",
+        "runId": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a28150c2-b53f-4f82-b68f-1ed0ec2e0374",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:04:49.133Z",
+        "endedAt": "2026-12-19T13:04:49.153Z",
+        "input": {
+          "id": "tool_call_fcbbd835-086c-4cbf-ad1a-bede0625ebcd",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_9522cf01-2311-43bb-a03e-497885c3d277",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_9522cf01-2311-43bb-a03e-497885c3d277",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8174252b-f614-423a-9371-54e22f5b52e4"
+        ]
+      },
+      {
+        "id": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e:8:final",
+        "runId": "workflow_run_f55d896f-c3e9-4ba2-90bc-07703ecda62e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a28150c2-b53f-4f82-b68f-1ed0ec2e0374",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:04:49.157Z",
+        "endedAt": "2026-12-19T13:04:49.157Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_62a42b42-e1fe-4457-9e86-e237f6e73069",
+          "workflow_checkpoint_d236e763-9202-402b-bfed-9a0c3bc2e41d"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_35012c54-696c-4b42-bc13-674cedb1baa9",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T13:03:44.173Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b37879ef-b267-4c4c-bf8d-00227245bee2",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:04:49.050Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4ab2df5b-9745-48ad-9ddf-142b361ae78c",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:04:49.072Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f138cb8d-e8b8-4aff-8a1b-301fc04b05a1",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:04:49.089Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0100d589-c9a0-4609-9b97-f22c23879c75",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:04:49.104Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_35c77c87-a6b2-482f-9899-ffb4bda2cfeb",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:04:49.119Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_197b8f31-4140-41b8-94c2-17ba375d184b",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:04:49.132Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8174252b-f614-423a-9371-54e22f5b52e4",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:04:49.155Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_62a42b42-e1fe-4457-9e86-e237f6e73069",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:04:49.157Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_d236e763-9202-402b-bfed-9a0c3bc2e41d",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:04:49.159Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:6970@f91e089/verdict",
+      "runId": "pr:6970@f91e089/verdict"
+    }
+  }
+}

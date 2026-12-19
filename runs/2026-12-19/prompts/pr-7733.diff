@@ -1,0 +1,317 @@
+diff --git a/.changeset/fresh-gantt-hours.md b/.changeset/fresh-gantt-hours.md
+new file mode 100644
+index 00000000000..63a7a4f7685
+--- /dev/null
++++ b/.changeset/fresh-gantt-hours.md
+@@ -0,0 +1,6 @@
++---
++'mermaid': patch
++'@mermaid-js/docs': patch
++---
++
++feat(gantt): support configurable workday hours for hour durations
+diff --git a/.cspell/mermaid-terms.txt b/.cspell/mermaid-terms.txt
+index 29f87f5a1e0..3fed7d63382 100644
+--- a/.cspell/mermaid-terms.txt
++++ b/.cspell/mermaid-terms.txt
+@@ -49,5 +49,6 @@ Viewbox
+ viewports
+ visio
+ vitepress
++workdayhours
+ xlink
+ xychart
+diff --git a/docs/syntax/gantt.md b/docs/syntax/gantt.md
+index 3b9bf6463e9..68c0d4db427 100644
+--- a/docs/syntax/gantt.md
++++ b/docs/syntax/gantt.md
+@@ -294,6 +294,27 @@ The default input date format is `YYYY-MM-DD`. You can define your custom `dateF
+ dateFormat YYYY-MM-DD
+ ```
+ 
++### Workday Hours
++
++By default, hour-based task durations (for example `20h`) are interpreted using a 24-hour day.
++You can change this with `workdayhours` to represent business days such as 8 hours:
++
++```mermaid-example
++gantt
++  dateFormat YYYY-MM-DD
++  workdayhours 8
++  section Example
++  Task A :a1, 2024-01-01, 20h
++```
++
++```mermaid
++gantt
++  dateFormat YYYY-MM-DD
++  workdayhours 8
++  section Example
++  Task A :a1, 2024-01-01, 20h
++```
++
+ The following formatting options are supported:
+ 
+ | Input      | Example        | Description                                            |
+@@ -558,6 +579,7 @@ mermaid.ganttConfig = {
+   topAxis: true, // When this flag is set, date labels will be added to the top of the chart
+   displayMode: 'compact', // Turns compact mode on
+   weekday: 'sunday', // On which day a week-based interval should start
++  workdayhours: 24, // Work hours per day used for "h" durations
+ };
+ ```
+ 
+diff --git a/packages/mermaid/src/config.type.ts b/packages/mermaid/src/config.type.ts
+index 9f4ecf11727..93fb8b827e1 100644
+--- a/packages/mermaid/src/config.type.ts
++++ b/packages/mermaid/src/config.type.ts
+@@ -625,6 +625,11 @@ export interface GanttDiagramConfig extends BaseDiagramConfig {
+    *
+    */
+   weekday?: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
++  /**
++   * Number of work hours in a day to use when parsing task durations in hours (`h`).
++   *
++   */
++  workdayhours?: number;
+ }
+ /**
+  * The object containing configurations specific for journey diagrams
+diff --git a/packages/mermaid/src/diagrams/gantt/ganttDb.js b/packages/mermaid/src/diagrams/gantt/ganttDb.js
+index 88b82c3a57e..6de2924cf61 100644
+--- a/packages/mermaid/src/diagrams/gantt/ganttDb.js
++++ b/packages/mermaid/src/diagrams/gantt/ganttDb.js
+@@ -40,6 +40,7 @@ let inclusiveEndDates = false;
+ let topAxis = false;
+ let weekday = 'sunday';
+ let weekend = 'saturday';
++let workdayHours;
+ 
+ // The serial order of the task in the script
+ let lastOrder = 0;
+@@ -68,6 +69,7 @@ export const clear = function () {
+   commonClear();
+   weekday = 'sunday';
+   weekend = 'saturday';
++  workdayHours = undefined;
+ };
+ 
+ export const setDiagramId = function (id) {
+@@ -212,6 +214,25 @@ export const setWeekend = function (startDay) {
+   weekend = startDay;
+ };
+ 
++export const setWorkdayHours = function (hours) {
++  if (Number.isFinite(hours) && hours > 0) {
++    workdayHours = hours;
++  }
++};
++
++export const getWorkdayHours = function () {
++  if (Number.isFinite(workdayHours) && workdayHours > 0) {
++    return workdayHours;
++  }
++
++  const configuredHours = getConfig()?.gantt?.workdayhours;
++  if (Number.isFinite(configuredHours) && configuredHours > 0) {
++    return configuredHours;
++  }
++
++  return 24;
++};
++
+ /**
+  * TODO: fully document what this function does and what types it accepts
+  *
+@@ -418,7 +439,10 @@ const getEndDate = function (prevTime, dateFormat, str, inclusive = false) {
+   let endTime = dayjs(prevTime);
+   const [durationValue, durationUnit] = parseDuration(str);
+   if (!Number.isNaN(durationValue)) {
+-    const newEndTime = endTime.add(durationValue, durationUnit);
++    const adjustedDuration =
++      durationUnit === 'h' ? (durationValue * 24) / getWorkdayHours() : durationValue;
++    const adjustedUnit = durationUnit === 'h' ? 'h' : durationUnit;
++    const newEndTime = endTime.add(adjustedDuration, adjustedUnit);
+     if (newEndTime.isValid()) {
+       endTime = newEndTime;
+     }
+@@ -836,6 +860,8 @@ export default {
+   setWeekday,
+   getWeekday,
+   setWeekend,
++  setWorkdayHours,
++  getWorkdayHours,
+ };
+ 
+ /**
+diff --git a/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts b/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
+index bd2b88723c2..12d1cdc731e 100644
+--- a/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
++++ b/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
+@@ -1,10 +1,12 @@
+ // @ts-nocheck TODO: Fix TS
+ import dayjs from 'dayjs';
+ import ganttDb from './ganttDb.js';
++import * as configApi from '../../config.js';
+ import { convert } from '../../tests/util.js';
+ 
+ describe('when using the ganttDb', function () {
+   beforeEach(function () {
++    configApi.reset();
+     ganttDb.clear();
+   });
+ 
+@@ -566,4 +568,58 @@ describe('when using the ganttDb', function () {
+     // Second task will be parsed as year 202 (fallback to new Date())
+     expect(tasks[1].startTime.getFullYear()).toBe(202);
+   });
++
++  it('should use diagram workdayhours for hour durations', function () {
++    ganttDb.setDateFormat('YYYY-MM-DD');
++    ganttDb.setWorkdayHours(8);
++    ganttDb.addSection('workday hours');
++    ganttDb.addTask('task1', 'id1,2013-01-01,20h');
++    const tasks = ganttDb.getTasks();
++    expect(tasks[0].startTime).toEqual(new Date(2013, 0, 1));
++    expect(tasks[0].endTime).toEqual(new Date(2013, 0, 3, 12));
++  });
++
++  it('should use configured gantt workdayhours for hour durations', function () {
++    configApi.setConfig({ gantt: { workdayhours: 8 } });
++    ganttDb.setDateFormat('YYYY-MM-DD');
++    ganttDb.addSection('workday hours');
++    ganttDb.addTask('task1', 'id1,2013-01-01,20h');
++    const tasks = ganttDb.getTasks();
++    expect(tasks[0].startTime).toEqual(new Date(2013, 0, 1));
++    expect(tasks[0].endTime).toEqual(new Date(2013, 0, 3, 12));
++  });
++
++  it('should prefer diagram workdayhours over configured gantt workdayhours', function () {
++    configApi.setConfig({ gantt: { workdayhours: 6 } });
++    ganttDb.setDateFormat('YYYY-MM-DD');
++    ganttDb.setWorkdayHours(8);
++    ganttDb.addSection('workday hours');
++    ganttDb.addTask('task1', 'id1,2013-01-01,20h');
++    const tasks = ganttDb.getTasks();
++    expect(tasks[0].startTime).toEqual(new Date(2013, 0, 1));
++    expect(tasks[0].endTime).toEqual(new Date(2013, 0, 3, 12));
++  });
++
++  it('should ignore invalid diagram workdayhours and use configured gantt workdayhours', function () {
++    configApi.setConfig({ gantt: { workdayhours: 8 } });
++    ganttDb.setDateFormat('YYYY-MM-DD');
++    ganttDb.setWorkdayHours(0);
++    ganttDb.addSection('workday hours');
++    ganttDb.addTask('task1', 'id1,2013-01-01,20h');
++    const tasks = ganttDb.getTasks();
++    expect(ganttDb.getWorkdayHours()).toBe(8);
++    expect(tasks[0].startTime).toEqual(new Date(2013, 0, 1));
++    expect(tasks[0].endTime).toEqual(new Date(2013, 0, 3, 12));
++  });
++
++  it('should use the default workdayhours when configured gantt workdayhours is invalid', function () {
++    configApi.setConfig({ gantt: { workdayhours: 0 } });
++    ganttDb.setDateFormat('YYYY-MM-DD');
++    ganttDb.addSection('workday hours');
++    ganttDb.addTask('task1', 'id1,2013-01-01,20h');
++    const tasks = ganttDb.getTasks();
++    expect(ganttDb.getWorkdayHours()).toBe(24);
++    expect(tasks[0].startTime).toEqual(new Date(2013, 0, 1));
++    expect(tasks[0].endTime).toEqual(new Date(2013, 0, 1, 20));
++  });
+ });
+diff --git a/packages/mermaid/src/diagrams/gantt/parser/gantt.jison b/packages/mermaid/src/diagrams/gantt/parser/gantt.jison
+index d4c26eff66b..d2336f70ce0 100644
+--- a/packages/mermaid/src/diagrams/gantt/parser/gantt.jison
++++ b/packages/mermaid/src/diagrams/gantt/parser/gantt.jison
+@@ -74,6 +74,7 @@ that id.
+ "topAxis"                       return 'topAxis';
+ "axisFormat"\s[^#\n;]+          return 'axisFormat';
+ "tickInterval"\s[^#\n;]+        return 'tickInterval';
++"workdayhours"\s[0-9]+(\.[0-9]+)? return 'workdayhours';
+ "includes"\s[^#\n;]+            return 'includes';
+ "excludes"\s[^#\n;]+            return 'excludes';
+ "todayMarker"\s[^\n;]+          return 'todayMarker';
+@@ -141,6 +142,7 @@ statement
+   | topAxis {yy.TopAxis();$$=$1.substr(8);}
+   | axisFormat {yy.setAxisFormat($1.substr(11));$$=$1.substr(11);}
+   | tickInterval {yy.setTickInterval($1.substr(13));$$=$1.substr(13);}
++  | workdayhours {yy.setWorkdayHours(Number($1.substr(13).trim()));$$=$1.substr(13);}
+   | excludes {yy.setExcludes($1.substr(9));$$=$1.substr(9);}
+   | includes {yy.setIncludes($1.substr(9));$$=$1.substr(9);}
+   | todayMarker {yy.setTodayMarker($1.substr(12));$$=$1.substr(12);}
+diff --git a/packages/mermaid/src/diagrams/gantt/parser/gantt.spec.js b/packages/mermaid/src/diagrams/gantt/parser/gantt.spec.js
+index 0b9923de6b9..b6ed40eb4b2 100644
+--- a/packages/mermaid/src/diagrams/gantt/parser/gantt.spec.js
++++ b/packages/mermaid/src/diagrams/gantt/parser/gantt.spec.js
+@@ -68,6 +68,13 @@ describe('when parsing a gantt diagram it', function () {
+     expect(parserFnConstructor(str)).not.toThrow();
+     expect(ganttDb.setTodayMarker).toHaveBeenCalledWith('off');
+   });
++  it('should handle a workdayhours definition', function () {
++    spyOn(ganttDb, 'setWorkdayHours');
++    const str = 'gantt\nworkdayhours 8';
++
++    expect(parserFnConstructor(str)).not.toThrow();
++    expect(ganttDb.setWorkdayHours).toHaveBeenCalledWith(8);
++  });
+   it('should handle a section definition', function () {
+     const str =
+       'gantt\n' +
+diff --git a/packages/mermaid/src/docs/syntax/gantt.md b/packages/mermaid/src/docs/syntax/gantt.md
+index b1f93548017..fefe9aa88c1 100644
+--- a/packages/mermaid/src/docs/syntax/gantt.md
++++ b/packages/mermaid/src/docs/syntax/gantt.md
+@@ -205,6 +205,19 @@ The default input date format is `YYYY-MM-DD`. You can define your custom `dateF
+ dateFormat YYYY-MM-DD
+ ```
+ 
++### Workday Hours
++
++By default, hour-based task durations (for example `20h`) are interpreted using a 24-hour day.
++You can change this with `workdayhours` to represent business days such as 8 hours:
++
++```mermaid
++gantt
++  dateFormat YYYY-MM-DD
++  workdayhours 8
++  section Example
++  Task A :a1, 2024-01-01, 20h
++```
++
+ The following formatting options are supported:
+ 
+ | Input      | Example        | Description                                            |
+@@ -437,6 +450,7 @@ mermaid.ganttConfig = {
+   topAxis: true, // When this flag is set, date labels will be added to the top of the chart
+   displayMode: 'compact', // Turns compact mode on
+   weekday: 'sunday', // On which day a week-based interval should start
++  workdayhours: 24, // Work hours per day used for "h" durations
+ };
+ ```
+ 
+diff --git a/packages/mermaid/src/schemas/config.schema.yaml b/packages/mermaid/src/schemas/config.schema.yaml
+index b6609227b9f..ab9511a66b6 100644
+--- a/packages/mermaid/src/schemas/config.schema.yaml
++++ b/packages/mermaid/src/schemas/config.schema.yaml
+@@ -1916,6 +1916,7 @@ $defs: # JSON Schema definition (maybe we should move these to a separate file)
+       - useMaxWidth
+       - topAxis
+       - weekday
++      - workdayhours
+     properties:
+       titleTopMargin:
+         $ref: '#/$defs/GitGraphDiagramConfig/properties/titleTopMargin'
+@@ -2016,6 +2017,12 @@ $defs: # JSON Schema definition (maybe we should move these to a separate file)
+           - saturday
+           - sunday
+         default: sunday
++      workdayhours:
++        description: |
++          Number of work hours in a day to use when parsing task durations in hours (`h`).
++        type: number
++        exclusiveMinimum: 0
++        default: 24
+ 
+   SequenceDiagramConfig:
+     title: Sequence Diagram Config

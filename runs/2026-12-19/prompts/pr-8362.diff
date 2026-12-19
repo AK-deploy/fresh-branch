@@ -1,0 +1,119 @@
+diff --git a/.changeset/generic-three-type-args.md b/.changeset/generic-three-type-args.md
+new file mode 100644
+index 00000000000..9634c0d8de0
+--- /dev/null
++++ b/.changeset/generic-three-type-args.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: Render class diagram generics with more than two type arguments, such as `list~T1, T2, T3~`, and keep every parameter when a method has two comma-separated generics such as `Map~K, V~`
+diff --git a/packages/mermaid/src/diagrams/class/classTypes.spec.ts b/packages/mermaid/src/diagrams/class/classTypes.spec.ts
+index 5a5ffa4dbda..926c5814c97 100644
+--- a/packages/mermaid/src/diagrams/class/classTypes.spec.ts
++++ b/packages/mermaid/src/diagrams/class/classTypes.spec.ts
+@@ -493,6 +493,13 @@ describe('given text representing a method, ', function () {
+       expect(classMember.getDisplayDetails().displayText).toBe(expectedMethodNameAndParameters);
+     });
+ 
++    it('should keep every parameter when two parameters are composite generics', function () {
++      const str = 'putAll(Map~K, V~ a, Map~K, V~ b)';
++
++      const classMember = new ClassMember(str, 'method');
++      expect(classMember.getDisplayDetails().displayText).toBe('putAll(Map<K, V> a, Map<K, V> b)');
++    });
++
+     it('should handle public visibility', function () {
+       const str = '+' + methodNameAndParameters;
+ 
+@@ -550,6 +557,15 @@ describe('given text representing a method, ', function () {
+       expect(classMember.getDisplayDetails().displayText).toBe('getTimes() : List<T>');
+     });
+ 
++    it('should parse more than two type arguments', function () {
++      const str = `my_generic_method() list~T1, T2, T3~`;
++
++      const classMember = new ClassMember(str, 'method');
++      expect(classMember.getDisplayDetails().displayText).toBe(
++        'my_generic_method() : list<T1, T2, T3>'
++      );
++    });
++
+     it('should handle public visibility', function () {
+       const str = `+getTimes() List~T~`;
+ 
+diff --git a/packages/mermaid/src/diagrams/common/common.spec.ts b/packages/mermaid/src/diagrams/common/common.spec.ts
+index 0fd60618e98..574fd2c474f 100644
+--- a/packages/mermaid/src/diagrams/common/common.spec.ts
++++ b/packages/mermaid/src/diagrams/common/common.spec.ts
+@@ -112,6 +112,11 @@ describe('generic parser', () => {
+     ['test ~Array~Array~string[]~~~', 'test <Array<Array<string[]>>>'],
+     ['~test', '~test'],
+     ['~test~T~', '~test<T>'],
++    ['test~K, V~', 'test<K, V>'],
++    ['test~T1, T2, T3~', 'test<T1, T2, T3>'],
++    ['fn(Map~K, V, W~ m, List~T~ l)', 'fn(Map<K, V, W> m, List<T> l)'],
++    ['fn(Map~K, V~ m, Map~A, B~ n)', 'fn(Map<K, V> m, Map<A, B> n)'],
++    ['test~T1, T2, T3', 'test~T1, T2, T3'],
+   ])('should parse generic types: %s to %s', (input: string, expected: string) => {
+     expect(parseGenericTypes(input)).toEqual(expected);
+   });
+diff --git a/packages/mermaid/src/diagrams/common/common.ts b/packages/mermaid/src/diagrams/common/common.ts
+index 3d9c62d449d..67cc255a225 100644
+--- a/packages/mermaid/src/diagrams/common/common.ts
++++ b/packages/mermaid/src/diagrams/common/common.ts
+@@ -219,20 +219,18 @@ export const parseGenericTypes = function (input: string): string {
+   for (let i = 0; i < inputSets.length; i++) {
+     let thisSet = inputSets[i];
+ 
+-    // if the original input included a value such as "~K, V~"", these will be split into
+-    // an array of ["~K",","," V~"].
++    // if the original input included a value such as "~K, V, W~", these will be split into
++    // an array of ["~K", ",", " V", ",", " W~"].
+     // This means that on each call of processSet, there will only be 1 ~ present
+-    // To account for this, if we encounter a ",", we are checking the previous and next sets in the array
+-    // to see if they contain matching ~'s
++    // To account for this, when a set holds a single ~, we look ahead past sets without a ~
++    // for the set holding the matching ~,
+     // in which case we are assuming that they should be rejoined and sent to be processed
+-    if (thisSet === ',' && i > 0 && i + 1 < inputSets.length) {
+-      const previousSet = inputSets[i - 1];
+-      const nextSet = inputSets[i + 1];
+-
+-      if (shouldCombineSets(previousSet, nextSet)) {
+-        thisSet = previousSet + ',' + nextSet;
+-        i++; // Move the index forward to skip the next iteration since we're combining sets
+-        output.pop();
++    if (countOccurrence(thisSet, '~') === 1) {
++      const closingIndex = findClosingSet(inputSets, i + 2);
++
++      if (closingIndex !== -1) {
++        thisSet = inputSets.slice(i, closingIndex + 1).join('');
++        i = closingIndex; // Skip the sets we just combined
+       }
+     }
+ 
+@@ -246,11 +244,17 @@ export const countOccurrence = (string: string, substring: string): number => {
+   return Math.max(0, string.split(substring).length - 1);
+ };
+ 
+-const shouldCombineSets = (previousSet: string, nextSet: string): boolean => {
+-  const prevCount = countOccurrence(previousSet, '~');
+-  const nextCount = countOccurrence(nextSet, '~');
+-
+-  return prevCount === 1 && nextCount === 1;
++const findClosingSet = (sets: string[], start: number): number => {
++  for (let i = start; i < sets.length; i += 2) {
++    const count = countOccurrence(sets[i], '~');
++    if (count === 1) {
++      return i;
++    }
++    if (count > 1) {
++      return -1;
++    }
++  }
++  return -1;
+ };
+ 
+ const processSet = (input: string): string => {

@@ -1,0 +1,97 @@
+diff --git a/.changeset/venn-keyword-hyphen-identifier.md b/.changeset/venn-keyword-hyphen-identifier.md
+new file mode 100644
+index 00000000000..ce8004cac01
+--- /dev/null
++++ b/.changeset/venn-keyword-hyphen-identifier.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: allow Venn names that start with a keyword and a hyphen, like set-theory (#8542)
+diff --git a/packages/mermaid/src/diagrams/venn/parser/venn.jison b/packages/mermaid/src/diagrams/venn/parser/venn.jison
+index 6b5063a5e63..334073d7f0e 100644
+--- a/packages/mermaid/src/diagrams/venn/parser/venn.jison
++++ b/packages/mermaid/src/diagrams/venn/parser/venn.jison
+@@ -25,10 +25,10 @@
+ 
+ "title"\s[^#\n;]+  { return 'TITLE'; }
+ "venn-beta"        { return 'VENN'; }
+-"set"              { return 'SET'; }
+-"union"            { return 'UNION'; }
+-"text"             { if (yy.consumeIndentText) { yy.consumeIndentText = false; } else { return 'TEXT'; } }
+-"style"            { return 'STYLE'; }
++"set"(?![A-Za-z0-9\-_])    { return 'SET'; }
++"union"(?![A-Za-z0-9\-_])  { return 'UNION'; }
++"text"(?![A-Za-z0-9\-_])   { if (yy.consumeIndentText) { yy.consumeIndentText = false; } else { return 'TEXT'; } }
++"style"(?![A-Za-z0-9\-_])  { return 'STYLE'; }
+ 
+ \[\"[^\"]*\"\]                                                    { yytext = yytext.slice(2, -2); return 'BRACKET_LABEL'; }
+ \[[^\]\"]+\]                                                      { yytext = yytext.slice(1, -1).trim(); return 'BRACKET_LABEL'; }
+@@ -37,7 +37,7 @@
+ \#[0-9a-fA-F]{3,8}                                                    { return 'HEXCOLOR'; }
+ rgba\(\s*[0-9.]+\s*[,]\s*[0-9.]+\s*[,]\s*[0-9.]+\s*[,]\s*[0-9.]+\s*\) { return 'RGBACOLOR'; }
+ rgb\(\s*[0-9.]+\s*[,]\s*[0-9.]+\s*[,]\s*[0-9.]+\s*\)                  { return 'RGBCOLOR'; }
+-[A-Za-z_][A-Za-z0-9\-_]*                                              { return 'IDENTIFIER'; }
++[A-Za-z_][A-Za-z0-9\-_]*                                              { if (yy.consumeIndentText) { yy.consumeIndentText = false; } return 'IDENTIFIER'; }
+ \"[^\"]*\"                                                            { return 'STRING'; }
+ 
+ ","  { return 'COMMA'; }
+diff --git a/packages/mermaid/src/diagrams/venn/parser/venn.spec.ts b/packages/mermaid/src/diagrams/venn/parser/venn.spec.ts
+index 9e30e9ae079..a9f49f69f86 100644
+--- a/packages/mermaid/src/diagrams/venn/parser/venn.spec.ts
++++ b/packages/mermaid/src/diagrams/venn/parser/venn.spec.ts
+@@ -239,6 +239,23 @@ describe('Venn diagram', function () {
+     expect(() => venn.parse(str)).toThrow('unknown set identifier');
+   });
+ 
++  test('indented keyword-prefix identifier does not corrupt a later non-indented text statement', () => {
++    // Regression: <bol> fires INDENT_TEXT before "text-5" but the text rule's negative
++    // lookahead rejects it, so consumeIndentText was never cleared.  The IDENTIFIER rule
++    // now clears the flag so the subsequent non-indented "text" statement still gets TEXT.
++    const str = `venn-beta
++set A
++  text-5
++text A A2
++`;
++    venn.parse(str);
++    expect(db.getSubsetData()).toEqual([expect.objectContaining({ sets: ['A'], size: 10 })]);
++    expect(db.getTextData()).toEqual([
++      expect.objectContaining({ sets: ['A'], id: 'text-5' }),
++      expect.objectContaining({ sets: ['A'], id: 'A2' }),
++    ]);
++  });
++
+   test('quoted identifiers', () => {
+     const str = `venn-beta
+         set "Foo Bar"
+@@ -252,4 +269,29 @@ describe('Venn diagram', function () {
+       expect.objectContaining({ sets: ['Buz', 'Foo Bar'], size: 2.5 }),
+     ]);
+   });
++
++  test('identifiers that start with a keyword followed by a hyphen are not misread as keywords', () => {
++    const str = `venn-beta
++      set set-theory
++      set B
++      union set-theory,B["both"]
++    `;
++    venn.parse(str);
++    expect(db.getSubsetData()).toEqual([
++      expect.objectContaining({ sets: ['set-theory'], size: 10 }),
++      expect.objectContaining({ sets: ['B'], size: 10 }),
++      expect.objectContaining({ sets: ['B', 'set-theory'], size: 2.5, label: 'both' }),
++    ]);
++  });
++
++  test('text node id starting with a keyword prefix is parsed as an identifier', () => {
++    const str = `venn-beta
++set A
++text A text-books
++    `;
++    venn.parse(str);
++    expect(db.getTextData()).toEqual([
++      expect.objectContaining({ sets: ['A'], id: 'text-books', label: undefined }),
++    ]);
++  });
+ });

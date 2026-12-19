@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_aa9dbd69-4956-4fad-b76b-0f2e266668b2",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:17:36.365Z",
+    "updatedAt": "2026-12-19T13:17:36.365Z",
+    "startedAt": "2026-12-19T13:16:57.810Z",
+    "endedAt": "2026-12-19T13:17:36.354Z",
+    "input": {
+      "item": {
+        "id": "pr:8010@144f112",
+        "pr": 8010,
+        "title": "fix(class): reuse declared classes in lollipop relationships",
+        "createdAt": "2026-07-29T16:30:04Z",
+        "diagramType": "class",
+        "author": "JamesNguyen42"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d:0:input",
+        "runId": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_aa9dbd69-4956-4fad-b76b-0f2e266668b2",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T13:16:57.810Z",
+        "endedAt": "2026-12-19T13:16:57.810Z",
+        "input": {
+          "item": {
+            "id": "pr:8010@144f112",
+            "pr": 8010,
+            "title": "fix(class): reuse declared classes in lollipop relationships",
+            "createdAt": "2026-07-29T16:30:04Z",
+            "diagramType": "class",
+            "author": "JamesNguyen42"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8010@144f112",
+            "pr": 8010,
+            "title": "fix(class): reuse declared classes in lollipop relationships",
+            "createdAt": "2026-07-29T16:30:04Z",
+            "diagramType": "class",
+            "author": "JamesNguyen42"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a4d73549-5de5-4ab1-9c3b-c8605bc7b4b2"
+        ]
+      },
+      {
+        "id": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d:1:propose",
+        "runId": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_aa9dbd69-4956-4fad-b76b-0f2e266668b2",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T13:16:57.811Z",
+        "endedAt": "2026-12-19T13:17:36.328Z",
+        "input": {
+          "item": {
+            "id": "pr:8010@144f112",
+            "pr": 8010,
+            "title": "fix(class): reuse declared classes in lollipop relationships",
+            "createdAt": "2026-07-29T16:30:04Z",
+            "diagramType": "class",
+            "author": "JamesNguyen42"
+          }
+        },
+        "output": {
+          "id": "tool_call_83f4c1c5-bf3e-4dc1-892f-53554f9dc846",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 38508,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_83f4c1c5-bf3e-4dc1-892f-53554f9dc846",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 38508,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_421d2f27-caa2-468b-9234-71a5fd42f01e"
+        ]
+      },
+      {
+        "id": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d:2:proof",
+        "runId": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_aa9dbd69-4956-4fad-b76b-0f2e266668b2",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:17:36.329Z",
+        "endedAt": "2026-12-19T13:17:36.334Z",
+        "input": {
+          "id": "tool_call_83f4c1c5-bf3e-4dc1-892f-53554f9dc846",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 38508,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_9b9a8789-ecfd-458f-a548-0ee73d054ad7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_9b9a8789-ecfd-458f-a548-0ee73d054ad7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6aac17dc-bbf9-431e-abe6-dcf6f1abb787"
+        ]
+      },
+      {
+        "id": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d:3:base_run",
+        "runId": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_aa9dbd69-4956-4fad-b76b-0f2e266668b2",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:17:36.335Z",
+        "endedAt": "2026-12-19T13:17:36.338Z",
+        "input": {
+          "id": "tool_call_9b9a8789-ecfd-458f-a548-0ee73d054ad7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e1c187fa-f45f-4bf5-986e-139fe79e02ba",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e1c187fa-f45f-4bf5-986e-139fe79e02ba",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bfea2c30-f477-461b-9072-95383fa74be5"
+        ]
+      },
+      {
+        "id": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d:4:compare",
+        "runId": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_aa9dbd69-4956-4fad-b76b-0f2e266668b2",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:17:36.339Z",
+        "endedAt": "2026-12-19T13:17:36.342Z",
+        "input": {
+          "id": "tool_call_e1c187fa-f45f-4bf5-986e-139fe79e02ba",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d87b0e8a-dae7-4ae2-8e90-55c7e7837f3d",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d87b0e8a-dae7-4ae2-8e90-55c7e7837f3d",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7ab725ec-42c4-4106-9a1b-85e319ccb378"
+        ]
+      },
+      {
+        "id": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d:5:reproduce",
+        "runId": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_aa9dbd69-4956-4fad-b76b-0f2e266668b2",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:17:36.343Z",
+        "endedAt": "2026-12-19T13:17:36.346Z",
+        "input": {
+          "id": "tool_call_d87b0e8a-dae7-4ae2-8e90-55c7e7837f3d",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0604b980-84bb-49b8-b8d3-982505e13df0",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0604b980-84bb-49b8-b8d3-982505e13df0",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1a4f8b9d-6bc9-45b9-8e17-c98889ba5830"
+        ]
+      },
+      {
+        "id": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d:6:reproduce_run",
+        "runId": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_aa9dbd69-4956-4fad-b76b-0f2e266668b2",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:17:36.346Z",
+        "endedAt": "2026-12-19T13:17:36.349Z",
+        "input": {
+          "id": "tool_call_0604b980-84bb-49b8-b8d3-982505e13df0",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b69223f8-b096-487f-b22f-dd532e31a083",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b69223f8-b096-487f-b22f-dd532e31a083",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_df40a891-b6c2-4d30-bbc4-102d977fe6a9"
+        ]
+      },
+      {
+        "id": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d:7:decide",
+        "runId": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_aa9dbd69-4956-4fad-b76b-0f2e266668b2",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:17:36.349Z",
+        "endedAt": "2026-12-19T13:17:36.352Z",
+        "input": {
+          "id": "tool_call_b69223f8-b096-487f-b22f-dd532e31a083",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_06612017-a23e-4081-8989-e0f5763deacc",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_06612017-a23e-4081-8989-e0f5763deacc",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fee3d845-2496-4089-bf21-9f6c47520e7d"
+        ]
+      },
+      {
+        "id": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d:8:final",
+        "runId": "workflow_run_f72e7d96-dca1-4cf3-b10b-892948d0005d",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_aa9dbd69-4956-4fad-b76b-0f2e266668b2",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:17:36.353Z",
+        "endedAt": "2026-12-19T13:17:36.353Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_cb614284-7f1d-47a7-9cb7-bc7d2248e0f2",
+          "workflow_checkpoint_e6ddbb97-c69f-437b-bdb2-eaaae3c25c72"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_a4d73549-5de5-4ab1-9c3b-c8605bc7b4b2",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T13:16:57.810Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_421d2f27-caa2-468b-9234-71a5fd42f01e",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:17:36.329Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6aac17dc-bbf9-431e-abe6-dcf6f1abb787",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:17:36.334Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bfea2c30-f477-461b-9072-95383fa74be5",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:17:36.338Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_7ab725ec-42c4-4106-9a1b-85e319ccb378",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:17:36.343Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1a4f8b9d-6bc9-45b9-8e17-c98889ba5830",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:17:36.346Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_df40a891-b6c2-4d30-bbc4-102d977fe6a9",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:17:36.349Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fee3d845-2496-4089-bf21-9f6c47520e7d",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:17:36.353Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_cb614284-7f1d-47a7-9cb7-bc7d2248e0f2",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:17:36.353Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_e6ddbb97-c69f-437b-bdb2-eaaae3c25c72",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:17:36.354Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8010@144f112/verdict",
+      "runId": "pr:8010@144f112/verdict"
+    }
+  }
+}

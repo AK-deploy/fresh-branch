@@ -1,0 +1,855 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_a3f83326-f682-4b20-b8a5-a1cf5fe21a76",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:20:04.724Z",
+    "updatedAt": "2026-12-19T13:20:04.724Z",
+    "startedAt": "2026-12-19T13:17:46.048Z",
+    "endedAt": "2026-12-19T13:20:04.702Z",
+    "input": {
+      "item": {
+        "id": "pr:8183@6c8d62a",
+        "pr": 8183,
+        "title": "fix(flowchart): warn when a click callback is ignored",
+        "createdAt": "2026-08-31T14:45:42Z",
+        "diagramType": "flowchart",
+        "author": "Kjubikstronk"
+      }
+    },
+    "output": {
+      "verdict": "VALID_TO_PORT",
+      "reason": "The contributor's test fails on v13 untouched, so the bug is still there. Tirion's reading: v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists.",
+      "checked": false,
+      "toPort": true,
+      "testSaid": "fails",
+      "carried": false,
+      "reading": {
+        "verdict": "ALREADY_FIXED",
+        "reason": "v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012:0:input",
+        "runId": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a3f83326-f682-4b20-b8a5-a1cf5fe21a76",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T13:17:46.048Z",
+        "endedAt": "2026-12-19T13:17:46.049Z",
+        "input": {
+          "item": {
+            "id": "pr:8183@6c8d62a",
+            "pr": 8183,
+            "title": "fix(flowchart): warn when a click callback is ignored",
+            "createdAt": "2026-08-31T14:45:42Z",
+            "diagramType": "flowchart",
+            "author": "Kjubikstronk"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8183@6c8d62a",
+            "pr": 8183,
+            "title": "fix(flowchart): warn when a click callback is ignored",
+            "createdAt": "2026-08-31T14:45:42Z",
+            "diagramType": "flowchart",
+            "author": "Kjubikstronk"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_24141964-62a9-4477-b294-292188abb6ce"
+        ]
+      },
+      {
+        "id": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012:1:propose",
+        "runId": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a3f83326-f682-4b20-b8a5-a1cf5fe21a76",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T13:17:46.050Z",
+        "endedAt": "2026-12-19T13:18:29.501Z",
+        "input": {
+          "item": {
+            "id": "pr:8183@6c8d62a",
+            "pr": 8183,
+            "title": "fix(flowchart): warn when a click callback is ignored",
+            "createdAt": "2026-08-31T14:45:42Z",
+            "diagramType": "flowchart",
+            "author": "Kjubikstronk"
+          }
+        },
+        "output": {
+          "id": "tool_call_db61011b-dbe1-4074-90f8-1da7285143e0",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "ALREADY_FIXED",
+            "reason": "v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+          },
+          "metadata": {
+            "durationMs": 43429,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_db61011b-dbe1-4074-90f8-1da7285143e0",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "ALREADY_FIXED",
+            "reason": "v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+          },
+          "metadata": {
+            "durationMs": 43429,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0811e50b-5f44-4510-948a-8c39d61d687a"
+        ]
+      },
+      {
+        "id": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012:2:proof",
+        "runId": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a3f83326-f682-4b20-b8a5-a1cf5fe21a76",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:18:29.509Z",
+        "endedAt": "2026-12-19T13:19:58.801Z",
+        "input": {
+          "id": "tool_call_db61011b-dbe1-4074-90f8-1da7285143e0",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "ALREADY_FIXED",
+            "reason": "v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+          },
+          "metadata": {
+            "durationMs": 43429,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6f87284c-8e11-4494-ab74-148a446a41a7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 9,
+            "values": 14
+          },
+          "metadata": {
+            "durationMs": 89279,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6f87284c-8e11-4494-ab74-148a446a41a7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 9,
+            "values": 14
+          },
+          "metadata": {
+            "durationMs": 89279,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3e97e254-d41a-4c6a-8edc-b5399c2b4277"
+        ]
+      },
+      {
+        "id": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012:3:base_run",
+        "runId": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a3f83326-f682-4b20-b8a5-a1cf5fe21a76",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:19:58.804Z",
+        "endedAt": "2026-12-19T13:20:04.655Z",
+        "input": {
+          "id": "tool_call_6f87284c-8e11-4494-ab74-148a446a41a7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 9,
+            "values": 14
+          },
+          "metadata": {
+            "durationMs": 89279,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b2621c6a-75d0-48dc-90f4-ea784068c610",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 5841,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b2621c6a-75d0-48dc-90f4-ea784068c610",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 5841,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_dd5ef7ee-d168-4aee-bfc7-99d316f0b1a6"
+        ]
+      },
+      {
+        "id": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012:4:compare",
+        "runId": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a3f83326-f682-4b20-b8a5-a1cf5fe21a76",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:20:04.658Z",
+        "endedAt": "2026-12-19T13:20:04.668Z",
+        "input": {
+          "id": "tool_call_b2621c6a-75d0-48dc-90f4-ea784068c610",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 5841,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e13c5980-e1ff-4318-82d4-656f15c9b63e",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e13c5980-e1ff-4318-82d4-656f15c9b63e",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9b0231a4-12c4-4c2a-b3be-6e0baaaa4763"
+        ]
+      },
+      {
+        "id": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012:5:reproduce",
+        "runId": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a3f83326-f682-4b20-b8a5-a1cf5fe21a76",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:20:04.670Z",
+        "endedAt": "2026-12-19T13:20:04.678Z",
+        "input": {
+          "id": "tool_call_e13c5980-e1ff-4318-82d4-656f15c9b63e",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_95ae255e-85ab-4cf2-91ba-d62851e8370e",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_95ae255e-85ab-4cf2-91ba-d62851e8370e",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5d73027c-3165-4b12-a322-13a194202dac"
+        ]
+      },
+      {
+        "id": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012:6:reproduce_run",
+        "runId": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a3f83326-f682-4b20-b8a5-a1cf5fe21a76",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:20:04.679Z",
+        "endedAt": "2026-12-19T13:20:04.686Z",
+        "input": {
+          "id": "tool_call_95ae255e-85ab-4cf2-91ba-d62851e8370e",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_8d86f4a3-eaf8-4924-b3a4-ee15166f3aa2",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_8d86f4a3-eaf8-4924-b3a4-ee15166f3aa2",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_13497179-e380-4edd-a8ed-7259ca066619"
+        ]
+      },
+      {
+        "id": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012:7:decide",
+        "runId": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a3f83326-f682-4b20-b8a5-a1cf5fe21a76",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:20:04.688Z",
+        "endedAt": "2026-12-19T13:20:04.698Z",
+        "input": {
+          "id": "tool_call_8d86f4a3-eaf8-4924-b3a4-ee15166f3aa2",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_56dbec06-17b1-4e5e-b1be-8023b1b1e50d",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "VALID_TO_PORT",
+            "reason": "The contributor's test fails on v13 untouched, so the bug is still there. Tirion's reading: v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists.",
+            "checked": false,
+            "toPort": true,
+            "testSaid": "fails",
+            "carried": false,
+            "reading": {
+              "verdict": "ALREADY_FIXED",
+              "reason": "v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_56dbec06-17b1-4e5e-b1be-8023b1b1e50d",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "VALID_TO_PORT",
+            "reason": "The contributor's test fails on v13 untouched, so the bug is still there. Tirion's reading: v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists.",
+            "checked": false,
+            "toPort": true,
+            "testSaid": "fails",
+            "carried": false,
+            "reading": {
+              "verdict": "ALREADY_FIXED",
+              "reason": "v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8d91c60e-faf7-4e3f-a245-966d5244e8a4"
+        ]
+      },
+      {
+        "id": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012:8:final",
+        "runId": "workflow_run_b571edbf-7800-43c9-bf16-a9e3477c5012",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a3f83326-f682-4b20-b8a5-a1cf5fe21a76",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:20:04.700Z",
+        "endedAt": "2026-12-19T13:20:04.700Z",
+        "input": {
+          "verdict": "VALID_TO_PORT",
+          "reason": "The contributor's test fails on v13 untouched, so the bug is still there. Tirion's reading: v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists.",
+          "checked": false,
+          "toPort": true,
+          "testSaid": "fails",
+          "carried": false,
+          "reading": {
+            "verdict": "ALREADY_FIXED",
+            "reason": "v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+          }
+        },
+        "output": {
+          "verdict": "VALID_TO_PORT",
+          "reason": "The contributor's test fails on v13 untouched, so the bug is still there. Tirion's reading: v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists.",
+          "checked": false,
+          "toPort": true,
+          "testSaid": "fails",
+          "carried": false,
+          "reading": {
+            "verdict": "ALREADY_FIXED",
+            "reason": "v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c92442bc-c2b2-4109-b240-5ceea1725c12",
+          "workflow_checkpoint_1532a006-6eb5-446d-af95-348337cfa8e6"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_24141964-62a9-4477-b294-292188abb6ce",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T13:17:46.050Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0811e50b-5f44-4510-948a-8c39d61d687a",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:18:29.503Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3e97e254-d41a-4c6a-8edc-b5399c2b4277",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:19:58.803Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_dd5ef7ee-d168-4aee-bfc7-99d316f0b1a6",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:20:04.656Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9b0231a4-12c4-4c2a-b3be-6e0baaaa4763",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:20:04.669Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5d73027c-3165-4b12-a322-13a194202dac",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:20:04.678Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_13497179-e380-4edd-a8ed-7259ca066619",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:20:04.687Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8d91c60e-faf7-4e3f-a245-966d5244e8a4",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:20:04.699Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c92442bc-c2b2-4109-b240-5ceea1725c12",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:20:04.700Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_1532a006-6eb5-446d-af95-348337cfa8e6",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:20:04.702Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8183@6c8d62a/verdict",
+      "runId": "pr:8183@6c8d62a/verdict"
+    }
+  }
+}

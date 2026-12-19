@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_3a454697-fad5-4f8f-8206-bbe23541cf36",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:07:15.681Z",
+    "updatedAt": "2026-12-19T13:07:15.681Z",
+    "startedAt": "2026-12-19T13:06:19.945Z",
+    "endedAt": "2026-12-19T13:07:15.676Z",
+    "input": {
+      "item": {
+        "id": "pr:7106@5e74f76",
+        "pr": 7106,
+        "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+        "createdAt": "2025-10-27T08:09:36Z",
+        "diagramType": "architecture",
+        "author": "darshanr0107"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e:0:input",
+        "runId": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3a454697-fad5-4f8f-8206-bbe23541cf36",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T13:06:19.946Z",
+        "endedAt": "2026-12-19T13:06:19.947Z",
+        "input": {
+          "item": {
+            "id": "pr:7106@5e74f76",
+            "pr": 7106,
+            "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+            "createdAt": "2025-10-27T08:09:36Z",
+            "diagramType": "architecture",
+            "author": "darshanr0107"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:7106@5e74f76",
+            "pr": 7106,
+            "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+            "createdAt": "2025-10-27T08:09:36Z",
+            "diagramType": "architecture",
+            "author": "darshanr0107"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9a0033c1-103c-4e21-8cf2-f667be9d48cf"
+        ]
+      },
+      {
+        "id": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e:1:propose",
+        "runId": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3a454697-fad5-4f8f-8206-bbe23541cf36",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T13:06:19.948Z",
+        "endedAt": "2026-12-19T13:07:15.650Z",
+        "input": {
+          "item": {
+            "id": "pr:7106@5e74f76",
+            "pr": 7106,
+            "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+            "createdAt": "2025-10-27T08:09:36Z",
+            "diagramType": "architecture",
+            "author": "darshanr0107"
+          }
+        },
+        "output": {
+          "id": "tool_call_cdcaffe8-25d5-4761-a5a3-b2dbe766e3b3",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+          },
+          "metadata": {
+            "durationMs": 55682,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_cdcaffe8-25d5-4761-a5a3-b2dbe766e3b3",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+          },
+          "metadata": {
+            "durationMs": 55682,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bc8109a3-3f10-4de4-b456-fb85e131887c"
+        ]
+      },
+      {
+        "id": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e:2:proof",
+        "runId": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3a454697-fad5-4f8f-8206-bbe23541cf36",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:07:15.653Z",
+        "endedAt": "2026-12-19T13:07:15.659Z",
+        "input": {
+          "id": "tool_call_cdcaffe8-25d5-4761-a5a3-b2dbe766e3b3",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+          },
+          "metadata": {
+            "durationMs": 55682,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_35ccf180-c028-4cf5-a6d8-f9516695328a",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_35ccf180-c028-4cf5-a6d8-f9516695328a",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5299770d-17f0-4601-a088-ca44b98ac09c"
+        ]
+      },
+      {
+        "id": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e:3:base_run",
+        "runId": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3a454697-fad5-4f8f-8206-bbe23541cf36",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:07:15.660Z",
+        "endedAt": "2026-12-19T13:07:15.662Z",
+        "input": {
+          "id": "tool_call_35ccf180-c028-4cf5-a6d8-f9516695328a",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_428d37e5-da02-49e1-94f0-48ee995bc7ab",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_428d37e5-da02-49e1-94f0-48ee995bc7ab",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_26b6f2bc-229c-4c73-85cd-6e2dc26e0617"
+        ]
+      },
+      {
+        "id": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e:4:compare",
+        "runId": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3a454697-fad5-4f8f-8206-bbe23541cf36",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:07:15.662Z",
+        "endedAt": "2026-12-19T13:07:15.665Z",
+        "input": {
+          "id": "tool_call_428d37e5-da02-49e1-94f0-48ee995bc7ab",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0fd4ecf9-99fb-4b3f-abb0-c67297f9acf0",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0fd4ecf9-99fb-4b3f-abb0-c67297f9acf0",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5d217efa-152b-46dc-889c-eb8d88f94d22"
+        ]
+      },
+      {
+        "id": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e:5:reproduce",
+        "runId": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3a454697-fad5-4f8f-8206-bbe23541cf36",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:07:15.666Z",
+        "endedAt": "2026-12-19T13:07:15.669Z",
+        "input": {
+          "id": "tool_call_0fd4ecf9-99fb-4b3f-abb0-c67297f9acf0",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b362a6b3-41ea-43ec-a983-6f5864890818",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b362a6b3-41ea-43ec-a983-6f5864890818",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_dac2e71d-d240-48c7-b230-409c7518ea10"
+        ]
+      },
+      {
+        "id": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e:6:reproduce_run",
+        "runId": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3a454697-fad5-4f8f-8206-bbe23541cf36",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:07:15.669Z",
+        "endedAt": "2026-12-19T13:07:15.671Z",
+        "input": {
+          "id": "tool_call_b362a6b3-41ea-43ec-a983-6f5864890818",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3790fcc5-a144-46d3-9e85-e411b39935d5",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3790fcc5-a144-46d3-9e85-e411b39935d5",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_317e4bdd-bbe7-4e64-8151-6b11f6f3ab90"
+        ]
+      },
+      {
+        "id": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e:7:decide",
+        "runId": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3a454697-fad5-4f8f-8206-bbe23541cf36",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:07:15.672Z",
+        "endedAt": "2026-12-19T13:07:15.675Z",
+        "input": {
+          "id": "tool_call_3790fcc5-a144-46d3-9e85-e411b39935d5",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_22e2babf-562f-4967-96b0-f7767b18d917",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_22e2babf-562f-4967-96b0-f7767b18d917",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1b8bb4e1-1cef-4c53-a5d7-8eb6e1c179dd"
+        ]
+      },
+      {
+        "id": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e:8:final",
+        "runId": "workflow_run_65f75208-ea1e-4a5e-bfb3-23e32a48f39e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3a454697-fad5-4f8f-8206-bbe23541cf36",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:07:15.675Z",
+        "endedAt": "2026-12-19T13:07:15.675Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fb92cbc9-d943-418f-b203-5dc1657741fe",
+          "workflow_checkpoint_9ac3ea20-a9b7-40fc-bdde-46673f59f025"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_9a0033c1-103c-4e21-8cf2-f667be9d48cf",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T13:06:19.947Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bc8109a3-3f10-4de4-b456-fb85e131887c",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:07:15.651Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5299770d-17f0-4601-a088-ca44b98ac09c",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:07:15.659Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_26b6f2bc-229c-4c73-85cd-6e2dc26e0617",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:07:15.662Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5d217efa-152b-46dc-889c-eb8d88f94d22",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:07:15.665Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_dac2e71d-d240-48c7-b230-409c7518ea10",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:07:15.669Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_317e4bdd-bbe7-4e64-8151-6b11f6f3ab90",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:07:15.671Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1b8bb4e1-1cef-4c53-a5d7-8eb6e1c179dd",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:07:15.675Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fb92cbc9-d943-418f-b203-5dc1657741fe",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:07:15.675Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_9ac3ea20-a9b7-40fc-bdde-46673f59f025",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:07:15.676Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7106@5e74f76/verdict",
+      "runId": "pr:7106@5e74f76/verdict"
+    }
+  }
+}

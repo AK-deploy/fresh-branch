@@ -1,0 +1,172 @@
+diff --git a/.changeset/tidy-kanban-style-errors.md b/.changeset/tidy-kanban-style-errors.md
+new file mode 100644
+index 00000000000..92c1c099d8a
+--- /dev/null
++++ b/.changeset/tidy-kanban-style-errors.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: reject unsupported kanban style statements instead of rendering them as columns
+diff --git a/docs/syntax/kanban.md b/docs/syntax/kanban.md
+index 718be1bea66..19f21036203 100644
+--- a/docs/syntax/kanban.md
++++ b/docs/syntax/kanban.md
+@@ -12,6 +12,8 @@ Mermaid’s Kanban diagram allows you to create visual representations of tasks
+ 
+ A Kanban diagram in Mermaid starts with the kanban keyword, followed by the definition of columns (stages) and tasks within those columns.
+ 
++Kanban diagrams do not support `style <id> <css>` statements. These statements produce a parse error instead of adding a column. To use such text as a task or column label, enclose it in square brackets.
++
+ ```mermaid-example
+ kanban
+   column1[Column Title]
+diff --git a/packages/mermaid/src/diagrams/kanban/kanban.spec.ts b/packages/mermaid/src/diagrams/kanban/kanban.spec.ts
+index 3f4f5ab27db..3620ba105e8 100644
+--- a/packages/mermaid/src/diagrams/kanban/kanban.spec.ts
++++ b/packages/mermaid/src/diagrams/kanban/kanban.spec.ts
+@@ -12,6 +12,70 @@ describe('when parsing a kanban ', function () {
+     setLogLevel('trace');
+   });
+   describe('hierarchy', function () {
++    it.each(['', '  ', '\t'])(
++      'should reject unsupported style statements with indentation %j',
++      (indent) => {
++        const str = `kanban
++  todo[Todo]
++    card[Card]
++${indent}style card stroke:#AA00FF,fill:#E1BEE7`;
++
++        expect(() => kanban.parse(str)).toThrow(
++          'Unsupported kanban style statement: style card stroke:#AA00FF,fill:#E1BEE7'
++        );
++        expect(kanbanDB.getData().nodes.map((node) => node.id)).toEqual(['todo', 'card']);
++      }
++    );
++
++    it.each(['--accent2', '--accent_color'])(
++      'should reject unsupported style statements with custom property %s',
++      (property) => {
++        expect(() => kanban.parse(`kanban\n  todo[Todo]\n  style todo ${property}:red`)).toThrow(
++          `Unsupported kanban style statement: style todo ${property}:red`
++        );
++        expect(kanbanDB.getData().nodes.map((node) => node.id)).toEqual(['todo']);
++      }
++    );
++
++    it('should allow style in node ids, labels, and comments', () => {
++      kanban.parse(`kanban
++  style[Style guide]
++    styleGuide[style card fill:red]
++    style guide
++    style guide text[Style fill:red]
++  %% style card fill:red
++`);
++
++      expect(kanbanDB.getData().nodes.map((node) => node.label)).toEqual([
++        'Style guide',
++        'style card fill:red',
++        'style guide',
++        'Style fill:red',
++      ]);
++    });
++
++    it.each(['style card COLOR:red', 'style card --Accent:red', 'STYLE card background-COLOR:red'])(
++      'should reject unsupported style statements regardless of case: %s',
++      (statement) => {
++        expect(() => kanban.parse(`kanban\n  todo[Todo]\n    card[Card]\n  ${statement}`)).toThrow(
++          `Unsupported kanban style statement: ${statement}`
++        );
++        expect(kanbanDB.getData().nodes.map((node) => node.id)).toEqual(['todo', 'card']);
++      }
++    );
++
++    it('should preserve uppercase style-like text inside labels', () => {
++      kanban.parse(`kanban
++  todo[Todo]
++    guide[style Guide Owner: Alice]
++`);
++
++      expect(kanbanDB.getData().nodes.map((node) => node.label)).toEqual([
++        'Todo',
++        'style Guide Owner: Alice',
++      ]);
++    });
++
+     it('KNBN-1 should handle a simple root definition abc122', function () {
+       const str = `kanban
+     root`;
+diff --git a/packages/mermaid/src/diagrams/kanban/parser/kanban.jison b/packages/mermaid/src/diagrams/kanban/parser/kanban.jison
+index 6fb31bf0bbf..fccb797e315 100644
+--- a/packages/mermaid/src/diagrams/kanban/parser/kanban.jison
++++ b/packages/mermaid/src/diagrams/kanban/parser/kanban.jison
+@@ -48,6 +48,10 @@
+ \s*\%\%.*          {yy.getLogger().trace('Found comment',yytext); return 'SPACELINE';}
+ // \%\%[^\n]*\n                             /* skip comments */
+ "kanban"		       {return 'KANBAN';}
++// The case-insensitive lexer option also applies to CSS property names below.
++"style"[ \t]+[^ \t\r\n\(\[\)\{\}@]+[ \t]+[a-z_-][a-z0-9_-]*[ \t]*":"[^\n]* {
++                      throw new Error('Unsupported kanban style statement: ' + yytext.trim());
++                    }
+ ":::"              { this.begin('CLASS'); }
+ <CLASS>.+			     { this.popState();return 'CLASS'; }
+ <CLASS>\n				   { this.popState();}
+diff --git a/packages/mermaid/src/diagrams/kanban/samples.md b/packages/mermaid/src/diagrams/kanban/samples.md
+index a75cfeeeff6..8b9ad949270 100644
+--- a/packages/mermaid/src/diagrams/kanban/samples.md
++++ b/packages/mermaid/src/diagrams/kanban/samples.md
+@@ -35,7 +35,7 @@ kanban
+ 
+ ```
+ 
+-Background color for section
++Columns and tasks
+ 
+ ```mermaid
+ kanban
+@@ -48,10 +48,9 @@ kanban
+   id7[In progress]
+     id8[Design grammar]
+ 
+-  style n2 stroke:#AA00FF,fill:#E1BEE7
+ ```
+ 
+-Background color for section
++Task metadata
+ 
+ ```mermaid
+ kanban
+@@ -70,10 +69,9 @@ kanban
+     priority: high
+     descr: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+   }
+-  style n1 stroke:#AA00FF,fill:#E1BEE7
+ ```
+ 
+-Background color for section
++Task metadata
+ 
+ ```mermaid
+ ---
+@@ -98,7 +96,6 @@ kanban
+     priority: high
+     descr: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+   }
+-  style n1 stroke:#AA00FF,fill:#E1BEE7
+ ```
+ 
+ priority - dedicated
+diff --git a/packages/mermaid/src/docs/syntax/kanban.md b/packages/mermaid/src/docs/syntax/kanban.md
+index 3eae43782b8..346117af969 100644
+--- a/packages/mermaid/src/docs/syntax/kanban.md
++++ b/packages/mermaid/src/docs/syntax/kanban.md
+@@ -6,6 +6,8 @@ Mermaid’s Kanban diagram allows you to create visual representations of tasks
+ 
+ A Kanban diagram in Mermaid starts with the kanban keyword, followed by the definition of columns (stages) and tasks within those columns.
+ 
++Kanban diagrams do not support `style <id> <css>` statements. These statements produce a parse error instead of adding a column. To use such text as a task or column label, enclose it in square brackets.
++
+ ```mermaid-example
+ kanban
+   column1[Column Title]

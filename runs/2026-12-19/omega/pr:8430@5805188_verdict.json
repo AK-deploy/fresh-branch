@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_071bd792-b3af-408d-b850-a966d08fa60f",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:19:22.996Z",
+    "updatedAt": "2026-12-19T14:19:22.996Z",
+    "startedAt": "2026-12-19T14:18:37.043Z",
+    "endedAt": "2026-12-19T14:19:22.981Z",
+    "input": {
+      "item": {
+        "id": "pr:8430@5805188",
+        "pr": 8430,
+        "title": "fix(gantt): honor explicit end dates with custom formats",
+        "createdAt": "2026-10-12T18:55:25Z",
+        "diagramType": "gantt",
+        "author": "Arthur031221"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd:0:input",
+        "runId": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_071bd792-b3af-408d-b850-a966d08fa60f",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:18:37.043Z",
+        "endedAt": "2026-12-19T14:18:37.044Z",
+        "input": {
+          "item": {
+            "id": "pr:8430@5805188",
+            "pr": 8430,
+            "title": "fix(gantt): honor explicit end dates with custom formats",
+            "createdAt": "2026-10-12T18:55:25Z",
+            "diagramType": "gantt",
+            "author": "Arthur031221"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8430@5805188",
+            "pr": 8430,
+            "title": "fix(gantt): honor explicit end dates with custom formats",
+            "createdAt": "2026-10-12T18:55:25Z",
+            "diagramType": "gantt",
+            "author": "Arthur031221"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3098d429-2271-4c25-8fdc-a6d83aed4ff7"
+        ]
+      },
+      {
+        "id": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd:1:propose",
+        "runId": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_071bd792-b3af-408d-b850-a966d08fa60f",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:18:37.045Z",
+        "endedAt": "2026-12-19T14:19:22.943Z",
+        "input": {
+          "item": {
+            "id": "pr:8430@5805188",
+            "pr": 8430,
+            "title": "fix(gantt): honor explicit end dates with custom formats",
+            "createdAt": "2026-10-12T18:55:25Z",
+            "diagramType": "gantt",
+            "author": "Arthur031221"
+          }
+        },
+        "output": {
+          "id": "tool_call_85ca6819-6996-478d-83f6-bbc5e3a82040",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 45884,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_85ca6819-6996-478d-83f6-bbc5e3a82040",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 45884,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_20337fe1-9146-4ba1-ac39-8c809b092171"
+        ]
+      },
+      {
+        "id": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd:2:proof",
+        "runId": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_071bd792-b3af-408d-b850-a966d08fa60f",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:19:22.945Z",
+        "endedAt": "2026-12-19T14:19:22.949Z",
+        "input": {
+          "id": "tool_call_85ca6819-6996-478d-83f6-bbc5e3a82040",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 45884,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e9936322-867a-4b35-a964-afd154f40250",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e9936322-867a-4b35-a964-afd154f40250",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ca1d9621-44ab-43b5-b76b-bec21249d0e6"
+        ]
+      },
+      {
+        "id": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd:3:base_run",
+        "runId": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_071bd792-b3af-408d-b850-a966d08fa60f",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:19:22.950Z",
+        "endedAt": "2026-12-19T14:19:22.956Z",
+        "input": {
+          "id": "tool_call_e9936322-867a-4b35-a964-afd154f40250",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_afea1f80-b451-49b1-8c69-c95a069ab704",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_afea1f80-b451-49b1-8c69-c95a069ab704",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fe6220c7-7cbe-4bf4-8118-324a411d09c0"
+        ]
+      },
+      {
+        "id": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd:4:compare",
+        "runId": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_071bd792-b3af-408d-b850-a966d08fa60f",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:19:22.957Z",
+        "endedAt": "2026-12-19T14:19:22.965Z",
+        "input": {
+          "id": "tool_call_afea1f80-b451-49b1-8c69-c95a069ab704",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7b058eae-a6c1-4dbb-9878-e9890fec1667",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7b058eae-a6c1-4dbb-9878-e9890fec1667",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6ee3b150-1e76-48c2-b0df-0457d8fbc364"
+        ]
+      },
+      {
+        "id": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd:5:reproduce",
+        "runId": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_071bd792-b3af-408d-b850-a966d08fa60f",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:19:22.965Z",
+        "endedAt": "2026-12-19T14:19:22.971Z",
+        "input": {
+          "id": "tool_call_7b058eae-a6c1-4dbb-9878-e9890fec1667",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f613390d-0d65-4b9b-bdcb-5072df408690",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f613390d-0d65-4b9b-bdcb-5072df408690",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d5724717-3e96-4ca0-a7f8-2c739bdb2a59"
+        ]
+      },
+      {
+        "id": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd:6:reproduce_run",
+        "runId": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_071bd792-b3af-408d-b850-a966d08fa60f",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:19:22.971Z",
+        "endedAt": "2026-12-19T14:19:22.975Z",
+        "input": {
+          "id": "tool_call_f613390d-0d65-4b9b-bdcb-5072df408690",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_042baf29-fac7-4471-bb1c-b705a059356e",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_042baf29-fac7-4471-bb1c-b705a059356e",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_51246268-5c09-4ef5-b8be-a349dfde9247"
+        ]
+      },
+      {
+        "id": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd:7:decide",
+        "runId": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_071bd792-b3af-408d-b850-a966d08fa60f",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:19:22.975Z",
+        "endedAt": "2026-12-19T14:19:22.979Z",
+        "input": {
+          "id": "tool_call_042baf29-fac7-4471-bb1c-b705a059356e",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_fb309123-5187-4b80-95b3-bad5340c6d55",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_fb309123-5187-4b80-95b3-bad5340c6d55",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_80fed8a7-286c-40f0-9470-24840f5a1aec"
+        ]
+      },
+      {
+        "id": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd:8:final",
+        "runId": "workflow_run_75483452-a118-4e43-b1fc-cf82277b41fd",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_071bd792-b3af-408d-b850-a966d08fa60f",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:19:22.980Z",
+        "endedAt": "2026-12-19T14:19:22.980Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately mirrors v12's runtime, which treats an end as fixed only when it reads as `YYYY-MM-DD` (`schedule.ts:38,203`, pinned by `schedule.spec.ts:210`), and the PR gives accepted input a different schedule than v12's runtime, so it needs a new `v13/docs/decisions/D<n>.md` (D636) and a gantt divergence entry. No existing D-id covers it."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6bf07624-ed63-4f1c-aad4-13447a0eec16",
+          "workflow_checkpoint_a91f2e07-f2ed-4690-9871-4b63c18d000e"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_3098d429-2271-4c25-8fdc-a6d83aed4ff7",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:18:37.044Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_20337fe1-9146-4ba1-ac39-8c809b092171",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:19:22.944Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ca1d9621-44ab-43b5-b76b-bec21249d0e6",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:19:22.949Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fe6220c7-7cbe-4bf4-8118-324a411d09c0",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:19:22.957Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6ee3b150-1e76-48c2-b0df-0457d8fbc364",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:19:22.965Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d5724717-3e96-4ca0-a7f8-2c739bdb2a59",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:19:22.971Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_51246268-5c09-4ef5-b8be-a349dfde9247",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:19:22.975Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_80fed8a7-286c-40f0-9470-24840f5a1aec",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:19:22.980Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6bf07624-ed63-4f1c-aad4-13447a0eec16",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:19:22.980Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_a91f2e07-f2ed-4690-9871-4b63c18d000e",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:19:22.981Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8430@5805188/verdict",
+      "runId": "pr:8430@5805188/verdict"
+    }
+  }
+}

@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_e1913418-1207-4a0f-9412-e5dcc4c931ac",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:38:01.554Z",
+    "updatedAt": "2026-12-19T14:38:01.554Z",
+    "startedAt": "2026-12-19T14:37:23.231Z",
+    "endedAt": "2026-12-19T14:38:01.523Z",
+    "input": {
+      "item": {
+        "id": "pr:8811@9e73f46",
+        "pr": 8811,
+        "title": "fix(c4): apply named UpdateLayoutConfig attributes to the setting they name",
+        "createdAt": "2026-11-16T05:13:02Z",
+        "diagramType": "c4",
+        "author": "krish-goradia"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7:0:input",
+        "runId": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_e1913418-1207-4a0f-9412-e5dcc4c931ac",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:37:23.232Z",
+        "endedAt": "2026-12-19T14:37:23.233Z",
+        "input": {
+          "item": {
+            "id": "pr:8811@9e73f46",
+            "pr": 8811,
+            "title": "fix(c4): apply named UpdateLayoutConfig attributes to the setting they name",
+            "createdAt": "2026-11-16T05:13:02Z",
+            "diagramType": "c4",
+            "author": "krish-goradia"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8811@9e73f46",
+            "pr": 8811,
+            "title": "fix(c4): apply named UpdateLayoutConfig attributes to the setting they name",
+            "createdAt": "2026-11-16T05:13:02Z",
+            "diagramType": "c4",
+            "author": "krish-goradia"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_44d23524-4e50-4c67-b954-9fd62e01ec3c"
+        ]
+      },
+      {
+        "id": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7:1:propose",
+        "runId": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_e1913418-1207-4a0f-9412-e5dcc4c931ac",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:37:23.235Z",
+        "endedAt": "2026-12-19T14:38:01.468Z",
+        "input": {
+          "item": {
+            "id": "pr:8811@9e73f46",
+            "pr": 8811,
+            "title": "fix(c4): apply named UpdateLayoutConfig attributes to the setting they name",
+            "createdAt": "2026-11-16T05:13:02Z",
+            "diagramType": "c4",
+            "author": "krish-goradia"
+          }
+        },
+        "output": {
+          "id": "tool_call_4a7b9d89-143e-4b69-823c-98c0bdd61ce8",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug."
+          },
+          "metadata": {
+            "durationMs": 38205,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4a7b9d89-143e-4b69-823c-98c0bdd61ce8",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug."
+          },
+          "metadata": {
+            "durationMs": 38205,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_61534a83-e2b5-4d93-bf2f-5d9046de22ec"
+        ]
+      },
+      {
+        "id": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7:2:proof",
+        "runId": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_e1913418-1207-4a0f-9412-e5dcc4c931ac",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:38:01.470Z",
+        "endedAt": "2026-12-19T14:38:01.475Z",
+        "input": {
+          "id": "tool_call_4a7b9d89-143e-4b69-823c-98c0bdd61ce8",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug."
+          },
+          "metadata": {
+            "durationMs": 38205,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7929ac3e-19f9-45c5-bbf1-bd55a6c29b02",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7929ac3e-19f9-45c5-bbf1-bd55a6c29b02",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a171a2f7-393f-4608-b23b-81498abc4563"
+        ]
+      },
+      {
+        "id": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7:3:base_run",
+        "runId": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_e1913418-1207-4a0f-9412-e5dcc4c931ac",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:38:01.475Z",
+        "endedAt": "2026-12-19T14:38:01.500Z",
+        "input": {
+          "id": "tool_call_7929ac3e-19f9-45c5-bbf1-bd55a6c29b02",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_88d4c7b5-23a4-4d06-89bf-04970c44a4b8",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_88d4c7b5-23a4-4d06-89bf-04970c44a4b8",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_116fe15f-5e67-402e-9e44-8d9c744a406e"
+        ]
+      },
+      {
+        "id": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7:4:compare",
+        "runId": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_e1913418-1207-4a0f-9412-e5dcc4c931ac",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:38:01.501Z",
+        "endedAt": "2026-12-19T14:38:01.505Z",
+        "input": {
+          "id": "tool_call_88d4c7b5-23a4-4d06-89bf-04970c44a4b8",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_34c4b564-e460-4660-b307-450ceae9703c",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_34c4b564-e460-4660-b307-450ceae9703c",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_25a36a45-1e3c-4425-8be1-191c16f3b68c"
+        ]
+      },
+      {
+        "id": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7:5:reproduce",
+        "runId": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_e1913418-1207-4a0f-9412-e5dcc4c931ac",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:38:01.506Z",
+        "endedAt": "2026-12-19T14:38:01.509Z",
+        "input": {
+          "id": "tool_call_34c4b564-e460-4660-b307-450ceae9703c",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6b083199-882a-4794-8f4c-34a7fb4edd6e",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6b083199-882a-4794-8f4c-34a7fb4edd6e",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e0dfc54d-2151-42fd-bbe4-6041dd708b43"
+        ]
+      },
+      {
+        "id": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7:6:reproduce_run",
+        "runId": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_e1913418-1207-4a0f-9412-e5dcc4c931ac",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:38:01.510Z",
+        "endedAt": "2026-12-19T14:38:01.513Z",
+        "input": {
+          "id": "tool_call_6b083199-882a-4794-8f4c-34a7fb4edd6e",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1fdb1f96-af10-4e32-94cf-1a5cfbbe616b",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1fdb1f96-af10-4e32-94cf-1a5cfbbe616b",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_208fab59-60ab-40c6-81c1-3082358f37a0"
+        ]
+      },
+      {
+        "id": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7:7:decide",
+        "runId": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_e1913418-1207-4a0f-9412-e5dcc4c931ac",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:38:01.513Z",
+        "endedAt": "2026-12-19T14:38:01.520Z",
+        "input": {
+          "id": "tool_call_1fdb1f96-af10-4e32-94cf-1a5cfbbe616b",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bec0d557-23aa-486d-90c8-8a56244f3f72",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bec0d557-23aa-486d-90c8-8a56244f3f72",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8f705020-f9f4-464a-a955-50c6e7a25259"
+        ]
+      },
+      {
+        "id": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7:8:final",
+        "runId": "workflow_run_d08b0fef-00e3-4d8d-aee6-e36ffe9592b7",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_e1913418-1207-4a0f-9412-e5dcc4c931ac",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:38:01.522Z",
+        "endedAt": "2026-12-19T14:38:01.522Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's by-position reading of `UpdateLayoutConfig` on purpose (D452, MIGRATION.md, and a `parse.spec.ts` test), so the PR would give accepted input a different model than v12's runtime, which needs a maintainer decision file even though v12's result is a bug."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_18516d8a-677d-45c3-9999-0e0435d1bd38",
+          "workflow_checkpoint_8f116150-4586-4e6a-aef1-ecd4fac0a9e3"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_44d23524-4e50-4c67-b954-9fd62e01ec3c",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:37:23.233Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_61534a83-e2b5-4d93-bf2f-5d9046de22ec",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:38:01.469Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a171a2f7-393f-4608-b23b-81498abc4563",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:38:01.475Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_116fe15f-5e67-402e-9e44-8d9c744a406e",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:38:01.500Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_25a36a45-1e3c-4425-8be1-191c16f3b68c",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:38:01.505Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e0dfc54d-2151-42fd-bbe4-6041dd708b43",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:38:01.509Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_208fab59-60ab-40c6-81c1-3082358f37a0",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:38:01.513Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8f705020-f9f4-464a-a955-50c6e7a25259",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:38:01.521Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_18516d8a-677d-45c3-9999-0e0435d1bd38",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:38:01.522Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_8f116150-4586-4e6a-aef1-ecd4fac0a9e3",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:38:01.523Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8811@9e73f46/verdict",
+      "runId": "pr:8811@9e73f46/verdict"
+    }
+  }
+}

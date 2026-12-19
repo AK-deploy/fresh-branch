@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_22166d0e-fc9c-48e6-9808-e81790dbd2fc",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:00:10.072Z",
+    "updatedAt": "2026-12-19T13:00:10.072Z",
+    "startedAt": "2026-12-19T12:59:10.288Z",
+    "endedAt": "2026-12-19T13:00:10.061Z",
+    "input": {
+      "item": {
+        "id": "pr:6100@b264dbc",
+        "pr": 6100,
+        "title": "#5858 - fix: Timeline node width made dynamic",
+        "createdAt": "2024-11-30T00:26:51Z",
+        "diagramType": "timeline",
+        "author": "afmireski"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56:0:input",
+        "runId": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22166d0e-fc9c-48e6-9808-e81790dbd2fc",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T12:58:56.317Z",
+        "endedAt": "2026-12-19T12:58:56.331Z",
+        "input": {
+          "item": {
+            "id": "pr:6100@b264dbc",
+            "pr": 6100,
+            "title": "#5858 - fix: Timeline node width made dynamic",
+            "createdAt": "2024-11-30T00:26:51Z",
+            "diagramType": "timeline",
+            "author": "afmireski"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:6100@b264dbc",
+            "pr": 6100,
+            "title": "#5858 - fix: Timeline node width made dynamic",
+            "createdAt": "2024-11-30T00:26:51Z",
+            "diagramType": "timeline",
+            "author": "afmireski"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6b6f1f53-e09f-4d9a-a04f-2cfe9e3ab572"
+        ]
+      },
+      {
+        "id": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56:1:propose",
+        "runId": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22166d0e-fc9c-48e6-9808-e81790dbd2fc",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T12:59:10.294Z",
+        "endedAt": "2026-12-19T13:00:09.678Z",
+        "input": {
+          "item": {
+            "id": "pr:6100@b264dbc",
+            "pr": 6100,
+            "title": "#5858 - fix: Timeline node width made dynamic",
+            "createdAt": "2024-11-30T00:26:51Z",
+            "diagramType": "timeline",
+            "author": "afmireski"
+          }
+        },
+        "output": {
+          "id": "tool_call_88e2c2b4-f196-4ec7-a9d0-ef5c76391152",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 59338,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_88e2c2b4-f196-4ec7-a9d0-ef5c76391152",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 59338,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8b98e0fb-e666-402c-84d3-c434a62d3e4f"
+        ]
+      },
+      {
+        "id": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56:2:proof",
+        "runId": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22166d0e-fc9c-48e6-9808-e81790dbd2fc",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:00:09.691Z",
+        "endedAt": "2026-12-19T13:00:09.766Z",
+        "input": {
+          "id": "tool_call_88e2c2b4-f196-4ec7-a9d0-ef5c76391152",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 59338,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7dbe6de3-3424-4bc3-aec0-93a024d6ad6f",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7dbe6de3-3424-4bc3-aec0-93a024d6ad6f",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_48631e8c-3ff0-47ae-807c-7d9a1832b123"
+        ]
+      },
+      {
+        "id": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56:3:base_run",
+        "runId": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22166d0e-fc9c-48e6-9808-e81790dbd2fc",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:00:09.769Z",
+        "endedAt": "2026-12-19T13:00:09.834Z",
+        "input": {
+          "id": "tool_call_7dbe6de3-3424-4bc3-aec0-93a024d6ad6f",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0d4d107e-619d-4ba1-8a59-69aea19602e7",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0d4d107e-619d-4ba1-8a59-69aea19602e7",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2cc0e63b-880a-4878-8333-0cbf0a927653"
+        ]
+      },
+      {
+        "id": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56:4:compare",
+        "runId": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22166d0e-fc9c-48e6-9808-e81790dbd2fc",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:00:09.836Z",
+        "endedAt": "2026-12-19T13:00:09.907Z",
+        "input": {
+          "id": "tool_call_0d4d107e-619d-4ba1-8a59-69aea19602e7",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_af8847b6-edb5-476a-80a7-9bcc61099e08",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_af8847b6-edb5-476a-80a7-9bcc61099e08",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6ae12917-47f3-4137-82b0-ae469e433c32"
+        ]
+      },
+      {
+        "id": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56:5:reproduce",
+        "runId": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22166d0e-fc9c-48e6-9808-e81790dbd2fc",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:00:09.910Z",
+        "endedAt": "2026-12-19T13:00:09.972Z",
+        "input": {
+          "id": "tool_call_af8847b6-edb5-476a-80a7-9bcc61099e08",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_82dcd734-dba8-4c26-9142-343d02035912",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_82dcd734-dba8-4c26-9142-343d02035912",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5e97d723-3af7-4575-a011-65daf8c3ee6f"
+        ]
+      },
+      {
+        "id": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56:6:reproduce_run",
+        "runId": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22166d0e-fc9c-48e6-9808-e81790dbd2fc",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:00:09.973Z",
+        "endedAt": "2026-12-19T13:00:10.003Z",
+        "input": {
+          "id": "tool_call_82dcd734-dba8-4c26-9142-343d02035912",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a7cc6b1d-d2df-4bff-8b01-8bf3eb4251c2",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a7cc6b1d-d2df-4bff-8b01-8bf3eb4251c2",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1b73a62b-b290-494e-823c-8e8ea4d71033"
+        ]
+      },
+      {
+        "id": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56:7:decide",
+        "runId": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22166d0e-fc9c-48e6-9808-e81790dbd2fc",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:00:10.010Z",
+        "endedAt": "2026-12-19T13:00:10.049Z",
+        "input": {
+          "id": "tool_call_a7cc6b1d-d2df-4bff-8b01-8bf3eb4251c2",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1329e4a9-020c-4b3f-a2a3-4a122c73c7a1",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1329e4a9-020c-4b3f-a2a3-4a122c73c7a1",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f7ef0dcc-ca24-48f4-bf7d-2204db5074f0"
+        ]
+      },
+      {
+        "id": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56:8:final",
+        "runId": "workflow_run_26fd89fb-9405-4660-a9ab-7851b5e23a56",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22166d0e-fc9c-48e6-9808-e81790dbd2fc",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:00:10.054Z",
+        "endedAt": "2026-12-19T13:00:10.058Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7e949909-763f-4dec-944c-6c6528f0520d",
+          "workflow_checkpoint_65bd99ef-f1f6-4027-8893-446cfce8e236"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_6b6f1f53-e09f-4d9a-a04f-2cfe9e3ab572",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T12:58:56.335Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8b98e0fb-e666-402c-84d3-c434a62d3e4f",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:00:09.687Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_48631e8c-3ff0-47ae-807c-7d9a1832b123",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:00:09.767Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2cc0e63b-880a-4878-8333-0cbf0a927653",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:00:09.834Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6ae12917-47f3-4137-82b0-ae469e433c32",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:00:09.908Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5e97d723-3af7-4575-a011-65daf8c3ee6f",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:00:09.972Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1b73a62b-b290-494e-823c-8e8ea4d71033",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:00:10.003Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f7ef0dcc-ca24-48f4-bf7d-2204db5074f0",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:00:10.051Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_7e949909-763f-4dec-944c-6c6528f0520d",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:00:10.059Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_65bd99ef-f1f6-4027-8893-446cfce8e236",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:00:10.061Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:6100@b264dbc/verdict",
+      "runId": "pr:6100@b264dbc/verdict"
+    }
+  }
+}

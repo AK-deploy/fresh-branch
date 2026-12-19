@@ -1,0 +1,126 @@
+diff --git a/.changeset/keep-comment-like-lines-in-strings.md b/.changeset/keep-comment-like-lines-in-strings.md
+new file mode 100644
+index 00000000000..64f3af7b527
+--- /dev/null
++++ b/.changeset/keep-comment-like-lines-in-strings.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: lines starting with `%%` inside a quoted string are no longer removed as comments
+diff --git a/packages/mermaid/src/diagram-api/comments.spec.ts b/packages/mermaid/src/diagram-api/comments.spec.ts
+index febca83e92b..689fb600529 100644
+--- a/packages/mermaid/src/diagram-api/comments.spec.ts
++++ b/packages/mermaid/src/diagram-api/comments.spec.ts
+@@ -89,4 +89,49 @@ graph TD
+       "
+     `);
+   });
++
++  it('should keep lines starting with %% inside a quoted string', () => {
++    const text = `graph
++  a---b["first line
++  %% second line
++  third line"]
++%% This is a comment
++`;
++    expect(cleanupComments(text)).toMatchInlineSnapshot(`
++      "graph
++        a---b["first line
++        %% second line
++        third line"]
++      "
++    `);
++  });
++
++  it('should keep lines starting with %% inside a markdown string', () => {
++    const text = `graph
++  a["\`**first line**
++  %% _second line_\`"]
++`;
++    expect(cleanupComments(text)).toMatchInlineSnapshot(`
++      "graph
++        a["\`**first line**
++        %% _second line_\`"]
++      "
++    `);
++  });
++
++  it('should ignore quotes inside removed comments', () => {
++    const text = `graph
++%% A comment with an "unbalanced quote
++  A-->B
++%% This is a comment
++  B["label"]
++%% This is another comment
++`;
++    expect(cleanupComments(text)).toMatchInlineSnapshot(`
++      "graph
++        A-->B
++        B["label"]
++      "
++    `);
++  });
+ });
+diff --git a/packages/mermaid/src/diagram-api/comments.ts b/packages/mermaid/src/diagram-api/comments.ts
+index 8141deee0fd..3df7f392893 100644
+--- a/packages/mermaid/src/diagram-api/comments.ts
++++ b/packages/mermaid/src/diagram-api/comments.ts
+@@ -1,8 +1,31 @@
+ /**
+- * Remove all lines starting with `%%` from the text that don't contain a `%%{`
++ * Remove all lines starting with `%%` from the text that don't contain a `%%{`.
++ * Lines that are inside a double-quoted string (e.g. a multi-line node label) are kept,
++ * as they are part of the text and not comments.
+  * @param text - The text to remove comments from
+  * @returns cleaned text
+  */
+ export const cleanupComments = (text: string): string => {
+-  return text.replace(/^\s*%%(?!{)[^\n]+\n?/gm, '').trimStart();
++  let inString = false;
++  let lastIndex = 0;
++  const trackQuotes = (segment: string) => {
++    for (const char of segment) {
++      if (char === '"') {
++        inString = !inString;
++      }
++    }
++  };
++
++  return text
++    .replace(/^\s*%%(?!{)[^\n]+\n?/gm, (match: string, offset: number) => {
++      trackQuotes(text.slice(lastIndex, offset));
++      lastIndex = offset + match.length;
++      if (inString) {
++        trackQuotes(match);
++        return match;
++      }
++      // Quotes inside a removed comment must not affect the string state.
++      return '';
++    })
++    .trimStart();
+ };
+diff --git a/packages/mermaid/src/diagrams/flowchart/parser/flow-comments.spec.js b/packages/mermaid/src/diagrams/flowchart/parser/flow-comments.spec.js
+index 99462f8db4b..5b6dc836ee5 100644
+--- a/packages/mermaid/src/diagrams/flowchart/parser/flow-comments.spec.js
++++ b/packages/mermaid/src/diagrams/flowchart/parser/flow-comments.spec.js
+@@ -151,4 +151,18 @@ describe('[Comments] when parsing', () => {
+     expect(edges[0].type).toBe('arrow_point');
+     expect(edges[0].text).toBe('');
+   });
++
++  it('should keep lines starting with %% inside a multi-line node label', function () {
++    flow.parser.parse(
++      cleanupComments('graph\n  a---b["first line\n  %% second line\n  third line"]\n%% Comment')
++    );
++
++    const vert = flow.parser.yy.getVertices();
++    const edges = flow.parser.yy.getEdges();
++
++    expect(vert.get('b').text).toBe('first line\n  %% second line\n  third line');
++    expect(edges.length).toBe(1);
++    expect(edges[0].start).toBe('a');
++    expect(edges[0].end).toBe('b');
++  });
+ });

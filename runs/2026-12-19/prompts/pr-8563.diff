@@ -1,0 +1,62 @@
+diff --git a/.changeset/venn-comment-after-single-char.md b/.changeset/venn-comment-after-single-char.md
+new file mode 100644
+index 00000000000..8b8505b096a
+--- /dev/null
++++ b/.changeset/venn-comment-after-single-char.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: keep a one-character Venn name when a %% comment follows it (#8541)
+diff --git a/packages/mermaid/src/diagrams/venn/parser/venn.jison b/packages/mermaid/src/diagrams/venn/parser/venn.jison
+index 6b5063a5e63..8b46e8b79ff 100644
+--- a/packages/mermaid/src/diagrams/venn/parser/venn.jison
++++ b/packages/mermaid/src/diagrams/venn/parser/venn.jison
+@@ -5,7 +5,6 @@
+ 
+ %%
+ \%\%(?!\{)[^\n]*   /* skip comments */
+-[^\}]\%\%[^\n]*    /* skip comments */
+ 
+ <bol>[ \t]+(?=[\n\r])  /* ignore whitespace-only lines */
+ <bol>[ \t]+(?=text\b)  {
+diff --git a/packages/mermaid/src/diagrams/venn/parser/venn.spec.ts b/packages/mermaid/src/diagrams/venn/parser/venn.spec.ts
+index 9e30e9ae079..eb9fbfaa896 100644
+--- a/packages/mermaid/src/diagrams/venn/parser/venn.spec.ts
++++ b/packages/mermaid/src/diagrams/venn/parser/venn.spec.ts
+@@ -239,6 +239,34 @@ describe('Venn diagram', function () {
+     expect(() => venn.parse(str)).toThrow('unknown set identifier');
+   });
+ 
++  test('%% comment directly after a single-character identifier does not swallow it', () => {
++    const str = `venn-beta
++set A%% note
++set B
++union A,B
++`;
++    venn.parse(str);
++    expect(db.getSubsetData()).toEqual([
++      expect.objectContaining({ sets: ['A'], size: 10 }),
++      expect.objectContaining({ sets: ['B'], size: 10 }),
++      expect.objectContaining({ sets: ['A', 'B'], size: 2.5 }),
++    ]);
++  });
++
++  test('%% comment directly after a size value does not swallow the colon', () => {
++    const str = `venn-beta
++set A:5%% note
++set B
++union A,B
++`;
++    venn.parse(str);
++    expect(db.getSubsetData()).toEqual([
++      expect.objectContaining({ sets: ['A'], size: 5 }),
++      expect.objectContaining({ sets: ['B'], size: 10 }),
++      expect.objectContaining({ sets: ['A', 'B'], size: 2.5 }),
++    ]);
++  });
++
+   test('quoted identifiers', () => {
+     const str = `venn-beta
+         set "Foo Bar"

@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_a8e7582f-8d35-45fc-9b0e-4bce681ce065",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:11:44.629Z",
+    "updatedAt": "2026-12-19T13:11:44.629Z",
+    "startedAt": "2026-12-19T13:10:38.497Z",
+    "endedAt": "2026-12-19T13:11:44.612Z",
+    "input": {
+      "item": {
+        "id": "pr:7610@0b97250",
+        "pr": 7610,
+        "title": "fix: support nested generic types in class diagram definitions",
+        "createdAt": "2026-04-12T02:15:18Z",
+        "diagramType": "class",
+        "author": "M-a-c"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f:0:input",
+        "runId": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a8e7582f-8d35-45fc-9b0e-4bce681ce065",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T13:10:38.497Z",
+        "endedAt": "2026-12-19T13:10:38.497Z",
+        "input": {
+          "item": {
+            "id": "pr:7610@0b97250",
+            "pr": 7610,
+            "title": "fix: support nested generic types in class diagram definitions",
+            "createdAt": "2026-04-12T02:15:18Z",
+            "diagramType": "class",
+            "author": "M-a-c"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:7610@0b97250",
+            "pr": 7610,
+            "title": "fix: support nested generic types in class diagram definitions",
+            "createdAt": "2026-04-12T02:15:18Z",
+            "diagramType": "class",
+            "author": "M-a-c"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1f50cba9-0d3e-4896-ba23-7b1d9156f70d"
+        ]
+      },
+      {
+        "id": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f:1:propose",
+        "runId": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a8e7582f-8d35-45fc-9b0e-4bce681ce065",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T13:10:38.498Z",
+        "endedAt": "2026-12-19T13:11:44.509Z",
+        "input": {
+          "item": {
+            "id": "pr:7610@0b97250",
+            "pr": 7610,
+            "title": "fix: support nested generic types in class diagram definitions",
+            "createdAt": "2026-04-12T02:15:18Z",
+            "diagramType": "class",
+            "author": "M-a-c"
+          }
+        },
+        "output": {
+          "id": "tool_call_72174c27-4d9c-4bcc-ab31-0dde4bf0435e",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 65990,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_72174c27-4d9c-4bcc-ab31-0dde4bf0435e",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 65990,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d97ab79f-48f7-4e99-bf0c-07ca894758c6"
+        ]
+      },
+      {
+        "id": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f:2:proof",
+        "runId": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a8e7582f-8d35-45fc-9b0e-4bce681ce065",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:11:44.514Z",
+        "endedAt": "2026-12-19T13:11:44.533Z",
+        "input": {
+          "id": "tool_call_72174c27-4d9c-4bcc-ab31-0dde4bf0435e",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 65990,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_85f022c2-df4c-47c1-8be5-f7eaa2bb2ff9",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_85f022c2-df4c-47c1-8be5-f7eaa2bb2ff9",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_92e25577-b5c1-473a-bfe8-bc9b894c9f3c"
+        ]
+      },
+      {
+        "id": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f:3:base_run",
+        "runId": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a8e7582f-8d35-45fc-9b0e-4bce681ce065",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:11:44.535Z",
+        "endedAt": "2026-12-19T13:11:44.547Z",
+        "input": {
+          "id": "tool_call_85f022c2-df4c-47c1-8be5-f7eaa2bb2ff9",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_36455348-6a3a-4deb-a450-9493daa0eb57",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_36455348-6a3a-4deb-a450-9493daa0eb57",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_10589906-86e4-480e-8f87-793472467fc7"
+        ]
+      },
+      {
+        "id": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f:4:compare",
+        "runId": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a8e7582f-8d35-45fc-9b0e-4bce681ce065",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:11:44.548Z",
+        "endedAt": "2026-12-19T13:11:44.561Z",
+        "input": {
+          "id": "tool_call_36455348-6a3a-4deb-a450-9493daa0eb57",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bc030308-6e65-4b9e-9ad5-444e77cb0e14",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bc030308-6e65-4b9e-9ad5-444e77cb0e14",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5f845888-a915-4ff4-9a46-cdc1f5b35815"
+        ]
+      },
+      {
+        "id": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f:5:reproduce",
+        "runId": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a8e7582f-8d35-45fc-9b0e-4bce681ce065",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:11:44.563Z",
+        "endedAt": "2026-12-19T13:11:44.576Z",
+        "input": {
+          "id": "tool_call_bc030308-6e65-4b9e-9ad5-444e77cb0e14",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4e5abeb6-b1a1-4e61-88ef-4a9be41769cb",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4e5abeb6-b1a1-4e61-88ef-4a9be41769cb",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_677d224d-e6a2-47bf-866a-8727d6bcd99c"
+        ]
+      },
+      {
+        "id": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f:6:reproduce_run",
+        "runId": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a8e7582f-8d35-45fc-9b0e-4bce681ce065",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:11:44.578Z",
+        "endedAt": "2026-12-19T13:11:44.594Z",
+        "input": {
+          "id": "tool_call_4e5abeb6-b1a1-4e61-88ef-4a9be41769cb",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c58fe261-60ea-4577-8b8f-f81182f8c1ad",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c58fe261-60ea-4577-8b8f-f81182f8c1ad",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_89dfcc81-68c7-43b7-957a-b37e48550ce9"
+        ]
+      },
+      {
+        "id": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f:7:decide",
+        "runId": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a8e7582f-8d35-45fc-9b0e-4bce681ce065",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:11:44.596Z",
+        "endedAt": "2026-12-19T13:11:44.608Z",
+        "input": {
+          "id": "tool_call_c58fe261-60ea-4577-8b8f-f81182f8c1ad",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a8ccfa89-704a-43f1-947a-c24c90248e7c",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a8ccfa89-704a-43f1-947a-c24c90248e7c",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f8bc1af7-6bb3-4728-98f3-9d0a78015881"
+        ]
+      },
+      {
+        "id": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f:8:final",
+        "runId": "workflow_run_935d992a-27a6-4a4d-a9b4-d86acd23e23f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a8e7582f-8d35-45fc-9b0e-4bce681ce065",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:11:44.610Z",
+        "endedAt": "2026-12-19T13:11:44.611Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1c4ff9b7-be97-4538-be5f-adcc1a054c07",
+          "workflow_checkpoint_8488505f-2bc0-438b-b1c3-7d9b49de6b00"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_1f50cba9-0d3e-4896-ba23-7b1d9156f70d",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T13:10:38.497Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d97ab79f-48f7-4e99-bf0c-07ca894758c6",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:11:44.511Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_92e25577-b5c1-473a-bfe8-bc9b894c9f3c",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:11:44.533Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_10589906-86e4-480e-8f87-793472467fc7",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:11:44.547Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5f845888-a915-4ff4-9a46-cdc1f5b35815",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:11:44.561Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_677d224d-e6a2-47bf-866a-8727d6bcd99c",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:11:44.576Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_89dfcc81-68c7-43b7-957a-b37e48550ce9",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:11:44.594Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f8bc1af7-6bb3-4728-98f3-9d0a78015881",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:11:44.609Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1c4ff9b7-be97-4538-be5f-adcc1a054c07",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:11:44.611Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_8488505f-2bc0-438b-b1c3-7d9b49de6b00",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:11:44.612Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7610@0b97250/verdict",
+      "runId": "pr:7610@0b97250/verdict"
+    }
+  }
+}

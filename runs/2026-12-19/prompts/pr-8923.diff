@@ -1,0 +1,161 @@
+diff --git a/.changeset/gantt-numeric-section-order.md b/.changeset/gantt-numeric-section-order.md
+new file mode 100644
+index 00000000000..a4059727f25
+--- /dev/null
++++ b/.changeset/gantt-numeric-section-order.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: Keep gantt section labels in declaration order when a section name is a number, so each label stays next to its own tasks
+diff --git a/e2e/diagrams/gantt/pr-check/should-render-number-like-section-names-in-declaration-order.mmd b/e2e/diagrams/gantt/pr-check/should-render-number-like-section-names-in-declaration-order.mmd
+new file mode 100644
+index 00000000000..c200dcd4226
+--- /dev/null
++++ b/e2e/diagrams/gantt/pr-check/should-render-number-like-section-names-in-declaration-order.mmd
+@@ -0,0 +1,20 @@
++---
++description: >-
++  Issue #5732: a section with a number-like name ("501") must keep its
++  declared position, with its label next to its own tasks.
++---
++gantt
++  title Releases
++  dateFormat YYYY-MM
++
++  section ZZ
++  Main Development1 :2024-06-01, 10d
++  Release Branch: 5d
++  Validate  : 1d
++  Stage     : 1d
++  Release : 1d
++
++  section 501
++  Main Development3 :2024-06-15, 10d
++  Release Branch: 5d
++  Validate  :2d
+diff --git a/packages/mermaid/src/diagrams/gantt/ganttRenderer.js b/packages/mermaid/src/diagrams/gantt/ganttRenderer.js
+index 22a05621f15..d8b17937202 100644
+--- a/packages/mermaid/src/diagrams/gantt/ganttRenderer.js
++++ b/packages/mermaid/src/diagrams/gantt/ganttRenderer.js
+@@ -124,7 +124,9 @@ export const draw = function (text, id, version, diagObj) {
+   }
+ 
+   categories = checkUnique(categories);
+-  const categoryHeights = {};
++  // A Map keeps sections in declaration order; plain object keys would put
++  // integer-like section names (e.g. "501") first.
++  const categoryHeights = new Map();
+ 
+   let h = 2 * conf.topPadding;
+   if (diagObj.db.getDisplayMode() === 'compact' || conf.displayMode === 'compact') {
+@@ -138,16 +140,19 @@ export const draw = function (text, id, version, diagObj) {
+     }
+ 
+     let intersections = 0;
+-    for (const category of Object.keys(categoryElements)) {
++    for (const category of categories) {
+       const categoryHeight = getMaxIntersections(categoryElements[category], intersections) + 1;
+       intersections += categoryHeight;
+       h += categoryHeight * (conf.barHeight + conf.barGap);
+-      categoryHeights[category] = categoryHeight;
++      categoryHeights.set(category, categoryHeight);
+     }
+   } else {
+     h += tasksWithoutVert.length * (conf.barHeight + conf.barGap);
+     for (const category of categories) {
+-      categoryHeights[category] = tasksWithoutVert.filter((task) => task.type === category).length;
++      categoryHeights.set(
++        category,
++        tasksWithoutVert.filter((task) => task.type === category).length
++      );
+     }
+   }
+ 
+@@ -803,7 +808,7 @@ export const draw = function (text, id, version, diagObj) {
+   function vertLabels(theGap, theTopPad) {
+     let prevGap = 0;
+ 
+-    const numOccurrences = Object.keys(categoryHeights).map((d) => [d, categoryHeights[d]]);
++    const numOccurrences = [...categoryHeights];
+ 
+     svg
+       .append('g') // without doing this, impossible to put grid lines behind text
+diff --git a/packages/mermaid/src/diagrams/gantt/ganttRenderer.spec.ts b/packages/mermaid/src/diagrams/gantt/ganttRenderer.spec.ts
+new file mode 100644
+index 00000000000..7dea72456b9
+--- /dev/null
++++ b/packages/mermaid/src/diagrams/gantt/ganttRenderer.spec.ts
+@@ -0,0 +1,71 @@
++// @ts-ignore: JISON doesn't support types
++import ganttParser from './parser/gantt.jison';
++import ganttDb from './ganttDb.js';
++import ganttRenderer from './ganttRenderer.js';
++
++const renderGantt = (text: string, displayMode = '') => {
++  ganttDb.clear();
++  ganttParser.parser.yy = ganttDb;
++  ganttParser.parse(text);
++  ganttDb.setDisplayMode(displayMode);
++  ganttRenderer.draw(text, 'gantt-svg', '1.0.0', { db: ganttDb } as any);
++};
++
++/** Section labels as rendered, top to bottom. */
++const getSectionTitles = () =>
++  [...document.querySelectorAll('text.sectionTitle')]
++    .map((el) => ({ text: el.textContent, y: Number(el.getAttribute('y')) }))
++    .sort((a, b) => a.y - b.y)
++    .map(({ text }) => text);
++
++/** Section of each task bar, top to bottom. */
++const getTaskSections = () => {
++  const sections: string[] = [];
++  [...document.querySelectorAll('rect.task')]
++    .map((el: any) => ({ section: el.__data__.section, y: Number(el.getAttribute('y')) }))
++    .sort((a, b) => a.y - b.y)
++    .forEach(({ section }) => {
++      if (sections.at(-1) !== section) {
++        sections.push(section);
++      }
++    });
++  return sections;
++};
++
++describe('ganttRenderer', () => {
++  beforeAll(() => {
++    // jsdom does not implement getBBox, which the renderer uses to place task text
++    (window.SVGElement.prototype as any).getBBox ??= () => ({ x: 0, y: 0, width: 0, height: 0 });
++  });
++
++  beforeEach(() => {
++    document.body.innerHTML = '<svg id="gantt-svg"></svg>';
++  });
++
++  // https://github.com/mermaid-js/mermaid/issues/5732
++  describe.each(['', 'compact'])(
++    'with number-like section names (displayMode: "%s")',
++    (displayMode) => {
++      const text = `gantt
++        dateFormat YYYY-MM-DD
++        section ZZ
++        Main Development1 :2024-06-01, 10d
++        Release Branch    :5d
++        section 501
++        Main Development3 :2024-06-15, 10d
++        Validate          :2d
++        section 2
++        Stage             :2024-06-20, 1d`;
++
++      it('should keep section labels in declaration order', () => {
++        renderGantt(text, displayMode);
++        expect(getSectionTitles()).toEqual(['ZZ', '501', '2']);
++      });
++
++      it('should draw each task row next to its own section label', () => {
++        renderGantt(text, displayMode);
++        expect(getTaskSections()).toEqual(getSectionTitles());
++      });
++    }
++  );
++});

@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_82b9e3bc-8fa9-4d99-8b63-c7daac04f5f7",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:16:47.666Z",
+    "updatedAt": "2026-12-19T13:16:47.666Z",
+    "startedAt": "2026-12-19T13:16:08.619Z",
+    "endedAt": "2026-12-19T13:16:47.659Z",
+    "input": {
+      "item": {
+        "id": "pr:7998@d96085c",
+        "pr": 7998,
+        "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+        "createdAt": "2026-07-25T18:47:48Z",
+        "diagramType": "sankey",
+        "author": "Lfan-ke"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0:0:input",
+        "runId": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_82b9e3bc-8fa9-4d99-8b63-c7daac04f5f7",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T13:16:08.619Z",
+        "endedAt": "2026-12-19T13:16:08.619Z",
+        "input": {
+          "item": {
+            "id": "pr:7998@d96085c",
+            "pr": 7998,
+            "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+            "createdAt": "2026-07-25T18:47:48Z",
+            "diagramType": "sankey",
+            "author": "Lfan-ke"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:7998@d96085c",
+            "pr": 7998,
+            "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+            "createdAt": "2026-07-25T18:47:48Z",
+            "diagramType": "sankey",
+            "author": "Lfan-ke"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7136e24b-8f6e-4e1a-9795-5887f75c0cd0"
+        ]
+      },
+      {
+        "id": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0:1:propose",
+        "runId": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_82b9e3bc-8fa9-4d99-8b63-c7daac04f5f7",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T13:16:08.621Z",
+        "endedAt": "2026-12-19T13:16:47.633Z",
+        "input": {
+          "item": {
+            "id": "pr:7998@d96085c",
+            "pr": 7998,
+            "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+            "createdAt": "2026-07-25T18:47:48Z",
+            "diagramType": "sankey",
+            "author": "Lfan-ke"
+          }
+        },
+        "output": {
+          "id": "tool_call_6bcccb24-5287-4a8b-8c7c-e7e451ea76e1",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+          },
+          "metadata": {
+            "durationMs": 38964,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6bcccb24-5287-4a8b-8c7c-e7e451ea76e1",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+          },
+          "metadata": {
+            "durationMs": 38964,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_81bd5368-ff34-4df9-ae08-111845fed76b"
+        ]
+      },
+      {
+        "id": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0:2:proof",
+        "runId": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_82b9e3bc-8fa9-4d99-8b63-c7daac04f5f7",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:16:47.635Z",
+        "endedAt": "2026-12-19T13:16:47.638Z",
+        "input": {
+          "id": "tool_call_6bcccb24-5287-4a8b-8c7c-e7e451ea76e1",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+          },
+          "metadata": {
+            "durationMs": 38964,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e2903e6e-3723-4845-88eb-c403a26ff8d0",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e2903e6e-3723-4845-88eb-c403a26ff8d0",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f889fdfd-e8d6-4e48-9d4f-02e0383c744a"
+        ]
+      },
+      {
+        "id": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0:3:base_run",
+        "runId": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_82b9e3bc-8fa9-4d99-8b63-c7daac04f5f7",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:16:47.638Z",
+        "endedAt": "2026-12-19T13:16:47.642Z",
+        "input": {
+          "id": "tool_call_e2903e6e-3723-4845-88eb-c403a26ff8d0",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4439a45a-665d-49f2-bf7e-647e3a219320",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4439a45a-665d-49f2-bf7e-647e3a219320",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bbddb7e1-e8cb-4bc0-9bbb-91f38b8f1f6c"
+        ]
+      },
+      {
+        "id": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0:4:compare",
+        "runId": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_82b9e3bc-8fa9-4d99-8b63-c7daac04f5f7",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:16:47.643Z",
+        "endedAt": "2026-12-19T13:16:47.646Z",
+        "input": {
+          "id": "tool_call_4439a45a-665d-49f2-bf7e-647e3a219320",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_944553ec-33dc-486e-be1f-ef6bb3f892f4",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_944553ec-33dc-486e-be1f-ef6bb3f892f4",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8be1423f-f381-4eda-b116-b6e4a760c8dc"
+        ]
+      },
+      {
+        "id": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0:5:reproduce",
+        "runId": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_82b9e3bc-8fa9-4d99-8b63-c7daac04f5f7",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:16:47.647Z",
+        "endedAt": "2026-12-19T13:16:47.650Z",
+        "input": {
+          "id": "tool_call_944553ec-33dc-486e-be1f-ef6bb3f892f4",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_46839ffc-41c8-41d5-b950-4855824142ad",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_46839ffc-41c8-41d5-b950-4855824142ad",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fff8a554-d0a2-4e49-b678-7f904a3acd07"
+        ]
+      },
+      {
+        "id": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0:6:reproduce_run",
+        "runId": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_82b9e3bc-8fa9-4d99-8b63-c7daac04f5f7",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:16:47.650Z",
+        "endedAt": "2026-12-19T13:16:47.653Z",
+        "input": {
+          "id": "tool_call_46839ffc-41c8-41d5-b950-4855824142ad",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_5aa5af4b-9c8d-4c06-9c1e-931386abdee0",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_5aa5af4b-9c8d-4c06-9c1e-931386abdee0",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c7fa16cf-c581-4702-932a-c5b0b9f396f8"
+        ]
+      },
+      {
+        "id": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0:7:decide",
+        "runId": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_82b9e3bc-8fa9-4d99-8b63-c7daac04f5f7",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:16:47.654Z",
+        "endedAt": "2026-12-19T13:16:47.657Z",
+        "input": {
+          "id": "tool_call_5aa5af4b-9c8d-4c06-9c1e-931386abdee0",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c9a5af65-2ca2-43b3-807c-1c4b8e997e31",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c9a5af65-2ca2-43b3-807c-1c4b8e997e31",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7d4e3d5c-2189-4751-963b-9f6222dd935d"
+        ]
+      },
+      {
+        "id": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0:8:final",
+        "runId": "workflow_run_f50b67e2-70bf-4531-93fd-164a6fd115c0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_82b9e3bc-8fa9-4d99-8b63-c7daac04f5f7",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:16:47.658Z",
+        "endedAt": "2026-12-19T13:16:47.658Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ada1cd6b-5ea1-444e-b3f7-a6fac10ab5a8",
+          "workflow_checkpoint_cf6ab6d8-47dd-4fe4-992c-e1ec5698a271"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_7136e24b-8f6e-4e1a-9795-5887f75c0cd0",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T13:16:08.619Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_81bd5368-ff34-4df9-ae08-111845fed76b",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:16:47.634Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f889fdfd-e8d6-4e48-9d4f-02e0383c744a",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:16:47.638Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bbddb7e1-e8cb-4bc0-9bbb-91f38b8f1f6c",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:16:47.642Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8be1423f-f381-4eda-b116-b6e4a760c8dc",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:16:47.646Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fff8a554-d0a2-4e49-b678-7f904a3acd07",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:16:47.650Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c7fa16cf-c581-4702-932a-c5b0b9f396f8",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:16:47.653Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_7d4e3d5c-2189-4751-963b-9f6222dd935d",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:16:47.657Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ada1cd6b-5ea1-444e-b3f7-a6fac10ab5a8",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:16:47.658Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_cf6ab6d8-47dd-4fe4-992c-e1ec5698a271",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:16:47.659Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7998@d96085c/verdict",
+      "runId": "pr:7998@d96085c/verdict"
+    }
+  }
+}
