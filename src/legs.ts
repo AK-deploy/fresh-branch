@@ -75,7 +75,7 @@ export const NO_FAILING_PROOF = "The Proof step could not write a test that fail
 /** How long one run of the project's tests may take, in milliseconds. A run that passes it is `timed_out`. */
 export const TEST_TIMEOUT_MS = 10 * 60_000;
 
-/** The sentence for a test run that did not finish in time: the verdict keeps its proposal, and a port is blocked. */
+/** The sentence for a test run that did not finish in time: a verdict leg's item is not checked, and a port is blocked. */
 export const TEST_TIMED_OUT = `The contributor's test did not finish in ${TEST_TIMEOUT_MS / 60_000} minutes on v13, so it was not checked.`;
 
 /** Which Tirion call this is: the journal key is `<item>/<leg>/<attempt>`. */
@@ -265,6 +265,16 @@ export async function commitOnce(
   return { created: true, sha: await crew.commit(branch, `${message}\n\n${marker}`) };
 }
 
+/** The merge commit of a merged pull request, as GitHub reports it. A read that fails leaves it out: it only adds to the record. */
+async function mergeCommitOf(crew: Crew, prNumber: number): Promise<{ mergeCommit?: string }> {
+  try {
+    const pr = await crew.git.viewPr(prNumber);
+    return pr.mergeCommit ? { mergeCommit: pr.mergeCommit } : {};
+  } catch {
+    return {};
+  }
+}
+
 /** Add a line to the decision issue unless the issue already carries its marker. */
 export async function editIssueOnce(crew: Crew, marker: string, line: string): Promise<{ edited: boolean }> {
   const body = await crew.readIssue();
@@ -371,6 +381,8 @@ export interface MergeOutput {
    */
   reason: MergeAnswer["reason"] | "already_merged" | "conflict" | "proof_failed" | "night_ended";
   sentence: string;
+  /** The commit the merge made on the base branch, as GitHub reports it after the merge. Absent when it could not be read. */
+  mergeCommit?: string;
 }
 
 export interface GateLegInput {
@@ -390,6 +402,8 @@ export interface MergeLegInput {
   ticks: Ticks;
   cap: number;
   mergedSoFar: number;
+  /** When the owner ticked, as HH:MM, so a later night that finishes the leg can still say it. */
+  tickTime?: string;
 }
 
 // ---- Workflow definitions ----
@@ -552,15 +566,15 @@ export function settleVerdict(
   const carried = proof.carried === true;
   const { result: base, sentence } = baseReading(baseAnswer);
   if (proof.ran && base === "not_run" && sentence !== undefined) {
-    // The tests started, but none ran to a result: that shows nothing, so Tirion's proposal stands, unchecked and not ported.
-    return { verdict: proposed.verdict, reason: sentence, checked: false, toPort: false, testSaid: null, carried, reading };
+    // The tests started, but none ran to a result: that shows nothing, so the item is not checked and is offered "Try again".
+    return { verdict: null, reason: sentence, checked: false, toPort: false, testSaid: null, carried, reading };
   }
   if (!proof.ran || base === "not_run") {
     return { verdict: null, reason: NOT_CHECKED, checked: false, toPort: false, testSaid: null, carried, reading };
   }
   if (base === "timed_out") {
-    // The test never finished: nothing was shown, so Tirion's proposal stands, unchecked and not ported.
-    return { verdict: proposed.verdict, reason: TEST_TIMED_OUT, checked: false, toPort: false, testSaid: null, carried, reading };
+    // The test never finished: nothing was shown, so the item is not checked and is offered "Try again".
+    return { verdict: null, reason: TEST_TIMED_OUT, checked: false, toPort: false, testSaid: null, carried, reading };
   }
   if (base === "fail") {
     const reason = proposed.verdict === "VALID_TO_PORT" ? proposed.reason : overruled("The contributor's test fails on v13 untouched, so the bug is still there.", proposed);
@@ -981,7 +995,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         run: async (a): Promise<MergeOutput> => {
           const input = a.input as MergeLegInput;
           await editIssueOnce(crew, mergedMarker(input.item.id), `${input.item.pr} merged here as pull request ${input.prNumber}.`);
-          return a.merge as MergeOutput;
+          return { ...(a.merge as MergeOutput), ...(await mergeCommitOf(crew, input.prNumber)) };
         },
       },
     ];

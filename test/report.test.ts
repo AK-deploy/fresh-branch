@@ -347,6 +347,35 @@ describe("states and empty states", () => {
     expect(body).toContain("Not checked: 7155. No test could run. Tirion's reading: VALID_TO_PORT, the parser still drops the label.");
   });
 
+  it("offers Try again to an item no test could check, never a port-anyway", () => {
+    const sentence = "7003: not checked. The contributor's test did not finish in 10 minutes on v13, so it was not checked. Tirion's reading: VALID_TO_PORT, the parser hangs.";
+    const s = summarise([line("verdict", { item: "pr:7003@f91e089", role: "Verdict", sentence, data: { verdict: null, checked: false, proposed: "VALID_TO_PORT" } }), line("run.end", { data: { not_reached: 0 } })], plain());
+    expect(s.boxes.map((b) => `${b.kind}:${b.pr}`)).toContain("retry:7003");
+    expect(s.boxes.map((b) => `${b.kind}:${b.pr}`)).not.toContain("port-anyway:7003");
+    const body = renderIssue(s, { stripUrl: null }).body;
+    expect(body).toContain("Try 7003 again. Not checked, below.");
+    expect(body).toContain("Not checked: 7003. The contributor's test did not finish in 10 minutes on v13, so it was not checked. Tirion's reading: VALID_TO_PORT, the parser hangs.");
+  });
+
+  it("carries an item whose leg the end left, or whose Tirion call it stopped, to the next night, and no merged one", () => {
+    const s = summarise(
+      [
+        line("leg.left", { item: "pr:7004@f91e089", role: "Proof", sentence: "7004: the night ended before proof, so pr:7004@f91e089/verdict is left to resume next night.", data: { leg_id: "pr:7004@f91e089/verdict", step: "proof" } }),
+        line("tirion.stopped", { item: "pr:7005@f91e089", role: "Porter", sentence: "7005: Tirion was still working at port at the end of the night, so it was stopped and pr:7005@f91e089/port is left to resume next night.", data: { leg_id: "pr:7005@f91e089/port", step: "port" } }),
+        line("leg.left", { item: "pr:7006@f91e089", role: "Clerk", sentence: "7006: the night ended before issue_edit, so pr:7006@f91e089/merge is left to resume next night.", data: { leg_id: "pr:7006@f91e089/merge", step: null } }),
+        line("run.end", { data: { not_reached: 0 } }),
+      ],
+      { ...plain(), items: [{ pr: 7006, state: "merged" }] },
+    );
+    expect(s.items.find((i) => i.pr === 7004)!.carriedOver).toBe("The night ended before proof.");
+    expect(s.items.find((i) => i.pr === 7006)!.carriedOver).toBe("The night ended before its next step.");
+    const body = renderIssue(s, { stripUrl: null }).body;
+    expect(body).toContain("Carried to the next night (2)</summary>");
+    expect(body).toContain("Carried to the next night: 7004. The night ended before proof.");
+    expect(body).toContain("Carried to the next night: 7005. Tirion was stopped at port at the end of the night.");
+    expect(body).not.toContain("Carried to the next night: 7006.");
+  });
+
   it("shows an item whose verdict could not be read as not judged, and offers only Try again", () => {
     const reason = "Tirion gave no verdict in a form this program can read, so the item is not judged.";
     const s = summarise(

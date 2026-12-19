@@ -480,8 +480,9 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
 export function resetAttempts(store: Pick<CheckpointStore, "list" | "save" | "remove">, pr: number): string[] {
   const mine = store.list().filter((record) => record.item.startsWith(`pr:${pr}@`));
   const portWork = (record: LegRecord): boolean => record.leg === "port" || /^(?:gate|merge)-\d+$/.test(record.leg) || record.leg === "merge";
-  // A verdict leg whose verdict could not be read judged nothing, so "Try again" runs it again.
-  const notJudged = (record: LegRecord): boolean => record.leg === "verdict" && record.status === "finished" && (record.output as VerdictOutput | null)?.judged === false;
+  // A verdict leg whose verdict could not be read judged nothing, and one no test could check (none ran, or it ran out
+  // of time) showed nothing, so "Try again" runs it again.
+  const notJudged = (record: LegRecord): boolean => record.leg === "verdict" && record.status === "finished" && (record.output as VerdictOutput | null)?.verdict === null;
   const drop = mine.filter((record) => record.status === "parked" || portWork(record) || notJudged(record));
   const dropped = new Set(drop.map((record) => record.legId));
   const nextRound = mine.some((record) => record.leg === "port");

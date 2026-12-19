@@ -95,6 +95,16 @@ export function withNightEnd(saved: SavedQueue, paths: Pick<RunPaths, "queue">, 
   return withEnd;
 }
 
+/**
+ * The sentence for a restart whose `--end` differs from the end saved with the night's queue, which is kept. Null when
+ * the queue has no end saved yet, or the two agree.
+ */
+export function keptEndSentence(saved: Pick<SavedQueue, "endAt">, hm: string): string | null {
+  if (saved.endAt === undefined || Number.isNaN(Date.parse(saved.endAt))) return null;
+  const kept = istParts(new Date(saved.endAt)).hm;
+  return kept === hm ? null : `The end saved with this night's queue, ${kept}, is kept; --end ${hm} is ignored.`;
+}
+
 /** The IST date and HH:MM of a moment. */
 export function istParts(date: Date): { date: string; hm: string } {
   const iso = toIstIso(date);
@@ -523,6 +533,11 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
       // A queue saved before the base branch was kept gets it now.
       saved = { ...saved, baseBranch };
       writeJson(paths.queue, saved);
+    }
+    const kept = keptEndSentence(saved, cmd.end);
+    if (kept !== null) {
+      io.out(kept);
+      appendFileSync(paths.log, `${kept}\n`, "utf8");
     }
     saved = { ...saved, ...withNightEnd(saved, paths, cmd.date, cmd.end, io.now()) };
     const endAt = new Date(saved.endAt!);

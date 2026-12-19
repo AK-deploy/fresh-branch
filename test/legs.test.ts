@@ -110,16 +110,16 @@ describe("settleVerdict", () => {
 });
 
 describe("a base run that hit its time limit", () => {
-  it("keeps the proposed verdict with the sentence, unchecked and not ported", () => {
-    expect(settleVerdict({ verdict: "VALID_TO_PORT", reason: "r" }, { ran: true, carried: true }, "timed_out")).toMatchObject({ verdict: "VALID_TO_PORT", reason: TEST_TIMED_OUT, checked: false, toPort: false, testSaid: null, reading: { verdict: "VALID_TO_PORT", reason: "r" } });
-    expect(settleVerdict({ verdict: "ALREADY_FIXED", reason: "r" }, { ran: true }, "timed_out")).toMatchObject({ verdict: "ALREADY_FIXED", reason: TEST_TIMED_OUT, toPort: false });
+  it("makes the item not checked with the sentence, keeping Tirion's proposal as its reading", () => {
+    expect(settleVerdict({ verdict: "VALID_TO_PORT", reason: "r" }, { ran: true, carried: true }, "timed_out")).toMatchObject({ verdict: null, reason: TEST_TIMED_OUT, checked: false, toPort: false, testSaid: null, reading: { verdict: "VALID_TO_PORT", reason: "r" } });
+    expect(settleVerdict({ verdict: "ALREADY_FIXED", reason: "r" }, { ran: true }, "timed_out")).toMatchObject({ verdict: null, reason: TEST_TIMED_OUT, toPort: false, reading: { verdict: "ALREADY_FIXED" } });
     expect(TEST_TIMED_OUT).toBe("The contributor's test did not finish in 10 minutes on v13, so it was not checked.");
   });
 
   it("ends the verdict leg with that sentence, with no Reproduce step", async () => {
     const c = crew({ base: "timed_out" });
     const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
-    expect(out).toMatchObject({ verdict: "VALID_TO_PORT", reason: TEST_TIMED_OUT, toPort: false, checked: false });
+    expect(out).toMatchObject({ verdict: null, reason: TEST_TIMED_OUT, toPort: false, checked: false, reading: { verdict: "VALID_TO_PORT" } });
     expect(c.calls.filter((call) => call.startsWith("reproduce"))).toEqual([]);
   });
 
@@ -210,13 +210,13 @@ describe("the verdict leg's decide step, with a fake crew", () => {
     const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
     expect(out).toMatchObject({ verdict: "NEEDS_DECISION", rewritten: false, disagree: true });
   });
-  it("a proof that did not load or whose tests were all skipped: the proposed verdict stands with the sentence", async () => {
+  it("a proof that did not load or whose tests were all skipped: not checked, with the sentence and Tirion's reading", async () => {
     const sentence = "The tests did not run: Error: Cannot find module.";
     const c = crew({ verdict: "ALREADY_FIXED", reason: "Fixed in v13.", base: { result: "not_run", sentence } });
     const out = (await runLeg(deps(c), ITEM, "verdict", {})).output as VerdictOutput;
-    expect(out).toMatchObject({ verdict: "ALREADY_FIXED", reason: sentence, checked: false, toPort: false, testSaid: null });
+    expect(out).toMatchObject({ verdict: null, reason: sentence, checked: false, toPort: false, testSaid: null, reading: { verdict: "ALREADY_FIXED", reason: "Fixed in v13." } });
     expect(steps(c)).toEqual(["proof 6970", "base 6970"]);
-    expect(settleVerdict({ verdict: "VALID_TO_PORT", reason: "r" }, { ran: true }, { result: "not_run", sentence: "Every test was skipped, so none ran." })).toMatchObject({ verdict: "VALID_TO_PORT", reason: "Every test was skipped, so none ran.", toPort: false });
+    expect(settleVerdict({ verdict: "VALID_TO_PORT", reason: "r" }, { ran: true }, { result: "not_run", sentence: "Every test was skipped, so none ran." })).toMatchObject({ verdict: null, reason: "Every test was skipped, so none ran.", toPort: false });
   });
   it("an answer with no readable verdict: not judged, no proof, never a port", async () => {
     const c = crew({ verdict: null, reason: NOT_JUDGED });

@@ -87,6 +87,8 @@ export interface SummaryItem {
   notChecked?: string;
   /** Tirion's verdict could not be read, so the item is not judged and is offered "Try again". The sentence says so. */
   notJudged?: string;
+  /** The night ended with one of the item's legs left to resume next night: the sentence says before which step. */
+  carriedOver?: string;
   tirionMin?: number;
   /** Whole minutes the item took, from the time-state lines that name it. */
   minutes?: number;
@@ -564,6 +566,12 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
           if (gateLeg !== "" && w.item.parkedAt === undefined) w.item.parkedAt = { leg: gateLeg, step: null };
         }
         break;
+      case "leg.left":
+        if (w) w.item.carriedOver = `The night ended before ${str(data.step) ?? "its next step"}.`;
+        break;
+      case "tirion.stopped":
+        if (w) w.item.carriedOver = `Tirion was stopped at ${str(data.step) ?? "its step"} at the end of the night.`;
+        break;
       case "item.parked":
         if (w) {
           w.stopped = true;
@@ -822,8 +830,9 @@ function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToD
   // A parked item is offered a retry, never a port-anyway: its port already started and stopped at a stage.
   for (const i of items) if (i.verdict === "NEEDS_DECISION" && i.copyPr === undefined && i.state !== "parked") add("port-anyway", i.pr);
   for (const i of items) if (i.sweep?.result === "disagree" && i.copyPr === undefined && i.state !== "parked") add("sweep-port", i.pr);
-  // A parked item, and one whose verdict could not be read, is offered "Try again"; the latter never a port-anyway.
-  for (const i of items) if (i.state === "parked" || i.mergeConflict === true || (i.notJudged !== undefined && i.verdict === undefined)) add("retry", i.pr);
+  // A parked item, and one whose verdict could not be read or that no test could check, is offered "Try again"; the latter
+  // two never a port-anyway.
+  for (const i of items) if (i.state === "parked" || i.mergeConflict === true || (i.verdict === undefined && (i.notJudged !== undefined || i.notChecked !== undefined))) add("retry", i.pr);
   const waiting = items.some((i) => i.verdict === "VALID_TO_PORT" && i.state !== "merged");
   if (context.mergeCap > 0 && (waiting || moreToDo)) add("own-merges", null);
   if (capReached || items.some((i) => i.state === "over_cap")) add("cap", null);
@@ -959,6 +968,7 @@ function boxText(s: LedgerSummary, box: Box): string {
     case "retry":
       if (it?.mergeConflict === true) return `Port ${pr} again. It conflicts with the base branch after an earlier merge.`;
       if (it?.notJudged !== undefined && it.state !== "parked") return `Try ${pr} again. Not judged, below.`;
+      if (it?.notChecked !== undefined && it.state !== "parked") return `Try ${pr} again. Not checked, below.`;
       return `Try ${pr} again. Parked, below.`;
     case "own-merges":
       return `Let the next run merge up to ${s.mergeCap} of its own ports: every contributor's value kept, all three checks green.`;
@@ -1370,9 +1380,13 @@ function bucketFold(s: LedgerSummary): string[] {
   const notJudged = s.items.filter((i) => i.notJudged !== undefined && i.verdict === undefined);
   const notJudgedHead = notJudged.length > 0 ? ` · Not judged (${notJudged.length})` : "";
   const notJudgedRows = notJudged.map((i) => `Not judged: ${i.pr}. ${esc(i.notJudged ?? "")}`);
-  return fold(`${heads}${notCheckedHead}${notJudgedHead}`, [
+  const carried = s.items.filter((i) => i.carriedOver !== undefined && i.state !== "merged" && i.state !== "parked");
+  const carriedHead = carried.length > 0 ? ` · Carried to the next night (${carried.length})` : "";
+  const carriedRows = carried.map((i) => `Carried to the next night: ${i.pr}. ${esc(i.carriedOver ?? "")}`);
+  return fold(`${heads}${notCheckedHead}${notJudgedHead}${carriedHead}`, [
     ...notCheckedRows,
     ...notJudgedRows,
+    ...carriedRows,
     `Parked: ${parked.length ? list(parked.map(parkedWhere)) : "none"}`,
     `Over the cap: ${over.length ? list(over.map(copyLabel)) : "none"}`,
     `Refused: ${s.refused.length ? `${list(s.refused.map((r) => String(r.pr)))}${generatedClause}` : "none"}`,

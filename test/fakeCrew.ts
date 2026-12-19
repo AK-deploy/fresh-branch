@@ -169,10 +169,10 @@ export class FakeCrew implements Crew {
         if (pr?.isDraft) throw new Error(`GitHub refuses to merge pull request ${number} while it is a draft.`);
         if (pr && pr.headSha !== headSha) throw new Error(`Pull request ${number} is no longer at ${headSha}.`);
         self.act("merge", String(number), () => {
-          if (pr) pr.state = "MERGED";
-          else self.prs.push({ number, url: "", state: "MERGED", headSha: "", body: "" });
           self.mainCount += 1;
           const main = `main${String(self.mainCount).padStart(3, "0")}`;
+          if (pr) Object.assign(pr, { state: "MERGED", mergeCommit: main });
+          else self.prs.push({ number, url: "", state: "MERGED", headSha: "", body: "", mergeCommit: main });
           self.remote.set(self.baseBranch, main);
           self.mainMergedAt.set(main, self.clock.ms);
         });

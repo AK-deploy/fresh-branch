@@ -14,7 +14,7 @@ import { MAX_ATTEMPTS } from "./gate.js";
 import type { MergeCandidate, Ticks } from "./gate.js";
 import { appendLine, loudDefault, readLedger, toIstIso } from "./ledger.js";
 import type { EventKind, LedgerStore, Role } from "./ledger.js";
-import { DISAGREE_SENTENCE, LegStopped, STEP_INFO, isMergeLeg, legId, mergeLeg, runLeg } from "./legs.js";
+import { DISAGREE_SENTENCE, LegStopped, NOT_CHECKED, STEP_INFO, isMergeLeg, legId, mergeLeg, runLeg } from "./legs.js";
 import { LONG_OUTAGE_MS, nextNetworkWait, outageMinutes, waitSentence } from "./network.js";
 import type { ExamCheck } from "./examiner.js";
 import { formatLogLine } from "./runLog.js";
@@ -74,7 +74,19 @@ export interface NightOptions {
 export type ItemPhase =
   | { kind: "verdict" }
   | { kind: "port" }
-  | { kind: "wait"; attempt: number; branch: string; headSha: string; prNumber: number; nextPoll: number; pushedAt?: number }
+  | {
+      kind: "wait";
+      attempt: number;
+      branch: string;
+      headSha: string;
+      prNumber: number;
+      nextPoll: number;
+      pushedAt?: number;
+      /** The leg whose push made this head: its record keeps the time spent waiting for the gate. */
+      pushedBy: string;
+      /** The time already spent waiting for this head's gate on earlier nights and runs, in milliseconds. */
+      waitedMs: number;
+    }
   | { kind: "done"; why: "verdict" | "not_ready" | "passed" | "parked" };
 
 export interface NightSummary {
@@ -99,7 +111,11 @@ export const MAX_WASTED = 3;
 export const WINDOW_WAIT_MS = 15 * MINUTE;
 /** How long the next merge waits for SonarQube's analysis of the base branch at the new head, read once a minute. */
 export const BASE_ANALYSIS_WAIT_MS = 15 * MINUTE;
-/** How long after a push SonarQube may take to give a passed or failed gate before the item is parked. Counted across restarts and nights. */
+/**
+ * How long the worker waits for SonarQube to give a passed or failed gate on a pushed head before the item is parked.
+ * Only time while a night was running counts, from the push or the night's start, whichever is later, added up across
+ * restarts and nights in the record of the leg that pushed.
+ */
 export const GATE_WAIT_LIMIT_MS = 90 * MINUTE;
 /** The Reviewer runs that may fail (error, time-out, usage limit) before the item is parked. */
 export const MAX_REVIEWER_FAILURES = 3;
@@ -147,16 +163,19 @@ export function phaseFromStore(store: CheckpointStore, item: Item, now: number, 
   let headSha = out.headSha;
   // When the head being waited for was pushed: the port leg's push, then each repair's. A record from before the push was kept says when it ended.
   const pushTime = (record: LegRecord): number => Date.parse(record.pushedAt ?? record.updatedAt);
-  let pushedAt = pushTime(port);
+  let pushedBy: LegRecord = port;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     if (parked(`gate-${attempt}`)) return PARKED;
     const gate = finished(`gate-${attempt}`);
-    if (!gate) return { kind: "wait", attempt, branch: out.branch, headSha, prNumber: out.prNumber, nextPoll: now + pollMs, ...(Number.isNaN(pushedAt) ? {} : { pushedAt }) };
+    if (!gate) {
+      const pushedAt = pushTime(pushedBy);
+      return { kind: "wait", attempt, branch: out.branch, headSha, prNumber: out.prNumber, nextPoll: now + pollMs, ...(Number.isNaN(pushedAt) ? {} : { pushedAt }), pushedBy: pushedBy.legId, waitedMs: pushedBy.gateWaitMs ?? 0 };
+    }
     const result = gate.output as GateOutput;
     if (result.action === "pass") return { kind: "done", why: "passed" };
     if (result.action === "park") return { kind: "done", why: "parked" };
     headSha = result.headSha;
-    pushedAt = pushTime(gate);
+    pushedBy = gate;
   }
   return { kind: "done", why: "parked" };
 }
@@ -166,11 +185,16 @@ const NOT_CHECKED_KEY = "not checked";
 /** How the loud rule names a verdict line whose verdict could not be read. */
 const NOT_JUDGED_KEY = "not judged";
 
-/** The line for an item no test could check, such as `7155: not checked. No test could run. Tirion's reading: VALID_TO_PORT, <reason>.` */
-export function notCheckedSentence(item: Pick<Item, "pr">, v: Pick<VerdictOutput, "reading">): string {
+/**
+ * The line for an item no test could check, such as `7155: not checked. No test could run. Tirion's reading: VALID_TO_PORT, <reason>.`
+ * When the tests started and showed nothing (they ran out of time, or none ran to a result), that reason stands in for
+ * "No test could run."
+ */
+export function notCheckedSentence(item: Pick<Item, "pr">, v: Pick<VerdictOutput, "reading"> & { reason?: string }): string {
   const reason = v.reading ? withoutStop(v.reading.reason.trim()) : "";
   const reading = v.reading ? ` Tirion's reading: ${v.reading.verdict}${reason === "" ? "" : `, ${reason}`}.` : "";
-  return `${item.pr}: not checked. No test could run.${reading}`;
+  const why = v.reason === undefined || v.reason.trim() === "" || v.reason === NOT_CHECKED ? "No test could run." : `${withoutStop(v.reason.trim())}.`;
+  return `${item.pr}: not checked. ${why}${reading}`;
 }
 
 /** The item's round: 1, and one more for each "Port N again" tick. It is kept on the verdict leg's record. */
@@ -218,6 +242,10 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   const stopPortsAt = endAt - opts.stopNewPortsMin * MINUTE;
   const stopVerdictsAt = endAt - (opts.stopNewVerdictsMin ?? STOP_VERDICTS_MIN) * MINUTE;
   const items = oldestFirst(opts.items);
+  /** When this run started: a gate wait counts from here at the earliest. */
+  const nightStart = clock.now().getTime();
+  /** Per item and head: the time up to which its gate wait has been added to the record. */
+  const gateWaitFrom = new Map<string, number>();
   const summary: NightSummary = { legsRun: [], resumed: [], merged: 0, notReached: [], phases: {}, parked: [] };
 
   // What earlier lines already said, so a restart neither repeats a run superstep nor re-marks a first verdict as loud.
@@ -282,7 +310,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         const sentence = notCheckedSentence(item, v);
         log("Verdict", item, sentence);
         const reading = v.reading ? { proposed: v.reading.verdict, reason: v.reading.reason } : {};
-        write({ ...at, kind: "verdict", role: "Verdict", sentence, data: { verdict: null, checked: false, ...reading }, loud });
+        write({ ...at, kind: "verdict", role: "Verdict", sentence, data: { verdict: null, checked: false, not_checked: v.reason, ...reading }, loud });
         return;
       }
       const differs = v.reading !== undefined && v.reading.verdict !== v.verdict ? { proposed: v.reading.verdict } : {};
@@ -357,7 +385,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       }
       if (!merge.merged) return;
       const by = merge.reason === "one_run_box" ? "the one-run box" : "it";
-      const tickTime = tickTimes.get(item.id) ?? "";
+      // A leg an earlier night started keeps that night's tick time in its input.
+      const tickTime = tickTimes.get(item.id) ?? (store.load(leg)?.input as { tickTime?: string } | undefined)?.tickTime ?? "";
       write({ ...at, kind: "merged", role: "Gate", sentence: `${item.pr} merged here. You ticked ${by} at ${tickTime}.`, data: { tick_time: tickTime } });
     } else if (step === "push" && leg.includes("/gate-")) {
       const gate = output as GateOutput;
@@ -514,7 +543,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         if (failure.stoppedTirion) {
           write({ kind: "tirion.stopped", role: roleOf(at), item, leg: id, sentence: `${item.pr}: Tirion was still working at ${at ?? "the step"} at the end of the night, so it was stopped and ${id} is left to resume next night.`, data: { leg_id: id, step: at } });
         } else {
-          log(roleOf(at), item, `${item.pr}: ${at ?? "the next step"} of ${id} would have started too near the end of the night, so the leg is left to resume next night.`);
+          const step = at ?? "the next step";
+          write({ kind: "leg.left", role: roleOf(at), item, leg: id, sentence: `${item.pr}: the night ended before ${step}, so ${id} is left to resume next night.`, data: { leg_id: id, step: at } });
         }
         return { kind: "out_of_time" };
       }
@@ -652,18 +682,44 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   };
 
   // 0. A merge attempt an earlier night left unfinished is closed: it was made under that night's ticks and cap, so it
-  // never resumes with them. Its item is judged again against tonight's ticks and cap. An attempt that had already
-  // merged (its issue edit had started) is finished instead, since nothing is left to decide.
+  // never resumes with them. Its item is judged again against tonight's ticks and cap. When its merge step started or
+  // returned, GitHub is asked first: a copy pull request that is merged is finished as merged (the leg resumes with only
+  // its issue edit left); one that is open or closed is closed as before. Until GitHub answers, the leg waits.
+  /** Merge legs whose copy pull request could not be read: neither closed nor resumed tonight. */
+  const heldMerges = new Set<string>();
   for (const record of store.list().filter((r) => r.status === "running" && isMergeLeg(r.leg) && !legsTonight.has(r.legId))) {
-    if ((record.starts["issue_edit"] ?? 0) > 0) continue;
-    const item = (record.input as { item: Item }).item;
+    const input = record.input as { item: Item; prNumber?: number };
+    const item = input.item;
+    const mergeRan = (record.starts["merge"] ?? 0) > 0 || (record.starts["issue_edit"] ?? 0) > 0;
+    if (mergeRan && typeof input.prNumber === "number") {
+      const prNumber = input.prNumber;
+      let state: string | null = null;
+      try {
+        const read = await throughNetwork(item, "the read of its copy pull request", () => crew.git.viewPr(prNumber));
+        if (read.ok) {
+          state = read.value.state;
+          if (state === "MERGED") {
+            const commit = read.value.mergeCommit ? ` as ${read.value.mergeCommit.slice(0, 7)}` : "";
+            log("Gate", item, `${item.pr}: pull request ${prNumber} was merged${commit} before the night ended, so ${record.leg} goes on with its issue edit.`);
+            continue;
+          }
+        }
+      } catch (error) {
+        if (error instanceof NightStopped) throw error;
+        log("Gate", item, `${item.pr}: pull request ${prNumber} could not be read, so ${record.leg} waits for the next start. ${firstSentence(error)}`);
+      }
+      if (state === null) {
+        heldMerges.add(record.legId);
+        continue;
+      }
+    }
     const output: MergeOutput = { merged: false, reason: "night_ended", sentence: NIGHT_ENDED_MERGE };
     store.save({ ...record, status: "finished", output, inflightStep: null, updatedAt: clock.now().toISOString() });
     log("Gate", item, `${item.pr}: ${record.leg} ${NIGHT_ENDED_MERGE}, so tonight's ticks and cap decide again.`);
   }
 
   // 1. Legs a kill cut short continue first, from their last saved step.
-  for (const record of store.list().filter((r) => r.status === "running")) {
+  for (const record of store.list().filter((r) => r.status === "running" && !heldMerges.has(r.legId))) {
     // A resumed leg checks the end as every other step does: past it, the leg waits for the next night.
     if (clock.now().getTime() >= endAt) break;
     const item = (record.input as { item: Item }).item;
@@ -691,7 +747,13 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
           if (!analysis.ok) return false;
           if (analysis.value === head) return true;
         }
-        if (clock.now().getTime() + MINUTE > deadline) break;
+        const now = clock.now().getTime();
+        if (now + MINUTE >= endAt) {
+          // No merge may start at or after the end, so the wait stops there rather than run past it.
+          log("Gate", null, `The night ends before SonarQube's analysis of ${base} could be read again, so no more merges run tonight.`);
+          return false;
+        }
+        if (now + MINUTE > deadline) break;
         await clock.sleep(MINUTE);
       }
     } catch (error) {
@@ -755,7 +817,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       break;
     }
     mergeSeen.add(tick.item.id);
-    const outcome = await runGuarded(tick.item, next.leg, { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks ?? { prs: [], oneRunBox: false }, cap, mergedSoFar, round: itemRound(store, tick.item) });
+    const outcome = await runGuarded(tick.item, next.leg, { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks ?? { prs: [], oneRunBox: false }, cap, mergedSoFar, round: itemRound(store, tick.item), tickTime: tick.tickTime });
     if (outcome.kind === "done" && (outcome.output as MergeOutput).merged) {
       mergedSoFar += 1;
       awaitBase = true;
@@ -857,7 +919,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         return;
       }
       tickTimes.set(item.id, tick.tickTime);
-      const outcome = await runGuarded(tick.item, next.leg, { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks, cap, mergedSoFar, round: itemRound(store, tick.item) });
+      const outcome = await runGuarded(tick.item, next.leg, { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks, cap, mergedSoFar, round: itemRound(store, tick.item), tickTime: tick.tickTime });
       if (outcome.kind === "done" && (outcome.output as MergeOutput).merged) {
         mergedSoFar += 1;
         awaitBase = true;
@@ -931,13 +993,21 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         continue;
       }
       if (!reading) {
-        // No passed or failed gate yet. SonarQube has until 90 minutes after the push, counted from the leg's record.
+        // No passed or failed gate yet. The time waited since the last read is added to the pushing leg's record, so a
+        // night that ended in between, or a restart, never counts toward SonarQube's 90 minutes.
         const readAt = clock.now().getTime();
-        if (phase.pushedAt !== undefined && readAt - phase.pushedAt >= GATE_WAIT_LIMIT_MS) {
-          await parkGate(item, phase, `SonarQube had not analysed ${phase.headSha.slice(0, 7)} ${GATE_WAIT_LIMIT_MS / MINUTE} minutes after the push.`);
+        const key = `${item.id}@${phase.headSha}`;
+        const since = gateWaitFrom.get(key) ?? Math.max(phase.pushedAt ?? nightStart, nightStart);
+        const waitedMs = phase.waitedMs + Math.max(0, readAt - since);
+        gateWaitFrom.set(key, readAt);
+        const pusher = store.load(phase.pushedBy);
+        // The record's write time is left as it was: a report rendered again for an earlier night still reads it.
+        if (pusher) store.save({ ...pusher, gateWaitMs: waitedMs });
+        if (waitedMs >= GATE_WAIT_LIMIT_MS) {
+          await parkGate(item, phase, `SonarQube had not analysed ${phase.headSha.slice(0, 7)} after ${GATE_WAIT_LIMIT_MS / MINUTE} minutes of waiting.`);
           continue;
         }
-        phases.set(item.id, { ...phase, nextPoll: readAt + pollMs });
+        phases.set(item.id, { ...phase, waitedMs, nextPoll: readAt + pollMs });
         continue;
       }
       const gateOutcome = await runGuarded(legItem(item, false), `gate-${phase.attempt}`, { attempt: phase.attempt, branch: phase.branch, headSha: phase.headSha, prNumber: phase.prNumber, round: itemRound(store, item), reading });

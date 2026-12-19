@@ -561,4 +561,13 @@ describe("resetAttempts", () => {
     expect(resetAttempts(store, 1)).toEqual([]);
     expect(store.list()).toEqual([]);
   });
+
+  it("forgets a verdict no test could check, so Try again runs the verdict leg again, and keeps one with a verdict", () => {
+    const store = fileCheckpointStore(dir);
+    store.save(record(A, "verdict", { output: { verdict: null, reason: "The contributor's test did not finish in 10 minutes on v13, so it was not checked.", checked: false, toPort: false } }));
+    store.save(record(B, "verdict", { output: { verdict: "VALID_TO_PORT", toPort: true } }));
+    expect(resetAttempts(store, 6970)).toEqual([`${A}/verdict`]);
+    expect(resetAttempts(store, 7311)).toEqual([]);
+    expect(store.load(`${B}/verdict`)).not.toBeNull();
+  });
 });

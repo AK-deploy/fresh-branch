@@ -83,6 +83,8 @@ export interface PrInfo {
   body: string;
   /** True while the pull request is a draft, which GitHub refuses to merge. */
   isDraft?: boolean;
+  /** The commit the merge made on the base branch, once the pull request is merged. */
+  mergeCommit?: string;
 }
 
 export interface DraftPrRequest {
@@ -154,10 +156,17 @@ function parsePr(raw: unknown): PrInfo {
     headSha: typeof o["headRefOid"] === "string" ? o["headRefOid"] : "",
     body: typeof o["body"] === "string" ? o["body"] : "",
     isDraft: o["isDraft"] === true,
+    ...mergeCommitOf(o["mergeCommit"]),
   };
 }
 
-const PR_FIELDS = "number,url,state,headRefOid,body,isDraft";
+/** GitHub's `mergeCommit` field, `{ oid }` once merged and null before. */
+function mergeCommitOf(value: unknown): { mergeCommit?: string } {
+  const oid = typeof value === "object" && value !== null ? (value as Record<string, unknown>)["oid"] : undefined;
+  return typeof oid === "string" && oid !== "" ? { mergeCommit: oid } : {};
+}
+
+const PR_FIELDS = "number,url,state,headRefOid,body,isDraft,mergeCommit";
 
 export function gitOps(rawRun: ToolRunner, config: GitOpsConfig): GitOps {
   const run = withoutHooks(rawRun);

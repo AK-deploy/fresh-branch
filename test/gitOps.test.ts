@@ -351,9 +351,16 @@ describe("readyOnce (point 1)", () => {
     const { run, calls } = fakeRunner(() => JSON.stringify(prJson({ isDraft: true })));
     const ops = gitOps(run, { repo: "fresh-branch/copy", roots: ROOTS });
     expect((await ops.viewPr(2)).isDraft).toBe(true);
-    expect(calls[0]!.args).toContain("number,url,state,headRefOid,body,isDraft");
+    expect(calls[0]!.args).toContain("number,url,state,headRefOid,body,isDraft,mergeCommit");
     await ops.markReady(2);
     expect(calls[1]).toEqual({ tool: "gh", args: ["pr", "ready", "2", "--repo", "fresh-branch/copy"] });
+  });
+
+  it("reads the merge commit of a merged pull request, and none before the merge", async () => {
+    const merged = gitOps(fakeRunner(() => JSON.stringify(prJson({ state: "MERGED", mergeCommit: { oid: "abc1234def" } }))).run, { repo: "fresh-branch/copy", roots: ROOTS });
+    expect((await merged.viewPr(2)).mergeCommit).toBe("abc1234def");
+    const open = gitOps(fakeRunner(() => JSON.stringify(prJson({ mergeCommit: null }))).run, { repo: "fresh-branch/copy", roots: ROOTS });
+    expect(await open.viewPr(2)).not.toHaveProperty("mergeCommit");
   });
 });
 

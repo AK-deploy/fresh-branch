@@ -36,8 +36,13 @@ export interface LegRecord {
    * gate and merge legs run under new Omega run ids and commit markers.
    */
   round?: number;
-  /** When the leg's push step pushed, as an ISO time. SonarQube's 90 minutes for the pushed head count from here. */
+  /** When the leg's push step pushed, as an ISO time. The wait for SonarQube's gate on that head starts here at the earliest. */
   pushedAt?: string;
+  /**
+   * The milliseconds the worker has spent waiting for SonarQube's gate on the head this leg pushed, added up across
+   * restarts and nights. Only time while a night was running counts; the item is parked at 90 minutes.
+   */
+  gateWaitMs?: number;
   /** Reviewer runs that gave no answer, across restarts: runs that failed, and runs that ended well with no answer line. */
   reviewer?: { failed: number; noAnswer: number };
   /** Why the leg was parked: the step and the first sentence of the error. */

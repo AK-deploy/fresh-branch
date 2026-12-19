@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { USAGE } from "../src/args.js";
 import { FILE_MAP_PATH } from "../src/fileMap.js";
-import { contextFor, dayLabel, endTime, istParts, judgeCommand, latestInfo, postReport, prepareDrillTarget, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, withNightEnd, workerCommand, writeReport } from "../src/commands.js";
+import { contextFor, dayLabel, endTime, istParts, judgeCommand, keptEndSentence, latestInfo, postReport, prepareDrillTarget, readPlugCounts, reportCommand, resolveInfo, runCli, verifyCommand, withNightEnd, workerCommand, writeReport } from "../src/commands.js";
 import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import { unreadSentence } from "../src/commands.js";
 import { LONG, grows } from "./fast.js";
@@ -503,6 +503,13 @@ describe("the worker", () => {
     // A restart at 03:00 on the same day, after the end: endTime alone would put the end a day later.
     expect(await workerCommand(cmd, fakeIo(root, { env: ENV, exec: quiet, start: "2026-12-22T03:00:00+05:30" }))).toBe(0);
     expect(readJson<SavedQueue>(paths.queue)!.endAt).toBe(end);
+    // A restart with another --end keeps the saved end and says so, on the console and in run.log.
+    const later = fakeIo(root, { env: ENV, exec: quiet, start: "2026-12-22T03:00:00+05:30" });
+    expect(await workerCommand({ ...cmd, end: "10:00" }, later)).toBe(0);
+    expect(readJson<SavedQueue>(paths.queue)!.endAt).toBe(end);
+    const said = "The end saved with this night's queue, 02:00, is kept; --end 10:00 is ignored.";
+    expect(later.outs).toContain(said);
+    expect(readFileSync(paths.log, "utf8")).toContain(said);
   });
 
   it("withNightEnd keeps a saved end, and works out and saves one for a queue that has none", () => {
@@ -514,6 +521,14 @@ describe("the worker", () => {
     expect(withNightEnd(made, paths, DATE, "02:00", new Date("2026-12-22T03:00:00+05:30")).endAt).toBe(made.endAt);
     const bad = withNightEnd({ ...queue, endAt: "nonsense" }, paths, DATE, "02:00", new Date("2026-12-21T19:00:00+05:30"));
     expect(bad.endAt).toBe(made.endAt);
+  });
+
+  it("keptEndSentence says that the saved end is kept and a different --end is ignored, and nothing when they agree", () => {
+    const saved = { endAt: new Date("2026-12-22T06:00:00+05:30").toISOString() };
+    expect(keptEndSentence(saved, "10:00")).toBe("The end saved with this night's queue, 06:00, is kept; --end 10:00 is ignored.");
+    expect(keptEndSentence(saved, "06:00")).toBeNull();
+    expect(keptEndSentence({}, "10:00")).toBeNull();
+    expect(keptEndSentence({ endAt: "nonsense" }, "10:00")).toBeNull();
   });
 
   it("says there was no earlier report when none was recorded, in the ledger and in the log", async () => {

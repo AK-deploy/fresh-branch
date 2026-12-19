@@ -6,7 +6,7 @@ import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import type { CheckpointStore } from "../src/checkpoints.js";
 import { createMemoryStore, readLedger } from "../src/ledger.js";
 import type { LedgerStore } from "../src/ledger.js";
-import { LegStopped, NOT_JUDGED, NO_FAILING_PROOF } from "../src/legs.js";
+import { LegStopped, NOT_CHECKED, NOT_JUDGED, NO_FAILING_PROOF, TEST_TIMED_OUT } from "../src/legs.js";
 import { portAgainForAnswers, resetAttempts } from "../src/queue.js";
 import { accountTime } from "../src/timeStates.js";
 import { itemMerged, itemRound, oldestFirst, runNight } from "../src/worker.js";
@@ -20,6 +20,12 @@ describe("notCheckedSentence", () => {
     expect(notCheckedSentence({ pr: 7155 }, { reading: { verdict: "VALID_TO_PORT", reason: " . " } })).toBe("7155: not checked. No test could run. Tirion's reading: VALID_TO_PORT.");
     const value = grows((n) => notCheckedSentence({ pr: 7155 }, { reading: { verdict: "VALID_TO_PORT", reason: `a${" .".repeat(n)}x` } }));
     expect(value).toContain(`a${" .".repeat(LONG)}x.`);
+  });
+
+  it("says why when the tests ran and showed nothing, in place of 'No test could run.'", () => {
+    const reading = { verdict: "VALID_TO_PORT" as const, reason: "it hangs" };
+    expect(notCheckedSentence({ pr: 7003 }, { reading, reason: "Every test was skipped, so none ran." })).toBe("7003: not checked. Every test was skipped, so none ran. Tirion's reading: VALID_TO_PORT, it hangs.");
+    expect(notCheckedSentence({ pr: 7003 }, { reading, reason: "" })).toBe("7003: not checked. No test could run. Tirion's reading: VALID_TO_PORT, it hangs.");
   });
 });
 import { NightEnded, ParkItem, ReviewerStopped, TirionStopped } from "../src/failures.js";
@@ -801,6 +807,112 @@ describe("the merge path", () => {
     expect(third.merged).toBe(1);
   });
 
+  describe("a merge the end of the night cut short", () => {
+    const MERGE_LEG = legId(MERGE_ITEM.id, "merge");
+    const DAY = 24 * 60 * 60_000;
+    /** The next night: a new ledger, the clock a day on, and no tick for the item. */
+    const nextNight = (logs: string[] = []) => {
+      ledger = createMemoryStore();
+      clock.ms = Date.parse(START) + DAY;
+      return runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options({ items: [], merges: [], ticks: { prs: [], oneRunBox: false }, endAt: new Date(Date.parse(END) + DAY) }));
+    };
+
+    it("records a merge that finished after the end, and the next night edits the issue (verify-scripts/a5-merge.mjs)", async () => {
+      // The merge step starts before the end; GitHub takes a while, and the end passes before it answers.
+      const endAt = new Date(clock.ms + 60 * 60_000);
+      const mergeSquash = crew.git.mergeSquash;
+      crew.git.mergeSquash = async (number, headSha) => {
+        await mergeSquash(number, headSha);
+        clock.ms = endAt.getTime() + 60_000;
+      };
+      const first = await night({ items: [], endAt });
+      expect(crew.count("merge")).toBe(1);
+      expect(first.merged).toBe(0);
+      const cut = store.load(MERGE_LEG)!;
+      expect(cut).toMatchObject({ status: "running", inflightStep: "issue_edit" });
+      expect(cut.starts).toMatchObject({ merge: 1, issue_edit: 0 });
+      expect(lines("leg.left").map((l) => l.sentence)).toEqual([`${MERGE_ITEM.pr}: the night ended before issue_edit, so ${MERGE_LEG} is left to resume next night.`]);
+
+      const logs: string[] = [];
+      const second = await nextNight(logs);
+      expect(second.resumed).toEqual([MERGE_LEG]);
+      expect(store.load(MERGE_LEG)).toMatchObject({ status: "finished", output: { merged: true, mergeCommit: "main001" } });
+      expect(itemMerged(store, MERGE_ITEM.id)).toBe(true);
+      expect(crew.count("merge")).toBe(1);
+      expect(crew.count("issue_edit")).toBe(1);
+      expect(crew.issueBody).toContain(`${MERGE_ITEM.pr} merged here as pull request ${MERGE_TICK.prNumber}.`);
+      expect(lines("merged").map((l) => l.sentence)).toEqual([`${MERGE_ITEM.pr} merged here. You ticked it at ${MERGE_TICK.tickTime}.`]);
+      expect(logs.filter((l) => l.includes(`pull request ${MERGE_TICK.prNumber} was merged as main001 before the night ended`))).toHaveLength(1);
+      // A merge an earlier night made is not one of tonight's, and counts toward no cap.
+      expect(second.merged).toBe(0);
+    });
+
+    it("asks GitHub about a merge step a kill cut short, and records the merge it made (verify-scripts/b10.mjs)", async () => {
+      crew.kill = { at: "merge", when: "after" };
+      await expect(night({ items: [] })).rejects.toThrow("simulated kill after merge");
+      expect(store.load(MERGE_LEG)).toMatchObject({ status: "running", inflightStep: "merge" });
+      expect(store.load(MERGE_LEG)!.starts["issue_edit"] ?? 0).toBe(0);
+
+      await nextNight();
+      expect(store.load(MERGE_LEG)).toMatchObject({ status: "finished", output: { merged: true, reason: "already_merged", mergeCommit: "main001" } });
+      expect(itemMerged(store, MERGE_ITEM.id)).toBe(true);
+      // The merge step ran again, found the pull request merged, and merged nothing twice.
+      expect(crew.count("merge")).toBe(1);
+      expect(crew.count("issue_edit")).toBe(1);
+    });
+
+    it("closes the attempt as before when GitHub says the copy pull request is still open", async () => {
+      crew.kill = { at: "merge", when: "before" };
+      await expect(night({ items: [] })).rejects.toThrow("simulated kill before merge");
+      expect(store.load(MERGE_LEG)!.starts["merge"]).toBe(1);
+      const logs: string[] = [];
+      const second = await nextNight(logs);
+      expect(second.legsRun).toEqual([]);
+      expect(store.load(MERGE_LEG)).toMatchObject({ status: "finished", output: { merged: false, reason: "night_ended" } });
+      expect(logs.filter((l) => l.includes(`${MERGE_ITEM.pr}: merge not merged: the night ended`))).toHaveLength(1);
+      expect(crew.count("merge")).toBe(0);
+    });
+
+    it("closes it as before when the copy pull request was closed without a merge", async () => {
+      crew.kill = { at: "merge", when: "before" };
+      await expect(night({ items: [] })).rejects.toThrow("simulated kill before merge");
+      crew.prs.find((p) => p.number === MERGE_TICK.prNumber)!.state = "CLOSED";
+      await nextNight();
+      expect(store.load(MERGE_LEG)).toMatchObject({ status: "finished", output: { merged: false, reason: "night_ended" } });
+    });
+
+    it("neither closes nor resumes the attempt when GitHub cannot say, and asks again next start", async () => {
+      crew.kill = { at: "merge", when: "after" };
+      await expect(night({ items: [] })).rejects.toThrow("simulated kill after merge");
+      const viewPr = crew.git.viewPr;
+      crew.git.viewPr = async () => {
+        throw new Error("GitHub gave a pull request without a number.");
+      };
+      const logs: string[] = [];
+      const second = await nextNight(logs);
+      expect(second.resumed).toEqual([]);
+      expect(store.load(MERGE_LEG)!.status).toBe("running");
+      expect(logs.filter((l) => l.includes(`pull request ${MERGE_TICK.prNumber} could not be read, so merge waits for the next start. GitHub gave a pull request without a number.`))).toHaveLength(1);
+      crew.git.viewPr = viewPr;
+      const third = await nextNight();
+      expect(third.resumed).toEqual([MERGE_LEG]);
+      expect(itemMerged(store, MERGE_ITEM.id)).toBe(true);
+    });
+  });
+
+  it("stops the wait for the base branch's analysis at the end of the night", async () => {
+    crew.mainDelayMinutes = 1000;
+    const logs: string[] = [];
+    crew.scripts[8001] = { verdict: "VALID_TO_PORT", reason: "", base: "fail" };
+    crew.seedPr(SECOND.prNumber, SECOND.headSha, "port/8001");
+    const endAt = new Date(clock.ms + 5 * 60_000);
+    const summary = await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options({ items: [], merges: [MERGE_TICK, SECOND], ticks: { prs: [MERGE_ITEM.pr, 8001], oneRunBox: false }, endAt }));
+    expect(summary.merged).toBe(1);
+    expect(clock.ms).toBeLessThanOrEqual(endAt.getTime());
+    expect(logs.filter((l) => l.includes("The night ends before SonarQube's analysis of main could be read again, so no more merges run tonight."))).toHaveLength(1);
+    expect(crew.count("merge")).toBe(1);
+  });
+
   it("7. logs port/N changed after the report and merges nothing when the head moved", async () => {
     crew.prs.find((p) => p.number === MERGE_TICK.prNumber)!.headSha = "c".repeat(40);
     const logs: string[] = [];
@@ -1071,8 +1183,32 @@ describe("port anyway", () => {
     const logs: string[] = [];
     await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l) }, options({ items: [held], merges: [] }));
     const sentence = "6100: not checked. No test could run. Tirion's reading: VALID_TO_PORT, The parser still drops the label.";
-    expect(lines("verdict").map((l) => [l.sentence, l.data, l.loud])).toEqual([[sentence, { verdict: null, checked: false, proposed: "VALID_TO_PORT", reason: "The parser still drops the label." }, true]]);
+    expect(lines("verdict").map((l) => [l.sentence, l.data, l.loud])).toEqual([[sentence, { verdict: null, checked: false, not_checked: NOT_CHECKED, proposed: "VALID_TO_PORT", reason: "The parser still drops the label." }, true]]);
     expect(logs.filter((l) => l.includes(sentence))).toHaveLength(1);
+  });
+
+  it("makes a proposed VALID_TO_PORT whose base run timed out not checked, says why, and offers Try again, which runs the verdict leg again", async () => {
+    const held = byPr(6100);
+    crew.scripts[held.pr] = { verdict: "VALID_TO_PORT", reason: "The parser hang is still there.", base: "timed_out" };
+    const first = await night({ items: [held], merges: [] });
+    expect(first.phases[held.id]).toBe("done:verdict");
+    const sentence = `6100: not checked. ${TEST_TIMED_OUT.replace(/\.$/, "")}. Tirion's reading: VALID_TO_PORT, The parser hang is still there.`;
+    expect(lines("verdict").map((l) => [l.sentence, l.data])).toEqual([[sentence, { verdict: null, checked: false, not_checked: TEST_TIMED_OUT, proposed: "VALID_TO_PORT", reason: "The parser hang is still there." }]]);
+    const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
+    const item = report.items.find((i) => i.pr === 6100)!;
+    expect(item.verdict).toBeUndefined();
+    expect(item.notChecked).toBe(sentence.replace(/^6100: not checked\. /, ""));
+    expect(report.boxes.map((b) => `${b.kind}:${b.pr}`)).toContain("retry:6100");
+    const body = renderIssue(report, { stripUrl: null }).body;
+    expect(body).toContain(`Not checked: 6100. ${TEST_TIMED_OUT}`);
+    expect(body).toContain("Try 6100 again. Not checked, below.");
+    // Try again forgets the verdict leg, so the next night runs it again; the test passes in time and the item is ported.
+    expect(resetAttempts(store, 6100)).toEqual([legId(held.id, "verdict")]);
+    crew.scripts[held.pr] = { verdict: "VALID_TO_PORT", reason: "The parser hang is still there.", base: "fail" };
+    ledger = createMemoryStore();
+    const second = await night({ items: [held], merges: [] });
+    expect(second.legsRun).toContain(legId(held.id, "verdict"));
+    expect(second.legsRun).toContain(legId(held.id, "port"));
   });
 
   it("writes a not-judged verdict line for an answer with no readable verdict, and offers only Try again", async () => {
@@ -1137,7 +1273,8 @@ describe("every wait has a limit and the night ends at its end", () => {
       const summary = await night({ ...only(6970), endAt: at(400) });
       expect(summary.phases[P6970.id]).toBe("done:parked");
       const sha7 = (store.load(PORT6970)!.output as PortOutput).headSha!.slice(0, 7);
-      expect(lines("item.parked").map((l) => l.sentence)).toEqual([`6970: parked at gate-1. SonarQube had not analysed ${sha7} 90 minutes after the push.`]);
+      expect(lines("item.parked").map((l) => l.sentence)).toEqual([`6970: parked at gate-1. SonarQube had not analysed ${sha7} after 90 minutes of waiting.`]);
+      expect(store.load(PORT6970)!.gateWaitMs).toBeGreaterThanOrEqual(90 * 60_000);
       expect(minutesSincePush()).toBeGreaterThanOrEqual(90);
       expect(minutesSincePush()).toBeLessThan(92);
       expect(crew.released).toContain("port 6970");
@@ -1156,13 +1293,37 @@ describe("every wait has a limit and the night ends at its end", () => {
       expect(minutesSincePush()).toBeLessThan(92);
     });
 
-    it("counts them across nights too: a later night parks at its first poll", async () => {
+    it("counts them across nights too, only while a night runs: a later night waits out what is left, then parks", async () => {
       crew.gateDelayMinutes = 100_000;
       await night({ ...only(6970), endAt: at(100) });
+      const waitedFirst = store.load(PORT6970)!.gateWaitMs!;
+      expect(waitedFirst).toBeGreaterThan(0);
+      expect(waitedFirst).toBeLessThan(90 * 60_000);
       nextNight();
+      const nightStart = clock.ms;
       const second = await night2({ ...only(6970) });
       expect(second.phases[P6970.id]).toBe("done:parked");
-      expect(lines("item.parked")[0]!.sentence).toContain("90 minutes after the push");
+      expect(lines("item.parked")[0]!.sentence).toContain("after 90 minutes of waiting");
+      // The night between counts for nothing: the park comes once the two nights' waits add up to 90 minutes.
+      const parkedAfter = Date.parse(lines("item.parked")[0]!.t) - nightStart;
+      expect(parkedAfter).toBeGreaterThanOrEqual(90 * 60_000 - waitedFirst);
+      expect(parkedAfter).toBeLessThan(90 * 60_000 - waitedFirst + 2 * 60_000);
+      expect(store.load(PORT6970)!.gateWaitMs).toBeGreaterThanOrEqual(90 * 60_000);
+    });
+
+    it("gives a head pushed as one night ended its full 90 minutes on the next, rather than parking it at the first read", async () => {
+      crew.gateDelayMinutes = 100_000;
+      await night({ ...only(6970), endAt: at(100) });
+      // As if the push had finished at the end: no waiting time was counted for it on that night.
+      store.save({ ...store.load(PORT6970)!, gateWaitMs: 0 });
+      nextNight();
+      const headSha = (store.load(PORT6970)!.output as PortOutput).headSha!;
+      // SonarQube's gate arrives 80 minutes into the next night, far more than 90 minutes after the push.
+      crew.gateDelayMinutes = (clock.ms + 80 * 60_000 - crew.pushedAt.get(headSha)!) / 60_000;
+      const second = await night2({ ...only(6970) });
+      expect(second.phases[P6970.id]).toBe("done:passed");
+      expect(lines("item.parked")).toEqual([]);
+      expect(store.load(PORT6970)!.gateWaitMs).toBeGreaterThanOrEqual(79 * 60_000);
     });
 
     it("still uses a gate that SonarQube gives late, once it is there", async () => {
@@ -1210,6 +1371,25 @@ describe("every wait has a limit and the night ends at its end", () => {
       const merges = await night({ endAt: new Date(clock.ms) });
       expect(merges.legsRun).toEqual([]);
       expect(crew.count("merge")).toBe(0);
+    });
+
+    it("writes leg.left for a leg whose next step the end refused, and the report carries the item to the next night", async () => {
+      // The verdict leg starts 8 minutes before the end; Tirion's proposal takes 10, so the step after it may not start.
+      crew.tirionMinutes = 10;
+      const summary = await night({ ...only(6100), endAt: at(8) });
+      const VERDICT6100 = legId(byPr(6100).id, "verdict");
+      expect(summary.notReached).toEqual([]);
+      const record = store.load(VERDICT6100)!;
+      expect(record.status).toBe("running");
+      const step = record.inflightStep!;
+      expect(["proof", "base_run", "compare"]).toContain(step);
+      const left = lines("leg.left");
+      expect(left.map((l) => [l.sentence, l.data, l.leg])).toEqual([[`6100: the night ended before ${step}, so ${VERDICT6100} is left to resume next night.`, { leg_id: VERDICT6100, step }, VERDICT6100]]);
+      const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
+      expect(report.items.find((i) => i.pr === 6100)!.carriedOver).toBe(`The night ended before ${step}.`);
+      const body = renderIssue(report, { stripUrl: null }).body;
+      expect(body).toContain("Carried to the next night (1)");
+      expect(body).toContain(`Carried to the next night: 6100. The night ended before ${step}.`);
     });
 
     it("starts no verdict leg in the last 5 minutes, and one before that", async () => {

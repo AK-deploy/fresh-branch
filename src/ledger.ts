@@ -44,6 +44,7 @@ export const EVENT_KINDS = [
   "tirion.adopted",
   "window.wait",
   "tirion.stopped", // a Tirion call still ran at the end of the night plus ten minutes, so it was stopped and its leg left to resume
+  "leg.left", // the night ended before a leg's next step could start, so the leg is left to resume next night
   "network.wait", // one line per network outage the worker waited through, written when it ends
   "cap.reached",
   "run.end",
