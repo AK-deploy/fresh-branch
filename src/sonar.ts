@@ -106,8 +106,8 @@ export interface SonarClient {
   gate(projectKey: string, prNumber: number): Promise<GateResult>;
   newIssues(projectKey: string, prNumber: number): Promise<NewIssue[]>;
   uncovered(projectKey: string, prNumber: number): Promise<UncoveredFile[]>;
-  /** The newest analysis of a branch (main unless named), or null when SonarQube has none. */
-  lastAnalysis(projectKey: string, branch?: string): Promise<BranchAnalysis | null>;
+  /** The newest analysis of a named branch, or null when SonarQube has none. There is no default branch name. */
+  lastAnalysis(projectKey: string, branch: string): Promise<BranchAnalysis | null>;
 }
 
 export function sonarClient(fetchJson: FetchJson): SonarClient {
@@ -215,7 +215,7 @@ export function sonarClient(fetchJson: FetchJson): SonarClient {
       return files;
     },
 
-    async lastAnalysis(projectKey, branch = "main") {
+    async lastAnalysis(projectKey, branch) {
       const body = await get("api/project_analyses/search", { project: projectKey, branch, ps: "1" });
       const first = asArray(body["analyses"])[0];
       if (!first) return null;

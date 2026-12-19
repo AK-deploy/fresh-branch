@@ -76,6 +76,8 @@ export interface CrewConfig {
   issue: number;
   /** Seven characters of the pin commit. */
   pin: string;
+  /** The copy's default branch, read from GitHub at the start of the night. Every ref, merge, decision-id read and SonarQube read uses it. */
+  baseBranch: string;
   /** A clone of the copy. */
   workDir: string;
   /** Where the fresh worktrees go. */
@@ -118,7 +120,7 @@ export interface CrewDeps {
   platform?: string;
   /** One line for the run log. */
   log?: (line: string) => void;
-  /** True when the item's port was merged, so the decision id it was given is on main. Default: never. */
+  /** True when the item's port was merged, so the decision id it was given is on the base branch. Default: never. */
   merged?: (item: string) => boolean;
 }
 
@@ -128,7 +130,7 @@ export const TYPECHECK_TIMEOUT_MS = PACKAGE_TYPECHECK_TIMEOUT_MS;
 export const CHECK_TIMEOUT_MS = 300_000;
 /** How long the Reviewer's `claude -p` may run. */
 export const REVIEW_TIMEOUT_MS = 15 * 60_000;
-/** How long the trial merge with main may take, the proof run on it apart. */
+/** How long the trial merge with the base branch may take, the proof run on it apart. */
 export const TRIAL_TIMEOUT_MS = 10 * 60_000;
 export const TSX = "./node_modules/.bin/tsx";
 export const GENERATED_CHECK = "tools/workspace/check-generated-cli.ts";
@@ -322,7 +324,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   const verdictTreeOf = (pr: number): string => join(config.worktrees, `pr-${pr}-verdict`);
   /** The proof the verdict leg wrote, kept outside every worktree so a fresh port worktree can carry it. */
   const proofFileOf = (pr: number): string => join(config.worktrees, `pr-${pr}.proof.json`);
-  /** The main commit a later round's port was built on, kept beside the proof. Without it the port is built on the pin. */
+  /** The base branch's commit a later round's port was built on, kept beside the proof. Without it the port is built on the pin. */
   const baseFileOf = (pr: number): string => join(config.worktrees, `pr-${pr}.base`);
   const [testProgram = "vitest", ...testFixed] = config.testCommand;
   const pin = config.pin;
@@ -354,7 +356,12 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return text ? (JSON.parse(text) as SavedProof) : { files: [] };
   }
 
-  /** What the port is compared with: the main commit a later round was built on, else the pin. */
+  /** The base branch's ref on the copy, as fetched. */
+  const baseRef = `refs/remotes/origin/${config.baseBranch}`;
+  /** Fetches the base branch of the copy into its remote-tracking ref, together with any other refs named. */
+  const fetchBase = (...more: string[]): Promise<string> => tools("git", ["-C", config.workDir, "fetch", remote, `+refs/heads/${config.baseBranch}:${baseRef}`, ...more]);
+
+  /** What the port is compared with: the base branch's commit a later round was built on, else the pin. */
   function baseOf(pr: number): string {
     return deps.readFile(baseFileOf(pr))?.trim() || pin;
   }
@@ -382,39 +389,39 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
    * at its head; otherwise at the pin. The branch is never put behind its remote head, and a remote commit that is
    * not ours parks the item. Then the worktree is scrubbed, the proof laid over it and the dependencies installed.
    *
-   * `fromMain` (the first port of a later round): the files are the copy's current main instead. When the branch is
-   * on the copy, the worktree stays on its head and main is recorded as the second parent of the next commit, so the
-   * port lands on `port/<pr>` as one new commit on top and is never force-pushed.
+   * `fromBase` (the first port of a later round): the files are the copy's current base branch instead. When the branch
+   * is on the copy, the worktree stays on its head and the base branch is recorded as the second parent of the next
+   * commit, so the port lands on `port/<pr>` as one new commit on top and is never force-pushed.
    */
-  async function freshPortTree(item: Item, fromMain = false): Promise<string> {
+  async function freshPortTree(item: Item, fromBase = false): Promise<string> {
     const dir = worktreeOf(item.pr);
     const branch = portBranch(item);
     const head = await git.lsRemoteBranch(branch);
     let target = pin;
     if (head !== null) {
       await git.fetchBranch(branch);
-      // From the base, so that main's own commits under a later round's port do not count as someone else's.
+      // From the base, so that the base branch's own commits under a later round's port do not count as someone else's.
       const commits = await git.commitsBetween(baseOf(item.pr), head);
       if (commits.some((commit) => !isOurCommit(commit.message))) throw new ParkItem(foreignPushSentence(branch));
       target = head;
     }
-    let main: string | null = null;
-    if (fromMain) {
-      await tools("git", ["-C", config.workDir, "fetch", remote, "+refs/heads/main:refs/remotes/origin/main"]);
-      main = (await tools("git", ["-C", config.workDir, "rev-parse", "refs/remotes/origin/main"])).trim();
-      if (head === null) target = main;
+    let baseSha: string | null = null;
+    if (fromBase) {
+      await fetchBase();
+      baseSha = (await tools("git", ["-C", config.workDir, "rev-parse", baseRef])).trim();
+      if (head === null) target = baseSha;
     }
     await addWorktree(dir);
     await tools("git", ["-C", dir, "checkout", "--force", "-B", branch, target]);
     await scrub(dir);
-    if (main !== null) {
-      if (target !== main) {
-        await tools("git", ["-C", dir, "read-tree", "-u", "--reset", main]);
+    if (baseSha !== null) {
+      if (target !== baseSha) {
+        await tools("git", ["-C", dir, "read-tree", "-u", "--reset", baseSha]);
         const mergeHead = (await tools("git", ["-C", dir, "rev-parse", "--path-format=absolute", "--git-path", "MERGE_HEAD"])).trim();
-        deps.writeFile(mergeHead, `${main}\n`);
+        deps.writeFile(mergeHead, `${baseSha}\n`);
       }
       deps.makeDir(config.worktrees);
-      deps.writeFile(baseFileOf(item.pr), `${main}\n`);
+      deps.writeFile(baseFileOf(item.pr), `${baseSha}\n`);
     }
     layProof(item.pr, dir);
     await install(dir);
@@ -557,7 +564,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
 
   /**
    * Gives the owner's answer its decision id. The ids taken are read from the port's base commit (the same base the
-   * Reviewer's diff uses) and from the copy's main as last fetched, never from the port worktree, which holds the port's
+   * Reviewer's diff uses) and from the copy's base branch as last fetched, never from the port worktree, which holds the port's
    * own decision file after the first call. `chooseDecisionId` decides; the state store is written only when the id changes,
    * and the ledger says which id the item had and why it moved.
    */
@@ -566,15 +573,15 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     const onBase = await tools("git", ["-C", config.workDir, "ls-tree", "--name-only", baseOf(item.pr), `${DECISIONS_DIR}/`]);
     let onMain = "";
     try {
-      // Main as it is now: a decision merged since the last fetch takes its id.
-      await tools("git", ["-C", config.workDir, "fetch", remote, "+refs/heads/main:refs/remotes/origin/main"]);
+      // The base branch as it is now: a decision merged since the last fetch takes its id.
+      await fetchBase();
     } catch (error) {
-      deps.log?.(`${item.pr}: the copy's main could not be fetched before giving a decision id, so main as last fetched is read. ${error instanceof Error ? error.message : String(error)}`);
+      deps.log?.(`${item.pr}: the base branch ${config.baseBranch} could not be fetched before giving a decision id, so ${config.baseBranch} as last fetched is read. ${error instanceof Error ? error.message : String(error)}`);
     }
     try {
-      onMain = await tools("git", ["-C", config.workDir, "ls-tree", "--name-only", "refs/remotes/origin/main", `${DECISIONS_DIR}/`]);
+      onMain = await tools("git", ["-C", config.workDir, "ls-tree", "--name-only", baseRef, `${DECISIONS_DIR}/`]);
     } catch {
-      // No main was fetched yet: the worktree's own files are all there is.
+      // The base branch was not fetched yet: the worktree's own files are all there is.
     }
     const list = givenDecisions();
     const merged = (g: GivenDecision): boolean => deps.merged?.(g.item) ?? false;
@@ -889,6 +896,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
 
   const crew: Crew = {
     git,
+    baseBranch: config.baseBranch,
 
     async proposeVerdict(item, call) {
       const { text } = await tirionStep(
@@ -978,7 +986,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       // new attempt of a whole leg gets a fresh worktree.
       // A fresh port starts with no capture of its own.
       const fresh = async (): Promise<string> => {
-        const dir = await freshPortTree(item, tree === "main");
+        const dir = await freshPortTree(item, tree === "base");
         if (deps.readFile(capturesFileOf(item.pr)) !== null) deps.writeFile(capturesFileOf(item.pr), "[]\n");
         return dir;
       };
@@ -1052,7 +1060,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       }
       if (changedProof.length > 0) problems.push({ check: "proof changed", reason: PROOF_CHANGED });
 
-      // A spec the port changed is compared with the spec at the base (the pin, or main for a later round) when it was there.
+      // A spec the port changed is compared with the spec at the base (the pin, or the base branch for a later round) when it was there.
       const atBase: SpecFile[] = [];
       const afterBase: SpecFile[] = [];
       for (const file of files.filter(isSpec)) {
@@ -1291,33 +1299,33 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     async trialMerge(item, headSha): Promise<TrialMerge> {
       const branch = portBranch(item);
       const dir = join(config.worktrees, `pr-${item.pr}-trial`);
-      await tools("git", ["-C", config.workDir, "fetch", remote, "+refs/heads/main:refs/remotes/origin/main", `refs/heads/${branch}`]);
+      await fetchBase(`refs/heads/${branch}`);
       if (await hasWorktree(dir)) await tools("git", ["-C", config.workDir, "worktree", "remove", "--force", dir]);
       deps.makeDir(config.worktrees);
       await tools("git", ["-C", config.workDir, "worktree", "add", "--detach", dir, headSha]);
       try {
         // The proof is the port's own spec files: those it changed on the pin.
         const specs = (await tools("git", ["-C", dir, "diff", "--name-only", baseOf(item.pr), headSha])).split("\n").map((p) => p.trim()).filter(isSpec);
-        const merged = await shell("git", ["merge", "--no-commit", "--no-ff", "origin/main"], dir, { timeoutMs: TRIAL_TIMEOUT_MS });
+        const merged = await shell("git", ["merge", "--no-commit", "--no-ff", `origin/${config.baseBranch}`], dir, { timeoutMs: TRIAL_TIMEOUT_MS });
         if (merged.timedOut) {
-          return { outcome: "clean", proof: "timed_out", sentence: `The trial merge of ${branch} with main did not finish in ${TRIAL_TIMEOUT_MS / 60_000} minutes, so the proof was not run.` };
+          return { outcome: "clean", proof: "timed_out", sentence: `The trial merge of ${branch} with ${config.baseBranch} did not finish in ${TRIAL_TIMEOUT_MS / 60_000} minutes, so the proof was not run.` };
         }
         if (merged.code !== 0) {
           const conflicted = (await tools("git", ["-C", dir, "diff", "--name-only", "--diff-filter=U"])).split("\n").map((p) => p.trim()).filter((p) => p !== "");
-          if (conflicted.length === 0) throw new Error(`The trial merge of ${branch} with main failed with exit code ${merged.code} and no conflict.`);
-          return { outcome: "conflict", proof: "not_run", sentence: `${branch} conflicts with main in ${conflicted.join(", ")}.` };
+          if (conflicted.length === 0) throw new Error(`The trial merge of ${branch} with ${config.baseBranch} failed with exit code ${merged.code} and no conflict.`);
+          return { outcome: "conflict", proof: "not_run", sentence: `${branch} conflicts with ${config.baseBranch} in ${conflicted.join(", ")}.` };
         }
         await install(dir);
         const proof = (await runTests(dir, specs)).result;
         const said = proof === "pass" ? "passes" : proof === "fail" ? "fails" : proof === "timed_out" ? `did not finish in ${TEST_TIMEOUT_MS / 60_000} minutes` : "could not run";
-        return { outcome: "clean", proof, sentence: `The proof ${said} on ${branch} merged with the current main.` };
+        return { outcome: "clean", proof, sentence: `The proof ${said} on ${branch} merged with the current ${config.baseBranch}.` };
       } finally {
         await tools("git", ["-C", config.workDir, "worktree", "remove", "--force", dir]).catch(() => undefined);
       }
     },
 
-    async mainAnalysis() {
-      return (await deps.sonar.lastAnalysis(config.project, "main"))?.sha ?? null;
+    async baseAnalysis() {
+      return (await deps.sonar.lastAnalysis(config.project, config.baseBranch))?.sha ?? null;
     },
 
     async readIssue() {

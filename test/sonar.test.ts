@@ -171,14 +171,16 @@ describe("uncovered", () => {
 });
 
 describe("lastAnalysis", () => {
-  it("reads the newest analysis of main and the commit it read", async () => {
+  it("reads the newest analysis of the named branch and the commit it read", async () => {
     const { client, calls } = fake(() => ({ analyses: [{ key: "A1", date: "2026-12-21T20:00:00+0000", revision: "abc123" }] }));
-    expect(await client.lastAnalysis(PROJECT)).toEqual({ sha: "abc123", date: "2026-12-21T20:00:00+0000" });
-    expect(calls[0]).toEqual({ path: "api/project_analyses/search", params: { project: PROJECT, branch: "main", ps: "1" } });
+    expect(await client.lastAnalysis(PROJECT, "develop")).toEqual({ sha: "abc123", date: "2026-12-21T20:00:00+0000" });
+    expect(calls[0]).toEqual({ path: "api/project_analyses/search", params: { project: PROJECT, branch: "develop", ps: "1" } });
+    await client.lastAnalysis(PROJECT, "main");
+    expect(calls[1]!.params["branch"]).toBe("main");
   });
 
-  it("gives null when main was never analysed", async () => {
-    expect(await fake(() => ({ analyses: [] })).client.lastAnalysis(PROJECT, "main")).toBeNull();
+  it("gives null when the branch was never analysed", async () => {
+    expect(await fake(() => ({ analyses: [] })).client.lastAnalysis(PROJECT, "develop")).toBeNull();
   });
 });
 
@@ -193,7 +195,7 @@ describe("read-only guarantee", () => {
     await client.gate(PROJECT, 1);
     await client.newIssues(PROJECT, 1);
     await client.uncovered(PROJECT, 1);
-    await client.lastAnalysis(PROJECT);
+    await client.lastAnalysis(PROJECT, "develop");
     expect(new Set(calls.map((c) => c.path))).toEqual(new Set(READ_ONLY_PATHS));
   });
 

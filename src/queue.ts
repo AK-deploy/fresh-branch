@@ -471,7 +471,7 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
 /**
  * Gives the owner's "Port N again" tick a fresh start for one pull request: its port, gate and merge legs are
  * forgotten, whatever they ended in, and so is any other parked leg. When a port leg was there, the item moves to its
- * next round (kept on the verdict leg), so the next port is built from the copy's current main on top of `port/N`,
+ * next round (kept on the verdict leg), so the next port is built from the copy's current base branch on top of `port/N`,
  * with new Omega run ids and commit markers, and gated again. Failure and wasted-attempt counts on legs that stay are
  * zeroed. Returns the legs it removed.
  */

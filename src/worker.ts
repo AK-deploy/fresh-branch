@@ -96,8 +96,8 @@ export const MAX_ITEM_RETRIES = 2;
 export const MAX_WASTED = 3;
 /** How long to wait for the Claude window when Tirion gave no reset time. */
 export const WINDOW_WAIT_MS = 15 * MINUTE;
-/** How long the next merge waits for SonarQube's analysis of main at the new head, read once a minute. */
-export const MAIN_ANALYSIS_WAIT_MS = 15 * MINUTE;
+/** How long the next merge waits for SonarQube's analysis of the base branch at the new head, read once a minute. */
+export const BASE_ANALYSIS_WAIT_MS = 15 * MINUTE;
 /** How long after a push SonarQube may take to give a passed or failed gate before the item is parked. Counted across restarts and nights. */
 export const GATE_WAIT_LIMIT_MS = 90 * MINUTE;
 /** The Reviewer runs that may fail (error, time-out, usage limit) before the item is parked. */
@@ -673,19 +673,20 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   }
 
   /**
-   * After a merge, the next one waits until SonarQube's newest analysis of main is at main's new head, read once a
-   * minute for up to 15 minutes. False when it did not arrive: no more merges run this night.
+   * After a merge, the next one waits until SonarQube's newest analysis of the base branch is at its new head, read once
+   * a minute for up to 15 minutes. False when it did not arrive: no more merges run this night.
    */
-  const mainAnalysed = async (): Promise<boolean> => {
-    const deadline = clock.now().getTime() + MAIN_ANALYSIS_WAIT_MS;
+  const baseAnalysed = async (): Promise<boolean> => {
+    const base = crew.baseBranch;
+    const deadline = clock.now().getTime() + BASE_ANALYSIS_WAIT_MS;
     let head: string | null = null;
     try {
-      const read = await throughNetwork(null, "the read of main", () => crew.git.lsRemoteBranch("main"));
+      const read = await throughNetwork(null, `the read of ${base}`, () => crew.git.lsRemoteBranch(base));
       if (!read.ok) return false;
       head = read.value;
       for (;;) {
         if (head !== null) {
-          const analysis = await throughNetwork(null, "the read of SonarQube's analysis of main", () => crew.mainAnalysis());
+          const analysis = await throughNetwork(null, `the read of SonarQube's analysis of ${base}`, () => crew.baseAnalysis());
           if (!analysis.ok) return false;
           if (analysis.value === head) return true;
         }
@@ -694,11 +695,11 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       }
     } catch (error) {
       if (error instanceof NightStopped) throw error;
-      log("Gate", null, `SonarQube's analysis of main could not be read, so no more merges run tonight. ${firstSentence(error)}`);
+      log("Gate", null, `SonarQube's analysis of ${base} could not be read, so no more merges run tonight. ${firstSentence(error)}`);
       return false;
     }
     const at = head === null ? "" : ` at ${head.slice(0, 7)}`;
-    log("Gate", null, `SonarQube did not analyse main${at} within ${MAIN_ANALYSIS_WAIT_MS / MINUTE} minutes, so no more merges run tonight.`);
+    log("Gate", null, `SonarQube did not analyse ${base}${at} within ${BASE_ANALYSIS_WAIT_MS / MINUTE} minutes, so no more merges run tonight.`);
     return false;
   };
 
@@ -715,14 +716,14 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     return { kind: "new", leg: mergeLeg(attempts.length + 1) };
   };
 
-  // 2. Ticked merges, up to the cap. Each waits for main's own analysis after the merge before it. Every merge made
+  // 2. Ticked merges, up to the cap. Each waits for the base branch's own analysis after the merge before it. Every merge made
   // tonight counts, from the store, before any new one: a restart neither merges past the cap nor skips the wait for
-  // main's analysis after a merge it made before the kill.
+  // the base branch's analysis after a merge it made before the kill.
   const cap = opts.mergeCap ?? 0;
   let mergedSoFar = mergesTonight(store, legsTonight);
   let overCap = 0;
-  let awaitMain = mergedSoFar > 0;
-  /** Set when a merge cannot go on tonight: main was not analysed, or the night ran out. */
+  let awaitBase = mergedSoFar > 0;
+  /** Set when a merge cannot go on tonight: the base branch was not analysed, or the night ran out. */
   let mergesStopped = false;
   /** Items whose merge leg has been counted or tried, so none is counted twice after a restart. */
   const mergeSeen = new Set<string>();
@@ -741,12 +742,12 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       mergesStopped = true;
       break;
     }
-    if (awaitMain) {
-      if (!(await mainAnalysed())) {
+    if (awaitBase) {
+      if (!(await baseAnalysed())) {
         mergesStopped = true;
         break;
       }
-      awaitMain = false;
+      awaitBase = false;
     }
     if (clock.now().getTime() >= endAt) {
       mergesStopped = true;
@@ -756,7 +757,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     const outcome = await runGuarded(tick.item, next.leg, { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks ?? { prs: [], oneRunBox: false }, cap, mergedSoFar, round: itemRound(store, tick.item) });
     if (outcome.kind === "done" && (outcome.output as MergeOutput).merged) {
       mergedSoFar += 1;
-      awaitMain = true;
+      awaitBase = true;
     }
     if (outcome.kind === "out_of_time") {
       mergesStopped = true;
@@ -843,12 +844,12 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         continue;
       }
       if (!tick) continue;
-      if (awaitMain) {
-        if (!(await mainAnalysed())) {
+      if (awaitBase) {
+        if (!(await baseAnalysed())) {
           mergesStopped = true;
           return;
         }
-        awaitMain = false;
+        awaitBase = false;
       }
       if (clock.now().getTime() >= endAt) {
         mergesStopped = true;
@@ -858,7 +859,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       const outcome = await runGuarded(tick.item, next.leg, { prNumber: tick.prNumber, headSha: tick.headSha, candidate: tick.candidate, ticks: opts.ticks, cap, mergedSoFar, round: itemRound(store, tick.item) });
       if (outcome.kind === "done" && (outcome.output as MergeOutput).merged) {
         mergedSoFar += 1;
-        awaitMain = true;
+        awaitBase = true;
       }
       if (outcome.kind === "out_of_time") {
         mergesStopped = true;

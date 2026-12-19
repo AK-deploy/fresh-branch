@@ -750,7 +750,7 @@ describe("runLeg", () => {
     const first = (await runLeg(deps(c), ITEM, "port", {})).output as PortOutput;
     store.remove(legId(ITEM.id, "port"));
     const second = (await runLeg(deps(c), ITEM, "port", { round: 2 })).output as PortOutput;
-    expect(c.portNotes.map((p) => p.tree)).toEqual(["fresh", "main"]);
+    expect(c.portNotes.map((p) => p.tree)).toEqual(["fresh", "base"]);
     expect(c.count("commit")).toBe(2);
     expect(second.headSha).not.toBe(first.headSha);
     expect(c.commits.get("port/6970")!.map((m) => m.message.split("\n").at(-1))).toEqual([commitMarker(`${ITEM.id}/port`), commitMarker(`${ITEM.id}/port#round-2`)]);

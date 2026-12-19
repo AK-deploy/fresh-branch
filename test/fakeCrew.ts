@@ -103,7 +103,9 @@ export class FakeCrew implements Crew {
   tirionMinutes = 10;
   /** Minutes from a push until SonarQube has a result for it. */
   gateDelayMinutes = 8;
-  /** Minutes from a merge until SonarQube's analysis of main reaches the new head. */
+  /** The copy's default branch, as the real crew keeps it. */
+  baseBranch = "main";
+  /** Minutes from a merge until SonarQube's analysis of the base branch reaches the new head. */
   mainDelayMinutes = 3;
   /** The notes each Tirion port call was given, and who gave them. */
   readonly portNotes: { name: string; notes: readonly string[]; from: RepairSource | undefined; tree: PortTree | undefined }[] = [];
@@ -171,7 +173,7 @@ export class FakeCrew implements Crew {
           else self.prs.push({ number, url: "", state: "MERGED", headSha: "", body: "" });
           self.mainCount += 1;
           const main = `main${String(self.mainCount).padStart(3, "0")}`;
-          self.remote.set("main", main);
+          self.remote.set(self.baseBranch, main);
           self.mainMergedAt.set(main, self.clock.ms);
         });
       },
@@ -331,11 +333,11 @@ export class FakeCrew implements Crew {
   async trialMerge(item: Item, headSha: string): Promise<TrialMerge> {
     this.calls.push(`trial ${item.pr} ${headSha.slice(0, 7)}`);
     const trial = this.scripts[item.pr]?.trial ?? "clean";
-    if (trial === "conflict") return { outcome: "conflict", proof: "not_run", sentence: `port/${item.pr} conflicts with main in flowDb.ts.` };
+    if (trial === "conflict") return { outcome: "conflict", proof: "not_run", sentence: `port/${item.pr} conflicts with ${this.baseBranch} in flowDb.ts.` };
     const proof = trial === "proof_fails" ? "fail" : "pass";
-    return { outcome: "clean", proof, sentence: `The proof ${proof === "pass" ? "passes" : "fails"} on port/${item.pr} merged with the current main.` };
+    return { outcome: "clean", proof, sentence: `The proof ${proof === "pass" ? "passes" : "fails"} on port/${item.pr} merged with the current ${this.baseBranch}.` };
   }
-  async mainAnalysis(): Promise<string | null> {
+  async baseAnalysis(): Promise<string | null> {
     this.calls.push("main analysis");
     for (const [sha, at] of this.mainMergedAt) if (this.clock.ms >= at + this.mainDelayMinutes * 60_000) this.mainAnalysed = sha;
     return this.mainAnalysed;

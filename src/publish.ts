@@ -1,6 +1,6 @@
 // The last step of a run: the run folder goes onto a branch `runs/<date>` of the program's own repository, and a pull
-// request opens for it. Each step looks first, so a second try repeats nothing. Nothing is ever pushed to main.
-// Product design: section 6 "The run" (the run folder goes into main through a pull request, never a direct commit).
+// request opens for it. Each step looks first, so a second try repeats nothing. Nothing is ever pushed to the default branch.
+// Product design: section 6 "The run" (the run folder goes into the default branch through a pull request, never a direct commit).
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -40,6 +40,8 @@ export interface PublishRequest {
   date: string;
   /** The program's own repository, written owner/repo. */
   repo: string;
+  /** The self repository's default branch, which the run folder's pull request goes to. */
+  baseBranch: string;
 }
 
 interface PullInfo {
@@ -57,7 +59,7 @@ export function isOpen(pull: PullInfo): boolean {
 export async function publishRun(rawExec: Exec, request: PublishRequest, files: PublishFiles = nodePublishFiles): Promise<string[]> {
   // The commit and the push of the run folder skip the developer hooks, like every other git command of the program.
   const exec = withoutHooksFor(rawExec);
-  const { root, date, repo } = request;
+  const { root, date, repo, baseBranch } = request;
   const branch = `runs/${date}`;
   const ref = `refs/heads/${branch}`;
   const url = remoteUrlOf(repo);
@@ -88,8 +90,8 @@ export async function publishRun(rawExec: Exec, request: PublishRequest, files: 
   if (onGitHub) {
     said.push(`The branch ${branch} is already on ${repo}, so nothing was committed or pushed.`);
   } else {
-    // The branch is made in a worktree of its own from main, so the person's checkout and the run folder on disk stay as they are.
-    await run("git", ["fetch", url, "refs/heads/main"], root);
+    // The branch is made in a worktree of its own from the default branch, so the person's checkout and the run folder on disk stay as they are.
+    await run("git", ["fetch", url, `refs/heads/${baseBranch}`], root);
     const base = files.makeTempDir();
     const tree = join(base, "tree");
     try {
@@ -97,10 +99,10 @@ export async function publishRun(rawExec: Exec, request: PublishRequest, files: 
       files.copyDir(join(root, "runs", date), join(tree, "runs", date));
       await run("git", ["add", "-f", "--", `runs/${date}`], tree);
       if ((await run("git", ["status", "--porcelain", "--", `runs/${date}`], tree)).trim() === "") {
-        return [`The run of ${date} is already on main, so nothing was committed and no pull request was opened.`];
+        return [`The run of ${date} is already on ${baseBranch}, so nothing was committed and no pull request was opened.`];
       }
       await run("git", ["commit", "-m", `Add the run of ${date}`], tree);
-      // The target is spelled out as the run's own branch and never forced, so main cannot be named here.
+      // The target is spelled out as the run's own branch and never forced, so the default branch cannot be named here.
       await run("git", ["push", url, `HEAD:${ref}`], tree);
       said.push(`Committed the run folder runs/${date} and pushed the branch ${branch} to ${repo}.`);
     } finally {
@@ -112,6 +114,6 @@ export async function publishRun(rawExec: Exec, request: PublishRequest, files: 
   const raced = await findPull();
   if (raced && isOpen(raced)) return [...said, `Pull request ${raced.number} already holds the run of ${date} on ${repo}, so none was opened.`];
   const body = `The run folder runs/${date}: the ledger, the log, the report and the strip. The secret scan found nothing before this was committed.`;
-  const out = await run("gh", ["pr", "create", "--repo", repo, "--head", branch, "--base", "main", "--title", `Run of ${date}`, "--body", body], root);
+  const out = await run("gh", ["pr", "create", "--repo", repo, "--head", branch, "--base", baseBranch, "--title", `Run of ${date}`, "--body", body], root);
   return [...said, `Opened a pull request for ${branch} on ${repo}: ${out.trim()}`];
 }

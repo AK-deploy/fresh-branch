@@ -623,7 +623,7 @@ describe("the merge path", () => {
     expect(conflict[0]!.sentence).toBe(`${MERGE_ITEM.pr}: not merged. port/${MERGE_ITEM.pr} conflicts with main in flowDb.ts. Port it again from the report.`);
     const context = JSON.parse(readFileSync(new URL("./fixtures/sample-night.context.json", import.meta.url), "utf8")) as RunContext;
     const body = renderIssue(summarise(readLedger(ledger.read()), context), { stripUrl: "s", pairUrl: "p" }).body;
-    expect(body).toContain(`- [ ] Port ${MERGE_ITEM.pr} again. It conflicts with main after an earlier merge. <!-- fb:${context.runId}:retry:${MERGE_ITEM.id.replace(/^pr:/, "")} -->`);
+    expect(body).toContain(`- [ ] Port ${MERGE_ITEM.pr} again. It conflicts with the base branch after an earlier merge. <!-- fb:${context.runId}:retry:${MERGE_ITEM.id.replace(/^pr:/, "")} -->`);
     expect(body).not.toContain(`fb:${context.runId}:merge:${MERGE_ITEM.pr}`);
   });
 
@@ -656,8 +656,33 @@ describe("the merge path", () => {
     expect(stop[0]).toContain("SonarQube did not analyse main at main001 within 15 minutes");
   });
 
+  it("names the copy's base branch, develop here, in the merge ledger and log sentences and reads that branch", async () => {
+    crew.baseBranch = "develop";
+    crew.mainDelayMinutes = 1000;
+    const logs: string[] = [];
+    const summary = await twoMerges(logs);
+    expect(summary.merged).toBe(1);
+    const stop = logs.filter((l) => l.includes("no more merges run tonight"));
+    expect(stop).toHaveLength(1);
+    expect(stop[0]).toContain("SonarQube did not analyse develop at main001 within 15 minutes");
+    expect(crew.remote.has("develop")).toBe(true);
+    expect(crew.remote.has("main")).toBe(false);
+    for (const line of logs) expect(line).not.toMatch(/\bmain\b(?!001)/);
+  });
+
+  it("says the base branch's name in the merge.conflict sentence and the proof log, develop here", async () => {
+    crew.baseBranch = "develop";
+    crew.scripts[MERGE_ITEM.pr]!.trial = "conflict";
+    await night({ items: [] });
+    expect(lines("merge.conflict")[0]!.sentence).toBe(`${MERGE_ITEM.pr}: not merged. port/${MERGE_ITEM.pr} conflicts with develop in flowDb.ts. Port it again from the report.`);
+    crew.scripts[MERGE_ITEM.pr]!.trial = "proof_fails";
+    const logs: string[] = [];
+    await runNight({ crew, store, ledger: createMemoryStore(), clock, log: (l) => logs.push(l) }, options({ items: [] }));
+    expect(logs.filter((l) => l.includes(`The proof fails on port/${MERGE_ITEM.pr} merged with the current develop.`))).toHaveLength(1);
+  });
+
   it("3. stops merging when main's analysis cannot be read", async () => {
-    crew.mainAnalysis = async () => {
+    crew.baseAnalysis = async () => {
       throw new Error("SonarQube is down.");
     };
     const logs: string[] = [];
@@ -908,7 +933,7 @@ describe("port anyway", () => {
     const second = await night({ items: [P6970], merges: [] });
     expect(second.legsRun).toEqual([`${P6970.id}/port`, `${P6970.id}/gate-1`]);
     expect(second.phases[P6970.id]).toBe("done:passed");
-    expect(crew.portNotes.filter((p) => p.name === "port 6970").map((p) => p.tree)).toEqual(["fresh", "main"]);
+    expect(crew.portNotes.filter((p) => p.name === "port 6970").map((p) => p.tree)).toEqual(["fresh", "base"]);
     const head = crew.remote.get("port/6970")!;
     expect(head).not.toBe(firstHead);
     expect(await crew.git.isAncestor(firstHead!, head)).toBe(true); // on top, never force-pushed
@@ -940,7 +965,7 @@ describe("port anyway", () => {
     const answer = { pr: P6970.pr, login: "owner", at: "2026-12-22T03:00:00Z", url: "https://github.com/fresh-branch/copy/issues/1", question: "It accepts input v12 rejects." };
     const second = await night({ items: [P6970], merges: [], portAnyway: [P6970.pr], answers: [answer] });
     expect(second.legsRun).toContain(`${P6970.id}/port`);
-    expect(crew.portNotes.filter((p) => p.name === "port 6970").map((p) => p.tree)).toEqual(["fresh", "main"]);
+    expect(crew.portNotes.filter((p) => p.name === "port 6970").map((p) => p.tree)).toEqual(["fresh", "base"]);
     expect(crew.reviewed.at(-1)).toMatchObject({ ownerAnswer: answer, verdictSaid: { verdict: "VALID_TO_PORT" } });
     expect(crew.count("open_pr")).toBe(1);
   });

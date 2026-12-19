@@ -56,7 +56,7 @@ export interface DecisionIdChoice {
 
 /**
  * Decides the id for this pull request's decision, in this one place. `taken` is every id on the port's base commit and on
- * main, never the port's own worktree. The pull request keeps the id it was given earlier, for every later Porter call,
+ * the copy's base branch, never the port's own worktree. The pull request keeps the id it was given earlier, for every later Porter call,
  * while that id is above everything taken and no other unmerged port holds it. Otherwise it gets one more than the highest
  * id taken and than any id given to another unmerged port, and the reason says which id it had and why it moved.
  */
@@ -68,7 +68,7 @@ export function chooseDecisionId(taken: readonly number[], given: readonly { pr:
   const id = Math.max(highest, ...others.map((g) => g.id)) + 1;
   if (!own) return { id, had: null, kept: false, reason: null };
   const holder = others.find((g) => g.id === own.id);
-  const why = own.id <= highest ? `D${own.id} is now taken on the port's base or on main` : `D${own.id} is held by the port of pull request ${holder?.pr}`;
+  const why = own.id <= highest ? `D${own.id} is now taken on the port's base or on the base branch` : `D${own.id} is held by the port of pull request ${holder?.pr}`;
   return { id, had: own.id, kept: false, reason: `The decision id of pull request ${pr} moved from D${own.id} to D${id}: ${why}.` };
 }
 

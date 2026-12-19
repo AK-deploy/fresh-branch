@@ -99,10 +99,10 @@ export type RepairSource = "sonar" | "examiner" | "reviewer";
 
 /**
  * Where a Porter call works. `fresh`: a new worktree at the port branch's head, or at the pin when the copy has none.
- * `same`: the worktree as the last step left it, uncommitted work included (a send-back). `main`: a new worktree whose
- * files are the copy's current main, on top of the port branch's head (the first port of a later round).
+ * `same`: the worktree as the last step left it, uncommitted work included (a send-back). `base`: a new worktree whose
+ * files are the copy's current base branch, on top of the port branch's head (the first port of a later round).
  */
-export type PortTree = "fresh" | "same" | "main";
+export type PortTree = "fresh" | "same" | "base";
 
 /**
  * What the Porter said on its last line, `PORT: DONE`, `PORT: PROOF_WRONG <sentence>` or `PORT: NEEDS_DECISION <sentence>`.
@@ -126,7 +126,7 @@ export type PortStop = Exclude<PortSaid, { kind: "done" }>;
 /** The start of the reason an item carries when the Porter stopped for a decision. */
 export const PORT_NEEDS_DECISION = "The port needs a decision:";
 
-/** The trial merge of a port branch with the copy's current main, and the proof run on it. */
+/** The trial merge of a port branch with the copy's current base branch, and the proof run on it. */
 export interface TrialMerge {
   outcome: "clean" | "conflict";
   proof: "pass" | "fail" | "not_run" | "timed_out";
@@ -135,6 +135,8 @@ export interface TrialMerge {
 
 /** Everything the legs do to the world. The program wires the real modules; tests pass fakes. */
 export interface Crew {
+  /** The copy's default branch: the base every port branch, pull request and merge is made against. */
+  baseBranch: string;
   /** Push, draft pull request and merge on the copy. Always used through the look-before-act helpers. */
   git: GitOps;
   /** Tirion in ask mode proposes a verdict. A null verdict: its answer could not be read, so the item is not judged. */
@@ -182,10 +184,10 @@ export interface Crew {
   commit(branch: string, message: string): Promise<string>;
   /** The SonarQube result for this head, or null while CI or the scan has not finished. */
   readGate(headSha: string): Promise<GateReading | null>;
-  /** The Examiner merges `headSha` with the copy's current main in a scratch worktree and runs the proof there. */
+  /** The Examiner merges `headSha` with the copy's current base branch in a scratch worktree and runs the proof there. */
   trialMerge(item: Item, headSha: string): Promise<TrialMerge>;
-  /** The commit SonarQube's newest analysis of main read, or null when there is none. */
-  mainAnalysis(): Promise<string | null>;
+  /** The commit SonarQube's newest analysis of the base branch read, or null when there is none. */
+  baseAnalysis(): Promise<string | null>;
   /** The decision issue's body. */
   readIssue(): Promise<string>;
   editIssue(body: string): Promise<void>;
@@ -352,7 +354,7 @@ export interface GateOutput {
 export interface MergeOutput {
   merged: boolean;
   /**
-   * `conflict`: the trial merge with main conflicted. `proof_failed`: the proof did not pass on the trial merge.
+   * `conflict`: the trial merge with the base branch conflicted. `proof_failed`: the proof did not pass on the trial merge.
    * `night_ended`: an earlier night left the attempt unfinished, and a later night closed it without merging.
    */
   reason: MergeAnswer["reason"] | "already_merged" | "conflict" | "proof_failed" | "night_ended";
@@ -836,8 +838,8 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
           return { result };
         },
       },
-      // A later round starts from the copy's current main, on top of the port branch.
-      { name: "port", run: async (a) => ({ done: true, ...saidField(await crew.port(item(a), call("port"), [], undefined, round > 1 ? "main" : "fresh")) }) },
+      // A later round starts from the copy's current base branch, on top of the port branch.
+      { name: "port", run: async (a) => ({ done: true, ...saidField(await crew.port(item(a), call("port"), [], undefined, round > 1 ? "base" : "fresh")) }) },
       // The Porter said the proof tests something other than the bug: the proof is written once more with its sentence.
       {
         name: "proof_again",
@@ -860,7 +862,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
       {
         name: "port_again",
         skip: (a) => ((a.base as { result: BaseResult }).result === "fail" ? undefined : { ran: false }),
-        run: async (a) => ({ ran: true, ...saidField(await crew.port(item(a), call("port_again"), [], undefined, round > 1 ? "main" : "fresh")) }),
+        run: async (a) => ({ ran: true, ...saidField(await crew.port(item(a), call("port_again"), [], undefined, round > 1 ? "base" : "fresh")) }),
       },
       ...checkTools(crew, item, call, (a) => !halted(a) && !rewrittenPasses(a)),
       {
@@ -901,7 +903,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
           // The title carries the upstream title, so it is cleaned as the body is: nothing in it may notify anyone.
           const opened = await openDraftPrOnce(crew.git, it.pr, {
             head: portBranch(it),
-            base: "main",
+            base: crew.baseBranch,
             title: cleanOutgoing(`Port ${it.pr}: ${it.title}`),
             body: cleanOutgoing(body),
           });

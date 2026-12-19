@@ -14,7 +14,7 @@ import { orphanWaitMin, resolveOrphans } from "./orphans.js";
 import { STARTUP_NETWORK_LIMIT_MS, retryTransient, waitSentence } from "./network.js";
 import { nodeProcessTable } from "./processes.js";
 import { gitArgs, gitOps, issueOps, postReportOnce, remoteUrlOf } from "./gitOps.js";
-import { ghIssueHistory, ghReader } from "./github.js";
+import { ghIssueHistory, ghReader, readDefaultBranch } from "./github.js";
 import { clearConsumed, clearUnread, markConsumed, markUnread, readConsumed, readUnread } from "./consumed.js";
 import { lastReportFrom, readLastReport, writeLastReport } from "./lastReport.js";
 import type { LastReport } from "./lastReport.js";
@@ -424,6 +424,31 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
     io.err(`GitHub or git could not be used at start-up, so the night cannot run: ${message(error)}`);
     return 1;
   }
+  // The copy's default branch is the base of every ref, pull request, merge and SonarQube read. It is read once and kept
+  // with the night's queue, so a restart reuses it. A night that cannot read it stops here.
+  let baseBranch: string;
+  try {
+    let kept: string | undefined;
+    try {
+      kept = readJson<SavedQueue>(paths.queue)?.baseBranch;
+    } catch {
+      // A queue that cannot be read is reported below, where it is read for the night.
+    }
+    if (kept !== undefined && kept !== "") {
+      baseBranch = kept;
+    } else {
+      const startClock = { now: () => io.now(), sleep: (ms: number) => io.sleep(ms) };
+      const onWait = (waitMs: number, error: unknown): void => {
+        const line = waitSentence("The read of the copy's default branch", waitMs, error);
+        io.err(line);
+        appendFileSync(paths.log, `${line}\n`, "utf8");
+      };
+      baseBranch = await retryTransient(() => readDefaultBranch(ghCommandRunner(tools), info.copy), startClock, STARTUP_NETWORK_LIMIT_MS, onWait);
+    }
+  } catch (error) {
+    io.err(`The default branch of ${info.copy} could not be read, so the night cannot run: ${message(error)}`);
+    return 1;
+  }
   // The base copy's dependencies are installed and its test runner checked before any item is touched.
   try {
     await prepareBaseCopy(tools, workDir, existsSync);
@@ -483,11 +508,16 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         writeJson(paths.readback, back.record);
       }
       // The end is worked out once, here, and saved with the queue: a restart reuses it.
-      saved = { ...queue, readBack: back, endAt: endTime(cmd.date, cmd.end, io.now()).toISOString() };
+      saved = { ...queue, baseBranch, readBack: back, endAt: endTime(cmd.date, cmd.end, io.now()).toISOString() };
       writeJson(paths.queue, saved);
       // The report's ticks are used up once this run has read them and saved what it did, whether or not the next report is posted.
       for (const runId of readDone) markConsumed(root, runId);
       clearUnread(root, readDone);
+    }
+    if (saved.baseBranch === undefined) {
+      // A queue saved before the base branch was kept gets it now.
+      saved = { ...saved, baseBranch };
+      writeJson(paths.queue, saved);
     }
     saved = { ...saved, ...withNightEnd(saved, paths, cmd.date, cmd.end, io.now()) };
     const endAt = new Date(saved.endAt!);
@@ -516,6 +546,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         project: info.project,
         issue: info.issue,
         pin: info.pin,
+        baseBranch,
         workDir,
         worktrees: roots.worktrees,
         localRoots: roots,
@@ -701,8 +732,17 @@ export async function runCommand(cmd: Extract<Command, { name: "run" }>, io: Io)
   let selfRepo: string | null = null;
   if (hasLedger) {
     try {
-      selfRepo = selfRepoOf(io.env);
-      for (const sentence of await publishRun(io.exec, { root: io.root, date: cmd.date, repo: selfRepo })) io.out(sentence);
+      const self = selfRepoOf(io.env);
+      selfRepo = self;
+      // The run folder's pull request goes to the self repository's own default branch, read the same way as the copy's.
+      const startClock = { now: () => io.now(), sleep: (ms: number) => io.sleep(ms) };
+      const onWait = (waitMs: number, error: unknown): void => {
+        const line = waitSentence("The read of the default branch of the program's own repository", waitMs, error);
+        io.err(line);
+        appendFileSync(paths.log, `${line}\n`, "utf8");
+      };
+      const selfBranch = await retryTransient(() => readDefaultBranch(ghCommandRunner(toolRunner(io.exec, io.root)), self), startClock, STARTUP_NETWORK_LIMIT_MS, onWait);
+      for (const sentence of await publishRun(io.exec, { root: io.root, date: cmd.date, repo: self, baseBranch: selfBranch })) io.out(sentence);
     } catch (error) {
       published = false;
       io.err(`The run folder ${paths.dir} could not be committed and opened as a pull request: ${message(error)}`);

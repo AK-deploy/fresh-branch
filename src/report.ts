@@ -74,7 +74,7 @@ export interface SummaryItem {
   parkedReason?: string;
   /** The leg and the step where the item stopped, from its park line: `gate-1`, and `re_review` or null. */
   parkedAt?: { leg: string; step: string | null };
-  /** The ticked port conflicted with main after an earlier merge, so it is offered to be ported again. */
+  /** The ticked port conflicted with the base branch after an earlier merge, so it is offered to be ported again. */
   mergeConflict?: boolean;
   pathsGone?: number;
   pathsTouched?: number;
@@ -954,7 +954,7 @@ function boxText(s: LedgerSummary, box: Box): string {
       return `Port ${pr}${type ? ` (${type})` : ""}. ${sweep} The contributor's test still fails.`;
     }
     case "retry":
-      if (it?.mergeConflict === true) return `Port ${pr} again. It conflicts with main after an earlier merge.`;
+      if (it?.mergeConflict === true) return `Port ${pr} again. It conflicts with the base branch after an earlier merge.`;
       if (it?.notJudged !== undefined && it.state !== "parked") return `Try ${pr} again. Not judged, below.`;
       return `Try ${pr} again. Parked, below.`;
     case "own-merges":

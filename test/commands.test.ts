@@ -689,6 +689,67 @@ describe("the worker", () => {
     expect(io.errs.join("\n")).toContain("so the night cannot run: The command \"git ls-remote origin HEAD\" failed with code 128: git@github.com: Permission denied (publickey).");
   });
 
+  describe("the copy's base branch", () => {
+    const viewOf = (io: { execCalls: { file: string; args: string[] }[] }) => io.execCalls.filter((c) => c.file === "gh" && c.args[0] === "repo" && c.args[1] === "view");
+    const savedBase = () => readJson<SavedQueue>(runPaths(root, DATE).queue)?.baseBranch;
+
+    it("reads the copy's default branch at start-up and keeps it with the queue: develop", async () => {
+      const io = fakeIo(root, { env: ENV, defaultBranch: "develop", exec: quiet });
+      expect(await workerCommand(cmd, io)).toBe(0);
+      expect(viewOf(io).map((c) => c.args)).toEqual([["repo", "view", "fresh-branch/copy", "--json", "defaultBranchRef"]]);
+      expect(savedBase()).toBe("develop");
+    });
+
+    it("keeps main when the copy's default branch is main", async () => {
+      const io = fakeIo(root, { env: ENV, exec: quiet });
+      expect(await workerCommand(cmd, io)).toBe(0);
+      expect(savedBase()).toBe("main");
+    });
+
+    it("reuses the saved base branch when the night restarts, without reading it again", async () => {
+      expect(await workerCommand(cmd, fakeIo(root, { env: ENV, defaultBranch: "develop", exec: quiet }))).toBe(0);
+      const again = fakeIo(root, { env: ENV, defaultBranch: "main", exec: quiet });
+      expect(await workerCommand(cmd, again)).toBe(0);
+      expect(viewOf(again)).toHaveLength(0);
+      expect(savedBase()).toBe("develop");
+    });
+
+    it("gives a queue saved before the base branch was kept its base branch now", async () => {
+      expect(await workerCommand(cmd, fakeIo(root, { env: ENV, exec: quiet }))).toBe(0);
+      const paths = runPaths(root, DATE);
+      const { baseBranch: _gone, ...older } = readJson<SavedQueue>(paths.queue)!;
+      writeJson(paths.queue, older);
+      const io = fakeIo(root, { env: ENV, defaultBranch: "develop", exec: quiet });
+      expect(await workerCommand(cmd, io)).toBe(0);
+      expect(savedBase()).toBe("develop");
+    });
+
+    it("stops the night at start-up with a sentence that names the copy when the read fails", async () => {
+      const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "gh" && args[0] === "repo" ? fail(1, "GraphQL: Could not resolve to a Repository") : quiet(file, args)) });
+      expect(await workerCommand(cmd, io)).toBe(1);
+      expect(io.errs.join("\n")).toContain("The default branch of fresh-branch/copy could not be read, so the night cannot run:");
+      expect(readJson(runPaths(root, DATE).queue)).toBeNull();
+      expect(io.execCalls.some((c) => c.args[0] === "pr" || c.args[0] === "issue" || c.args[0] === "graphql")).toBe(false);
+    });
+
+    it("stops the night when GitHub names no default branch, as for an empty repository", async () => {
+      const io = fakeIo(root, { env: ENV, exec: (file, args) => (file === "gh" && args[0] === "repo" ? ok(JSON.stringify({ defaultBranchRef: null })) : quiet(file, args)) });
+      expect(await workerCommand(cmd, io)).toBe(1);
+      expect(io.errs.join("\n")).toContain("GitHub did not name the default branch of fresh-branch/copy.");
+      const garbled = fakeIo(root, { env: ENV, exec: (file, args) => (file === "gh" && args[0] === "repo" ? ok("not json") : quiet(file, args)) });
+      expect(await workerCommand(cmd, garbled)).toBe(1);
+      expect(garbled.errs.join("\n")).toContain("GitHub did not name the default branch of fresh-branch/copy.");
+    });
+
+    it("tries the read again through a network failure, as the other start-up reads are", async () => {
+      let tries = 0;
+      const io = fakeIo(root, { env: ENV, defaultBranch: "develop", exec: (file, args) => (file === "gh" && args[0] === "repo" && (tries += 1) === 1 ? fail(1, "error connecting to api.github.com: connection reset by peer") : quiet(file, args)) });
+      expect(await workerCommand(cmd, io)).toBe(0);
+      expect(io.errs.join("\n")).toContain("The read of the copy's default branch could not reach the network");
+      expect(savedBase()).toBe("develop");
+    });
+  });
+
   it("starts the night when a start-up ls-remote failure clears after 2 minutes", async () => {
     let clearsAt = 0;
     const io = fakeIo(root, {
@@ -1006,6 +1067,26 @@ describe("run", () => {
       expect(io.outs).toContain(`Opened a pull request for runs/${DATE} on ${SELF}: https://github.com/${SELF}/pull/12`);
       // The commands run in the checkout that holds runs/, not in the copy.
       expect(io.execCalls.find((c) => c.args[0] === "fetch")!.cwd).toBe(root);
+    });
+
+    it("opens the run folder's pull request against the program's own default branch, read the same way, develop here", async () => {
+      const log: string[] = [];
+      const { exec } = selfWorld(log);
+      const io = fakeIo(root, { exec: (file, a) => (file === "gh" && a[0] === "repo" && a.includes(SELF) ? ok(JSON.stringify({ defaultBranchRef: { name: "develop" } })) : exec(file, a)), worker });
+      expect(await runCli(args, io)).toBe(0);
+      expect(io.execCalls.some((c) => c.file === "gh" && c.args[0] === "repo" && c.args[2] === SELF && c.args[3] === "--json")).toBe(true);
+      expect(log).toContain(`git fetch https://github.com/${SELF}.git refs/heads/develop`);
+      expect(log.some((l) => l.startsWith(`gh pr create --repo ${SELF} --head runs/${DATE} --base develop `))).toBe(true);
+      expect(log.some((l) => l.startsWith("gh pr create") && /--base main/.test(l))).toBe(false);
+    });
+
+    it("opens no pull request and exits 1 when the program's own default branch cannot be read", async () => {
+      const log: string[] = [];
+      const { exec } = selfWorld(log);
+      const io = fakeIo(root, { exec: (file, a) => (file === "gh" && a[0] === "repo" && a.includes(SELF) ? fail(1, "HTTP 404") : exec(file, a)), worker });
+      expect(await runCli(args, io)).toBe(1);
+      expect(io.errs.join("\n")).toContain("could not be committed and opened as a pull request:");
+      expect(log.some((l) => l.startsWith("gh pr create") || l.includes(" push "))).toBe(false);
     });
 
     it("takes the repository from FRESH_BRANCH_SELF_REPO", async () => {

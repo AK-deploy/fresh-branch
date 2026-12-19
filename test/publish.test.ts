@@ -9,7 +9,7 @@ import { fail, ok } from "./fakeIo.js";
 
 const REPO = "AkashKumar7902/fresh-branch";
 const URL = `https://github.com/${REPO}.git`;
-const REQUEST = { root: "/self", date: "2026-12-21", repo: REPO };
+const REQUEST = { root: "/self", date: "2026-12-21", repo: REPO, baseBranch: "main" };
 
 interface Call {
   file: string;
@@ -75,6 +75,17 @@ describe("publishRun", () => {
     const push = w.text().filter((line) => line.includes(" push "));
     expect(push).toHaveLength(1);
     expect(push[0]).not.toMatch(/main|--force|\+/);
+  });
+
+  it("fetches the self repository's default branch and opens the pull request against it, whatever its name", async () => {
+    const w = world([[/^gh pr create/, ok("https://github.com/AkashKumar7902/fresh-branch/pull/9\n")], [/^git status/, ok("A  runs/2026-12-21/ledger.jsonl\n")]]);
+    await publishRun(w.exec, { ...REQUEST, baseBranch: "develop" }, w.files);
+    const lines = w.text();
+    expect(lines).toContain(`git fetch ${URL} refs/heads/develop`);
+    expect(lines.some((line) => line.startsWith(`gh pr create --repo ${REPO} --head runs/2026-12-21 --base develop `))).toBe(true);
+    expect(lines.some((line) => line.includes("main"))).toBe(false);
+    const merged = world([[/^gh pr list/, ok(JSON.stringify([{ number: 3, url: "u", state: "MERGED" }]))]]);
+    expect(await publishRun(merged.exec, { ...REQUEST, baseBranch: "develop" }, merged.files)).toEqual(["The run of 2026-12-21 is already on develop, so nothing was committed and no pull request was opened."]);
   });
 
   it("does nothing when an open pull request already holds the run", async () => {

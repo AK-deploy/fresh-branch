@@ -24,6 +24,7 @@ const config: CrewConfig = {
   project: "fresh-branch_copy",
   issue: 1,
   pin: "1234567",
+  baseBranch: "main",
   workDir: "/work",
   worktrees: "/wt",
   prompts: "/prompts",
@@ -858,7 +859,7 @@ describe("the Porter and the Examiner", () => {
       tirionOut: completed("done"),
       answers: [...remoteAnswers("Port 7311\n\nFresh-Branch-Leg: 7311-abc1234-port"), [/rev-parse refs\/remotes\/origin\/main/, `${MAIN}\n`], [/--git-path MERGE_HEAD/, "/work/.git/worktrees/pr-7311/MERGE_HEAD\n"]],
     });
-    await crewFor(w).port(item, { ...call("port"), leg: "port" }, [], undefined, "main");
+    await crewFor(w).port(item, { ...call("port"), leg: "port" }, [], undefined, "base");
     expect(ran(w, /git -C \/work fetch origin \+refs\/heads\/main:refs\/remotes\/origin\/main/)).toBe(true);
     expect(ran(w, new RegExp(`checkout --force -B port/7311 ${REMOTE}`))).toBe(true);
     expect(ran(w, new RegExp(`-C /wt/pr-7311 read-tree -u --reset ${MAIN}`))).toBe(true);
@@ -873,7 +874,7 @@ describe("the Porter and the Examiner", () => {
     expect(ran(exam, new RegExp(`diff --name-only ${MAIN}$`))).toBe(true);
     // With no port branch on the copy, the worktree is simply put at main.
     const none = world({ tirionOut: completed("done"), answers: [[/rev-parse refs\/remotes\/origin\/main/, `${MAIN}\n`]] });
-    await crewFor(none).port(item, call("port"), [], undefined, "main");
+    await crewFor(none).port(item, call("port"), [], undefined, "base");
     expect(ran(none, new RegExp(`checkout --force -B port/7311 ${MAIN}`))).toBe(true);
     expect(ran(none, /read-tree/)).toBe(false);
   });
@@ -967,6 +968,45 @@ describe("the trial merge (point 2)", () => {
     expect(await crewFor(w).trialMerge(item, HEAD)).toMatchObject({ outcome: "clean", proof: "timed_out", sentence: "The trial merge of port/7311 with main did not finish in 10 minutes, so the proof was not run." });
     expect(w.shells).toHaveLength(1);
     expect(ran(w, /worktree remove --force \/wt\/pr-7311-trial/)).toBe(true);
+  });
+});
+
+describe("a copy whose default branch is develop", () => {
+  const develop: CrewConfig = { ...config, baseBranch: "develop" };
+  const HEAD = "8bd6ead";
+  const REMOTE = "feedfacefeedfacefeedfacefeedfacefeedface";
+  const remoteAnswers = (message: string): [RegExp, string][] => [
+    [/ls-remote/, `${REMOTE}\trefs/heads/port/7311\n`],
+    [/log --format/, `${REMOTE}\x1f${message}\n\x1e\n`],
+  ];
+  const trialAnswers: [RegExp, string][] = [[/--diff-filter=U/, "packages/mermaid/src/diagrams/flowchart/flowDb.ts\n"], [/diff --name-only 1234567 8bd6ead/, `${SPEC}\n`]];
+
+  it("builds a later round's port from develop, and names develop in no ref of main", async () => {
+    const DEV = "de7e100";
+    const w = world({
+      tirionOut: completed("done"),
+      answers: [...remoteAnswers("Port 7311\n\nFresh-Branch-Leg: 7311-abc1234-port"), [/rev-parse refs\/remotes\/origin\/develop/, `${DEV}\n`], [/--git-path MERGE_HEAD/, "/work/.git/worktrees/pr-7311/MERGE_HEAD\n"]],
+    });
+    await crewFor(w, {}, develop).port(item, { ...call("port"), leg: "port" }, [], undefined, "base");
+    expect(ran(w, /git -C \/work fetch origin \+refs\/heads\/develop:refs\/remotes\/origin\/develop$/)).toBe(true);
+    expect(ran(w, new RegExp(`-C /wt/pr-7311 read-tree -u --reset ${DEV}`))).toBe(true);
+    expect(w.written["/wt/pr-7311.base"]).toBe(`${DEV}\n`);
+    expect(ran(w, /origin\/main|heads\/main/)).toBe(false);
+  });
+
+  it("merges the port head with origin/develop in the trial merge and says develop in its sentences", async () => {
+    const w = world({ answers: trialAnswers, shellAnswer: () => ({ code: 0, stdout: "" }) });
+    const trial = await crewFor(w, {}, develop).trialMerge(item, HEAD);
+    expect(trial).toEqual({ outcome: "clean", proof: "pass", sentence: "The proof passes on port/7311 merged with the current develop." });
+    expect(ran(w, /git -C \/work fetch origin \+refs\/heads\/develop:refs\/remotes\/origin\/develop refs\/heads\/port\/7311/)).toBe(true);
+    expect(w.shells[0]).toMatchObject({ command: "git", args: ["-c", "core.hooksPath=/dev/null", "merge", "--no-commit", "--no-ff", "origin/develop"] });
+    expect(ran(w, /origin\/main|heads\/main/)).toBe(false);
+    const conflict = world({ answers: trialAnswers, shellAnswer: (c) => ({ code: c === "git" ? 1 : 0, stdout: "" }) });
+    expect(await crewFor(conflict, {}, develop).trialMerge(item, HEAD)).toMatchObject({ outcome: "conflict", sentence: "port/7311 conflicts with develop in packages/mermaid/src/diagrams/flowchart/flowDb.ts." });
+    const slow = world({ answers: trialAnswers, shellAnswer: () => ({ code: 1, stdout: "", timedOut: true }) });
+    expect(await crewFor(slow, {}, develop).trialMerge(item, HEAD)).toMatchObject({ sentence: "The trial merge of port/7311 with develop did not finish in 10 minutes, so the proof was not run." });
+    const broken = world({ answers: [], shellAnswer: () => ({ code: 128, stdout: "" }) });
+    await expect(crewFor(broken, {}, develop).trialMerge(item, HEAD)).rejects.toThrow("The trial merge of port/7311 with develop failed with exit code 128");
   });
 });
 
@@ -1116,6 +1156,16 @@ describe("the owner's decision (point 2)", () => {
     w.written[path] = text;
   };
 
+  it("reads the decision ids taken on the copy's default branch, develop here, and says develop when its fetch fails", async () => {
+    const w = treeWorld();
+    w.answers.unshift([/ls-tree --name-only refs\/remotes\/origin\/develop/, "v13/docs/decisions/D953.md\n"], [/fetch origin \+refs\/heads\/develop/, new Error("no network")]);
+    const logs: string[] = [];
+    await crewFor(w, { log: (l) => logs.push(l) }, { ...config, baseBranch: "develop" }).port({ ...item, ownerAnswer: answer }, call("port"), []);
+    expect(stored(w).map((g) => g.id)).toEqual([954]);
+    expect(logs.some((l) => l.startsWith("7311: the base branch develop could not be fetched before giving a decision id, so develop as last fetched is read."))).toBe(true);
+    expect(ran(w, /origin\/main|heads\/main/)).toBe(false);
+  });
+
   it("gives the port one more than the tree, main and any other port's id, and tells the Porter how to record it", async () => {
     const w = treeWorld();
     w.written["/wt/decisions.json"] = JSON.stringify({ given: [given(953, 8010)] });
@@ -1162,7 +1212,7 @@ describe("the owner's decision (point 2)", () => {
       expect(promptOf(w)).toContain("`v13/docs/decisions/D953.md`");
       expect(stored(w).map((g) => g.id)).toEqual([953]);
     }
-    await crew.port(first, call("port"), [], "sonar", "main");
+    await crew.port(first, call("port"), [], "sonar", "base");
     expect(stored(w).map((g) => g.id)).toEqual([953]);
     expect(ctx.count).toBe(1);
     expect(ran(w, /ls-tree --name-only 1234567 v13\/docs\/decisions\//)).toBe(true);
@@ -1179,7 +1229,7 @@ describe("the owner's decision (point 2)", () => {
     await crew.port({ ...item, ownerAnswer: answer }, call("port"), []);
     expect(stored(w).map((g) => g.id)).toEqual([954]);
     expect(ctx.count).toBe(1);
-    const sentence = "The decision id of pull request 7311 moved from D953 to D954: D953 is now taken on the port's base or on main.";
+    const sentence = "The decision id of pull request 7311 moved from D953 to D954: D953 is now taken on the port's base or on the base branch.";
     expect(logs).toContain(`7311: ${sentence}`);
     expect(promptOf(w)).toContain("`v13/docs/decisions/D954.md`");
   });
@@ -1294,7 +1344,7 @@ describe("the owner's decision (point 2)", () => {
     const logs: string[] = [];
     await crewFor(offline, { log: (l) => logs.push(l) }).port({ ...item, ownerAnswer: answer }, call("port"), []);
     expect(stored(offline).map((g) => g.id)).toEqual([953]);
-    expect(logs.some((l) => l.startsWith("7311: the copy's main could not be fetched before giving a decision id"))).toBe(true);
+    expect(logs.some((l) => l.startsWith("7311: the base branch main could not be fetched before giving a decision id"))).toBe(true);
   });
 });
 
@@ -1459,9 +1509,18 @@ describe("reading SonarQube and the issue", () => {
     expect((await crewFor(ok).readGate("abc"))?.uncovered).toBeUndefined();
   });
 
-  it("3. reads the commit of SonarQube's newest analysis of main", async () => {
-    expect(await crewFor(world({ sonar: analysed("OK") })).mainAnalysis()).toBe("main1");
-    expect(await crewFor(world({ sonar: { lastAnalysis: async () => null } })).mainAnalysis()).toBeNull();
+  it("3. reads the commit of SonarQube's newest analysis of the base branch", async () => {
+    expect(await crewFor(world({ sonar: analysed("OK") })).baseAnalysis()).toBe("main1");
+    expect(await crewFor(world({ sonar: { lastAnalysis: async () => null } })).baseAnalysis()).toBeNull();
+  });
+
+  it("reads SonarQube's analysis with branch=<the copy's default branch>, whatever its name", async () => {
+    const read: string[] = [];
+    const sonar = { lastAnalysis: async (_project: string, branch: string) => (read.push(branch), { sha: "dev1", date: null }) };
+    expect(await crewFor(world({ sonar }), {}, { ...config, baseBranch: "develop" }).baseAnalysis()).toBe("dev1");
+    expect(await crewFor(world({ sonar })).baseAnalysis()).toBe("dev1");
+    expect(read).toEqual(["develop", "main"]);
+    expect(crewFor(world(), {}, { ...config, baseBranch: "develop" }).baseBranch).toBe("develop");
   });
 
   it("gives null while there is no pull request, no analysis or no gate yet", async () => {

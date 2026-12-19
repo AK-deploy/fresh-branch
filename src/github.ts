@@ -240,6 +240,23 @@ export function ghIssueHistory(run: CommandRunner): IssueHistory {
   };
 }
 
+/**
+ * The default branch of a repository, read with `gh repo view <repo> --json defaultBranchRef`. There is no fallback name:
+ * an answer that names no branch (an empty repository has none) is an error that names the repository.
+ */
+export async function readDefaultBranch(run: CommandRunner, repo: string): Promise<string> {
+  parseRepo(repo);
+  const answer = await run(["repo", "view", repo, "--json", "defaultBranchRef"]);
+  let name: unknown;
+  try {
+    name = (JSON.parse(answer) as { defaultBranchRef?: { name?: unknown } | null } | null)?.defaultBranchRef?.name;
+  } catch {
+    name = undefined;
+  }
+  if (typeof name !== "string" || name.trim() === "") throw new Error(`GitHub did not name the default branch of ${repo}.`);
+  return name.trim();
+}
+
 export function ghReader(run: CommandRunner): GitHubReader {
   const query = <T>(text: string, variables: Variables): Promise<T> => graphql<T>(run, text, variables);
 

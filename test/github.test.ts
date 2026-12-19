@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ghIssueHistory, ghReader, parseRepo } from "../src/github.js";
+import { ghIssueHistory, ghReader, parseRepo, readDefaultBranch } from "../src/github.js";
 import { itemId, queueRule } from "../src/intake.js";
 
 function fixture(name: string): string {
@@ -75,6 +75,27 @@ describe("ghIssueHistory", () => {
     expect(await ghIssueHistory(run).repoOwner("fresh-branch/copy")).toBe("fresh-branch");
     expect(calls[0]!.args).toEqual(["api", "repos/fresh-branch/copy"]);
     await expect(ghIssueHistory(fakeRunner(() => "{}").run).repoOwner("a/b")).rejects.toThrow("GitHub did not name the owner of a/b.");
+  });
+});
+
+describe("readDefaultBranch", () => {
+  const answering = (text: string) => {
+    const calls: string[][] = [];
+    return { calls, run: async (args: string[]) => (calls.push(args), text) };
+  };
+
+  it("reads the branch with gh repo view --json defaultBranchRef, whatever its name", async () => {
+    const develop = answering(JSON.stringify({ defaultBranchRef: { name: "develop" } }));
+    expect(await readDefaultBranch(develop.run, "AkashKumar7902/fresh-branch-mermaid-copy")).toBe("develop");
+    expect(develop.calls).toEqual([["repo", "view", "AkashKumar7902/fresh-branch-mermaid-copy", "--json", "defaultBranchRef"]]);
+    expect(await readDefaultBranch(answering(JSON.stringify({ defaultBranchRef: { name: "main" } })).run, "a/b")).toBe("main");
+  });
+
+  it("has no default name: an answer with no branch names the repository in its error", async () => {
+    for (const text of ["{}", JSON.stringify({ defaultBranchRef: null }), JSON.stringify({ defaultBranchRef: { name: "" } }), JSON.stringify({ defaultBranchRef: { name: 3 } }), "null", "not json", ""]) {
+      await expect(readDefaultBranch(answering(text).run, "a/b")).rejects.toThrow("GitHub did not name the default branch of a/b.");
+    }
+    await expect(readDefaultBranch(answering("{}").run, "nope")).rejects.toThrow("is not written as owner/name");
   });
 });
 

@@ -27,6 +27,8 @@ export interface FakeIoOptions {
   /** The operating system the fake runs on. Default "linux". */
   platform?: string;
   exec?: (file: string, args: string[], cwd: string | undefined) => ExecResult | Promise<ExecResult>;
+  /** The default branch `gh repo view` names when the exec answers it with nothing. Default "main". */
+  defaultBranch?: string;
   getJson?: Io["getJson"];
   /** Called for each worker start with its number (from 1); returns that worker's exit. */
   worker?: (n: number, args: string[], io: FakeIo) => Promise<WorkerExit> | WorkerExit;
@@ -43,7 +45,12 @@ export function fakeIo(root: string, o: FakeIoOptions = {}): FakeIo {
   let timers = 0;
   const exec: Exec = async (file, args, opts) => {
     io.execCalls.push({ file, args, cwd: opts?.cwd });
-    return o.exec ? o.exec(file, args, opts?.cwd) : ok();
+    const answer = o.exec ? await o.exec(file, args, opts?.cwd) : ok();
+    // `gh repo view <repo> --json defaultBranchRef` names the default branch unless a test says otherwise.
+    if (file === "gh" && args[0] === "repo" && args[1] === "view" && answer.code === 0 && answer.stdout === "") {
+      return ok(JSON.stringify({ defaultBranchRef: { name: o.defaultBranch ?? "main" } }));
+    }
+    return answer;
   };
   const running = new Map<number, string>();
   const io: FakeIo = {
