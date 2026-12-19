@@ -2,6 +2,7 @@
 // item's NEEDS_DECISION question; AGENTS.md of the copy says "An answer becomes a new decision file,
 // `v13/docs/decisions/D<n>.md` (D636)". This module picks the id, says what the Porter must write, and checks what it
 // wrote. All pure; the crew reads and writes the files.
+import { lines as splitLines } from "./lineText.js";
 
 /** The owner's tick on a port-anyway or sweep-port box, as the read-back found it. */
 export interface OwnerAnswer {
@@ -124,7 +125,7 @@ export function addedEntries(baseText: string | null, portText: string | null): 
     const had = new Set(before);
     return after.filter((entry) => !had.has(entry));
   }
-  const lines = (text: string | null): string[] => (text ?? "").split("\n").map((l) => l.trim()).filter((l) => l !== "" && !/^[[\]{},]+$/.test(l));
+  const lines = (text: string | null): string[] => splitLines(text ?? "").map((l) => l.trim()).filter((l) => l !== "" && !/^[[\]{},]+$/.test(l));
   const had = new Set(lines(baseText));
   return lines(portText).filter((line) => !had.has(line));
 }
@@ -150,7 +151,7 @@ export function checkDecisionFile(input: DecisionFileInput): { ok: boolean; sent
   if (input.text === null) {
     missing.push(`The decision file ${path} is missing.`);
   } else {
-    const lines = input.text.split(/\r?\n/);
+    const lines = splitLines(input.text);
     if (!(lines[0] ?? "").startsWith(`# ${id}: `)) missing.push(`The first line of ${path} does not start with "# ${id}: ".`);
     const last = [...lines].reverse().find((l) => l.trim() !== "")?.trim() ?? "";
     if (last !== input.line) missing.push(`The last line of ${path} is not "${input.line}".`);

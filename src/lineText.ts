@@ -55,7 +55,20 @@ export function afterLead(line: string, word: string): string | null {
   return start.startsWith(word) ? start.slice(word.length) : null;
 }
 
-/** The lines of a text, split where a regular expression's `^` and `$` would see a line end. */
-export function linesOf(text: string): string[] {
-  return text.split(/[\n\r\u2028\u2029]/);
+/**
+ * The lines of a text, split once and the same way for every reader: at `\r\n`, `\r`, `\n`, U+2028 and U+2029. A `\r\n` is
+ * one break. The scan is linear in the text.
+ */
+export function lines(text: string): string[] {
+  // Most text has only `\n`: a plain split is several times quicker than the pattern, and a night reads the ledger often.
+  if (!/[\r\u2028\u2029]/.test(text)) return text.split("\n");
+  return text.split(/\r\n|[\n\r\u2028\u2029]/);
+}
+
+/**
+ * One value as JSON on one line, safe to write to a file that `lines` reads back: U+2028 and U+2029, which JSON allows
+ * raw inside a string, are written as escapes so they never read as a line break.
+ */
+export function jsonLine(value: unknown): string {
+  return JSON.stringify(value).replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029");
 }

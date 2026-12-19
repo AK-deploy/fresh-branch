@@ -5,10 +5,11 @@ import { appendLine, readLedger, toIstIso } from "./ledger.js";
 import type { LedgerLine, LedgerStore } from "./ledger.js";
 import type { Death } from "./supervisor.js";
 import { readWitnesses } from "./timer.js";
+import { lines } from "./lineText.js";
 
 export function readDeaths(text: string): Death[] {
   const deaths: Death[] = [];
-  for (const raw of text.split("\n")) {
+  for (const raw of lines(text)) {
     if (raw.trim() === "") continue;
     try {
       const value = JSON.parse(raw) as Partial<Death>;

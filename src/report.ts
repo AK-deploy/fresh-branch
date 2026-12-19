@@ -5,7 +5,7 @@ import type { LedgerLine } from "./ledger.js";
 import { accountTime, TIME_STATES, type MinutesByState } from "./timeStates.js";
 import type { StoredItem } from "./storeFacts.js";
 import { issueText } from "./textLint.js";
-import { linesOf, withoutStop } from "./lineText.js";
+import { lines, withoutStop } from "./lineText.js";
 
 export const VERDICTS = ["VALID_TO_PORT", "NEEDS_DECISION", "ALREADY_FIXED", "OBSOLETE_IN_V13"] as const;
 export type Verdict = (typeof VERDICTS)[number];
@@ -1110,7 +1110,7 @@ function secondsBetween(from: string, to: string): number {
 
 /** The words between the first `(` of a line and its last `)`, as `/\((.+)\)/` reads them, or undefined. */
 export function inParentheses(text: string): string | undefined {
-  for (const line of linesOf(text)) {
+  for (const line of lines(text)) {
     const open = line.indexOf("(");
     const close = line.lastIndexOf(")");
     if (open >= 0 && close > open + 1) return line.slice(open + 1, close);
@@ -1184,7 +1184,7 @@ function extremesLine(s: LedgerSummary): string | undefined {
 }
 
 function firstErrorLine(error: string): string {
-  return (error.split("\n")[0] ?? "").replace(/:$/, "");
+  return (lines(error)[0] ?? "").replace(/:$/, "");
 }
 
 function pairLines(s: LedgerSummary, images: ReportImages): string[] {
@@ -1219,7 +1219,7 @@ function joinParts(parts: readonly (string | undefined | false)[]): string {
 
 /** The error with its caret line dropped and a long middle elided. */
 function errorText(error: string): string {
-  const rows = error.split("\n").filter((row) => !/^-*\^$/.test(row.trim()));
+  const rows = lines(error).filter((row) => !/^-*\^$/.test(row.trim()));
   if (rows.length > 2) return `${(rows[0] ?? "").replace(/:$/, "")} … ${rows[rows.length - 1] ?? ""}`;
   return rows.join(" ");
 }

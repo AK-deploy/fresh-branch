@@ -3,7 +3,7 @@
 // checks that ran on this exact tree, and the diff against the base.
 import { decidedSentence, decisionPath, istDate } from "./decisions.js";
 import type { GivenDecision } from "./decisions.js";
-import { afterLead, DECORATION, isWordChar, trimEndOf, trimOf, trimStartOf } from "./lineText.js";
+import { afterLead, DECORATION, isWordChar, lines, trimEndOf, trimOf, trimStartOf } from "./lineText.js";
 
 /** The tools the Reviewer may use: reading, and three read-only git commands. */
 export const REVIEW_TOOLS = "Read,Grep,Glob,Bash(git diff:*),Bash(git show:*),Bash(git log:*)";
@@ -54,7 +54,7 @@ function noteLine(line: string): string | null {
 /** The `NOTE: <sentence>` lines of the Reviewer's answer, in order, the first `MAX_REVIEW_NOTES` of them. */
 export function parseNotes(stdout: string): string[] {
   const notes: string[] = [];
-  for (const line of stdout.split("\n")) {
+  for (const line of lines(stdout)) {
     const said = noteLine(line);
     const text = said === null ? "" : trimOf(said, DECORATION, true);
     if (text !== "") notes.push(text);
@@ -71,12 +71,11 @@ export function parseReview(code: number, stdout: string): ReviewAnswer {
   if (code !== 0) return { outcome: "decision", note: NO_REVIEW_ANSWER };
   const kept = parseNotes(stdout);
   const notes = kept.length > 0 ? { notes: kept } : {};
-  const lines = stdout
-    .split("\n")
+  const answers = lines(stdout)
     .map(reviewLine)
     .filter((m): m is ReviewLine => m !== null)
     .filter((m) => (m.word === "PASS" ? m.colon === "" && trimEndOf(m.rest.trim(), "`*_.") === "" : m.colon === ":"));
-  const last = lines.at(-1);
+  const last = answers.at(-1);
   if (!last) return { outcome: "decision", note: NO_REVIEW_ANSWER, ...notes };
   if (last.word === "PASS") return { outcome: "pass", note: "", ...notes };
   const note = trimOf(last.rest, DECORATION, true);

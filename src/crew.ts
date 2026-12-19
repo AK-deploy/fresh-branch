@@ -61,7 +61,7 @@ import { NO_REVIEW_ANSWER, REVIEW_DIFF_LIMIT, REVIEW_MODEL, REVIEW_TOOLS, parseR
 import type { FileMapRow } from "./fileMap.js";
 import { CAPTURE_RULE, CAPTURE_TIMEOUT_MS, captureBody, captureCommand, captureSentence, lastLines, parseCaptures, withCapture } from "./capture.js";
 import type { CaptureRun } from "./capture.js";
-import { afterLead, DECORATION, isWordChar, linesOf, trimEndOf, trimStartOf } from "./lineText.js";
+import { afterLead, DECORATION, isWordChar, lines, trimEndOf, trimStartOf } from "./lineText.js";
 import { TEST } from "./systemTools.js";
 
 /**
@@ -161,7 +161,12 @@ export function reviewerLimit(text: string): { resetAt: number | null } | null {
 
 /** The first line of a text that says something, trimmed. Empty when there is none. */
 export function firstLineOf(text: string): string {
-  return text.split("\n").map((l) => l.trim()).find((l) => l !== "") ?? "";
+  return lines(text).map((l) => l.trim()).find((l) => l !== "") ?? "";
+}
+
+/** What the prompt of the attempt after a dropped session opens with, when a shell call that ran past 120 seconds ended it. */
+export function slowCommandNote(command: string): string {
+  return `The last session ended because a shell command ran past 120 seconds: ${command}. Do not run it again; the program runs the long checks.`;
 }
 
 /** The sentence an item is parked with when its test command exits 127. */
@@ -241,14 +246,14 @@ export function parseVerdict(text: string): { verdict: Verdict | null; reason: s
  * the value from the text after the colon and its decorations, or says null so the next line is tried.
  */
 function labelled(text: string, label: string, read: (value: string) => string | null): string | null {
-  const lines = linesOf(text);
-  for (let i = 0; i < lines.length; i += 1) {
-    const after = afterLead(lines[i]!, label);
+  const all = lines(text);
+  for (let i = 0; i < all.length; i += 1) {
+    const after = afterLead(all[i]!, label);
     if (after === null) continue;
     const rest = trimStartOf(after, DECORATION);
     if (!rest.startsWith(":")) continue;
     let value = trimStartOf(rest.slice(1), DECORATION, true);
-    for (let j = i + 1; value === "" && j < lines.length; j += 1) value = trimStartOf(lines[j]!, DECORATION, true);
+    for (let j = i + 1; value === "" && j < all.length; j += 1) value = trimStartOf(all[j]!, DECORATION, true);
     const found = value === "" ? null : read(value);
     if (found !== null) return found;
   }
@@ -279,7 +284,7 @@ function portLine(line: string): [string, string] | null {
  */
 export function parsePortLine(text: string): PortSaid | null {
   let last: [string, string] | null = null;
-  for (const line of text.split("\n")) last = portLine(line) ?? last;
+  for (const line of lines(text)) last = portLine(line) ?? last;
   if (!last) return null;
   const sentence = trimEndOf(trimStartOf(last[1], ":\u2013\u2014-", true), DECORATION, true);
   if (last[0] === "PROOF_WRONG") return { kind: "proof_wrong", sentence: sentence === "" ? NO_PORT_REASON : sentence };
@@ -522,6 +527,9 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     return outcome.result === "not_run" ? { result: "not_run", sentence: outcome.sentence } : { result: outcome.result };
   }
 
+  /** By item: the command of the shell call that took the last port or repair session down, until the next attempt says so. */
+  const slowCommands = new Map<string, string>();
+
   /**
    * One Tirion call. `proof`: the call writes a proof, so Tirion's own completion check stopping it because the spec
    * still fails is not a failure; `checkStopped` says it happened, and the caller decides from the files written.
@@ -531,7 +539,11 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   async function ask(mode: "ask" | "build", call: TirionCall, dir: string, prompt: string, purpose: "proof" | "port" | "other" = "other"): Promise<{ text: string; checkStopped: boolean }> {
     deps.makeDir(config.prompts);
     const promptFile = join(config.prompts, `${call.key.replace(/[^\w.-]+/g, "_")}.md`);
-    deps.writeFile(promptFile, `${prompt}\n\n${shellRules()}\n`);
+    // A port or repair whose last session ended on a shell call that ran past 120 seconds starts by saying so.
+    const slow = purpose === "port" ? slowCommands.get(call.item) : undefined;
+    if (purpose === "port") slowCommands.delete(call.item);
+    const opening = slow === undefined ? "" : `${slowCommandNote(slow)}\n\n`;
+    deps.writeFile(promptFile, `${opening}${prompt}\n\n${shellRules(purpose === "other" ? "read" : "work")}\n`);
     const run = await runTirion(
       { mode, promptFile, model: config.model, timeoutSec: config.timeoutSec, sandbox: "off" },
       { spawn: deps.tirion, cwd: dir, ...(deps.journal ? { journal: { store: deps.journal, call, now: deps.now ?? (() => new Date()) } } : {}), ...(config.stopTirionAtMs === undefined ? {} : { stopAtMs: config.stopTirionAtMs }) },
@@ -545,6 +557,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const said = parsePortLine(run.result.finalText);
       if (said !== null && said.kind !== "done") return { text: run.result.finalText, checkStopped: true };
     }
+    if (purpose === "port" && run.classification === "provider_dropped" && run.slowCommand !== undefined) slowCommands.set(call.item, run.slowCommand);
     if (run.classification !== "ok") {
       throw new TirionStopped(
         run.classification,

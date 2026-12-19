@@ -3,6 +3,7 @@
 import type { IssueEdit } from "./github.js";
 import type { LastReport } from "./lastReport.js";
 import { BOX_KINDS, HEAD_BOX_KINDS, type BoxKind } from "./report.js";
+import { lines } from "./lineText.js";
 
 export interface Tick {
   /** What follows `fb:` in the hidden marker, such as `2026-12-21:merge:7311` or `2026-12-21:retry:7035@6f071ef`. */
@@ -70,7 +71,7 @@ const NEEDS_PR: ReadonlySet<string> = new Set(["merge", "port-anyway", "sweep-po
  */
 export function parseTicks(issueBody: string): Tick[] {
   const ticks: Tick[] = [];
-  for (const raw of issueBody.split(/\r?\n/)) {
+  for (const raw of lines(issueBody)) {
     const tick = parseLine(raw);
     if (tick) ticks.push(tick);
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DECORATION, LINE_LEAD, afterLead, isSpace, isWordChar, linesOf, trimEndOf, trimOf, trimStartOf, withoutStop } from "../src/lineText.js";
+import { DECORATION, LINE_LEAD, afterLead, isSpace, isWordChar, jsonLine, lines, trimEndOf, trimOf, trimStartOf, withoutStop } from "../src/lineText.js";
 import { FAST_MS, LONG, timed } from "./fast.js";
 
 describe("isSpace and isWordChar", () => {
@@ -48,17 +48,42 @@ describe("withoutStop", () => {
   });
 });
 
-describe("afterLead and linesOf", () => {
+describe("afterLead", () => {
   it("read a label after white space, quotes, list markers and decorations", () => {
     expect(LINE_LEAD).toBe("`*_>-");
     expect(afterLead("  > - **PORT:** DONE", "PORT:")).toBe("** DONE");
     expect(afterLead("Say PORT: DONE", "PORT:")).toBeNull();
-    expect(linesOf("a\nb\r\nc\u2028d\u2029e\rf")).toEqual(["a", "b", "", "c", "d", "e", "f"]);
   });
 
   it("is quick on a long line of lead characters", () => {
     const { value, ms } = timed(() => afterLead(`${"> ".repeat(LONG)}x`, "PORT:"));
     expect(value).toBeNull();
     expect(ms).toBeLessThan(FAST_MS);
+  });
+});
+
+describe("lines", () => {
+  it("splits at \\r\\n, \\r, \\n, U+2028 and U+2029, a \\r\\n being one break", () => {
+    expect(lines("a\nb\r\nc\u2028d\u2029e\rf")).toEqual(["a", "b", "c", "d", "e", "f"]);
+    expect(lines("a\r\n\r\nb")).toEqual(["a", "", "b"]);
+    expect(lines("a\n\rb")).toEqual(["a", "", "b"]);
+    expect(lines("")).toEqual([""]);
+    expect(lines("one")).toEqual(["one"]);
+  });
+
+  it("is quick on a long run of line breaks", () => {
+    const { value, ms } = timed(() => lines("\r".repeat(LONG)).length);
+    expect(value).toBe(LONG + 1);
+    expect(ms).toBeLessThan(FAST_MS);
+  });
+});
+
+describe("jsonLine", () => {
+  it("writes one line that lines reads back whole, even with U+2028 and U+2029 in a string", () => {
+    const value = { sentence: "a\u2028b\u2029c\nd\re" };
+    const text = jsonLine(value);
+    expect(lines(text)).toEqual([text]);
+    expect(JSON.parse(text)).toEqual(value);
+    expect(jsonLine({ n: 1 })).toBe('{"n":1}');
   });
 });

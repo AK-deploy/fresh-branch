@@ -3,6 +3,7 @@
 // A hit is reported as a file and a line, with a plain name for the kind of secret. The matched value is never kept.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { lines as splitLines } from "./lineText.js";
 
 interface SecretPattern {
   /** What the secret is, in plain words. It never repeats the text the pattern looks for, so a log line is not itself a hit. */
@@ -36,7 +37,7 @@ export interface SecretHit {
 /** The hits in one text. A line that matches two patterns of the same kind is one hit. */
 export function scanText(file: string, text: string): SecretHit[] {
   const hits: SecretHit[] = [];
-  const lines = text.split("\n");
+  const lines = splitLines(text);
   for (let index = 0; index < lines.length; index += 1) {
     const kinds = new Set<string>();
     for (const { kind, pattern } of SECRET_PATTERNS) {

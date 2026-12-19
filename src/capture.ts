@@ -1,7 +1,7 @@
 // The v12 capture, run in code. `pnpm capture:v12 <type>` takes minutes (232 seconds for class), longer than a Tirion
 // shell command may run, so the Porter only names the captures its port needs with `CAPTURE: <type>` lines and the
 // program runs them after the Porter's call. Pure; the crew runs the command.
-import { afterLead, trimEndOf, trimStartOf } from "./lineText.js";
+import { afterLead, lines, trimEndOf, trimStartOf } from "./lineText.js";
 
 /** What the port and repair prompts say about the capture. */
 export const CAPTURE_RULE =
@@ -17,7 +17,7 @@ const TYPE_AND_REASON = /^([A-Za-z][A-Za-z0-9-]*)[ \t]*:[ \t]*(\S.*)$/;
 /** The words after `CAPTURE:` on each line that carries one, read one line at a time. */
 function captureWords(text: string): string[] {
   const words: string[] = [];
-  for (const line of text.split("\n")) {
+  for (const line of lines(text)) {
     const rest = afterLead(line, "CAPTURE:");
     if (rest !== null) words.push(trimStartOf(rest, " \t"));
   }
@@ -64,7 +64,7 @@ export interface CaptureRun {
 
 /** The last `count` lines of a command's output. */
 export function lastLines(output: string, count = CAPTURE_TAIL_LINES): string {
-  return output.trimEnd().split("\n").slice(-count).join("\n");
+  return lines(output.trimEnd()).slice(-count).join("\n");
 }
 
 /** The ledger sentence for one capture. */

@@ -233,7 +233,15 @@ describe("a line that is not a box line by itself", () => {
     expect(parseTicks("- [x] ok <!-- hidden --> text <!-- fb:2026-12-21:own-merges -->")).toEqual([]);
     expect(parseTicks("- [x] ok\n<!-- fb:2026-12-21:own-merges -->")).toEqual([]);
     expect(parseTicks("- [x] ok <!-- fb:2026-12-21:cap --> and then --> <!-- fb:2026-12-21:own-merges -->")).toEqual([]);
-    expect(parseTicks("- [x] ok\r- [x] x <!-- fb:2026-12-21:own-merges -->")).toEqual([]);
+  });
+
+  it("reads a line after a bare \\r, a \\r\\n or a U+2028 as a line of its own", () => {
+    for (const sep of ["\r", "\r\n", "\n", "\u2028", "\u2029"]) {
+      const ticks = parseTicks(`- [x] ok${sep}- [x] x <!-- fb:2026-12-21:own-merges -->${sep}- [ ] y <!-- fb:2026-12-21:cap -->`);
+      expect(ticks.map((t) => [t.kind, t.ticked])).toEqual([["own-merges", true], ["cap", false]]);
+    }
+    // A marker split from its text by a line break is still not a box line.
+    expect(parseTicks("- [x] ok\r<!-- fb:2026-12-21:own-merges -->")).toEqual([]);
   });
 
   it("does not let a ticked line planted beside an unticked box tick it", () => {

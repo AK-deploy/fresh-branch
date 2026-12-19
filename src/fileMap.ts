@@ -2,7 +2,7 @@
 // the copy's migration skill at the start of a night. Pure parsing here; the one read is the caller's.
 import { normalizePath } from "./paths.js";
 import { canonicalType } from "./diagramTypes.js";
-import { trimEndOf } from "./lineText.js";
+import { lines as splitLines, trimEndOf } from "./lineText.js";
 
 /** Where the map is in the copy. */
 export const FILE_MAP_PATH = ".agents/skills/migrate-pr-v13/references/file-map.md";
@@ -41,7 +41,7 @@ function columnOf(header: readonly string[], pattern: RegExp): number {
  * backticked path leaves `pkg` empty. Text with no such table gives no rows.
  */
 export function parseFileMap(text: string): FileMapRow[] {
-  const lines = text.split(/\r?\n/);
+  const lines = splitLines(text);
   const start = lines.findIndex((line) => TABLE_HEADING.test(line.trim()));
   if (start < 0) return [];
   const rows: FileMapRow[] = [];

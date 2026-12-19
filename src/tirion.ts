@@ -45,6 +45,8 @@ export interface TirionRun {
   stderr: string;
   /** True when the run was stopped because the night's end plus ten minutes came. */
   nightEnded?: true;
+  /** On a run that ended as provider_dropped after a shell call moved to the background: that call's command. */
+  slowCommand?: string;
 }
 
 /**
@@ -277,14 +279,55 @@ export function classify(result: Pick<TirionResult, "outcome" | "failure">): Tir
   return "failed";
 }
 
-/** The paragraph every prompt to Tirion ends with. */
-export function shellRules(): string {
+/** The shell rule of the port, repair and proof prompts: Tirion moves a call to the background after 120 seconds and the session then ends. */
+export const SHORT_COMMANDS_RULE =
+  "Every shell command you run must finish within 60 seconds. Run only `./node_modules/.bin/vitest run <file>` on the proof spec and on spec files next to the code you change, one or two files at a time. Never run a whole package's tests, `tsc`, `pnpm` scripts, lint or the generated-files check: the program runs all of them after you and tells you what failed.";
+
+/** The paragraph every prompt to Tirion ends with. `work` is for the port, repair and proof prompts; the others read only. */
+export function shellRules(kind: "work" | "read" = "read"): string {
+  if (kind === "work") {
+    return ["Shell rules:", SHORT_COMMANDS_RULE, "Never use run_in_background, and never use sleep.", "No network commands, and never commit."].join(" ");
+  }
   return [
     "Shell rules: no shell command may run longer than 8 seconds, except the project's test command, which you run in the foreground.",
     "Never use run_in_background, and never use sleep.",
     "Call ./node_modules/.bin/<tool> directly instead of pnpm exec.",
     "No network commands, and never commit.",
   ].join(" ");
+}
+
+/** How long Tirion lets a shell call run before it moves it to the background, in milliseconds. */
+export const SHELL_YIELD_MS = 120_000;
+
+/**
+ * The command of the shell call that Tirion moved to the background after 120 seconds, when the run's output says one
+ * was: its error output names a shell that yielded its task handle after that long, or its log has a shell call that
+ * came back still running after that long. The command is read from the log's last `tool_call_started` that ran one.
+ * Null when no call went to the background, or the log names no command.
+ */
+export function backgroundedCommand(stdout: string, stderr: string): string | null {
+  let moved = false;
+  for (const said of stderr.matchAll(/shell yielded its task handle after (\d+) ms/g)) if (Number(said[1]) >= SHELL_YIELD_MS) moved = true;
+  let command: string | null = null;
+  // Tirion's own log: a line break inside a JSON string is escaped, but U+2028 is not, so only \r and \n end a line here.
+  for (const raw of stdout.split(/\r?\n/)) {
+    if (raw.trim() === "") continue;
+    let event: unknown;
+    try {
+      event = JSON.parse(raw);
+    } catch {
+      continue;
+    }
+    if (!isObject(event) || !isObject(event.data)) continue;
+    if (event.type === "tool_call_started") {
+      const args = isObject(event.data.arguments) ? event.data.arguments : {};
+      if (typeof args.command === "string" && args.command.trim() !== "") command = args.command.trim();
+    } else if (event.type === "tool_call_completed") {
+      const content = isObject(event.data.content) ? event.data.content : {};
+      if (content.status === "running" && typeof content.yield_time_ms === "number" && content.yield_time_ms >= SHELL_YIELD_MS) moved = true;
+    }
+  }
+  return moved ? command : null;
 }
 
 /** A program runner that never rejects on a failed program: the exit code comes back. */
@@ -367,5 +410,6 @@ export async function runTirion(job: TirionJob, deps: TirionDeps): Promise<Tirio
     result.failure ??= spawned.nightEnded ? "Tirion was stopped at the end of the night." : "Tirion timed out and was stopped.";
   }
   end({ exitCode: spawned.code, classification });
-  return { result, classification, code: spawned.code, stderr: spawned.stderr ?? "", ...(spawned.nightEnded ? { nightEnded: true as const } : {}) };
+  const slow = classification === "provider_dropped" ? backgroundedCommand(spawned.stdout, spawned.stderr ?? "") : null;
+  return { result, classification, code: spawned.code, stderr: spawned.stderr ?? "", ...(spawned.nightEnded ? { nightEnded: true as const } : {}), ...(slow === null ? {} : { slowCommand: slow }) };
 }

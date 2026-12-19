@@ -6,7 +6,7 @@ import { join } from "node:path";
 import type { LegRecord } from "./checkpoints.js";
 import type { LedgerLine } from "./ledger.js";
 import type { Exec } from "./realDeps.js";
-import { withoutStop } from "./lineText.js";
+import { lines, withoutStop } from "./lineText.js";
 
 /** The program that gives the evidence: `FRESH_BRANCH_OMEGA`, else `omega` on the PATH. */
 export function omegaBinary(env: Record<string, string | undefined>): string {
@@ -68,7 +68,7 @@ export interface EvidenceResult {
 }
 
 function firstLine(text: string): string {
-  return text.trim().split("\n")[0] ?? "";
+  return lines(text.trim())[0] ?? "";
 }
 
 /** Asks Omega for the evidence of each leg run and writes it. A failure for one run is logged and the next run goes on. */

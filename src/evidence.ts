@@ -1,6 +1,8 @@
 // Code checks on a proof: values kept from the contributor, and nothing weakened.
 // Product design: section 5 "What counts as evidence", rows "Values kept" and "Nothing weakened".
 
+import { lines } from "./lineText.js";
+
 const TEST_FILE = /\.(?:spec|test)\.ts$/;
 
 /** Reads a quoted literal that starts at `start` (a quote character). Returns the end index and the text inside. */
@@ -70,7 +72,7 @@ export function addedLiterals(diffText: string): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
   let inTestFile = false;
-  for (const line of diffText.split(/\r?\n/)) {
+  for (const line of lines(diffText)) {
     if (line.startsWith("+++ ")) {
       const target = line.slice(4).trim();
       inTestFile = target !== "/dev/null" && TEST_FILE.test(target);

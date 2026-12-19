@@ -7,6 +7,7 @@
 import { readLedger } from "./ledger.js";
 import type { LedgerLine } from "./ledger.js";
 import { toIstIso } from "./ledger.js";
+import { jsonLine, lines } from "./lineText.js";
 
 /** What the timer wrote down about a kill. One JSON line per try. */
 export interface Witness {
@@ -65,7 +66,7 @@ export function fireKill(deps: TimerDeps, witnessPath: string, step: string): Wi
   const base = { killed_at: at, kill_hms: at.slice(11, 19), step, signal: "SIGKILL" as const };
   const failed = (pid: number | null, reason: string): Witness => {
     const witness: Witness = { ...base, pid, killed: false, reason };
-    deps.append(witnessPath, `${JSON.stringify(witness)}\n`);
+    deps.append(witnessPath, `${jsonLine(witness)}\n`);
     return witness;
   };
   const pid = deps.workerPid();
@@ -79,14 +80,14 @@ export function fireKill(deps: TimerDeps, witnessPath: string, step: string): Wi
     return failed(pid, code === "EPERM" ? `the system did not let the worker ${pid} be killed` : `the signal to the worker ${pid} failed${code ? ` (${code})` : ""}`);
   }
   const witness: Witness = { ...base, pid, killed: true };
-  deps.append(witnessPath, `${JSON.stringify(witness)}\n`);
+  deps.append(witnessPath, `${jsonLine(witness)}\n`);
   return witness;
 }
 
 /** Reads witness text back. A line that is torn or not a witness is skipped. */
 export function readWitnesses(text: string): Witness[] {
   const found: Witness[] = [];
-  for (const raw of text.split("\n")) {
+  for (const raw of lines(text)) {
     if (raw.trim() === "") continue;
     try {
       const value = JSON.parse(raw) as Partial<Witness>;

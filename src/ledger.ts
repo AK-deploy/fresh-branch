@@ -1,5 +1,6 @@
 // The ledger: one JSON line per event, appended by the worker and read by the Clerk.
 // Product design: section 5 "Legs, resume and the ledger" and section 6 "Event types".
+import { jsonLine, lines } from "./lineText.js";
 
 export const ROLES = [
   "Intake",
@@ -119,7 +120,7 @@ export function appendLine(store: LedgerStore, line: LedgerLine): void {
   if (!isLedgerLine(line)) {
     throw new Error("The ledger line is not valid: it needs an IST time, a known kind and role, and every field.");
   }
-  store.append(`${JSON.stringify(line)}\n`);
+  store.append(`${jsonLine(line)}\n`);
 }
 
 function discriminator(line: LedgerLine): string {
@@ -143,8 +144,8 @@ function repeatKey(line: LedgerLine): string {
  */
 export function readLedger(text: string): LedgerLine[] {
   const seen = new Set<string>();
-  const lines: LedgerLine[] = [];
-  for (const raw of text.split("\n")) {
+  const read: LedgerLine[] = [];
+  for (const raw of lines(text)) {
     const trimmed = raw.trim();
     if (trimmed === "") continue;
     let parsed: unknown;
@@ -157,9 +158,9 @@ export function readLedger(text: string): LedgerLine[] {
     const key = repeatKey(parsed);
     if (seen.has(key)) continue;
     seen.add(key);
-    lines.push(parsed);
+    read.push(parsed);
   }
-  return lines;
+  return read;
 }
 
 /** What the loud rule needs to know about the events already logged this run. */

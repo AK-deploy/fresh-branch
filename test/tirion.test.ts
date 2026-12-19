@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   adoptable,
+  backgroundedCommand,
   buildArgs,
   classify,
   cleanTirionStorage,
@@ -258,7 +259,54 @@ describe("stoppedByOwnCheck", () => {
   });
 });
 
+describe("the shell call that ran past 120 seconds", () => {
+  const log = fixture("pr_8183_6c8d62a_port_port-1.jsonl");
+  const err = fixture("pr_8183_6c8d62a_port_port-1.jsonl.err");
+  const COMMAND = "./node_modules/.bin/vitest run packages/conformance/src/flowchart packages/diagram-flowchart packages/diagram-agentflow packages/shared 2>&1 | tail -30; ./node_modules/.bin/tsc --noEmit -p packages/diagram-flowchart 2>&1 | tail -10";
+
+  it("is read from the last tool_call_started of the real log, with the error output or the log saying it went to the background", () => {
+    expect(backgroundedCommand(log, err)).toBe(COMMAND);
+    expect(backgroundedCommand(log, "")).toBe(COMMAND);
+    const started = (command: string) => JSON.stringify({ type: "tool_call_started", data: { call_id: "c", name: "shell", arguments: { command } } });
+    const read = JSON.stringify({ type: "tool_call_started", data: { call_id: "d", name: "read_slice", arguments: { path: "a.ts" } } });
+    const yielded = (ms: number) => JSON.stringify({ type: "tool_call_completed", data: { call_id: "c", content: { status: "running", yield_time_ms: ms } } });
+    const stderr = "warning: session finalization is waiting for 1 background task (#24 shell running \u2014 shell yielded its task handle after 120000 ms and is still running)";
+    // The error output alone says it, and a later call that is not a shell command does not replace the command.
+    expect(backgroundedCommand([started("sleep 200"), read].join("\n"), stderr)).toBe("sleep 200");
+    expect(backgroundedCommand([started("a"), started("b"), yielded(120000)].join("\r\n"), "")).toBe("b");
+    // A short yield, no yield, a log with no command, or text that is not JSON gives nothing.
+    expect(backgroundedCommand([started("a"), yielded(10000)].join("\n"), "")).toBeNull();
+    expect(backgroundedCommand(started("a"), "shell yielded its task handle after 10000 ms")).toBeNull();
+    expect(backgroundedCommand(yielded(120000), "")).toBeNull();
+    expect(backgroundedCommand(`not json\n[1]\n{"type":"tool_call_started","data":{"arguments":{"command":"  "}}}\n${yielded(120000)}\n\n`, "")).toBeNull();
+    expect(backgroundedCommand("", "")).toBeNull();
+  });
+
+  it("comes back from runTirion on a dropped session, and on no other", async () => {
+    const job: TirionJob = { mode: "build", promptFile: "/p.md", model: "m", timeoutSec: 60, sandbox: "off" };
+    const dropped = await runTirion(job, { cwd: "/w", spawn: async () => ({ code: 1, stdout: log, stderr: err }) });
+    expect(dropped.classification).toBe("provider_dropped");
+    expect(dropped.slowCommand).toBe(COMMAND);
+    const plain = await runTirion(job, { cwd: "/w", spawn: async () => ({ code: 1, stdout: fixture("tirion-provider-dropped.jsonl") }) });
+    expect(plain.classification).toBe("provider_dropped");
+    expect(plain.slowCommand).toBeUndefined();
+    const done = await runTirion(job, { cwd: "/w", spawn: async () => ({ code: 0, stdout: fixture("tirion-completed.jsonl"), stderr: err }) });
+    expect(done.slowCommand).toBeUndefined();
+  });
+});
+
 describe("shellRules", () => {
+  it("for the port, repair and proof prompts keeps every command under 60 seconds and names the one check to run", () => {
+    const text = shellRules("work");
+    expect(text.startsWith("Shell rules: Every shell command you run must finish within 60 seconds. Run only `./node_modules/.bin/vitest run <file>` on the proof spec and on spec files next to the code you change, one or two files at a time. Never run a whole package's tests, `tsc`, `pnpm` scripts, lint or the generated-files check: the program runs all of them after you and tells you what failed.")).toBe(true);
+    expect(text).toContain("Never use run_in_background");
+    expect(text).toContain("never use sleep");
+    expect(text).toContain("No network");
+    expect(text).toContain("never commit");
+    expect(text).not.toContain("8 seconds");
+    expect(text).not.toContain("\n");
+  });
+
   it("states every rule", () => {
     const text = shellRules();
     expect(text).toContain("8 seconds");

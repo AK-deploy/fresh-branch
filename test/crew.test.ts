@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseJsonl } from "../src/tirion.js";
-import { DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, NO_REVIEWER_LINE, PORT_LINE_RULE, PROOF_CHANGED, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, proofHash, firstLineOf, reviewerLimit, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
+import { slowCommandNote, DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, NO_REVIEWER_LINE, PORT_LINE_RULE, PROOF_CHANGED, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, proofHash, firstLineOf, reviewerLimit, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
 import { FAST_MS, LONG, timed } from "./fast.js";
 
@@ -40,6 +40,7 @@ import type { SonarClient } from "../src/sonar.js";
 import { NightEnded, NightStopped, ParkItem, ReviewerStopped, TirionStopped } from "../src/failures.js";
 
 const diff = readFileSync(new URL("./fixtures/pr8514.diff", import.meta.url), "utf8");
+const fixture = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 
 const item: Item = { id: "pr:7311@08e038d", pr: 7311, title: "Fix flow arrows", createdAt: "2026-01-01T00:00:00Z", diagramType: "flowchart" };
 const call = (step: string): TirionCall => ({ item: item.id, leg: "verdict", step, attempt: 1, key: `${item.id}/verdict/${step}/1` });
@@ -301,6 +302,58 @@ describe("the Verdict and the worktree", () => {
     await crewFor(repairWorld).port(item, call("repair"), ["new issues: 1"], "sonar");
     expect(promptOf(repairWorld)).toContain(MERMAID_RULES);
     expect(promptOf(repairWorld)).toContain("CAPTURE: <type>");
+  });
+
+  it("tells the Porter, the repair and the Proof step to keep every shell command short, and the verdict to read only", async () => {
+    const rule = "Every shell command you run must finish within 60 seconds. Run only `./node_modules/.bin/vitest run <file>` on the proof spec and on spec files next to the code you change, one or two files at a time. Never run a whole package's tests, `tsc`, `pnpm` scripts, lint or the generated-files check: the program runs all of them after you and tells you what failed.";
+    const portWorld = world({ tirionOut: completed("done"), answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
+    await crewFor(portWorld).port(item, call("port"), []);
+    expect(promptOf(portWorld)).toContain(`Shell rules: ${rule} Never use run_in_background, and never use sleep.`);
+    expect(promptOf(portWorld)).not.toContain("8 seconds");
+    const repairWorld = world({ tirionOut: completed("done"), answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
+    await crewFor(repairWorld).port(item, call("repair"), ["new issues: 1"], "sonar");
+    expect(promptOf(repairWorld)).toContain(rule);
+    const proofWorld = world({ answers: [[/pr diff/, diff], [/diff --name-only/, `${SPEC}\n`]], tirionOut: completed("done") });
+    await crewFor(proofWorld).writeProof(item, call("proof"));
+    expect(promptOf(proofWorld)).toContain(rule);
+    const verdictWorld = world();
+    await crewFor(verdictWorld).proposeVerdict(item, call("propose"));
+    expect(promptOf(verdictWorld)).toContain("8 seconds");
+    expect(promptOf(verdictWorld)).not.toContain(rule);
+  });
+
+  it("starts the next port attempt by naming the shell command that ran past 120 seconds and took the last session down", async () => {
+    const w = world({ tirionOut: fixture("pr_8183_6c8d62a_port_port-1.jsonl"), tirionCode: 1, tirionErr: fixture("pr_8183_6c8d62a_port_port-1.jsonl.err"), answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
+    const crew = crewFor(w);
+    await expect(crew.port(item, call("port"), [])).rejects.toBeInstanceOf(TirionStopped);
+    const first = Object.values(w.written).find((text) => text.includes("Shell rules:")) ?? "";
+    expect(first).not.toContain("The last session ended");
+    const command = "./node_modules/.bin/vitest run packages/conformance/src/flowchart packages/diagram-flowchart packages/diagram-agentflow packages/shared 2>&1 | tail -30; ./node_modules/.bin/tsc --noEmit -p packages/diagram-flowchart 2>&1 | tail -10";
+    const again = { ...call("port"), attempt: 2, key: `${item.id}/verdict/port/2` };
+    w.tirionOut = completed("done");
+    w.tirionCode = 0;
+    delete w.tirionErr;
+    await crew.port(item, again, []);
+    const second = w.written[`/prompts/${again.key.replace(/[^\w.-]+/g, "_")}.md`] ?? "";
+    expect(second.startsWith(`${slowCommandNote(command)}\n\n`)).toBe(true);
+    expect(second).toContain("The last session ended because a shell command ran past 120 seconds: ./node_modules/.bin/vitest run packages/conformance/src/flowchart");
+    expect(second).toContain("Do not run it again; the program runs the long checks.");
+    // The note is said once: a third attempt, with the second finished, starts as an ordinary prompt.
+    const third = { ...call("port"), attempt: 3, key: `${item.id}/verdict/port/3` };
+    await crew.port(item, third, []);
+    expect(w.written[`/prompts/${third.key.replace(/[^\w.-]+/g, "_")}.md`] ?? "").not.toContain("The last session ended");
+  });
+
+  it("says nothing about a command when the dropped session had no shell call in the background", async () => {
+    const dropped = fixture("tirion-provider-dropped.jsonl");
+    const w = world({ tirionOut: dropped, tirionCode: 1, answers: [[/pr view/, "{}"], [/pr diff/, diff]] });
+    const crew = crewFor(w);
+    await expect(crew.port(item, call("port"), [])).rejects.toBeInstanceOf(TirionStopped);
+    const again = { ...call("port"), attempt: 2, key: `${item.id}/verdict/port/2` };
+    w.tirionOut = completed("done");
+    w.tirionCode = 0;
+    await crew.port(item, again, []);
+    expect(w.written[`/prompts/${again.key.replace(/[^\w.-]+/g, "_")}.md`] ?? "").not.toContain("The last session ended");
   });
 
   it("tells the Proof step only to write the test: no porting steps, and not to run the spec", async () => {

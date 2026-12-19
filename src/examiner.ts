@@ -7,6 +7,7 @@ import type { FileMapRow } from "./fileMap.js";
 import { normalizePath } from "./paths.js";
 import { diagramTypeOf } from "./queue.js";
 import { SANDBOX_EXEC } from "./systemTools.js";
+import { lines as splitLines } from "./lineText.js";
 
 /** One check's line for the ledger: what it was, how it came out and how long it took. */
 export interface ExamCheck {
@@ -104,7 +105,7 @@ function normalizeErrorLine(line: string): string {
 /** The error lines of a type check's output, in order and without their line numbers. Summary lines are left out. */
 export function errorLines(output: string): string[] {
   const lines: string[] = [];
-  for (const raw of output.split(/\r?\n/)) {
+  for (const raw of splitLines(output)) {
     const line = normalizeErrorLine(raw);
     if (line === "" || !/\berror\b/i.test(line)) continue;
     if (/^(?:found\s+)?\d+\s+errors?\b/i.test(line)) continue;
@@ -155,7 +156,7 @@ function count(value: unknown): number {
 
 /** The first line of a text that names an error, else its first line that says something. Empty when there is none. */
 function firstErrorLine(text: string): string {
-  const lines = text.replaceAll(ANSI, "").split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== "");
+  const lines = splitLines(text.replaceAll(ANSI, "")).map((l) => l.trim()).filter((l) => l !== "");
   return lines.find((l) => /error|cannot|failed/i.test(l)) ?? lines[0] ?? "";
 }
 
