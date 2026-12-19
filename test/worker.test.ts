@@ -847,6 +847,42 @@ describe("the merge path", () => {
       expect(second.merged).toBe(1);
     });
 
+    it("says a merge refused before its merge step is re-checked next night, never carried (verify-l carried.mjs)", async () => {
+      const endAt = new Date(clock.ms + 60 * 60_000);
+      const trialMerge = crew.trialMerge.bind(crew);
+      crew.trialMerge = async (item, headSha) => {
+        const out = await trialMerge(item, headSha);
+        clock.ms = endAt.getTime() + 60_000;
+        return out;
+      };
+      await night({ items: [], endAt });
+      expect(store.load(MERGE_LEG)).toMatchObject({ status: "running", inflightStep: "ready" });
+      expect(lines("leg.left").map((l) => [l.sentence, l.data.next])).toEqual([[`${MERGE_ITEM.pr}: the night ended before ready, so ${MERGE_LEG} is re-checked next night against that night's ticks.`, "recheck"]]);
+      const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 0, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
+      const body = renderIssue(report, { stripUrl: null }).body;
+      expect(body).not.toContain("Carried to the next night");
+      expect(body).toContain(`Merge ${MERGE_ITEM.pr}: The night ended before ready. Re-checked next night against that night's ticks.`);
+      // And the next night does close it, as the report said.
+      crew.trialMerge = trialMerge;
+      await nextNight();
+      expect(store.load(MERGE_LEG)).toMatchObject({ status: "finished", output: { merged: false, reason: "night_ended" } });
+    });
+
+    it("reads the copy pull requests after step 0 and after the night's own merges are recorded", async () => {
+      const seen: string[] = [];
+      await runNight({ crew, store, ledger, clock, readCopyPrs: async () => {
+        seen.push(`merged ${itemMerged(store, MERGE_ITEM.id)}`);
+      } }, options({ items: [] }));
+      expect(seen).toEqual(["merged true"]);
+      // A read that fails leaves the night to run on.
+      const logs: string[] = [];
+      ledger = createMemoryStore();
+      await runNight({ crew, store, ledger, clock, log: (l) => logs.push(l), readCopyPrs: async () => {
+        throw new Error("GitHub is down.");
+      } }, options({ items: [], merges: [] }));
+      expect(logs.some((l) => l.includes("The copy pull requests could not be read from GitHub, so the store keeps what it says. GitHub is down."))).toBe(true);
+    });
+
     it("counts a merge a resumed leg made against tonight's cap, so the cap does not depend on a restart", async () => {
       const endAt = new Date(clock.ms + 60 * 60_000);
       const mergeSquash = crew.git.mergeSquash;
@@ -1442,7 +1478,7 @@ describe("every wait has a limit and the night ends at its end", () => {
       const step = record.inflightStep!;
       expect(["proof", "base_run", "compare"]).toContain(step);
       const left = lines("leg.left");
-      expect(left.map((l) => [l.sentence, l.data, l.leg])).toEqual([[`6100: the night ended before ${step}, so ${VERDICT6100} is left to resume next night.`, { leg_id: VERDICT6100, step }, VERDICT6100]]);
+      expect(left.map((l) => [l.sentence, l.data, l.leg])).toEqual([[`6100: the night ended before ${step}, so ${VERDICT6100} is left to resume next night.`, { leg_id: VERDICT6100, step, next: "resume" }, VERDICT6100]]);
       const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
       expect(report.items.find((i) => i.pr === 6100)!.carriedOver).toBe(`The night ended before ${step}.`);
       const body = renderIssue(report, { stripUrl: null }).body;
@@ -1466,6 +1502,12 @@ describe("every wait has a limit and the night ends at its end", () => {
       expect(store.load("pr:7311@08e038d/gate-1")).toMatchObject({ status: "running", inflightStep: "repair" });
       expect(store.load("pr:7311@08e038d/gate-1")!.failures).toBeUndefined();
       expect(lines("gate.failed")).toEqual([]);
+      // The repair rule refused it, not the end: the line and the report say so.
+      expect(lines("leg.left").map((l) => l.sentence)).toEqual(["7311: No repair starts in the last 30 minutes, so pr:7311@08e038d/gate-1 is left to resume next night."]);
+      const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
+      const body = renderIssue(report, { stripUrl: null }).body;
+      expect(body).toContain("Carried to the next night: 7311. No repair starts in the last 30 minutes.");
+      expect(body).not.toContain("the night ended");
 
       nextNight();
       const second = await night2({ ...only(7311) });

@@ -5,7 +5,7 @@ import type { LedgerLine } from "./ledger.js";
 import { accountTime, TIME_STATES, type MinutesByState } from "./timeStates.js";
 import type { MergeStop, StoredItem } from "./storeFacts.js";
 import { issueText } from "./textLint.js";
-import { lines, withoutStop } from "./lineText.js";
+import { isSpace, lines, withoutStop } from "./lineText.js";
 
 export const VERDICTS = ["VALID_TO_PORT", "NEEDS_DECISION", "ALREADY_FIXED", "OBSOLETE_IN_V13"] as const;
 export type Verdict = (typeof VERDICTS)[number];
@@ -94,6 +94,8 @@ export interface SummaryItem {
   notJudged?: string;
   /** The night ended with one of the item's legs left to resume next night: the sentence says before which step. */
   carriedOver?: string;
+  /** The night ended with the item's merge attempt refused before its merge step: the next night closes it and decides again. */
+  recheck?: string;
   tirionMin?: number;
   /** Whole minutes the item took, from the time-state lines that name it. */
   minutes?: number;
@@ -134,6 +136,11 @@ export interface RunContext {
   items?: ItemFacts[];
   /** What GitHub said at the night start about copy pull requests changed outside Fresh Branch, one sentence each. */
   outside?: string[];
+  /**
+   * Set when the night ran one pull request (`run --only-pr`): its queue says nothing about the other items, so every
+   * item the store holds keeps its lines and boxes.
+   */
+  onlyPr?: number;
 }
 
 export interface Box {
@@ -230,6 +237,11 @@ export interface LedgerSummary {
   superseded: Superseded[];
   /** Copy pull requests that changed outside Fresh Branch, said once on the night it was found. */
   outside: string[];
+  /**
+   * What stands, whatever night did it, among the pull requests the headline counts (tonight's queue): how many there
+   * are, how many have a verdict, how many were ported and how many merged.
+   */
+  standing?: { of: number; verdict: number; ported: number; merged: number };
   oldest?: number;
   longest?: number;
   quickest?: number;
@@ -389,8 +401,10 @@ function pickTimeline(lines: readonly LedgerLine[]): { hm: string; sentence: str
 /**
  * Adds what the checkpoint store says to the facts the lines built, where the lines say nothing. An item tonight's
  * ledger or context names with a head takes only the store's records for that head; an open copy pull request of an
- * older head is listed in `superseded` instead. An item named without a head takes its newest records. An item nobody
- * names is added when its port stands open (not merged, not closed) or, while it is queued, a park of it still stands.
+ * older head is listed in `superseded` instead, once, unless the current head's port reuses it. An item named without a
+ * head takes the records of its newest work. An item nobody names is added when its port stands open (not merged, not
+ * closed) or, while it is queued, a park of it still stands. With `keepAll` (a night run for one pull request) every
+ * item the store holds is added.
  */
 function applyStored(
   works: ReadonlyMap<number, Work>,
@@ -399,6 +413,7 @@ function applyStored(
   stored: readonly StoredItem[],
   queued: (pr: number) => boolean,
   superseded: Superseded[],
+  keepAll = false,
 ): void {
   const byPr = new Map<number, StoredItem[]>();
   for (const s of stored) byPr.set(s.pr, [...(byPr.get(s.pr) ?? []), s]);
@@ -407,21 +422,26 @@ function applyStored(
     const named = works.get(pr)?.item.id;
     const head = named === undefined ? undefined : headOf(named);
     if (head === undefined) {
-      chosen.push(records.reduce((a, b) => (b.updatedMs >= a.updatedMs ? b : a)));
+      chosen.push(records.reduce((a, b) => (b.workMs >= a.workMs ? b : a)));
       continue;
     }
     const same = records.find((s) => s.id === named);
     if (same) chosen.push(same);
+    // A copy pull request any head merged, or one closed, is out of date for nobody; one the current head reuses is its own.
+    const done = new Set(records.filter((s) => s.merged || s.outside?.state === "closed").map((s) => s.copyPr));
+    const listed = new Set<number>();
     for (const old of records) {
       const oldHead = headOf(old.id);
-      if (old === same || oldHead === undefined || old.copyPr === undefined || old.merged || old.outside?.state === "closed") continue;
+      if (old === same || oldHead === undefined || old.copyPr === undefined || done.has(old.copyPr)) continue;
+      if (old.copyPr === same?.copyPr || listed.has(old.copyPr)) continue;
+      listed.add(old.copyPr);
       superseded.push({ pr, copyPr: old.copyPr, head: oldHead, now: head });
     }
   }
   for (const s of chosen) {
     const have = works.get(s.pr);
     const closed = s.outside?.state === "closed";
-    const standing = (s.copyPr !== undefined && !s.merged && !closed) || (s.parked !== undefined && !s.merged && queued(s.pr));
+    const standing = keepAll || (s.copyPr !== undefined && !s.merged && !closed) || (s.parked !== undefined && !s.merged && queued(s.pr));
     if (!have && !standing) continue;
     const w = work(s.pr, s.id);
     const item = w.item;
@@ -444,8 +464,12 @@ function applyStored(
     if (s.decision && w.downgradedTo === undefined) {
       w.downgradedTo = "NEEDS_DECISION";
       item.quote = { text: s.decision.text, role: s.decision.role };
+    } else if (w.stored.verdict && item.quote === undefined && s.verdictReason !== undefined && (s.verdict === "NEEDS_DECISION" || s.verdict === "OBSOLETE_IN_V13")) {
+      // The question an earlier night's verdict asked stands until it is answered.
+      item.quote = { text: s.verdictReason, role: "Verdict" };
     }
     if (s.notJudged !== undefined && item.notJudged === undefined && item.verdictRead === undefined) item.notJudged = s.notJudged;
+    if (s.notChecked !== undefined && item.notChecked === undefined && item.notJudged === undefined && item.verdictRead === undefined) item.notChecked = s.notChecked;
     if (closed) w.closed = true;
     const headMoved = s.outside?.state === "head_changed";
     if (!s.merged && !closed) {
@@ -624,7 +648,19 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
         }
         break;
       case "leg.left":
-        if (w) w.item.carriedOver = `The night ended before ${str(data.step) ?? "its next step"}.`;
+        if (w) {
+          const step = str(data.step) ?? "its next step";
+          // Step 0 of the next night closes a merge attempt that did not reach its merge step: it is not carried, the
+          // next night's ticks decide again. One that merged goes on with its issue edit.
+          const mergeLeg = /^merge(-\d+)?$/.test(legName(line.leg));
+          if (data.next === "recheck" || (data.next === undefined && mergeLeg && step !== "issue_edit")) {
+            w.item.recheck = `The night ended before ${step}. Re-checked next night against that night's ticks.`;
+          } else if (data.reason === "last_stretch") {
+            w.item.carriedOver = `No repair starts in the last ${num(data.minutes) ?? 30} minutes.`;
+          } else {
+            w.item.carriedOver = `The night ended before ${step}.`;
+          }
+        }
         break;
       case "tirion.stopped":
         if (w) w.item.carriedOver = `Tirion was stopped at ${str(data.step) ?? "its step"} at the end of the night.`;
@@ -751,7 +787,9 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
   const factKeys = new Map<number, Set<string>>();
   // Tonight's queue: every item the ledger names, and every item the context lists. Without a list, every item counts.
   const inQueue = new Set<number>([...works.keys(), ...(context.items ?? []).map((facts) => facts.pr)]);
-  const queued = (pr: number): boolean => context.items === undefined || inQueue.has(pr);
+  // A night run for one pull request says nothing about the rest of the queue: every item counts as queued.
+  const keepAll = context.onlyPr !== undefined;
+  const queued = (pr: number): boolean => keepAll || context.items === undefined || inQueue.has(pr);
   for (const facts of context.items ?? []) {
     const w = work(facts.pr);
     const defined = Object.fromEntries(Object.entries(facts).filter(([, v]) => v !== undefined));
@@ -759,7 +797,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
     factKeys.set(facts.pr, new Set(Object.keys(defined)));
   }
   const superseded: Superseded[] = [];
-  applyStored(works, work, factKeys, stored, queued, superseded);
+  applyStored(works, work, factKeys, stored, queued, superseded, keepAll);
 
   const sorted = [...refused].sort((a, b) => a.pr - b.pr);
   const times = lines.map((line) => Date.parse(line.t));
@@ -828,6 +866,15 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
     notReached: notReachedCount ?? notReached.length,
     afterPin: context.afterPin ?? 0,
   };
+  // The headline counts what stands among tonight's queue, whatever night did it.
+  const queueIds = new Set((context.items ?? []).map((facts) => facts.pr));
+  const counted = context.items === undefined || keepAll ? items : items.filter((i) => queueIds.has(i.pr));
+  const standing = {
+    of: Math.max(context.queueTotal, counted.length),
+    verdict: counted.filter((i) => i.verdict !== undefined).length,
+    ported: counted.filter((i) => i.copyPr !== undefined).length,
+    merged: counted.filter((i) => i.state === "merged").length,
+  };
 
   const prevDate = context.prevDate ?? prevFromLine;
   if (readback) {
@@ -874,6 +921,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
     pairPr: context.pairPr,
     superseded: superseded.sort((a, b) => a.pr - b.pr),
     outside: [...(context.outside ?? [])],
+    standing,
     oldest: pick(dated, (a, b) => (a.openedDate as string) < (b.openedDate as string)),
     longest: pick(timed, (a, b) => (a.minutes as number) > (b.minutes as number)),
     quickest: pick(timed, (a, b) => (a.minutes as number) < (b.minutes as number)),
@@ -885,6 +933,9 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
  * are more than seven, one box of each kind is shown first and then the rest in turn, so no kind
  * is folded away entirely while another has several showing.
  */
+/** The merge stops that need the port made again: everything else leaves the merge to be offered again. */
+const PORT_AGAIN: readonly MergeStop[] = ["conflict", "proof_failed", "head_changed"];
+
 function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToDo: boolean, capReached: boolean, queued: (pr: number) => boolean = () => true): Box[] {
   const offered: Box[] = [];
   const add = (kind: BoxKind, pr: number | null): void => {
@@ -892,8 +943,9 @@ function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToD
     const head = item ? headOf(item.id) : undefined;
     offered.push({ kind, pr, ...(head === undefined ? {} : { head }), shown: false });
   };
-  const stopped = (i: SummaryItem): boolean => i.mergeConflict === true || i.mergeStopped !== undefined;
-  // Only an open copy pull request whose last merge attempt did not stop is offered a merge.
+  const stopped = (i: SummaryItem): boolean => i.mergeConflict === true || (i.mergeStopped !== undefined && PORT_AGAIN.includes(i.mergeStopped));
+  // Only an open copy pull request whose last merge attempt did not stop is offered a merge. A proof that ran out of
+  // time or did not run on the trial merge showed nothing against the port, so its merge is offered again.
   for (const i of items) if (i.state === "open" && i.copyPr !== undefined && !stopped(i)) add("merge", i.pr);
   // The boxes below act only on an item in tonight's queue: once its upstream pull request closes, they are not offered.
   // A parked item is offered a retry, never a port-anyway: its port already started and stopped at a stage.
@@ -998,9 +1050,10 @@ function leadLine(s: LedgerSummary, state: StateWord): string {
     state === "Did not finish" || state === "Stopped early"
       ? `Stopped at ${s.endedHm}. ${decisionsSentence(s.boxes.length)}`
       : decisionsSentence(s.boxes.length);
+  const st = s.standing ?? { of: s.queueTotal, verdict: c.checked, ported: c.ported, merged: c.merged };
   return (
-    `**${head}** Overnight ${c.checked} of the ${plural(s.queueTotal, "pull request", "pull requests")} stranded by v13 ` +
-    `got a verdict, ${c.ported} ${c.ported === 1 ? "was" : "were"} ported and ${c.merged} merged.`
+    `**${head}** Of the ${plural(st.of, "pull request", "pull requests")} stranded by v13, ${st.verdict} ${st.verdict === 1 ? "has" : "have"} a verdict ` +
+    `(${c.checked} new tonight), ${st.ported} ${st.ported === 1 ? "was" : "were"} ported and ${st.merged} merged.`
   );
 }
 
@@ -1024,12 +1077,19 @@ function boxText(s: LedgerSummary, box: Box): string {
       }
       const gate = it && it.gateTries > 1 ? ` SonarQube passed it on try ${it.gateTries}.` : "";
       const unticked = it?.carriedFrom ? ` Unticked on ${esc(it.carriedFrom)}.` : "";
-      return `${head}${kept}${gate}${unticked}`;
+      const last =
+        it?.mergeStopped === "proof_timed_out"
+          ? " Last time its proof did not finish on the base branch."
+          : it?.mergeStopped === "proof_not_run"
+            ? " Last time its proof did not run on the base branch."
+            : "";
+      return `${head}${kept}${gate}${unticked}${last}`;
     }
     case "port-anyway": {
-      const head = `Port ${pr}${type ? ` (${type})` : ""} anyway.`;
-      if (it && it.state === "held") return `${head} Held, below.`;
-      return it?.quote ? `${head} "${esc(it.quote.text)}" (${esc(it.quote.role)})` : head;
+      const head = `Port ${pr}${type ? ` (${type})` : ""} anyway`;
+      if (it && it.state === "held") return `${head}. Held, below.`;
+      const question = it?.quote ? questionOf(it.quote.text) : "";
+      return question === "" ? `${head}.` : `${head}: ${question}`;
     }
     case "sweep-port": {
       const said = it?.sweep?.said?.split(" (checked")[0];
@@ -1051,6 +1111,36 @@ function boxText(s: LedgerSummary, box: Box): string {
       return `Raise the merge cap from ${s.mergeCap} to ${s.mergeCapNext}.${tail}`;
     }
   }
+}
+
+/**
+ * The first sentence of a text, read in one pass: it ends at `.`, `!` or `?` outside a code span, followed by white space
+ * and a capital letter (or the end of the text), so `schedule.ts:203` or `e.g. this` do not end it.
+ */
+export function firstSentenceOf(text: string): string {
+  const flat = lines(text).join(" ").trim();
+  let inCode = false;
+  for (let at = 0; at < flat.length; at += 1) {
+    const ch = flat[at]!;
+    if (ch === "`") inCode = !inCode;
+    if (inCode || (ch !== "." && ch !== "!" && ch !== "?")) continue;
+    let next = at + 1;
+    if (next < flat.length && !isSpace(flat[next]!)) continue;
+    while (next < flat.length && isSpace(flat[next]!)) next += 1;
+    const after = flat[next];
+    if (after === undefined || (after.toUpperCase() === after && after.toLowerCase() !== after)) return flat.slice(0, at + 1);
+  }
+  return flat;
+}
+
+/** The question a port-anyway box asks: the first sentence of the reason, without the Porter's lead-in, cleaned. */
+function questionOf(text: string): string {
+  const lead = "The port needs a decision:";
+  const trimmed = text.trim();
+  const body = trimmed.startsWith(lead) ? trimmed.slice(lead.length) : trimmed;
+  const sentence = esc(firstSentenceOf(body));
+  if (sentence === "") return "";
+  return /[.!?]$/.test(sentence) ? sentence : `${withoutStop(sentence)}.`;
 }
 
 /** What follows `fb:` in a box's hidden marker: the run id, the kind and, for a box about one pull request, its number. */
@@ -1336,6 +1426,8 @@ const STATE_WORDS: Record<ItemState, string> = {
 const MERGE_STOP_WORDS: Record<MergeStop, string> = {
   conflict: "not merged, it conflicts with the base branch",
   proof_failed: "not merged, its proof failed on the base branch",
+  proof_timed_out: "not merged, its proof did not finish on the base branch",
+  proof_not_run: "not merged, its proof did not run on the base branch",
   head_changed: "not merged, its port branch has a new head",
 };
 
@@ -1465,14 +1557,18 @@ function bucketFold(s: LedgerSummary): string[] {
   const carried = s.items.filter((i) => i.carriedOver !== undefined && i.state !== "merged" && i.state !== "parked");
   const carriedHead = carried.length > 0 ? ` · Carried to the next night (${carried.length})` : "";
   const carriedRows = carried.map((i) => `Carried to the next night: ${i.pr}. ${esc(i.carriedOver ?? "")}`);
+  const recheck = s.items.filter((i) => i.recheck !== undefined && i.state !== "merged");
+  const recheckHead = recheck.length > 0 ? ` · Re-checked next night (${recheck.length})` : "";
+  const recheckRows = recheck.map((i) => `Merge ${i.pr}: ${esc(i.recheck ?? "")}`);
   const supersededHead = s.superseded.length > 0 ? ` · Superseded (${s.superseded.length})` : "";
   const supersededRows = s.superseded.map(
     (o) => `Superseded: ${o.pr} (#${o.copyPr}). It was ported from ${esc(o.head)}, and the pull request is now at ${esc(o.now)}, so the copy pull request is out of date and is not offered a merge.`,
   );
-  return fold(`${heads}${notCheckedHead}${notJudgedHead}${carriedHead}${supersededHead}`, [
+  return fold(`${heads}${notCheckedHead}${notJudgedHead}${carriedHead}${recheckHead}${supersededHead}`, [
     ...notCheckedRows,
     ...notJudgedRows,
     ...carriedRows,
+    ...recheckRows,
     ...supersededRows,
     `Parked: ${parked.length ? list(parked.map(parkedWhere)) : "none"}`,
     `Over the cap: ${over.length ? list(over.map(copyLabel)) : "none"}`,

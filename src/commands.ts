@@ -159,7 +159,7 @@ function capOf(back: ReadBack | null | undefined): number {
 }
 
 /** The facts the report needs that the ledger lacks, from what the worker saved at its first start. */
-export function contextFor(date: string, queue: (SavedQueue & { outside?: string[] }) | null, back: ReadBack | null): RunContext {
+export function contextFor(date: string, queue: (SavedQueue & { outside?: string[]; onlyPr?: number }) | null, back: ReadBack | null): RunContext {
   const cap = capOf(back);
   const readDate = back?.record?.runDate;
   return {
@@ -173,6 +173,7 @@ export function contextFor(date: string, queue: (SavedQueue & { outside?: string
     afterPin: 0,
     items: queue ? itemFacts(queue) : [],
     ...(queue?.outside && queue.outside.length > 0 ? { outside: [...queue.outside] } : {}),
+    ...(typeof queue?.onlyPr === "number" ? { onlyPr: queue.onlyPr } : {}),
   };
 }
 
@@ -198,7 +199,7 @@ export async function readCopyPrs(store: Pick<CheckpointStore, "list" | "load" |
 }
 
 /** What the worker saves at its first start: the queue, the read-back and what GitHub said about the copy pull requests. */
-type SavedNight = SavedQueue & { readBack: ReadBack; outside?: string[] };
+type SavedNight = SavedQueue & { readBack: ReadBack; outside?: string[]; onlyPr?: number };
 
 // ---- report ----
 
@@ -558,9 +559,9 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         if (last) markUnread(root, last);
         writeJson(paths.readback, back.record);
       }
-      const outside = await readCopyPrs(checkpoints, tools, info.copy, io, paths.log);
-      // The end is worked out once, here, and saved with the queue: a restart reuses it.
-      saved = { ...queue, baseBranch, readBack: back, ...(outside.length > 0 ? { outside } : {}), endAt: endTime(cmd.date, cmd.end, io.now()).toISOString() };
+      // The end is worked out once, here, and saved with the queue: a restart reuses it. The copy pull requests are read
+      // by the night itself, once its merges are recorded.
+      saved = { ...queue, baseBranch, readBack: back, ...(cmd.onlyPr !== undefined ? { onlyPr: cmd.onlyPr } : {}), endAt: endTime(cmd.date, cmd.end, io.now()).toISOString() };
       writeJson(paths.queue, saved);
       // The report's ticks are used up once this run has read them and saved what it did, whether or not the next report is posted.
       for (const runId of readDone) markConsumed(root, runId);
@@ -621,6 +622,17 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
       { tools, shell: shellFrom(io.exec), tirion: io.tirion ?? tirionSpawnFrom(io.exec), journal, adopted: orphans.adopted, now: () => io.now(), sonar, writeFile: (path, text) => writeFileSync(path, text, "utf8"), readFile: (path) => readText(path) || null, makeDir: mkdirp, platform: io.platform, log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8"), merged: (id) => itemMerged(checkpoints, id) },
     );
     const back = saved.readBack;
+    let night: SavedNight = saved;
+    /** What GitHub says about the copy pull requests, read once the night's merges are recorded, kept with the queue and the context. */
+    const copyPrsNow = async (): Promise<void> => {
+      const sentences = await readCopyPrs(checkpoints, tools, info.copy, io, paths.log);
+      if (sentences.length === 0) return;
+      const outside = [...new Set([...(night.outside ?? []), ...sentences])];
+      night = { ...night, outside };
+      writeJson(paths.queue, night);
+      const known = readJson<RunContext>(paths.context);
+      if (known) writeJson(paths.context, { ...known, outside });
+    };
     const mergeConfig = { copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin };
     const summary = await runNight(
       {
@@ -630,6 +642,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         clock,
         log: (line) => appendFileSync(paths.log, `${line}\n`, "utf8"),
         ownMergeTick: (item) => ownMergeTick(mergeConfig, { git, sonar, store: checkpoints }, item, back.ownMergesTime ?? ""),
+        readCopyPrs: copyPrsNow,
       },
       { items: saved.items, merges: back.merges, ticks: back.ticks, mergeCap: capOf(back), portAnyway: back.portAnyway ?? [], answers: back.answers ?? [], endAt, stopNewPortsMin: 30 },
     );

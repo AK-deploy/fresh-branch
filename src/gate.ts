@@ -137,6 +137,8 @@ export interface MergeAnswer {
   allowed: boolean;
   reason: MergeReason;
   sentence: string;
+  /** For `head_changed`: the head the copy pull request had when the merge leg read it. */
+  liveHead?: string;
 }
 
 const SENTENCES: Record<MergeReason, string> = {

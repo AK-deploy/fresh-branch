@@ -125,7 +125,7 @@ describe("renderIssue on the sample night", () => {
 
   it("opens with the lead sentence", () => {
     expect(bodyLines[0]).toBe(
-      "**10 decisions are yours.** Overnight 17 of the 81 pull requests stranded by v13 got a verdict, 9 were ported and 5 merged.",
+      "**10 decisions are yours.** Of the 81 pull requests stranded by v13, 17 have a verdict (17 new tonight), 9 were ported and 5 merged.",
     );
     expect(bodyLines[2]).toBe("The next run reads these boxes at 19:00 IST on 22 Dec. An unticked box changes nothing.");
   });
@@ -143,7 +143,7 @@ describe("renderIssue on the sample night", () => {
     expect(boxes).toContain(
       "- [ ] Merge 7311 (#6, flowchart). 5 of 6 values kept, expected node count 12 (was 5). SonarQube passed it on try 2. <!-- fb:2026-12-21:merge:7311 -->",
     );
-    expect(boxes).toContain('- [ ] Port 6100 (timeline) anyway. "Changes a default other diagrams read." (Reviewer) <!-- fb:2026-12-21:port-anyway:6100@08e038d -->');
+    expect(boxes).toContain("- [ ] Port 6100 (timeline) anyway: Changes a default other diagrams read. <!-- fb:2026-12-21:port-anyway:6100@08e038d -->");
     expect(boxes).toContain("- [ ] Try 7733 again. Parked, below. <!-- fb:2026-12-21:retry:7733@08e038d -->");
     expect(boxes.some((b) => b.includes("Port 7733"))).toBe(false);
     expect(boxes).toContain(
@@ -309,7 +309,7 @@ describe("states and empty states", () => {
     const body = renderIssue(s, { stripUrl: null }).body;
     expect(body).toContain("<details><summary>NEEDS_DECISION (1)</summary>");
     expect(body).toContain('6970 · the contributor\'s test and a rewritten test pass on v13 · the code reading says the bug is still there: "Padding still changes thickness." (Verdict)');
-    expect(body).toContain(`Port 6970 anyway. "${reason}" (Verdict)`);
+    expect(body).toContain(`Port 6970 anyway: ${reason}`);
   });
 
   it("2. offers port-anyway for an item whose port the Porter or the Reviewer ended NEEDS_DECISION, but not for one that was pushed", () => {
@@ -405,7 +405,7 @@ describe("states and empty states", () => {
     const s = summarise([line("readback", { t: "2026-12-21T19:02:11+05:30", data: { ticked_read: 0, ticks_offered: 2, tick_time: "08:00" }, sentence: "Read back: 0 of 2 ticked on the 20 Dec report at 08:00." }), line("verdict", { t: "2026-12-21T20:30:00+05:30", item: "pr:1@abc1234", role: "Verdict", data: { verdict: "OBSOLETE_IN_V13" }, sentence: "1: OBSOLETE_IN_V13. Gone." })], plain());
     const out = renderIssue(s, { stripUrl: "s.png" });
     expect(out.title).toBe("Report, 21 Dec: Did not finish");
-    expect(out.body.split("\n")[0]).toBe("**Stopped at 20:30. No decisions today.** Overnight 1 of the 5 pull requests stranded by v13 got a verdict, 0 were ported and 0 merged.");
+    expect(out.body.split("\n")[0]).toBe("**Stopped at 20:30. No decisions today.** Of the 5 pull requests stranded by v13, 1 has a verdict (1 new tonight), 0 were ported and 0 merged.");
     expect(out.body).toContain("**Read back:** no boxes ticked on the 20 Dec report. Nothing merged.");
   });
 
@@ -534,9 +534,9 @@ describe("states and empty states", () => {
   });
 
   it("folds nothing when seven boxes or fewer are offered, and singular words read right", () => {
-    const s = base({ boxes: [{ kind: "own-merges", pr: null, shown: true }], queueTotal: 1, counts: { ...base().counts, checked: 1, ported: 1, merged: 1 }, finished: true });
+    const s = base({ boxes: [{ kind: "own-merges", pr: null, shown: true }], queueTotal: 1, counts: { ...base().counts, checked: 1, ported: 1, merged: 1 }, standing: { of: 1, verdict: 1, ported: 1, merged: 1 }, finished: true });
     const out = renderIssue(s, { stripUrl: "s.png" });
-    expect(out.body.split("\n")[0]).toBe("**1 decision is yours.** Overnight 1 of the 1 pull request stranded by v13 got a verdict, 1 was ported and 1 merged.");
+    expect(out.body.split("\n")[0]).toBe("**1 decision is yours.** Of the 1 pull request stranded by v13, 1 has a verdict (1 new tonight), 1 was ported and 1 merged.");
     expect(out.body).not.toContain("more decision");
   });
 });

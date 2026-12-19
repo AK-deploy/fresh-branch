@@ -267,7 +267,7 @@ describe("every report shows each item's real standing", () => {
       expect(summary.items.find((i) => i.pr === 7002)).toMatchObject({ verdict: "NEEDS_DECISION", quote: { text: "It needs a maintainer decision.", role: "Reviewer" } });
       expect(summary.boxes.map((b) => `${b.kind}:${b.pr}`)).toEqual(["port-anyway:7001", "port-anyway:7002", "retry:7003"]);
       const body = renderIssue(summary, { stripUrl: null }).body;
-      expect(body).toContain(`Port 7001 (gantt) anyway. "${PORTER.decision}" (Porter)`);
+      expect(body).toContain("Port 7001 (gantt) anyway: it changes v12 output.");
       expect(body).toContain("Try 7003 again. Not judged, below.");
       expect(body).toContain("Not judged: 7003. Tirion's verdict could not be read.");
     });

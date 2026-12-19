@@ -4,8 +4,8 @@
 // not open. Product design: section 5 "Legs, resume and the ledger" and section 7 "Morning report spec".
 import type { CheckpointStore } from "./checkpoints.js";
 import { legId } from "./legs.js";
-import { COPY_PR_LEG, storedItems } from "./storeFacts.js";
-import type { CopyPrOutside } from "./storeFacts.js";
+import { COPY_PR_LEG, sameHead, storedItems } from "./storeFacts.js";
+import type { CopyPrOutside, StoredItem } from "./storeFacts.js";
 
 /** What `gh pr view --json state,mergedAt,headRefOid` says about a pull request. */
 export interface CopyPrView {
@@ -33,20 +33,17 @@ export function parseCopyPrView(text: string): CopyPrView {
   };
 }
 
-function sameHead(a: string, b: string): boolean {
-  return a.startsWith(b) || b.startsWith(a);
-}
-
 /**
- * How the copy pull request changed outside Fresh Branch, or null when it is open at the head the store knows. Pure.
- * `knownHead` is the head Fresh Branch last pushed; without it a new head cannot be told.
+ * How the copy pull request changed outside Fresh Branch, or null when it is open at a head the store knows. Pure.
+ * `known` is every head Fresh Branch pushed to it (or the one it pushed last); without one a new head cannot be told.
  */
-export function outsideChange(view: CopyPrView, prNumber: number, knownHead: string | undefined): CopyPrOutside | null {
+export function outsideChange(view: CopyPrView, prNumber: number, known: string | readonly string[] | undefined): CopyPrOutside | null {
+  const heads = known === undefined ? [] : typeof known === "string" ? [known] : known;
   if (view.state === "MERGED" || view.mergedAt !== null) {
     return { state: "merged", prNumber, headSha: view.headRefOid, sentence: `#${prNumber} was merged outside Fresh Branch.` };
   }
   if (view.state === "CLOSED") return { state: "closed", prNumber, headSha: view.headRefOid, sentence: `#${prNumber} was closed outside Fresh Branch.` };
-  if (knownHead !== undefined && view.headRefOid !== null && !sameHead(view.headRefOid, knownHead)) {
+  if (heads.length > 0 && view.headRefOid !== null && !heads.some((head) => sameHead(view.headRefOid!, head))) {
     return { state: "head_changed", prNumber, headSha: view.headRefOid, sentence: `#${prNumber} has a new head that Fresh Branch did not push.` };
   }
   return null;
@@ -54,21 +51,31 @@ export function outsideChange(view: CopyPrView, prNumber: number, knownHead: str
 
 /**
  * Reads the state of every copy pull request the store holds as open (not merged, not known closed) and records each
- * change once. Returns the sentences for tonight's report, in pull request order. A pull request already recorded with
- * a new head is read again: it may since have been merged or closed, or moved on once more. A read that fails stops the
- * check: what was recorded before it stands, with its sentences, and the rest are read next night.
+ * change once. One copy pull request can carry the ports of several heads of an upstream pull request (`port/N` is
+ * reused): it is read once, every head this program pushed to it counts as its own, a merge any of them made here is
+ * its own, and the change is recorded on the newest of them. A pull request whose merge attempt here reached its merge
+ * step is not read: that merge is this program's. Returns the sentences for tonight's report, in pull request order. A
+ * pull request already recorded with a new head is read again: it may since have been merged or closed, or moved on
+ * once more. A read that fails stops the check: what was recorded before it stands, with its sentences, and the rest
+ * are read next night.
  */
 export async function checkCopyPrs(store: Pick<CheckpointStore, "list" | "load" | "save">, view: ViewCopyPr, now: () => Date): Promise<{ sentences: string[]; failed?: unknown }> {
   const sentences: string[] = [];
+  const byCopy = new Map<number, StoredItem[]>();
   for (const s of storedItems(store)) {
-    if (s.copyPr === undefined || s.merged || s.outside?.state === "closed") continue;
+    if (s.copyPr !== undefined) byCopy.set(s.copyPr, [...(byCopy.get(s.copyPr) ?? []), s]);
+  }
+  for (const [copyPr, group] of [...byCopy].sort((a, b) => a[0] - b[0])) {
+    if (group.some((s) => s.merged || s.mergingHere || s.outside?.state === "closed")) continue;
+    const s = group.reduce((a, b) => (b.workMs >= a.workMs ? b : a));
+    const known = [...group.flatMap((g) => g.pushedHeads), ...(s.copyHead ? [s.copyHead] : []), ...(s.outside?.headSha ? [s.outside.headSha] : [])];
     let read: CopyPrView;
     try {
-      read = await view(s.copyPr);
+      read = await view(copyPr);
     } catch (error) {
       return { sentences, failed: error };
     }
-    const change = outsideChange(read, s.copyPr, s.outside?.headSha ?? s.copyHead);
+    const change = outsideChange(read, copyPr, known);
     if (!change) continue;
     const port = store.load(legId(s.id, "port"));
     store.save({

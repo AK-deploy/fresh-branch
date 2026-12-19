@@ -386,11 +386,20 @@ export interface MergeOutput {
    * `conflict`: the trial merge with the base branch conflicted. `proof_failed`: the proof did not pass on the trial merge.
    * `night_ended`: an earlier night left the attempt unfinished, and a later night closed it without merging.
    */
-  reason: MergeAnswer["reason"] | "already_merged" | "conflict" | "proof_failed" | "night_ended";
+  reason: MergeAnswer["reason"] | "already_merged" | "conflict" | "proof_failed" | "proof_timed_out" | "proof_not_run" | "night_ended";
   sentence: string;
+  /** For `head_changed`: the head the copy pull request had when the attempt read it. */
+  liveHead?: string;
   /** The commit the merge made on the base branch, as GitHub reports it after the merge. Absent when it could not be read. */
   mergeCommit?: string;
 }
+
+/** How a trial merge's proof that did not pass stops the merge: failed, ran out of time, or did not run. */
+export const PROOF_STOPS: Record<Exclude<TrialMerge["proof"], "pass">, "proof_failed" | "proof_timed_out" | "proof_not_run"> = {
+  fail: "proof_failed",
+  timed_out: "proof_timed_out",
+  not_run: "proof_not_run",
+};
 
 export interface GateLegInput {
   item: Item;
@@ -999,7 +1008,7 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
           // The tick covers the head the report offered. A branch that moved since is not what the owner ticked.
           const live = await crew.git.viewPr(input.prNumber);
           if (live.state === "OPEN" && live.headSha !== input.headSha) {
-            return { allowed: false, reason: "head_changed", sentence: `port/${input.item.pr} changed after the report.` };
+            return { allowed: false, reason: "head_changed", sentence: `port/${input.item.pr} changed after the report.`, ...(live.headSha ? { liveHead: live.headSha } : {}) };
           }
           return mergeAllowed(input.candidate, input.ticks, input.cap, input.mergedSoFar);
         },
@@ -1021,10 +1030,11 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         name: "merge",
         skip: (a): MergeOutput | undefined => {
           const answer = a.answer as MergeAnswer;
-          if (!answer.allowed) return { merged: false, reason: answer.reason, sentence: answer.sentence };
+          if (!answer.allowed) return { merged: false, reason: answer.reason, sentence: answer.sentence, ...(answer.liveHead ? { liveHead: answer.liveHead } : {}) };
           const trial = a.trial as TrialMerge;
           if (trial.outcome === "conflict") return { merged: false, reason: "conflict", sentence: trial.sentence };
-          if (trial.proof !== "pass") return { merged: false, reason: "proof_failed", sentence: trial.sentence };
+          // Only a proof that ran and failed says the proof failed; one that ran out of time or did not run says so.
+          if (trial.proof !== "pass") return { merged: false, reason: PROOF_STOPS[trial.proof], sentence: trial.sentence };
           return undefined;
         },
         run: async (a): Promise<MergeOutput> => {

@@ -50,6 +50,12 @@ export interface NightDeps {
    * Without it the box merges nothing.
    */
   ownMergeTick?: (item: Item) => Promise<MergeTick | null>;
+  /**
+   * Reads what GitHub says about the copy pull requests and records what changed outside Fresh Branch. Called once,
+   * after step 0 has settled the merge attempts an earlier night left and the ticked merges have run, so a merge this
+   * program made is recorded before GitHub is asked.
+   */
+  readCopyPrs?: () => Promise<void>;
 }
 
 export interface NightOptions {
@@ -380,7 +386,7 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         write({ ...at, kind: "merge.conflict", role: "Gate", sentence: `${item.pr}: not merged. ${merge.sentence} Port it again from the report.`, data: { pr: item.pr } });
         return;
       }
-      if (merge.reason === "proof_failed") {
+      if (merge.reason === "proof_failed" || merge.reason === "proof_timed_out" || merge.reason === "proof_not_run") {
         log("Examiner", item, `${item.pr}: not merged. ${merge.sentence}`);
         return;
       }
@@ -547,9 +553,17 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         const at = error instanceof LegStopped ? error.step : (store.load(id)?.inflightStep ?? null);
         if (failure.stoppedTirion) {
           write({ kind: "tirion.stopped", role: roleOf(at), item, leg: id, sentence: `${item.pr}: Tirion was still working at ${at ?? "the step"} at the end of the night, so it was stopped and ${id} is left to resume next night.`, data: { leg_id: id, step: at } });
+        } else if (at === "repair" && clock.now().getTime() < endAt) {
+          // The repair rule refused it, not the end: the next night resumes the leg at its repair.
+          const minutes = opts.stopNewPortsMin;
+          write({ kind: "leg.left", role: roleOf(at), item, leg: id, sentence: `${item.pr}: No repair starts in the last ${minutes} minutes, so ${id} is left to resume next night.`, data: { leg_id: id, step: at, reason: "last_stretch", minutes, next: "resume" } });
+        } else if (isMergeLeg(name) && at !== "issue_edit") {
+          // Step 0 of the next night closes a merge attempt that did not reach its merge step; that night's ticks decide again.
+          const step = at ?? "the next step";
+          write({ kind: "leg.left", role: roleOf(at), item, leg: id, sentence: `${item.pr}: the night ended before ${step}, so ${id} is re-checked next night against that night's ticks.`, data: { leg_id: id, step: at, next: "recheck" } });
         } else {
           const step = at ?? "the next step";
-          write({ kind: "leg.left", role: roleOf(at), item, leg: id, sentence: `${item.pr}: the night ended before ${step}, so ${id} is left to resume next night.`, data: { leg_id: id, step: at } });
+          write({ kind: "leg.left", role: roleOf(at), item, leg: id, sentence: `${item.pr}: the night ended before ${step}, so ${id} is left to resume next night.`, data: { leg_id: id, step: at, next: "resume" } });
         }
         return { kind: "out_of_time" };
       }
@@ -838,6 +852,16 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   mergedSoFar = mergesNow();
   summary.merged = mergedSoFar;
   if (overCap > 0) write({ kind: "cap.reached", role: "Gate", item: null, sentence: `Merge cap ${cap} reached. ${overCap} wait.`, data: { merge_cap: cap, over_cap: overCap } });
+
+  // The copy pull requests are read once the merges this program made are recorded.
+  if (deps.readCopyPrs) {
+    try {
+      await deps.readCopyPrs();
+    } catch (error) {
+      if (error instanceof NightStopped) throw error;
+      log("Gate", null, `The copy pull requests could not be read from GitHub, so the store keeps what it says. ${firstSentence(error)}`);
+    }
+  }
 
   // 3. The queue, rebuilt from the store. A gate wait an earlier night left open is read first, even when tonight's
   // queue no longer lists its item.
