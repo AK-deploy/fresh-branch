@@ -14,7 +14,8 @@ function attributeOf(tag: string, name: string): string | undefined {
 
 /** A plain length (`1280` or `1280px`) in pixels, rounded up to a whole number; null for anything else, such as `100%`. */
 function pixelsOf(value: string | undefined): number | null {
-  const match = value === undefined ? null : /^\s*(\d+(?:\.\d+)?)\s*(?:px)?\s*$/i.exec(value);
+  // Trim first so only one run of spaces (between number and unit) is left for the pattern to match.
+  const match = value === undefined ? null : /^(\d+(?:\.\d+)?)\s*(?:px)?$/i.exec(value.trim());
   const pixels = match ? Math.ceil(Number(match[1])) : 0;
   return pixels > 0 ? pixels : null;
 }

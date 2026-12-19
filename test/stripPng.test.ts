@@ -24,6 +24,23 @@ describe("svgSize", () => {
     expect(svgSize("not an svg")).toBeNull();
   });
 
+  it("reads a long run of spaces between the number and the unit quickly and correctly", () => {
+    const spaces = " ".repeat(100_000);
+    const started = Date.now();
+    expect(svgSize(`<svg width="  1280${spaces}px  " height="\t903 px">`)).toEqual({ width: 1280, height: 903 });
+    expect(svgSize(`<svg width="1280${spaces}%" height="903">`)).toBeNull();
+    expect(svgSize(`<svg width="${spaces}px" height="903">`)).toBeNull();
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
+  it("reads plain, padded and fractional lengths and rejects percentages, bare units and empty values", () => {
+    expect(svgSize('<svg width="1280" height=" 903px ">')).toEqual({ width: 1280, height: 903 });
+    expect(svgSize('<svg width="1280.5" height="10">')).toEqual({ width: 1281, height: 10 });
+    expect(svgSize('<svg width="100%" height="10">')).toBeNull();
+    expect(svgSize('<svg width="px" height="10">')).toBeNull();
+    expect(svgSize('<svg width="" height="10">')).toBeNull();
+  });
+
   it("gives a size pngCommand accepts, and the render gets a minute", () => {
     const size = svgSize('<svg width="1280" height="903.5">')!;
     expect(pngCommand("/a.svg", "/a.png", size.width, size.height)).toContain("--window-size=1280,904");
