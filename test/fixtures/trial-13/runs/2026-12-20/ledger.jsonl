@@ -1,0 +1,3 @@
+{"t":"2026-12-19T16:15:24.477+05:30","leg":"run","superstep":1,"kind":"readback","role":"Intake","item":null,"sentence":"Read back: no earlier report.","loud":true,"data":{"prev":null,"ticked_read":0,"ticks_offered":0,"tick_time":null,"ignored":0}}
+{"t":"2026-12-19T16:15:24.521+05:30","leg":"run","superstep":2,"kind":"state","role":"Clerk","item":null,"sentence":"Time state: idle.","loud":false,"data":{"state":"idle"}}
+{"t":"2026-12-19T16:15:24.521+05:30","leg":"run","superstep":3,"kind":"run.end","role":"Clerk","item":null,"sentence":"Ended 16:15. 0 not reached.","loud":true,"data":{"ended_hm":"16:15","not_reached":0}}

@@ -1,0 +1,45 @@
+{
+ "legId": "pr:7035@6f071ef/verdict",
+ "item": "pr:7035@6f071ef",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:7035@6f071ef",
+   "pr": 7035,
+   "title": "Fix for Gantt end date",
+   "createdAt": "2025-10-02T18:21:03Z",
+   "diagramType": "gantt"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "v13's `schedule.ts` line 203 still tests `manualEnd` only against the fixed `YYYY-MM-DD` format, so fixed `YYYY-MM-DD HH:mm:ss` ends are still stretched over excluded days; none of the skill's NEEDS_DECISION triggers applies, and the fix goes in with a divergence entry and a migration note.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "v13's `schedule.ts` line 203 still tests `manualEnd` only against the fixed `YYYY-MM-DD` format, so fixed `YYYY-MM-DD HH:mm:ss` ends are still stretched over excluded days; none of the skill's NEEDS_DECISION triggers applies, and the fix goes in with a divergence entry and a migration note."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T15:34:40.445Z",
+ "omegaRuns": [
+  "workflow_run_05fb4ab7-3838-4a29-965b-3e7a46321a68"
+ ],
+ "failures": 0,
+ "wasted": {},
+ "round": 3
+}

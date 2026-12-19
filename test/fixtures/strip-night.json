@@ -1,0 +1,1807 @@
+{
+ "run": {
+  "started_at": "2026-12-21T19:02:11+05:30",
+  "ended_at": "2026-12-22T01:23:53+05:30",
+  "started_hm": "19:02",
+  "ended_hm": "01:23",
+  "report_date": "21 Dec",
+  "run_minutes": 382,
+  "machine": "M1 MacBook Air, 8 GB, lid open, on mains"
+ },
+ "kill": {
+  "kill_at": "2026-12-21T22:17:58+05:30",
+  "kill_hms": "22:17:58",
+  "resume_at": "2026-12-21T22:18:40+05:30",
+  "resume_hms": "22:18:40",
+  "down_s": 42,
+  "inflight_step": "port (Tirion call)"
+ },
+ "window_wait": {
+  "reset_hms": "00:31:14"
+ },
+ "items": [
+  {
+   "id": "pr:6970@08e038d",
+   "pr": 6970,
+   "verdict": "VALID_TO_PORT",
+   "carried_from": "20 Dec"
+  },
+  {
+   "id": "pr:7998@08e038d",
+   "pr": 7998,
+   "verdict": "VALID_TO_PORT",
+   "carried_from": "20 Dec"
+  },
+  {
+   "id": "pr:7035@08e038d",
+   "pr": 7035,
+   "verdict": "VALID_TO_PORT",
+   "carried_from": "20 Dec"
+  },
+  {
+   "id": "pr:6100@08e038d",
+   "pr": 6100,
+   "verdict": "NEEDS_DECISION",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7234@08e038d",
+   "pr": 7234,
+   "verdict": "VALID_TO_PORT",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7304@08e038d",
+   "pr": 7304,
+   "verdict": "NEEDS_DECISION",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7311@08e038d",
+   "pr": 7311,
+   "verdict": "VALID_TO_PORT",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7490@08e038d",
+   "pr": 7490,
+   "verdict": "OBSOLETE_IN_V13",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7537@08e038d",
+   "pr": 7537,
+   "verdict": "VALID_TO_PORT",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7610@08e038d",
+   "pr": 7610,
+   "verdict": "VALID_TO_PORT",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7611@08e038d",
+   "pr": 7611,
+   "verdict": "VALID_TO_PORT",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7733@08e038d",
+   "pr": 7733,
+   "verdict": "NEEDS_DECISION",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7776@08e038d",
+   "pr": 7776,
+   "verdict": "ALREADY_FIXED",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7798@08e038d",
+   "pr": 7798,
+   "verdict": "VALID_TO_PORT",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7838@08e038d",
+   "pr": 7838,
+   "verdict": "VALID_TO_PORT",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7936@08e038d",
+   "pr": 7936,
+   "verdict": "VALID_TO_PORT",
+   "carried_from": null
+  },
+  {
+   "id": "pr:7958@08e038d",
+   "pr": 7958,
+   "verdict": "ALREADY_FIXED",
+   "carried_from": null
+  }
+ ],
+ "events": [
+  {
+   "t": "2026-12-21T19:02:11+05:30",
+   "hm": "19:02",
+   "role": "Intake",
+   "item": null,
+   "kind": "readback",
+   "loud": true,
+   "sentence": "Read back: 3 of 4 ticked on the 20 Dec report at 08:12."
+  },
+  {
+   "t": "2026-12-21T19:02:42+05:30",
+   "hm": "19:02",
+   "role": "Intake",
+   "item": null,
+   "kind": "queue.changed",
+   "loud": false,
+   "sentence": "New in the queue since 20 Dec: none. Left it: none."
+  },
+  {
+   "t": "2026-12-21T19:03:07+05:30",
+   "hm": "19:03",
+   "role": "Intake",
+   "item": null,
+   "kind": "intake.refused",
+   "loud": false,
+   "sentence": "8306: refused. Changes generated files under docs/config/setup."
+  },
+  {
+   "t": "2026-12-21T19:03:09+05:30",
+   "hm": "19:03",
+   "role": "Intake",
+   "item": null,
+   "kind": "intake.refused",
+   "loud": false,
+   "sentence": "8511: refused. Changes generated files under docs/config/setup."
+  },
+  {
+   "t": "2026-12-21T19:05:12+05:30",
+   "hm": "19:05",
+   "role": "Gate",
+   "item": "pr:7998@08e038d",
+   "kind": "merged",
+   "loud": true,
+   "sentence": "7998 merged here. You ticked it at 08:12."
+  },
+  {
+   "t": "2026-12-21T19:05:12+05:30",
+   "hm": "19:05",
+   "role": "Intake",
+   "item": "pr:6100@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "6100: read the PR, issue 5858."
+  },
+  {
+   "t": "2026-12-21T19:09:23+05:30",
+   "hm": "19:09",
+   "role": "Verdict",
+   "item": "pr:6100@08e038d",
+   "kind": "verdict",
+   "loud": true,
+   "sentence": "6100: VALID_TO_PORT. The bug survives the rewrite in the moved file."
+  },
+  {
+   "t": "2026-12-21T19:11:16+05:30",
+   "hm": "19:11",
+   "role": "Gate",
+   "item": "pr:7035@08e038d",
+   "kind": "merged",
+   "loud": true,
+   "sentence": "7035 merged here. You ticked it at 08:12."
+  },
+  {
+   "t": "2026-12-21T19:20:59+05:30",
+   "hm": "19:20",
+   "role": "Examiner",
+   "item": "pr:6100@08e038d",
+   "kind": "base.run",
+   "loud": true,
+   "sentence": "6100: the contributor's test fails on v13 untouched."
+  },
+  {
+   "t": "2026-12-21T19:20:59+05:30",
+   "hm": "19:20",
+   "role": "Porter",
+   "item": "pr:6100@08e038d",
+   "kind": "port.start",
+   "loud": false,
+   "sentence": "6100: porting onto port/6100 in a fresh worktree."
+  },
+  {
+   "t": "2026-12-21T19:33:24+05:30",
+   "hm": "19:33",
+   "role": "Reviewer",
+   "item": "pr:6100@08e038d",
+   "kind": "reviewer.downgraded",
+   "loud": true,
+   "sentence": "6100: downgraded to NEEDS_DECISION. \"Changes a default other diagrams read.\""
+  },
+  {
+   "t": "2026-12-21T19:33:24+05:30",
+   "hm": "19:33",
+   "role": "Intake",
+   "item": "pr:7234@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7234: read the PR, issue 7232 and the sweep's comment."
+  },
+  {
+   "t": "2026-12-21T19:38:50+05:30",
+   "hm": "19:38",
+   "role": "Verdict",
+   "item": "pr:7234@08e038d",
+   "kind": "verdict",
+   "loud": true,
+   "sentence": "7234: ALREADY_FIXED. v13 already handles this input."
+  },
+  {
+   "t": "2026-12-21T19:47:20+05:30",
+   "hm": "19:47",
+   "role": "Examiner",
+   "item": "pr:7234@08e038d",
+   "kind": "base.run",
+   "loud": false,
+   "sentence": "7234: the contributor's test fails on v13 untouched."
+  },
+  {
+   "t": "2026-12-21T19:47:20+05:30",
+   "hm": "19:47",
+   "role": "Examiner",
+   "item": "pr:7234@08e038d",
+   "kind": "sweep.disagree",
+   "loud": true,
+   "sentence": "7234: the sweep says fixed, the contributor's test still fails."
+  },
+  {
+   "t": "2026-12-21T19:47:20+05:30",
+   "hm": "19:47",
+   "role": "Intake",
+   "item": "pr:7304@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7304: read the PR, issue 7289 and the sweep's comment."
+  },
+  {
+   "t": "2026-12-21T19:51:52+05:30",
+   "hm": "19:51",
+   "role": "Verdict",
+   "item": "pr:7304@08e038d",
+   "kind": "verdict",
+   "loud": true,
+   "sentence": "7304: NEEDS_DECISION. Needs a browser to reproduce the CJK trimming; nothing here can run it."
+  },
+  {
+   "t": "2026-12-21T19:51:52+05:30",
+   "hm": "19:51",
+   "role": "Intake",
+   "item": "pr:7311@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7311: read the PR, issue 1665."
+  },
+  {
+   "t": "2026-12-21T19:56:13+05:30",
+   "hm": "19:56",
+   "role": "Verdict",
+   "item": "pr:7311@08e038d",
+   "kind": "verdict",
+   "loud": false,
+   "sentence": "7311: VALID_TO_PORT. The bug survives the rewrite in the moved file."
+  },
+  {
+   "t": "2026-12-21T20:03:15+05:30",
+   "hm": "20:03",
+   "role": "Examiner",
+   "item": "pr:7311@08e038d",
+   "kind": "proof.rewritten",
+   "loud": true,
+   "sentence": "7311: 5 of 6 of the contributor's values kept."
+  },
+  {
+   "t": "2026-12-21T20:03:15+05:30",
+   "hm": "20:03",
+   "role": "Examiner",
+   "item": "pr:7311@08e038d",
+   "kind": "base.run",
+   "loud": false,
+   "sentence": "7311: the contributor's test fails on v13 untouched."
+  },
+  {
+   "t": "2026-12-21T20:03:15+05:30",
+   "hm": "20:03",
+   "role": "Porter",
+   "item": "pr:7311@08e038d",
+   "kind": "port.start",
+   "loud": false,
+   "sentence": "7311: porting onto port/7311 in a fresh worktree."
+  },
+  {
+   "t": "2026-12-21T20:19:58+05:30",
+   "hm": "20:19",
+   "role": "Gate",
+   "item": "pr:7311@08e038d",
+   "kind": "port.ready",
+   "loud": false,
+   "sentence": "7311: pushed port/7311, opened #6 as a draft."
+  },
+  {
+   "t": "2026-12-21T20:19:58+05:30",
+   "hm": "20:19",
+   "role": "Intake",
+   "item": "pr:7490@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7490: read the PR, issue 7381 and the sweep's comment."
+  },
+  {
+   "t": "2026-12-21T20:29:04+05:30",
+   "hm": "20:29",
+   "role": "Verdict",
+   "item": "pr:7490@08e038d",
+   "kind": "verdict",
+   "loud": true,
+   "sentence": "7490: OBSOLETE_IN_V13. The renderer it patches is gone in v13."
+  },
+  {
+   "t": "2026-12-21T20:29:04+05:30",
+   "hm": "20:29",
+   "role": "Gate",
+   "item": "pr:7311@08e038d",
+   "kind": "gate.failed",
+   "loud": true,
+   "sentence": "7311: SonarQube failed it on new issues (2, needs 0) in flowDb.ts."
+  },
+  {
+   "t": "2026-12-21T20:38:20+05:30",
+   "hm": "20:38",
+   "role": "Intake",
+   "item": "pr:7537@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7537: read the PR, issue 7471."
+  },
+  {
+   "t": "2026-12-21T20:42:35+05:30",
+   "hm": "20:42",
+   "role": "Verdict",
+   "item": "pr:7537@08e038d",
+   "kind": "verdict",
+   "loud": false,
+   "sentence": "7537: VALID_TO_PORT. The failing case still fails on v13."
+  },
+  {
+   "t": "2026-12-21T20:49:24+05:30",
+   "hm": "20:49",
+   "role": "Examiner",
+   "item": "pr:7537@08e038d",
+   "kind": "base.run",
+   "loud": false,
+   "sentence": "7537: the contributor's test fails on v13 untouched."
+  },
+  {
+   "t": "2026-12-21T20:49:24+05:30",
+   "hm": "20:49",
+   "role": "Gate",
+   "item": "pr:7311@08e038d",
+   "kind": "gate.passed",
+   "loud": true,
+   "sentence": "7311: SonarQube passed it on try 2."
+  },
+  {
+   "t": "2026-12-21T20:49:24+05:30",
+   "hm": "20:49",
+   "role": "Porter",
+   "item": "pr:7537@08e038d",
+   "kind": "port.start",
+   "loud": false,
+   "sentence": "7537: porting onto port/7537 in a fresh worktree."
+  },
+  {
+   "t": "2026-12-21T20:54:24+05:30",
+   "hm": "20:54",
+   "role": "Porter",
+   "item": "pr:7537@08e038d",
+   "kind": "tirion.wasted",
+   "loud": false,
+   "sentence": "7537: a Tirion attempt ended without a result after 5 min."
+  },
+  {
+   "t": "2026-12-21T21:10:14+05:30",
+   "hm": "21:10",
+   "role": "Gate",
+   "item": "pr:7537@08e038d",
+   "kind": "port.ready",
+   "loud": false,
+   "sentence": "7537: pushed port/7537, opened #7 as a draft."
+  },
+  {
+   "t": "2026-12-21T21:10:14+05:30",
+   "hm": "21:10",
+   "role": "Intake",
+   "item": "pr:7610@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7610: read the PR, issue 7480."
+  },
+  {
+   "t": "2026-12-21T21:15:46+05:30",
+   "hm": "21:15",
+   "role": "Verdict",
+   "item": "pr:7610@08e038d",
+   "kind": "verdict",
+   "loud": false,
+   "sentence": "7610: VALID_TO_PORT. The bug survives the rewrite in the moved file."
+  },
+  {
+   "t": "2026-12-21T21:22:58+05:30",
+   "hm": "21:22",
+   "role": "Examiner",
+   "item": "pr:7610@08e038d",
+   "kind": "base.run",
+   "loud": false,
+   "sentence": "7610: the contributor's test fails on v13 untouched."
+  },
+  {
+   "t": "2026-12-21T21:22:58+05:30",
+   "hm": "21:22",
+   "role": "Gate",
+   "item": "pr:7537@08e038d",
+   "kind": "gate.failed",
+   "loud": true,
+   "sentence": "7537: SonarQube failed it on new-code coverage (70.3%, needs 80%) in ganttRenderer.js."
+  },
+  {
+   "t": "2026-12-21T21:32:23+05:30",
+   "hm": "21:32",
+   "role": "Porter",
+   "item": "pr:7610@08e038d",
+   "kind": "port.start",
+   "loud": false,
+   "sentence": "7610: porting onto port/7610 in a fresh worktree."
+  },
+  {
+   "t": "2026-12-21T21:48:34+05:30",
+   "hm": "21:48",
+   "role": "Gate",
+   "item": "pr:7610@08e038d",
+   "kind": "port.ready",
+   "loud": false,
+   "sentence": "7610: pushed port/7610, opened #8 as a draft."
+  },
+  {
+   "t": "2026-12-21T21:48:34+05:30",
+   "hm": "21:48",
+   "role": "Gate",
+   "item": "pr:7537@08e038d",
+   "kind": "gate.passed",
+   "loud": true,
+   "sentence": "7537: SonarQube passed it on try 2."
+  },
+  {
+   "t": "2026-12-21T21:50:43+05:30",
+   "hm": "21:50",
+   "role": "Gate",
+   "item": "pr:7537@08e038d",
+   "kind": "merged",
+   "loud": true,
+   "sentence": "7537 merged here. You ticked the one-run box at 08:12."
+  },
+  {
+   "t": "2026-12-21T21:50:43+05:30",
+   "hm": "21:50",
+   "role": "Intake",
+   "item": "pr:7611@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7611: read the PR, issue 7306."
+  },
+  {
+   "t": "2026-12-21T21:54:49+05:30",
+   "hm": "21:54",
+   "role": "Verdict",
+   "item": "pr:7611@08e038d",
+   "kind": "verdict",
+   "loud": false,
+   "sentence": "7611: ALREADY_FIXED. v13 already handles this input."
+  },
+  {
+   "t": "2026-12-21T22:05:16+05:30",
+   "hm": "22:05",
+   "role": "Examiner",
+   "item": "pr:7611@08e038d",
+   "kind": "base.run",
+   "loud": false,
+   "sentence": "7611: the contributor's test fails on v13 untouched."
+  },
+  {
+   "t": "2026-12-21T22:05:16+05:30",
+   "hm": "22:05",
+   "role": "Gate",
+   "item": "pr:7610@08e038d",
+   "kind": "gate.failed",
+   "loud": true,
+   "sentence": "7610: SonarQube failed it on new-code coverage (58.0%, needs 80%) in classDb.ts."
+  },
+  {
+   "t": "2026-12-21T22:12:36+05:30",
+   "hm": "22:12",
+   "role": "Porter",
+   "item": "pr:7611@08e038d",
+   "kind": "port.start",
+   "loud": false,
+   "sentence": "7611: porting onto port/7611 in a fresh worktree."
+  },
+  {
+   "t": "2026-12-21T22:17:58+05:30",
+   "hm": "22:17",
+   "role": "Supervisor",
+   "item": "pr:7611@08e038d",
+   "kind": "kill",
+   "loud": true,
+   "sentence": "Killed 22:17:58 during port (Tirion call). Back 22:18:40. Finished steps redone: 0."
+  },
+  {
+   "t": "2026-12-21T22:18:40+05:30",
+   "hm": "22:18",
+   "role": "Supervisor",
+   "item": "pr:7611@08e038d",
+   "kind": "resume",
+   "loud": true,
+   "sentence": "Resumed 7611 at port, attempt 1. Orphan Tirion left running. Repeated branches 0, PRs 0, merges 0."
+  },
+  {
+   "t": "2026-12-21T22:21:39+05:30",
+   "hm": "22:21",
+   "role": "Porter",
+   "item": "pr:7611@08e038d",
+   "kind": "tirion.adopted",
+   "loud": true,
+   "sentence": "7611: a finished Tirion result was adopted, 9 min not repeated."
+  },
+  {
+   "t": "2026-12-21T22:26:36+05:30",
+   "hm": "22:26",
+   "role": "Reviewer",
+   "item": "pr:7611@08e038d",
+   "kind": "reviewer.sent_back",
+   "loud": true,
+   "sentence": "7611: sent back once. \"Test never fails without the lexer change.\""
+  },
+  {
+   "t": "2026-12-21T22:35:27+05:30",
+   "hm": "22:35",
+   "role": "Gate",
+   "item": "pr:7611@08e038d",
+   "kind": "port.ready",
+   "loud": false,
+   "sentence": "7611: pushed port/7611, opened #9 as a draft."
+  },
+  {
+   "t": "2026-12-21T22:35:27+05:30",
+   "hm": "22:35",
+   "role": "Gate",
+   "item": "pr:7610@08e038d",
+   "kind": "gate.failed",
+   "loud": true,
+   "sentence": "7610: SonarQube failed it on new-code coverage (64.4%, needs 80%) in classDb.ts."
+  },
+  {
+   "t": "2026-12-21T22:46:35+05:30",
+   "hm": "22:46",
+   "role": "Gate",
+   "item": "pr:7611@08e038d",
+   "kind": "merged",
+   "loud": true,
+   "sentence": "7611 merged here. You ticked the one-run box at 08:12."
+  },
+  {
+   "t": "2026-12-21T22:46:35+05:30",
+   "hm": "22:46",
+   "role": "Intake",
+   "item": "pr:7733@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7733: read the PR, issue 4060."
+  },
+  {
+   "t": "2026-12-21T22:50:50+05:30",
+   "hm": "22:50",
+   "role": "Verdict",
+   "item": "pr:7733@08e038d",
+   "kind": "verdict",
+   "loud": false,
+   "sentence": "7733: VALID_TO_PORT. The failing case still fails on v13."
+  },
+  {
+   "t": "2026-12-21T23:00:32+05:30",
+   "hm": "23:00",
+   "role": "Examiner",
+   "item": "pr:7733@08e038d",
+   "kind": "base.run",
+   "loud": false,
+   "sentence": "7733: the contributor's test fails on v13 untouched."
+  },
+  {
+   "t": "2026-12-21T23:00:32+05:30",
+   "hm": "23:00",
+   "role": "Gate",
+   "item": "pr:7610@08e038d",
+   "kind": "gate.failed",
+   "loud": true,
+   "sentence": "7610: SonarQube failed it on new-code coverage (69.5%, needs 80%) in classDb.ts."
+  },
+  {
+   "t": "2026-12-21T23:00:32+05:30",
+   "hm": "23:00",
+   "role": "Gate",
+   "item": "pr:7610@08e038d",
+   "kind": "gate.parked",
+   "loud": true,
+   "sentence": "7610: parked after 3 tries."
+  },
+  {
+   "t": "2026-12-21T23:00:32+05:30",
+   "hm": "23:00",
+   "role": "Porter",
+   "item": "pr:7733@08e038d",
+   "kind": "port.start",
+   "loud": false,
+   "sentence": "7733: porting onto port/7733 in a fresh worktree."
+  },
+  {
+   "t": "2026-12-21T23:09:23+05:30",
+   "hm": "23:09",
+   "role": "Examiner",
+   "item": "pr:7733@08e038d",
+   "kind": "examiner.blocked",
+   "loud": true,
+   "sentence": "7733: 13 fixtures changed outside gantt."
+  },
+  {
+   "t": "2026-12-21T23:09:23+05:30",
+   "hm": "23:09",
+   "role": "Intake",
+   "item": "pr:7776@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7776: read the PR, issue 7741 and the sweep's comment."
+  },
+  {
+   "t": "2026-12-21T23:13:35+05:30",
+   "hm": "23:13",
+   "role": "Verdict",
+   "item": "pr:7776@08e038d",
+   "kind": "verdict",
+   "loud": false,
+   "sentence": "7776: ALREADY_FIXED. The rewrite fixed this case."
+  },
+  {
+   "t": "2026-12-21T23:25:52+05:30",
+   "hm": "23:25",
+   "role": "Examiner",
+   "item": "pr:7776@08e038d",
+   "kind": "base.run",
+   "loud": true,
+   "sentence": "7776: the contributor's test passes on v13 untouched."
+  },
+  {
+   "t": "2026-12-21T23:25:52+05:30",
+   "hm": "23:25",
+   "role": "Intake",
+   "item": "pr:7798@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7798: read the PR, issue 5291."
+  },
+  {
+   "t": "2026-12-21T23:30:13+05:30",
+   "hm": "23:30",
+   "role": "Verdict",
+   "item": "pr:7798@08e038d",
+   "kind": "verdict",
+   "loud": false,
+   "sentence": "7798: VALID_TO_PORT. The bug survives the rewrite in the moved file."
+  },
+  {
+   "t": "2026-12-21T23:38:17+05:30",
+   "hm": "23:38",
+   "role": "Examiner",
+   "item": "pr:7798@08e038d",
+   "kind": "base.run",
+   "loud": false,
+   "sentence": "7798: the contributor's test fails on v13 untouched."
+  },
+  {
+   "t": "2026-12-21T23:38:17+05:30",
+   "hm": "23:38",
+   "role": "Porter",
+   "item": "pr:7798@08e038d",
+   "kind": "port.start",
+   "loud": false,
+   "sentence": "7798: porting onto port/7798 in a fresh worktree."
+  },
+  {
+   "t": "2026-12-21T23:51:04+05:30",
+   "hm": "23:51",
+   "role": "Gate",
+   "item": "pr:7798@08e038d",
+   "kind": "port.ready",
+   "loud": false,
+   "sentence": "7798: pushed port/7798, opened #10 as a draft."
+  },
+  {
+   "t": "2026-12-21T23:51:04+05:30",
+   "hm": "23:51",
+   "role": "Intake",
+   "item": "pr:7838@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7838: read the PR, issue 7826."
+  },
+  {
+   "t": "2026-12-21T23:58:02+05:30",
+   "hm": "23:58",
+   "role": "Verdict",
+   "item": "pr:7838@08e038d",
+   "kind": "verdict",
+   "loud": false,
+   "sentence": "7838: VALID_TO_PORT. v13 reproduces the contributor's input unchanged."
+  },
+  {
+   "t": "2026-12-22T00:08:11+05:30",
+   "hm": "00:08",
+   "role": "Examiner",
+   "item": "pr:7838@08e038d",
+   "kind": "base.run",
+   "loud": false,
+   "sentence": "7838: the contributor's test fails on v13 untouched."
+  },
+  {
+   "t": "2026-12-22T00:09:54+05:30",
+   "hm": "00:09",
+   "role": "Gate",
+   "item": "pr:7798@08e038d",
+   "kind": "merged",
+   "loud": true,
+   "sentence": "7798 merged here. You ticked the one-run box at 08:12."
+  },
+  {
+   "t": "2026-12-22T00:09:54+05:30",
+   "hm": "00:09",
+   "role": "Porter",
+   "item": "pr:7838@08e038d",
+   "kind": "port.start",
+   "loud": false,
+   "sentence": "7838: porting onto port/7838 in a fresh worktree."
+  },
+  {
+   "t": "2026-12-22T00:12:45+05:30",
+   "hm": "00:12",
+   "role": "Porter",
+   "item": "pr:7838@08e038d",
+   "kind": "tirion.wasted",
+   "loud": false,
+   "sentence": "7838: Tirion stopped at the Claude limit after 3 min."
+  },
+  {
+   "t": "2026-12-22T00:12:45+05:30",
+   "hm": "00:12",
+   "role": "Clerk",
+   "item": null,
+   "kind": "window.wait",
+   "loud": true,
+   "sentence": "Claude window: waited 18 min."
+  },
+  {
+   "t": "2026-12-22T00:44:59+05:30",
+   "hm": "00:44",
+   "role": "Gate",
+   "item": "pr:7838@08e038d",
+   "kind": "port.ready",
+   "loud": false,
+   "sentence": "7838: pushed port/7838, opened #11 as a draft."
+  },
+  {
+   "t": "2026-12-22T00:44:59+05:30",
+   "hm": "00:44",
+   "role": "Intake",
+   "item": "pr:7936@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7936: read the PR, issue 7935 and the sweep's comment."
+  },
+  {
+   "t": "2026-12-22T00:49:25+05:30",
+   "hm": "00:49",
+   "role": "Verdict",
+   "item": "pr:7936@08e038d",
+   "kind": "verdict",
+   "loud": false,
+   "sentence": "7936: VALID_TO_PORT. The same input still errors; the fix belongs in the new parser."
+  },
+  {
+   "t": "2026-12-22T01:00:13+05:30",
+   "hm": "01:00",
+   "role": "Examiner",
+   "item": "pr:7936@08e038d",
+   "kind": "base.run",
+   "loud": false,
+   "sentence": "7936: the contributor's test fails on v13 untouched."
+  },
+  {
+   "t": "2026-12-22T01:00:13+05:30",
+   "hm": "01:00",
+   "role": "Examiner",
+   "item": "pr:7936@08e038d",
+   "kind": "sweep.disagree",
+   "loud": true,
+   "sentence": "7936: the sweep says fixed, the contributor's test still fails."
+  },
+  {
+   "t": "2026-12-22T01:00:13+05:30",
+   "hm": "01:00",
+   "role": "Gate",
+   "item": null,
+   "kind": "cap.reached",
+   "loud": true,
+   "sentence": "Merge cap 5 reached. 1 wait."
+  },
+  {
+   "t": "2026-12-22T01:00:13+05:30",
+   "hm": "01:00",
+   "role": "Intake",
+   "item": "pr:7958@08e038d",
+   "kind": "intake",
+   "loud": false,
+   "sentence": "7958: read the PR, issue 6362 and the sweep's comment."
+  },
+  {
+   "t": "2026-12-22T01:09:25+05:30",
+   "hm": "01:09",
+   "role": "Verdict",
+   "item": "pr:7958@08e038d",
+   "kind": "verdict",
+   "loud": false,
+   "sentence": "7958: ALREADY_FIXED. The contributor's input draws correctly on v13."
+  },
+  {
+   "t": "2026-12-22T01:23:53+05:30",
+   "hm": "01:23",
+   "role": "Examiner",
+   "item": "pr:7958@08e038d",
+   "kind": "base.run",
+   "loud": false,
+   "sentence": "7958: the contributor's test passes on v13 untouched."
+  },
+  {
+   "t": "2026-12-22T01:23:53+05:30",
+   "hm": "01:23",
+   "role": "Clerk",
+   "item": null,
+   "kind": "run.end",
+   "loud": true,
+   "sentence": "Ended 01:23. 62 not reached."
+  }
+ ],
+ "bars": [
+  {
+   "role": "Intake",
+   "start": "2026-12-21T19:02:11+05:30",
+   "end": "2026-12-21T19:03:47+05:30",
+   "kind": "work",
+   "item": null
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T19:03:47+05:30",
+   "end": "2026-12-21T19:04:51+05:30",
+   "kind": "work",
+   "item": "pr:7998@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T19:04:51+05:30",
+   "end": "2026-12-21T19:05:12+05:30",
+   "kind": "work",
+   "item": "pr:7998@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T19:05:12+05:30",
+   "end": "2026-12-21T19:08:37+05:30",
+   "kind": "wait",
+   "item": "pr:7998@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T19:05:12+05:30",
+   "end": "2026-12-21T19:05:23+05:30",
+   "kind": "work",
+   "item": "pr:6100@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T19:05:23+05:30",
+   "end": "2026-12-21T19:09:23+05:30",
+   "kind": "work",
+   "item": "pr:6100@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T19:09:23+05:30",
+   "end": "2026-12-21T19:11:01+05:30",
+   "kind": "work",
+   "item": "pr:7035@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T19:11:01+05:30",
+   "end": "2026-12-21T19:11:16+05:30",
+   "kind": "work",
+   "item": "pr:7035@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T19:11:16+05:30",
+   "end": "2026-12-21T19:17:16+05:30",
+   "kind": "wait",
+   "item": "pr:7035@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-21T19:11:16+05:30",
+   "end": "2026-12-21T19:17:57+05:30",
+   "kind": "work",
+   "item": "pr:6100@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T19:17:57+05:30",
+   "end": "2026-12-21T19:20:59+05:30",
+   "kind": "work",
+   "item": "pr:6100@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T19:20:59+05:30",
+   "end": "2026-12-21T19:27:47+05:30",
+   "kind": "work",
+   "item": "pr:6100@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T19:27:47+05:30",
+   "end": "2026-12-21T19:32:11+05:30",
+   "kind": "work",
+   "item": "pr:6100@08e038d"
+  },
+  {
+   "role": "Reviewer",
+   "start": "2026-12-21T19:32:11+05:30",
+   "end": "2026-12-21T19:33:24+05:30",
+   "kind": "work",
+   "item": "pr:6100@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T19:33:24+05:30",
+   "end": "2026-12-21T19:33:36+05:30",
+   "kind": "work",
+   "item": "pr:7234@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T19:33:36+05:30",
+   "end": "2026-12-21T19:38:50+05:30",
+   "kind": "work",
+   "item": "pr:7234@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-21T19:38:50+05:30",
+   "end": "2026-12-21T19:45:34+05:30",
+   "kind": "work",
+   "item": "pr:7234@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T19:45:34+05:30",
+   "end": "2026-12-21T19:47:20+05:30",
+   "kind": "work",
+   "item": "pr:7234@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T19:47:20+05:30",
+   "end": "2026-12-21T19:47:27+05:30",
+   "kind": "work",
+   "item": "pr:7304@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T19:47:27+05:30",
+   "end": "2026-12-21T19:51:52+05:30",
+   "kind": "work",
+   "item": "pr:7304@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T19:51:52+05:30",
+   "end": "2026-12-21T19:52:02+05:30",
+   "kind": "work",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T19:52:02+05:30",
+   "end": "2026-12-21T19:56:13+05:30",
+   "kind": "work",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-21T19:56:13+05:30",
+   "end": "2026-12-21T20:01:36+05:30",
+   "kind": "work",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T20:01:36+05:30",
+   "end": "2026-12-21T20:03:15+05:30",
+   "kind": "work",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T20:03:15+05:30",
+   "end": "2026-12-21T20:12:43+05:30",
+   "kind": "work",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T20:12:43+05:30",
+   "end": "2026-12-21T20:17:39+05:30",
+   "kind": "work",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Reviewer",
+   "start": "2026-12-21T20:17:39+05:30",
+   "end": "2026-12-21T20:19:30+05:30",
+   "kind": "work",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T20:19:30+05:30",
+   "end": "2026-12-21T20:19:58+05:30",
+   "kind": "work",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T20:19:58+05:30",
+   "end": "2026-12-21T20:28:00+05:30",
+   "kind": "wait",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T20:19:58+05:30",
+   "end": "2026-12-21T20:20:10+05:30",
+   "kind": "work",
+   "item": "pr:7490@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T20:20:10+05:30",
+   "end": "2026-12-21T20:29:04+05:30",
+   "kind": "work",
+   "item": "pr:7490@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T20:29:04+05:30",
+   "end": "2026-12-21T20:35:39+05:30",
+   "kind": "work",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T20:35:39+05:30",
+   "end": "2026-12-21T20:37:34+05:30",
+   "kind": "work",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T20:37:34+05:30",
+   "end": "2026-12-21T20:38:20+05:30",
+   "kind": "work",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T20:38:20+05:30",
+   "end": "2026-12-21T20:47:00+05:30",
+   "kind": "wait",
+   "item": "pr:7311@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T20:38:20+05:30",
+   "end": "2026-12-21T20:38:30+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T20:38:30+05:30",
+   "end": "2026-12-21T20:42:35+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-21T20:42:35+05:30",
+   "end": "2026-12-21T20:47:35+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T20:47:35+05:30",
+   "end": "2026-12-21T20:49:24+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T20:49:24+05:30",
+   "end": "2026-12-21T20:54:24+05:30",
+   "kind": "wasted",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T20:54:24+05:30",
+   "end": "2026-12-21T21:03:38+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T21:03:38+05:30",
+   "end": "2026-12-21T21:07:29+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Reviewer",
+   "start": "2026-12-21T21:07:29+05:30",
+   "end": "2026-12-21T21:09:19+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T21:09:19+05:30",
+   "end": "2026-12-21T21:10:14+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T21:10:14+05:30",
+   "end": "2026-12-21T21:18:00+05:30",
+   "kind": "wait",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T21:10:14+05:30",
+   "end": "2026-12-21T21:10:25+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T21:10:25+05:30",
+   "end": "2026-12-21T21:15:46+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-21T21:15:46+05:30",
+   "end": "2026-12-21T21:20:46+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T21:20:46+05:30",
+   "end": "2026-12-21T21:22:58+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T21:22:58+05:30",
+   "end": "2026-12-21T21:30:06+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T21:30:06+05:30",
+   "end": "2026-12-21T21:31:48+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T21:31:48+05:30",
+   "end": "2026-12-21T21:32:23+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T21:32:23+05:30",
+   "end": "2026-12-21T21:43:00+05:30",
+   "kind": "wait",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T21:32:23+05:30",
+   "end": "2026-12-21T21:41:46+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T21:41:46+05:30",
+   "end": "2026-12-21T21:46:28+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Reviewer",
+   "start": "2026-12-21T21:46:28+05:30",
+   "end": "2026-12-21T21:48:01+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T21:48:01+05:30",
+   "end": "2026-12-21T21:48:34+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T21:48:34+05:30",
+   "end": "2026-12-21T21:59:00+05:30",
+   "kind": "wait",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T21:48:34+05:30",
+   "end": "2026-12-21T21:50:25+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T21:50:25+05:30",
+   "end": "2026-12-21T21:50:43+05:30",
+   "kind": "work",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T21:50:43+05:30",
+   "end": "2026-12-21T21:53:49+05:30",
+   "kind": "wait",
+   "item": "pr:7537@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T21:50:43+05:30",
+   "end": "2026-12-21T21:50:48+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T21:50:48+05:30",
+   "end": "2026-12-21T21:54:49+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-21T21:54:49+05:30",
+   "end": "2026-12-21T22:03:08+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T22:03:08+05:30",
+   "end": "2026-12-21T22:05:16+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T22:05:16+05:30",
+   "end": "2026-12-21T22:09:26+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T22:09:26+05:30",
+   "end": "2026-12-21T22:11:50+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T22:11:50+05:30",
+   "end": "2026-12-21T22:12:36+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T22:12:36+05:30",
+   "end": "2026-12-21T22:23:00+05:30",
+   "kind": "wait",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T22:12:36+05:30",
+   "end": "2026-12-21T22:21:39+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T22:21:39+05:30",
+   "end": "2026-12-21T22:25:30+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Reviewer",
+   "start": "2026-12-21T22:25:30+05:30",
+   "end": "2026-12-21T22:26:36+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T22:26:36+05:30",
+   "end": "2026-12-21T22:31:23+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T22:31:23+05:30",
+   "end": "2026-12-21T22:33:40+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Reviewer",
+   "start": "2026-12-21T22:33:40+05:30",
+   "end": "2026-12-21T22:34:46+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T22:34:46+05:30",
+   "end": "2026-12-21T22:35:27+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T22:35:27+05:30",
+   "end": "2026-12-21T22:44:00+05:30",
+   "kind": "wait",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T22:35:27+05:30",
+   "end": "2026-12-21T22:40:54+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T22:40:54+05:30",
+   "end": "2026-12-21T22:44:02+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T22:44:02+05:30",
+   "end": "2026-12-21T22:44:52+05:30",
+   "kind": "work",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T22:44:52+05:30",
+   "end": "2026-12-21T22:54:00+05:30",
+   "kind": "wait",
+   "item": "pr:7610@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T22:44:52+05:30",
+   "end": "2026-12-21T22:46:11+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T22:46:11+05:30",
+   "end": "2026-12-21T22:46:35+05:30",
+   "kind": "work",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T22:46:35+05:30",
+   "end": "2026-12-21T22:51:55+05:30",
+   "kind": "wait",
+   "item": "pr:7611@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T22:46:35+05:30",
+   "end": "2026-12-21T22:46:46+05:30",
+   "kind": "work",
+   "item": "pr:7733@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T22:46:46+05:30",
+   "end": "2026-12-21T22:50:50+05:30",
+   "kind": "work",
+   "item": "pr:7733@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-21T22:50:50+05:30",
+   "end": "2026-12-21T22:58:05+05:30",
+   "kind": "work",
+   "item": "pr:7733@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T22:58:05+05:30",
+   "end": "2026-12-21T23:00:32+05:30",
+   "kind": "work",
+   "item": "pr:7733@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T23:00:32+05:30",
+   "end": "2026-12-21T23:06:34+05:30",
+   "kind": "work",
+   "item": "pr:7733@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T23:06:34+05:30",
+   "end": "2026-12-21T23:09:23+05:30",
+   "kind": "work",
+   "item": "pr:7733@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T23:09:23+05:30",
+   "end": "2026-12-21T23:09:30+05:30",
+   "kind": "work",
+   "item": "pr:7776@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T23:09:30+05:30",
+   "end": "2026-12-21T23:13:35+05:30",
+   "kind": "work",
+   "item": "pr:7776@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-21T23:13:35+05:30",
+   "end": "2026-12-21T23:24:05+05:30",
+   "kind": "work",
+   "item": "pr:7776@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T23:24:05+05:30",
+   "end": "2026-12-21T23:25:52+05:30",
+   "kind": "work",
+   "item": "pr:7776@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T23:25:52+05:30",
+   "end": "2026-12-21T23:26:04+05:30",
+   "kind": "work",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T23:26:04+05:30",
+   "end": "2026-12-21T23:30:13+05:30",
+   "kind": "work",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-21T23:30:13+05:30",
+   "end": "2026-12-21T23:35:13+05:30",
+   "kind": "work",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T23:35:13+05:30",
+   "end": "2026-12-21T23:38:17+05:30",
+   "kind": "work",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-21T23:38:17+05:30",
+   "end": "2026-12-21T23:44:23+05:30",
+   "kind": "work",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-21T23:44:23+05:30",
+   "end": "2026-12-21T23:48:54+05:30",
+   "kind": "work",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Reviewer",
+   "start": "2026-12-21T23:48:54+05:30",
+   "end": "2026-12-21T23:50:20+05:30",
+   "kind": "work",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T23:50:20+05:30",
+   "end": "2026-12-21T23:51:04+05:30",
+   "kind": "work",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-21T23:51:04+05:30",
+   "end": "2026-12-22T00:02:00+05:30",
+   "kind": "wait",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-21T23:51:04+05:30",
+   "end": "2026-12-21T23:51:12+05:30",
+   "kind": "work",
+   "item": "pr:7838@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-21T23:51:12+05:30",
+   "end": "2026-12-21T23:58:02+05:30",
+   "kind": "work",
+   "item": "pr:7838@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-21T23:58:02+05:30",
+   "end": "2026-12-22T00:05:44+05:30",
+   "kind": "work",
+   "item": "pr:7838@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-22T00:05:44+05:30",
+   "end": "2026-12-22T00:08:11+05:30",
+   "kind": "work",
+   "item": "pr:7838@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-22T00:08:11+05:30",
+   "end": "2026-12-22T00:09:36+05:30",
+   "kind": "work",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-22T00:09:36+05:30",
+   "end": "2026-12-22T00:09:54+05:30",
+   "kind": "work",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-22T00:09:54+05:30",
+   "end": "2026-12-22T00:13:50+05:30",
+   "kind": "wait",
+   "item": "pr:7798@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-22T00:09:54+05:30",
+   "end": "2026-12-22T00:12:45+05:30",
+   "kind": "wasted",
+   "item": "pr:7838@08e038d"
+  },
+  {
+   "role": "Porter",
+   "start": "2026-12-22T00:31:14+05:30",
+   "end": "2026-12-22T00:37:14+05:30",
+   "kind": "work",
+   "item": "pr:7838@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-22T00:37:14+05:30",
+   "end": "2026-12-22T00:42:18+05:30",
+   "kind": "work",
+   "item": "pr:7838@08e038d"
+  },
+  {
+   "role": "Reviewer",
+   "start": "2026-12-22T00:42:18+05:30",
+   "end": "2026-12-22T00:44:02+05:30",
+   "kind": "work",
+   "item": "pr:7838@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-22T00:44:02+05:30",
+   "end": "2026-12-22T00:44:59+05:30",
+   "kind": "work",
+   "item": "pr:7838@08e038d"
+  },
+  {
+   "role": "Gate",
+   "start": "2026-12-22T00:44:59+05:30",
+   "end": "2026-12-22T00:55:00+05:30",
+   "kind": "wait",
+   "item": "pr:7838@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-22T00:44:59+05:30",
+   "end": "2026-12-22T00:45:06+05:30",
+   "kind": "work",
+   "item": "pr:7936@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-22T00:45:06+05:30",
+   "end": "2026-12-22T00:49:25+05:30",
+   "kind": "work",
+   "item": "pr:7936@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-22T00:49:25+05:30",
+   "end": "2026-12-22T00:57:18+05:30",
+   "kind": "work",
+   "item": "pr:7936@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-22T00:57:18+05:30",
+   "end": "2026-12-22T01:00:13+05:30",
+   "kind": "work",
+   "item": "pr:7936@08e038d"
+  },
+  {
+   "role": "Intake",
+   "start": "2026-12-22T01:00:13+05:30",
+   "end": "2026-12-22T01:00:25+05:30",
+   "kind": "work",
+   "item": "pr:7958@08e038d"
+  },
+  {
+   "role": "Verdict",
+   "start": "2026-12-22T01:00:25+05:30",
+   "end": "2026-12-22T01:09:25+05:30",
+   "kind": "work",
+   "item": "pr:7958@08e038d"
+  },
+  {
+   "role": "Proof",
+   "start": "2026-12-22T01:09:25+05:30",
+   "end": "2026-12-22T01:22:22+05:30",
+   "kind": "work",
+   "item": "pr:7958@08e038d"
+  },
+  {
+   "role": "Examiner",
+   "start": "2026-12-22T01:22:22+05:30",
+   "end": "2026-12-22T01:23:53+05:30",
+   "kind": "work",
+   "item": "pr:7958@08e038d"
+  }
+ ],
+ "totals": {
+  "boxes": [
+   {
+    "kind": "merge",
+    "pr": 6970
+   },
+   {
+    "kind": "merge",
+    "pr": 7311
+   },
+   {
+    "kind": "port-anyway",
+    "pr": 6100
+   },
+   {
+    "kind": "port-anyway",
+    "pr": 7304
+   },
+   {
+    "kind": "port-anyway",
+    "pr": 7733
+   },
+   {
+    "kind": "sweep-port",
+    "pr": 7234
+   },
+   {
+    "kind": "sweep-port",
+    "pr": 7936
+   },
+   {
+    "kind": "retry",
+    "pr": 7610
+   },
+   {
+    "kind": "own-merges",
+    "pr": null
+   },
+   {
+    "kind": "cap",
+    "pr": null
+   }
+  ]
+ }
+}

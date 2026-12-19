@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8893@5958839/verdict",
+ "item": "pr:8893@5958839",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8893@5958839",
+   "pr": 8893,
+   "title": "fix(gantt): honor explicit end dates in the chart dateFormat when excludes are set",
+   "createdAt": "2026-11-24T05:05:54Z",
+   "diagramType": "gantt"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The bug still reproduces on this tree. `packages/diagram-gantt/src/schedule/schedule.ts:38` and `:203` set `manualEnd` only when the end parses as `YYYY-MM-DD`. The types comment says \"whatever the format (v12 `manualEndTime`)\", so v13 deliberately matches v12's runtime. The PR would give accepted input a different schedule than v12's runtime gives. That falls under \"Escalate decisions\" and \"v12 decides syntax\" in AGENTS.md. I found no D-id, migration note or `gantt.json` divergence that approves it, so a maintainer answer is needed (a new `v13/docs/decisions/D<n>.md`) even though v12's result is a bug (#6794).",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The bug still reproduces on this tree. `packages/diagram-gantt/src/schedule/schedule.ts:38` and `:203` set `manualEnd` only when the end parses as `YYYY-MM-DD`. The types comment says \"whatever the format (v12 `manualEndTime`)\", so v13 deliberately matches v12's runtime. The PR would give accepted input a different schedule than v12's runtime gives. That falls under \"Escalate decisions\" and \"v12 decides syntax\" in AGENTS.md. I found no D-id, migration note or `gantt.json` divergence that approves it, so a maintainer answer is needed (a new `v13/docs/decisions/D<n>.md`) even though v12's result is a bug (#6794)."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:40:34.356Z",
+ "omegaRuns": [
+  "workflow_run_211ea8e4-2f64-4c55-901d-36fecfa00d66"
+ ]
+}

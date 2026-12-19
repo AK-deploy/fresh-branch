@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8811@9e73f46/verdict",
+ "item": "pr:8811@9e73f46",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8811@9e73f46",
+   "pr": 8811,
+   "title": "fix(c4): apply named UpdateLayoutConfig attributes to the setting they name",
+   "createdAt": "2026-11-16T05:13:02Z",
+   "diagramType": "c4"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The bug still reproduces on v13, because `layout()` in `packages/diagram-c4/src/parser/build.ts` reads `UpdateLayoutConfig` by position and ignores names. But D452 deliberately keeps that by-position reading as v12 behaviour. The skill lists a conflict with a recorded decision as NEEDS_DECISION, and this PR would also change v12 semantics.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The bug still reproduces on v13, because `layout()` in `packages/diagram-c4/src/parser/build.ts` reads `UpdateLayoutConfig` by position and ignores names. But D452 deliberately keeps that by-position reading as v12 behaviour. The skill lists a conflict with a recorded decision as NEEDS_DECISION, and this PR would also change v12 semantics."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T17:14:11.078Z",
+ "omegaRuns": [
+  "workflow_run_2a2ba0bb-a457-40f3-b017-e6b4d02a06f8"
+ ]
+}

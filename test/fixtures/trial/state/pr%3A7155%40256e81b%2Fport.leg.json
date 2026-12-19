@@ -1,0 +1,50 @@
+{
+ "legId": "pr:7155@256e81b/port",
+ "item": "pr:7155@256e81b",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:7155@256e81b",
+   "pr": 7155,
+   "title": "7125: Support merging master/main into other branches in GitGraph",
+   "createdAt": "2025-11-11T14:54:14Z",
+   "diagramType": "git"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/7155",
+  "fixturesOutsideType": 0,
+  "checksGreen": true,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": true,
+  "downgraded": true,
+  "ready": false,
+  "reason": "The port copies upstream's logic and the gitgraph and conformance tests pass, but it makes v13 accept merges that the v12 runtime still rejects (upstream #7155 is open and unmerged) without the maintainer decision file AGENTS.md requires, and it drops upstream's rendering test without adding the `.mmd` fixture under `e2e/diagrams/git/` that would show a same-head merge.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "review": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T15:54:25.827Z",
+ "omegaRuns": [
+  "workflow_run_9d902ee4-37c6-4211-8c09-9980dbe6f9dd"
+ ]
+}

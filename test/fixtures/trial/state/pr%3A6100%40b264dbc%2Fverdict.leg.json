@@ -1,0 +1,42 @@
+{
+ "legId": "pr:6100@b264dbc/verdict",
+ "item": "pr:6100@b264dbc",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:6100@b264dbc",
+   "pr": 6100,
+   "title": "#5858 - fix: Timeline node width made dynamic",
+   "createdAt": "2024-11-30T00:26:51Z",
+   "diagramType": "timeline"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The PR makes `timeline.width` honoured, which is a new option for the timeline, while v13 records it as intentionally ignored (\"v12's timeline never read it\") in the config schema and in `MIGRATION.md` line 419. No D-id covers honouring it, so a maintainer must record one first (D636).",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The PR makes `timeline.width` honoured, which is a new option for the timeline, while v13 records it as intentionally ignored (\"v12's timeline never read it\") in the config schema and in `MIGRATION.md` line 419. No D-id covers honouring it, so a maintainer must record one first (D636)."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T15:30:38.807Z",
+ "omegaRuns": [
+  "workflow_run_97de6699-03d4-42eb-a7cf-eeb7b278f752"
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "total": 3,
+  "p": 1,
+  "ps": 2,
+  "paging": { "pageIndex": 1, "pageSize": 2, "total": 3 },
+  "issues": [
+    {
+      "key": "AYx1",
+      "rule": "typescript:S1854",
+      "severity": "MAJOR",
+      "component": "AkashKumar7902_fresh-branch:packages/mermaid/src/diagrams/flowchart/flowDb.ts",
+      "project": "AkashKumar7902_fresh-branch",
+      "line": 214,
+      "status": "OPEN",
+      "message": "Remove this useless assignment to variable \"count\".",
+      "type": "CODE_SMELL",
+      "pullRequest": "3"
+    },
+    {
+      "key": "AYx2",
+      "rule": "typescript:S3776",
+      "severity": "CRITICAL",
+      "component": "AkashKumar7902_fresh-branch:packages/mermaid/src/diagrams/flowchart/flowDb.ts",
+      "project": "AkashKumar7902_fresh-branch",
+      "line": 301,
+      "status": "OPEN",
+      "message": "Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.",
+      "type": "CODE_SMELL",
+      "pullRequest": "3"
+    }
+  ]
+}

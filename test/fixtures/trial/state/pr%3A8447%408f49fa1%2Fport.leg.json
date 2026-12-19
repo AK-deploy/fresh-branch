@@ -1,0 +1,57 @@
+{
+ "legId": "pr:8447@8f49fa1/port",
+ "item": "pr:8447@8f49fa1",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8447@8f49fa1",
+   "pr": 8447,
+   "title": "fix: keep lines starting with %% inside quoted strings",
+   "createdAt": "2026-10-15T13:56:44Z",
+   "diagramType": "flowchart",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "v13's source view (D114) still removes `%%` lines inside quoted multi-line strings, as its own `removed-spans.spec.ts` shows. No NEEDS_DECISION trigger applies and no D-id forbids the fix, so it is portable with a recorded divergence and migration note."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8447",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: making the proof pass changes v12's result for `%%` lines inside quoted strings, which v13 matches on purpose, and no maintainer decision is named for this PR.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: making the proof pass changes v12's result for `%%` lines inside quoted strings, which v13 matches on purpose, and no maintainer decision is named for this PR."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:33:22.226Z",
+ "omegaRuns": [
+  "workflow_run_c4368a02-b6c5-4aee-954f-10937cb28d06"
+ ]
+}

@@ -1,0 +1,253 @@
+{
+  "runId": "2026-12-19",
+  "queueTotal": 40,
+  "mergeCap": 5,
+  "mergeCapNext": 8,
+  "nextStartHm": "19:00",
+  "nextDate": "20 Dec",
+  "prevDate": "18 Dec",
+  "afterPin": 0,
+  "items": [
+    {
+      "pr": 6100,
+      "title": "#5858 - fix: Timeline node width made dynamic",
+      "diagramType": "timeline",
+      "openedDate": "2024-11-30"
+    },
+    {
+      "pr": 6882,
+      "title": "6777: Make relationship-label optional in ER diagrams",
+      "diagramType": "er",
+      "openedDate": "2025-08-20"
+    },
+    {
+      "pr": 6970,
+      "title": "fix(sankey): prevent link thickness changes with showValues",
+      "diagramType": "sankey",
+      "openedDate": "2025-09-21"
+    },
+    {
+      "pr": 7035,
+      "title": "Fix for Gantt end date",
+      "diagramType": "gantt",
+      "openedDate": "2025-10-02"
+    },
+    {
+      "pr": 7106,
+      "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+      "diagramType": "architecture",
+      "openedDate": "2025-10-27"
+    },
+    {
+      "pr": 7155,
+      "title": "7125: Support merging master/main into other branches in GitGraph",
+      "diagramType": "git",
+      "openedDate": "2025-11-11"
+    },
+    {
+      "pr": 7513,
+      "title": "fix: allow spaces between cardinality and connector in ER relationships",
+      "diagramType": "er",
+      "openedDate": "2026-03-22"
+    },
+    {
+      "pr": 7537,
+      "title": "bug/7471: fix gantt font size and auto scale the barHeight and allow gantt to take themeVariables",
+      "diagramType": "gantt",
+      "openedDate": "2026-03-27"
+    },
+    {
+      "pr": 7610,
+      "title": "fix: support nested generic types in class diagram definitions",
+      "diagramType": "class",
+      "openedDate": "2026-04-12"
+    },
+    {
+      "pr": 7611,
+      "title": "fix: support dashed CSS properties and functions in class diagram styles",
+      "diagramType": "class",
+      "openedDate": "2026-04-12"
+    },
+    {
+      "pr": 7733,
+      "title": "feat(gantt): support configurable workday hours for hour durations",
+      "diagramType": "gantt",
+      "openedDate": "2026-05-09"
+    },
+    {
+      "pr": 7798,
+      "title": "Bug: XY chart - fix chart when x label is written after data",
+      "diagramType": "xychart",
+      "openedDate": "2026-06-01"
+    },
+    {
+      "pr": 7998,
+      "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+      "diagramType": "sankey",
+      "openedDate": "2026-07-25"
+    },
+    {
+      "pr": 8010,
+      "title": "fix(class): reuse declared classes in lollipop relationships",
+      "diagramType": "class",
+      "openedDate": "2026-07-29"
+    },
+    {
+      "pr": 8183,
+      "title": "fix(flowchart): warn when a click callback is ignored",
+      "diagramType": "flowchart",
+      "openedDate": "2026-08-31"
+    },
+    {
+      "pr": 8256,
+      "title": "fix(xychart): support accented Latin axis labels",
+      "diagramType": "xychart",
+      "openedDate": "2026-09-12"
+    },
+    {
+      "pr": 8275,
+      "title": "fix(classDiagram): support nested generic types in class definitions (#7648)",
+      "diagramType": "class",
+      "openedDate": "2026-09-19"
+    },
+    {
+      "pr": 8295,
+      "title": "fix(sankey): allow non-ASCII characters in labels",
+      "diagramType": "sankey",
+      "openedDate": "2026-09-23"
+    },
+    {
+      "pr": 8362,
+      "title": "fix(class): render generics with more than two type arguments",
+      "diagramType": "class",
+      "openedDate": "2026-10-02"
+    },
+    {
+      "pr": 8378,
+      "title": "feat(class): accept guillemet annotation delimiters",
+      "diagramType": "class",
+      "openedDate": "2026-10-04"
+    },
+    {
+      "pr": 8430,
+      "title": "fix(gantt): honor explicit end dates with custom formats",
+      "diagramType": "gantt",
+      "openedDate": "2026-10-12"
+    },
+    {
+      "pr": 8437,
+      "title": "feat(mindmap): support accTitle and accDescr",
+      "diagramType": "mindmap",
+      "openedDate": "2026-10-14"
+    },
+    {
+      "pr": 8447,
+      "title": "fix: keep lines starting with %% inside quoted strings",
+      "diagramType": "flowchart",
+      "openedDate": "2026-10-15"
+    },
+    {
+      "pr": 8514,
+      "title": "fix(quadrant): allow 1.0 as a point coordinate",
+      "diagramType": "quadrant-chart",
+      "openedDate": "2026-10-22"
+    },
+    {
+      "pr": 8524,
+      "title": "fix(parser): ignore trailing whitespace in treemap rows",
+      "diagramType": "treemap",
+      "openedDate": "2026-10-23"
+    },
+    {
+      "pr": 8538,
+      "title": "fix(kanban): reject unsupported style statements",
+      "diagramType": "kanban",
+      "openedDate": "2026-10-23"
+    },
+    {
+      "pr": 8547,
+      "title": "fix(xychart): treat orientation case-insensitively",
+      "diagramType": "xychart",
+      "openedDate": "2026-10-24"
+    },
+    {
+      "pr": 8548,
+      "title": "fix(xychart): only lex vertical/horizontal as orientation after the header",
+      "diagramType": "xychart",
+      "openedDate": "2026-10-24"
+    },
+    {
+      "pr": 8561,
+      "title": "fix(venn): allow identifiers starting with keyword prefixes followed by a hyphen",
+      "diagramType": "venn",
+      "openedDate": "2026-10-26"
+    },
+    {
+      "pr": 8563,
+      "title": "fix(venn): remove lexer rule that swallowed single-char tokens before %%",
+      "diagramType": "venn",
+      "openedDate": "2026-10-26"
+    },
+    {
+      "pr": 8578,
+      "title": "fix(radar): allow identifiers with reserved-word prefixes",
+      "diagramType": "radar",
+      "openedDate": "2026-10-27"
+    },
+    {
+      "pr": 8797,
+      "title": "fix(parser): keep the railroad-abnf rule terminator out of comments",
+      "diagramType": "railroad",
+      "openedDate": "2026-11-14"
+    },
+    {
+      "pr": 8811,
+      "title": "fix(c4): apply named UpdateLayoutConfig attributes to the setting they name",
+      "diagramType": "c4",
+      "openedDate": "2026-11-16"
+    },
+    {
+      "pr": 8831,
+      "title": "fix(parser): ignore trailing whitespace in treemap lines",
+      "diagramType": "treemap",
+      "openedDate": "2026-11-17"
+    },
+    {
+      "pr": 8892,
+      "title": "fix(architecture): allow ids that start with a direction letter",
+      "diagramType": "architecture",
+      "openedDate": "2026-11-24"
+    },
+    {
+      "pr": 8893,
+      "title": "fix(gantt): honor explicit end dates in the chart dateFormat when excludes are set",
+      "diagramType": "gantt",
+      "openedDate": "2026-11-24"
+    },
+    {
+      "pr": 8899,
+      "title": "fix(flowchart): keep a trailing hex color in linkStyle from being entity-encoded",
+      "diagramType": "unknown",
+      "openedDate": "2026-11-24"
+    },
+    {
+      "pr": 8904,
+      "title": "test(flowchart): cover <br> line breaks in tooltips",
+      "diagramType": "flowchart",
+      "openedDate": "2026-11-25"
+    },
+    {
+      "pr": 8923,
+      "title": "fix(gantt): keep number-like section labels in declaration order",
+      "diagramType": "gantt",
+      "openedDate": "2026-11-27"
+    },
+    {
+      "pr": 8927,
+      "title": "fix(gantt): accept today as a task end date",
+      "diagramType": "gantt",
+      "openedDate": "2026-11-28"
+    }
+  ],
+  "notReached": []
+}

@@ -1,0 +1,51 @@
+{
+ "legId": "pr:7998@d96085c/port",
+ "item": "pr:7998@d96085c",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:7998@d96085c",
+   "pr": 7998,
+   "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+   "createdAt": "2026-07-25T18:47:48Z",
+   "diagramType": "sankey"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/7998",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: the proof requires v13 sankey to accept non-ASCII unquoted names that v12 rejects (a v12 syntax change documented as printable-ASCII-only in the grammar, migration notes and D398) and to change several existing ASCII-only assertions, so a maintainer decision (D636) is needed first.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: the proof requires v13 sankey to accept non-ASCII unquoted names that v12 rejects (a v12 syntax change documented as printable-ASCII-only in the grammar, migration notes and D398) and to change several existing ASCII-only assertions, so a maintainer decision (D636) is needed first."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "review": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:25:29.423Z",
+ "omegaRuns": [
+  "workflow_run_866add85-af90-4908-9b4b-c33591b8d9ec"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "legId": "pr:7537@5cfc1bd/verdict",
+ "item": "pr:7537@5cfc1bd",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:7537@5cfc1bd",
+   "pr": 7537,
+   "title": "bug/7471: fix gantt font size and auto scale the barHeight and allow gantt to take themeVariables",
+   "createdAt": "2026-03-27T04:53:06Z",
+   "diagramType": "gantt"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The bug reproduces by source reading on v13 (gantt label and bar sizes ignore `themeVariables.fontSize`), but the PR scales v12's default gantt layout from it, a changed default with no covering D-id, so a maintainer must record a decision first.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The bug reproduces by source reading on v13 (gantt label and bar sizes ignore `themeVariables.fontSize`), but the PR scales v12's default gantt layout from it, a changed default with no covering D-id, so a maintainer must record a decision first."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:04:49.036Z",
+ "omegaRuns": [
+  "workflow_run_851c4da1-b134-4bc1-b2d7-c94c8ae29162"
+ ]
+}

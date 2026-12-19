@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8547@968bfaf/verdict",
+ "item": "pr:8547@968bfaf",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8547@968bfaf",
+   "pr": 8547,
+   "title": "fix(xychart): treat orientation case-insensitively",
+   "createdAt": "2026-10-24T07:40:29Z",
+   "diagramType": "xychart"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "On v13 `xychart HORIZONTAL` lexes but `orientationOf` in `packages/diagram-xychart/src/parser/parser.ts` still draws it vertical, matching v12's case-sensitive rule; no D-id or listed trigger blocks the fix, which is portable as a recorded v12 divergence.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "On v13 `xychart HORIZONTAL` lexes but `orientationOf` in `packages/diagram-xychart/src/parser/parser.ts` still draws it vertical, matching v12's case-sensitive rule; no D-id or listed trigger blocks the fix, which is portable as a recorded v12 divergence."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T17:03:58.090Z",
+ "omegaRuns": [
+  "workflow_run_08b63210-ef1a-434b-ad37-d9725d8606e6"
+ ]
+}

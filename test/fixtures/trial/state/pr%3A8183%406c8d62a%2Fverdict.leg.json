@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8183@6c8d62a/verdict",
+ "item": "pr:8183@6c8d62a",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8183@6c8d62a",
+   "pr": 8183,
+   "title": "fix(flowchart): warn when a click callback is ignored",
+   "createdAt": "2026-08-31T14:45:42Z",
+   "diagramType": "flowchart"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "The contributor's test fails on v13 untouched, so the bug is still there. Tirion's reading: v13 has no `flowDb.setClickFun`; `plugin-interactions` already emits a `CALLBACK_IGNORED` warning when `securityLevel` isn't `loose` (D554/D854), with the flowchart case tested in `security-level.spec.ts`.",
+  "checked": false,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": false,
+  "reading": {
+   "verdict": "ALREADY_FIXED",
+   "reason": "v13 has no `flowDb.setClickFun`; `plugin-interactions` already emits a `CALLBACK_IGNORED` warning when `securityLevel` isn't `loose` (D554/D854), with the flowchart case tested in `security-level.spec.ts`."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:34:11.716Z",
+ "omegaRuns": [
+  "workflow_run_cb9f43f0-d34d-4b4f-9038-56c90ae12207"
+ ]
+}

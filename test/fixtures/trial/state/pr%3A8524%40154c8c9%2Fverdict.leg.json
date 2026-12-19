@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8524@154c8c9/verdict",
+ "item": "pr:8524@154c8c9",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8524@154c8c9",
+   "pr": 8524,
+   "title": "fix(parser): ignore trailing whitespace in treemap rows",
+   "createdAt": "2026-10-23T14:43:09Z",
+   "diagramType": "unknown"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The bug still reproduces on v13 (`STRAY_BLANK` / `TREEMAP_TRAILING_BLANK`), but ignoring trailing blanks accepts a superset of v12 syntax, which D401 deliberately kept as a trap and left to \"a later syntax decision\".",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The bug still reproduces on v13 (`STRAY_BLANK` / `TREEMAP_TRAILING_BLANK`), but ignoring trailing blanks accepts a superset of v12 syntax, which D401 deliberately kept as a trap and left to \"a later syntax decision\"."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:59:05.505Z",
+ "omegaRuns": [
+  "workflow_run_c5bf36ce-ba16-4451-84b9-78e3feaa7000"
+ ]
+}

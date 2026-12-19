@@ -1,0 +1,57 @@
+{
+ "legId": "pr:8563@9d5ed99/port",
+ "item": "pr:8563@9d5ed99",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8563@9d5ed99",
+   "pr": 8563,
+   "title": "fix(venn): remove lexer rule that swallowed single-char tokens before %%",
+   "createdAt": "2026-10-26T06:55:28Z",
+   "diagramType": "venn",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "The v13 venn lexer (`packages/diagram-venn/src/parser/lexer.ts` `step()`) deliberately copies the jison `[^\\}]\\%\\%[^\\n]*` rule, so `set A%% note` still loses `A` and the PR's bug reproduces on v13. No D-id, divergence entry or migration note covers it, and the fix needs none of the NEEDS_DECISION triggers. It would differ from v12, so the port records a venn divergence and a migration note."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8563",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: Removing the lexer rule `[^\\}]\\%\\%[^\\n]*` changes v12's runtime results (`set A%% note` and `set A:5%% note` go from parse errors to accepted, `set A:%%x` goes from A with size 0 to a parse error), and no D-id authorizes the divergence.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: Removing the lexer rule `[^\\}]\\%\\%[^\\n]*` changes v12's runtime results (`set A%% note` and `set A:5%% note` go from parse errors to accepted, `set A:%%x` goes from A with size 0 to a parse error), and no D-id authorizes the divergence."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:38:44.160Z",
+ "omegaRuns": [
+  "workflow_run_bac3f4cc-eec9-4f96-a7ab-4d7d14f36b41"
+ ]
+}

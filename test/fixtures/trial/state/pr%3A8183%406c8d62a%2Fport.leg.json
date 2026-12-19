@@ -1,0 +1,51 @@
+{
+ "legId": "pr:8183@6c8d62a/port",
+ "item": "pr:8183@6c8d62a",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8183@6c8d62a",
+   "pr": 8183,
+   "title": "fix(flowchart): warn when a click callback is ignored",
+   "createdAt": "2026-08-31T14:45:42Z",
+   "diagramType": "flowchart"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8183",
+  "fixturesOutsideType": 0,
+  "checksGreen": true,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": true,
+  "downgraded": true,
+  "ready": false,
+  "reason": "The change now gives one `CALLBACK_IGNORED` warning per ignored node, for class and gantt callbacks too (not just flowchart, as the changeset says), but `packages/plugin-interactions/README.md:22` still says the render adds \"one `CALLBACK_IGNORED`\" warning.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "proofRedone": true
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "review": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:41:36.091Z",
+ "omegaRuns": [
+  "workflow_run_875a3928-4ad4-4421-92ca-d6f8583aaab9"
+ ]
+}

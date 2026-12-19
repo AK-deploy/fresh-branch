@@ -1,0 +1,65 @@
+{
+ "legId": "pr:8010@144f112/port",
+ "item": "pr:8010@144f112",
+ "leg": "port",
+ "status": "parked",
+ "input": {
+  "round": 3,
+  "item": {
+   "id": "pr:8010@144f112",
+   "pr": 8010,
+   "title": "fix(class): reuse declared classes in lollipop relationships",
+   "createdAt": "2026-07-29T16:30:04Z",
+   "diagramType": "class",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "In v13, `ClassBuilder.addRelation` in `packages/diagram-class/src/parser/model.ts` (lines 282\u2013292) always calls `addInterface` for a lollipop end, so a declared class still gets a duplicate synthetic `interfaceN` node. A port that reuses the declared class differs from v12, so it needs a one-sentence entry in `packages/conformance/divergences/class.json` and a note in `v13/docs/migration/`. None of the NEEDS_DECISION triggers applies."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8010",
+  "fixturesOutsideType": 0,
+  "checksGreen": true,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": true,
+  "sentBackBy": [
+   "reviewer"
+  ],
+  "downgraded": false,
+  "ready": false,
+  "reason": "Move the new `interfaceEnds` helper in `parser.ts` above the `ClassParseOptions` doc comment so that comment documents the interface again, and make `relationEdges` in `layout/prepare.ts` connect a lollipop end to the declared class when one is reused (e.g. by recording in the model whether each end is a synthetic interface) so a class named `interface<k>` cannot be confused with a synthetic interface node.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "parkReason": "The Reviewer still asks for a change: Move the new `interfaceEnds` helper in `parser.ts` above the `ClassParseOptions` doc comment so that comment documents the interface again, and make `relationEdges` in `layout/prepare.ts` connect a lollipop end to the declared class when one is reused (e.g. by recording in the model whether each end is a synthetic interface) so a class named `interface<k>` cannot be confused with a synthetic interface node.",
+  "parkStep": "re_review"
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T19:15:17.242Z",
+ "omegaRuns": [
+  "workflow_run_c37ee2f3-e4f0-457a-8d87-b8bc9c76f008"
+ ],
+ "parked": {
+  "step": "re_review",
+  "reason": "The Reviewer still asks for a change: Move the new `interfaceEnds` helper in `parser.ts` above the `ClassParseOptions` doc comment so that comment documents the interface again, and make `relationEdges` in `layout/prepare.ts` connect a lollipop end to the declared class when one is reused (e.g. by recording in the model whether each end is a synthetic interface) so a class named `interface<k>` cannot be confused with a synthetic interface node."
+ }
+}

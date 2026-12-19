@@ -1,0 +1,51 @@
+{
+  "data": {
+    "repository": {
+      "pullRequest": {
+        "number": 6970,
+        "title": "fix(sankey): prevent link thickness changes with showValues",
+        "state": "OPEN",
+        "isDraft": false,
+        "createdAt": "2025-09-21T08:30:00Z",
+        "mergeable": "CONFLICTING",
+        "additions": 40,
+        "deletions": 12,
+        "authorAssociation": "NONE",
+        "author": { "__typename": "User", "login": "faeezshaikh" },
+        "files": {
+          "nodes": [
+            { "path": "packages/mermaid/src/diagrams/sankey/sankeyRenderer.ts" },
+            { "path": "packages/mermaid/src/diagrams/sankey/sankey.spec.ts" }
+          ],
+          "pageInfo": { "hasNextPage": false, "endCursor": null }
+        },
+        "closingIssuesReferences": {
+          "nodes": [
+            {
+              "number": 6632,
+              "state": "OPEN",
+              "labels": { "nodes": [{ "name": "Status: Approved" }, { "name": "Type: Bug / Error" }] },
+              "closedEvents": { "nodes": [] },
+              "comments": { "nodes": [] }
+            },
+            {
+              "number": 6001,
+              "state": "CLOSED",
+              "labels": { "nodes": [] },
+              "closedEvents": { "nodes": [{ "actor": { "login": "mermaid-sweep" } }] },
+              "comments": {
+                "nodes": [
+                  { "author": { "login": "someone" }, "body": "Still happens for me." },
+                  {
+                    "author": { "login": "mermaid-sweep" },
+                    "body": "No longer reproduces on Mermaid v13 (checked on commit edc081520c)."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

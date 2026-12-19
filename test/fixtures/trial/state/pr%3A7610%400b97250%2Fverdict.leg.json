@@ -1,0 +1,42 @@
+{
+ "legId": "pr:7610@0b97250/verdict",
+ "item": "pr:7610@0b97250",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:7610@0b97250",
+   "pr": 7610,
+   "title": "fix: support nested generic types in class diagram definitions",
+   "createdAt": "2026-04-12T02:15:18Z",
+   "diagramType": "class"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "v13's class lexer still pops the generic mode at the first `~` (`class.ebnf:104-106`, `rules.ts:317`), so nested generics like `People~List~Person~~` in class names are still mis-parsed. No D-id covers it, and none of the skill's NEEDS_DECISION triggers applies.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "v13's class lexer still pops the generic mode at the first `~` (`class.ebnf:104-106`, `rules.ts:317`), so nested generics like `People~List~Person~~` in class names are still mis-parsed. No D-id covers it, and none of the skill's NEEDS_DECISION triggers applies."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:07:11.482Z",
+ "omegaRuns": [
+  "workflow_run_7a5d8d60-4778-4453-afee-6c3dc183f2c6"
+ ]
+}

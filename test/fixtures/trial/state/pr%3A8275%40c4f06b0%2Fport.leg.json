@@ -1,0 +1,57 @@
+{
+ "legId": "pr:8275@c4f06b0/port",
+ "item": "pr:8275@c4f06b0",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8275@c4f06b0",
+   "pr": 8275,
+   "title": "fix(classDiagram): support nested generic types in class definitions (#7648)",
+   "createdAt": "2026-09-19T10:58:43Z",
+   "diagramType": "class",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "v13's class lexer still pops the `generic` state at the first inner `~`, so `class Foo~List~T~~` breaks as in v12, and no D-id or divergence covers it; the fix is a portable divergence and is not new syntax or a v12 default."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8275",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: making the proof pass makes v13 accept nested generic class declarations (`class Foo~List~T~~`) that v12.4.1's runtime rejects with a parse error, which needs a maintainer decision.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: making the proof pass makes v13 accept nested generic class declarations (`class Foo~List~T~~`) that v12.4.1's runtime rejects with a parse error, which needs a maintainer decision."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:28:46.731Z",
+ "omegaRuns": [
+  "workflow_run_f135d38f-58f0-425c-8947-c07d982ba273"
+ ]
+}

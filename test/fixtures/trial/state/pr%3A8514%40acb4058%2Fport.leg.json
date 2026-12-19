@@ -1,0 +1,57 @@
+{
+ "legId": "pr:8514@acb4058/port",
+ "item": "pr:8514@acb4058",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8514@acb4058",
+   "pr": 8514,
+   "title": "fix(quadrant): allow 1.0 as a point coordinate",
+   "createdAt": "2026-10-22T06:48:52Z",
+   "diagramType": "quadrant-chart",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "Both the v13 grammar (`quadrant.ebnf:75,78`) and lexer (`lexer.ts` `coordinate()`) still reject `1.0` and `1.00` like v12, and no D-id or listed NEEDS_DECISION category applies, so the fix is portable with a recorded divergence."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8514",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: v12's runtime rejects point coordinates `1.0`/`1.00` and the port would make v13 accept them, which needs a maintainer decision file `v13/docs/decisions/D<n>.md`.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: v12's runtime rejects point coordinates `1.0`/`1.00` and the port would make v13 accept them, which needs a maintainer decision file `v13/docs/decisions/D<n>.md`."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:34:11.574Z",
+ "omegaRuns": [
+  "workflow_run_4611d410-687b-4503-a8c7-610d50f741bf"
+ ]
+}

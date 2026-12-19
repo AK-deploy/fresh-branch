@@ -1,0 +1,42 @@
+{
+ "legId": "pr:7611@69ed79a/verdict",
+ "item": "pr:7611@69ed79a",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:7611@69ed79a",
+   "pr": 7611,
+   "title": "fix: support dashed CSS properties and functions in class diagram styles",
+   "createdAt": "2026-04-12T02:56:43Z",
+   "diagramType": "class"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "On v13 `style C1 font-family:Arial` should still fail to parse, because `MINUS` is missing from `STYLE_PART_KINDS` and `class.ebnf` `style`; I read this in the code but could not run it. The fix is a small port that records a divergence from v12.",
+  "checked": false,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": false,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "On v13 `style C1 font-family:Arial` should still fail to parse, because `MINUS` is missing from `STYLE_PART_KINDS` and `class.ebnf` `style`; I read this in the code but could not run it. The fix is a small port that records a divergence from v12."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:14:44.239Z",
+ "omegaRuns": [
+  "workflow_run_fbd2899e-6758-44e8-a99d-060ce7e4d036"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8579@ffc35e3/verdict",
+ "item": "pr:8579@ffc35e3",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8579@ffc35e3",
+   "pr": 8579,
+   "title": "fix(quadrant): escape the dot in point coordinate lexer rules",
+   "createdAt": "2026-10-27T05:29:29Z",
+   "diagramType": "quadrant-chart"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The PR changes the syntax v12 accepts (`0x5`, `0e5`, `0,5` would be rejected, `[0,1]` newly accepted), which conflicts with the recorded decision D226 (accept what v12 accepts, leave the point out and warn with `QUADRANT_POINT_INVALID`), so a maintainer must supersede D226 with a new decision file first.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The PR changes the syntax v12 accepts (`0x5`, `0e5`, `0,5` would be rejected, `[0,1]` newly accepted), which conflicts with the recorded decision D226 (accept what v12 accepts, leave the point out and warn with `QUADRANT_POINT_INVALID`), so a maintainer must supersede D226 with a new decision file first."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T17:10:58.907Z",
+ "omegaRuns": [
+  "workflow_run_4f9467c6-66d7-44c0-966f-44cbccdb0ee3"
+ ]
+}

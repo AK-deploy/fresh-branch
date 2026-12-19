@@ -1,0 +1,29 @@
+{
+ "legId": "pr:7035@6f071ef/gate-1",
+ "item": "pr:7035@6f071ef",
+ "leg": "gate-1",
+ "status": "parked",
+ "input": {
+  "attempt": 1,
+  "branch": "port/7035",
+  "headSha": "2ce7ceda5251a1cf3c5685685ca7a9c7d2a4a9a8",
+  "prNumber": 8,
+  "round": 3,
+  "item": {
+   "id": "pr:7035@6f071ef",
+   "pr": 7035,
+   "title": "Fix for Gantt end date",
+   "createdAt": "2025-10-02T18:21:03Z",
+   "diagramType": "gantt"
+  }
+ },
+ "checkpoint": null,
+ "output": null,
+ "starts": {},
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T19:16:28.988Z",
+ "parked": {
+  "step": null,
+  "reason": "The gate result could not be read 3 times in a row. sonarcloud.io answered 404 for /api/project_pull_requests/list."
+ }
+}

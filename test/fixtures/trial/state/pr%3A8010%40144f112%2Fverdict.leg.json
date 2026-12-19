@@ -1,0 +1,45 @@
+{
+ "legId": "pr:8010@144f112/verdict",
+ "item": "pr:8010@144f112",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8010@144f112",
+   "pr": 8010,
+   "title": "fix(class): reuse declared classes in lollipop relationships",
+   "createdAt": "2026-07-29T16:30:04Z",
+   "diagramType": "class"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "In v13, `ClassBuilder.addRelation` in `packages/diagram-class/src/parser/model.ts` (lines 282\u2013292) always calls `addInterface` for a lollipop end, so a declared class still gets a duplicate synthetic `interfaceN` node. A port that reuses the declared class differs from v12, so it needs a one-sentence entry in `packages/conformance/divergences/class.json` and a note in `v13/docs/migration/`. None of the NEEDS_DECISION triggers applies.",
+  "checked": false,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": false,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "In v13, `ClassBuilder.addRelation` in `packages/diagram-class/src/parser/model.ts` (lines 282\u2013292) always calls `addInterface` for a lollipop end, so a declared class still gets a duplicate synthetic `interfaceN` node. A port that reuses the declared class differs from v12, so it needs a one-sentence entry in `packages/conformance/divergences/class.json` and a note in `v13/docs/migration/`. None of the NEEDS_DECISION triggers applies."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:27:04.852Z",
+ "omegaRuns": [
+  "workflow_run_9be48e74-53e2-4619-9e99-56ef879c1db4"
+ ],
+ "failures": 0,
+ "wasted": {},
+ "round": 3
+}

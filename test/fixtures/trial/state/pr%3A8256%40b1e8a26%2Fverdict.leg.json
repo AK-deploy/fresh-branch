@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8256@b1e8a26/verdict",
+ "item": "pr:8256@b1e8a26",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8256@b1e8a26",
+   "pr": 8256,
+   "title": "fix(xychart): support accented Latin axis labels",
+   "createdAt": "2026-09-12T17:03:42Z",
+   "diagramType": "xychart"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "v13's xychart lexer still tokenizes only ASCII letters as `Alpha` (rule 32 `run(isLetter)`, and `lexer.spec.ts` pins `\u00e9` as an Error), so the accented-label failure reproduces and the fix is portable as a recorded divergence from v12.",
+  "checked": false,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": false,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "v13's xychart lexer still tokenizes only ASCII letters as `Alpha` (rule 32 `run(isLetter)`, and `lexer.spec.ts` pins `\u00e9` as an Error), so the accented-label failure reproduces and the fix is portable as a recorded divergence from v12."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:43:33.908Z",
+ "omegaRuns": [
+  "workflow_run_363c7d63-83f6-4ee9-b30e-4b9b6ee397f2"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8514@acb4058/verdict",
+ "item": "pr:8514@acb4058",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8514@acb4058",
+   "pr": 8514,
+   "title": "fix(quadrant): allow 1.0 as a point coordinate",
+   "createdAt": "2026-10-22T06:48:52Z",
+   "diagramType": "quadrant-chart"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "Both the v13 grammar (`quadrant.ebnf:75,78`) and lexer (`lexer.ts` `coordinate()`) still reject `1.0` and `1.00` like v12, and no D-id or listed NEEDS_DECISION category applies, so the fix is portable with a recorded divergence.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "Both the v13 grammar (`quadrant.ebnf:75,78`) and lexer (`lexer.ts` `coordinate()`) still reject `1.0` and `1.00` like v12, and no D-id or listed NEEDS_DECISION category applies, so the fix is portable with a recorded divergence."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:58:21.091Z",
+ "omegaRuns": [
+  "workflow_run_3375c856-a1f3-442a-a97c-66ee1581a3d8"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8295@9a3df83/verdict",
+ "item": "pr:8295@9a3df83",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8295@9a3df83",
+   "pr": 8295,
+   "title": "fix(sankey): allow non-ASCII characters in labels",
+   "createdAt": "2026-09-23T08:01:49Z",
+   "diagramType": "sankey"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "v13's hand-written sankey lexer still turns any non-printable-ASCII character into a `Kind.Error`, so quoted and unquoted non-ASCII labels are rejected; I read the code but could not run a repro. The fix is a bug fix that differs from v12, so it needs a divergence entry and migration note, not a decision.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "v13's hand-written sankey lexer still turns any non-printable-ASCII character into a `Kind.Error`, so quoted and unquoted non-ASCII labels are rejected; I read the code but could not run a repro. The fix is a bug fix that differs from v12, so it needs a divergence entry and migration note, not a decision."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:48:54.785Z",
+ "omegaRuns": [
+  "workflow_run_7dd671bb-b6e8-4752-a013-daededc954cc"
+ ]
+}

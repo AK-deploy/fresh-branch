@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8548@e9d1755/verdict",
+ "item": "pr:8548@e9d1755",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8548@e9d1755",
+   "pr": 8548,
+   "title": "fix(xychart): only lex vertical/horizontal as orientation after the header",
+   "createdAt": "2026-10-24T07:41:04Z",
+   "diagramType": "xychart"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The bug reproduces by inspection on v13, but the fix accepts inputs that v12 rejects, so it is a syntax change from v12. v13 pins v12's no-`\\b`, anywhere-matching `vertical|horizontal` lexer rule on purpose (`lexer.spec.ts:50`), and no D-id covers it.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The bug reproduces by inspection on v13, but the fix accepts inputs that v12 rejects, so it is a syntax change from v12. v13 pins v12's no-`\\b`, anywhere-matching `vertical|horizontal` lexer rule on purpose (`lexer.spec.ts:50`), and no D-id covers it."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T17:04:46.332Z",
+ "omegaRuns": [
+  "workflow_run_fd91ab57-c5f7-4100-8c9f-0b8b850d0bc4"
+ ]
+}

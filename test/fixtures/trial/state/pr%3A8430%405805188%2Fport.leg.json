@@ -1,0 +1,57 @@
+{
+ "legId": "pr:8430@5805188/port",
+ "item": "pr:8430@5805188",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8430@5805188",
+   "pr": 8430,
+   "title": "fix(gantt): honor explicit end dates with custom formats",
+   "createdAt": "2026-10-12T18:55:25Z",
+   "diagramType": "gantt",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "v13's `schedule.ts` (line 203) still decides `manualEnd` with the hard-coded `YYYY-MM-DD` format, so explicit end dates in a custom `dateFormat` get extended under `excludes`. No D-id or migration note covers it, and the fix needs only a divergence entry."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8430",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: Making the proof pass changes the schedule of already-accepted gantt input compared with v12's runtime (explicit non-`YYYY-MM-DD` end dates stop being pushed past excluded days), and no D-id covers it.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: Making the proof pass changes the schedule of already-accepted gantt input compared with v12's runtime (explicit non-`YYYY-MM-DD` end dates stop being pushed past excluded days), and no D-id covers it."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:31:56.683Z",
+ "omegaRuns": [
+  "workflow_run_764d0c51-e4e9-4a60-abf7-a7c8e6dc6ab5"
+ ]
+}

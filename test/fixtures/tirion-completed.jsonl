@@ -1,0 +1,7 @@
+{"type":"stream_header","ts_unix_ms":1766321400000,"data":{"session_id":"ses_ok02","mode":"ask"}}
+{"type":"tool_call_started","ts_unix_ms":1766321401000,"data":{"name":"grep"}}
+{"type":"tool_call_started","ts_unix_ms":1766321402000,"data":{"name":"read_slice"}}
+{"type":"text_delta","ts_unix_ms":1766321403000,"data":{"text":"VALID_TO_PORT. "}}
+{"type":"text_delta","ts_unix_ms":1766321404000,"data":{"text":"The bug survives the rewrite."}}
+{"type":"session_usage","ts_unix_ms":1766321405000,"data":{"cost":{"input_tokens":1200,"output_tokens":340}}}
+{"type":"run_outcome","ts_unix_ms":1766321406000,"data":{"outcome":{"status":"completed"}}}

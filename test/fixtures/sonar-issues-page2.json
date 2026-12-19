@@ -1,0 +1,19 @@
+{
+  "total": 3,
+  "p": 2,
+  "ps": 2,
+  "paging": { "pageIndex": 2, "pageSize": 2, "total": 3 },
+  "issues": [
+    {
+      "key": "AYx3",
+      "rule": "typescript:S2208",
+      "severity": "MINOR",
+      "component": "AkashKumar7902_fresh-branch:packages/mermaid/src/diagrams/flowchart/index.ts",
+      "project": "AkashKumar7902_fresh-branch",
+      "status": "OPEN",
+      "message": "Do not use wildcard imports.",
+      "type": "CODE_SMELL",
+      "pullRequest": "3"
+    }
+  ]
+}

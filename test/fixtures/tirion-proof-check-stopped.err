@@ -1,0 +1,3 @@
+tirion: session sess_455c0168ba3e4e28
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+warning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `./node_modules/.bin/vitest run packages/diagram-er/src/parser/one-before-link.spec.ts` still fails · continue it in the session with `tirion --resume sess_455c0168ba3e4e28`

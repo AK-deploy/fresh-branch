@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8538@6a31f99/verdict",
+ "item": "pr:8538@6a31f99",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8538@6a31f99",
+   "pr": 8538,
+   "title": "fix(kanban): reject unsupported style statements",
+   "createdAt": "2026-10-23T23:58:33Z",
+   "diagramType": "kanban"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "VALID_TO_PORT",
+  "reason": "v13's kanban lexer, a port of v12's rules, has no `style` statement rule, so `style <id> <css>` still becomes a bogus column, and rejecting it is a deliberate divergence from v12 to record in `packages/conformance/divergences/kanban.json` and `v13/docs/migration/220-kanban.md`; no listed NEEDS_DECISION criterion or D-id applies.",
+  "checked": true,
+  "toPort": true,
+  "testSaid": "fails",
+  "carried": true,
+  "reading": {
+   "verdict": "VALID_TO_PORT",
+   "reason": "v13's kanban lexer, a port of v12's rules, has no `style` statement rule, so `style <id> <css>` still becomes a bogus column, and rejecting it is a deliberate divergence from v12 to record in `packages/conformance/divergences/kanban.json` and `v13/docs/migration/220-kanban.md`; no listed NEEDS_DECISION criterion or D-id applies."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T17:01:58.184Z",
+ "omegaRuns": [
+  "workflow_run_c473e78b-1aeb-41e5-a41b-b4d61a43943f"
+ ]
+}

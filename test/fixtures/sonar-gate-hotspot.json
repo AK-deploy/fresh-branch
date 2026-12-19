@@ -1,0 +1,10 @@
+{
+  "projectStatus": {
+    "status": "ERROR",
+    "conditions": [
+      { "status": "ERROR", "metricKey": "new_security_hotspots_reviewed", "comparator": "LT", "periodIndex": 1, "errorThreshold": "100", "actualValue": "0" }
+    ],
+    "periods": [],
+    "ignoredConditions": false
+  }
+}

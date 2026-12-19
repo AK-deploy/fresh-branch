@@ -1,0 +1,51 @@
+{
+ "legId": "pr:7611@69ed79a/port",
+ "item": "pr:7611@69ed79a",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:7611@69ed79a",
+   "pr": 7611,
+   "title": "fix: support dashed CSS properties and functions in class diagram styles",
+   "createdAt": "2026-04-12T02:56:43Z",
+   "diagramType": "class"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/7611",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": true,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: Making the proof pass makes v13 accept class `style` syntax (`font-family`, etc.) that the v12 runtime rejects, and there is no maintainer sign-off or D-file for that change.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: Making the proof pass makes v13 accept class `style` syntax (`font-family`, etc.) that the v12 runtime rejects, and there is no maintainer sign-off or D-file for that change."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "review": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:19:05.610Z",
+ "omegaRuns": [
+  "workflow_run_268b5974-64e1-4561-9b27-12c252fd970f"
+ ]
+}

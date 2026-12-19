@@ -1,0 +1,57 @@
+{
+ "legId": "pr:8295@9a3df83/port",
+ "item": "pr:8295@9a3df83",
+ "leg": "port",
+ "status": "finished",
+ "input": {
+  "round": 1,
+  "item": {
+   "id": "pr:8295@9a3df83",
+   "pr": 8295,
+   "title": "fix(sankey): allow non-ASCII characters in labels",
+   "createdAt": "2026-09-23T08:01:49Z",
+   "diagramType": "sankey",
+   "verdictSaid": {
+    "verdict": "VALID_TO_PORT",
+    "reason": "v13's hand-written sankey lexer still turns any non-printable-ASCII character into a `Kind.Error`, so quoted and unquoted non-ASCII labels are rejected; I read the code but could not run a repro. The fix is a bug fix that differs from v12, so it needs a divergence entry and migration note, not a decision."
+   }
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "branch": "port/8295",
+  "fixturesOutsideType": 0,
+  "checksGreen": false,
+  "blockedCheck": null,
+  "carried": false,
+  "sentBack": false,
+  "downgraded": false,
+  "ready": false,
+  "reason": "The port needs a decision: Making the proof pass would make v13 accept non-ASCII sankey labels that v12's runtime rejects (a syntax change), and no maintainer decision covers it.",
+  "headSha": null,
+  "prNumber": null,
+  "prUrl": null,
+  "decision": "The port needs a decision: Making the proof pass would make v13 accept non-ASCII sankey labels that v12's runtime rejects (a syntax change), and no maintainer decision covers it."
+ },
+ "starts": {
+  "port": 1,
+  "proof_again": 1,
+  "base_again": 1,
+  "port_again": 1,
+  "examine": 1,
+  "send_back": 1,
+  "re_examine": 1,
+  "review": 1,
+  "review_send_back": 1,
+  "review_examine": 1,
+  "re_review": 1,
+  "commit": 1,
+  "push": 1,
+  "open_pr": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:29:30.699Z",
+ "omegaRuns": [
+  "workflow_run_e2983a99-6e4e-429a-8312-0e3b87325b9d"
+ ]
+}

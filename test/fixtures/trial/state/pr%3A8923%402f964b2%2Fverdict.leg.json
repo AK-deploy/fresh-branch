@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8923@2f964b2/verdict",
+ "item": "pr:8923@2f964b2",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8923@2f964b2",
+   "pr": 8923,
+   "title": "fix(gantt): keep number-like section labels in declaration order",
+   "createdAt": "2026-11-27T22:36:30Z",
+   "diagramType": "gantt"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "v13's gantt `rows.ts` deliberately reproduces v12's `Object.keys` order (integer-like section names first), so the bug is still present, but fixing it gives accepted input a different result than v12's runtime. AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a maintainer's `D<n>.md` first, and no existing D-id covers it.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "v13's gantt `rows.ts` deliberately reproduces v12's `Object.keys` order (integer-like section names first), so the bug is still present, but fixing it gives accepted input a different result than v12's runtime. AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a maintainer's `D<n>.md` first, and no existing D-id covers it."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:43:53.756Z",
+ "omegaRuns": [
+  "workflow_run_841e1d71-fa2d-4c36-baf4-2e5721ba40c6"
+ ]
+}

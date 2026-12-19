@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8904@ebe3ab6/verdict",
+ "item": "pr:8904@ebe3ab6",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8904@ebe3ab6",
+   "pr": 8904,
+   "title": "test(flowchart): cover <br> line breaks in tooltips",
+   "createdAt": "2026-11-25T00:15:49Z",
+   "diagramType": "flowchart"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "Tirion gave no verdict in a form this program can read, so a person decides.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "Tirion gave no verdict in a form this program can read, so a person decides."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T18:42:46.919Z",
+ "omegaRuns": [
+  "workflow_run_093bdb30-51f2-4f09-bec5-3a4bfea8a1d8"
+ ]
+}

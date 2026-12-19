@@ -1,0 +1,354 @@
+{
+  "items": [
+    {
+      "id": "pr:6100@b264dbc",
+      "pr": 6100,
+      "title": "#5858 - fix: Timeline node width made dynamic",
+      "createdAt": "2024-11-30T00:26:51Z",
+      "diagramType": "timeline",
+      "author": "afmireski"
+    },
+    {
+      "id": "pr:6882@ee0d320",
+      "pr": 6882,
+      "title": "6777: Make relationship-label optional in ER diagrams",
+      "createdAt": "2025-08-20T13:07:23Z",
+      "diagramType": "er",
+      "author": "darshanr0107"
+    },
+    {
+      "id": "pr:6970@f91e089",
+      "pr": 6970,
+      "title": "fix(sankey): prevent link thickness changes with showValues",
+      "createdAt": "2025-09-21T22:50:07Z",
+      "diagramType": "sankey",
+      "author": "faeezshaikh"
+    },
+    {
+      "id": "pr:7035@6f071ef",
+      "pr": 7035,
+      "title": "Fix for Gantt end date",
+      "createdAt": "2025-10-02T18:21:03Z",
+      "diagramType": "gantt",
+      "author": "EHel00"
+    },
+    {
+      "id": "pr:7106@5e74f76",
+      "pr": 7106,
+      "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+      "createdAt": "2025-10-27T08:09:36Z",
+      "diagramType": "architecture",
+      "author": "darshanr0107"
+    },
+    {
+      "id": "pr:7155@256e81b",
+      "pr": 7155,
+      "title": "7125: Support merging master/main into other branches in GitGraph",
+      "createdAt": "2025-11-11T14:54:14Z",
+      "diagramType": "git",
+      "author": "darshanr0107"
+    },
+    {
+      "id": "pr:7513@6ce8daa",
+      "pr": 7513,
+      "title": "fix: allow spaces between cardinality and connector in ER relationships",
+      "createdAt": "2026-03-22T00:45:32Z",
+      "diagramType": "er",
+      "author": "nabila401"
+    },
+    {
+      "id": "pr:7537@5cfc1bd",
+      "pr": 7537,
+      "title": "bug/7471: fix gantt font size and auto scale the barHeight and allow gantt to take themeVariables",
+      "createdAt": "2026-03-27T04:53:06Z",
+      "diagramType": "gantt",
+      "author": "ankithapai"
+    },
+    {
+      "id": "pr:7610@0b97250",
+      "pr": 7610,
+      "title": "fix: support nested generic types in class diagram definitions",
+      "createdAt": "2026-04-12T02:15:18Z",
+      "diagramType": "class",
+      "author": "M-a-c"
+    },
+    {
+      "id": "pr:7611@69ed79a",
+      "pr": 7611,
+      "title": "fix: support dashed CSS properties and functions in class diagram styles",
+      "createdAt": "2026-04-12T02:56:43Z",
+      "diagramType": "class",
+      "author": "M-a-c"
+    },
+    {
+      "id": "pr:7733@2a35140",
+      "pr": 7733,
+      "title": "feat(gantt): support configurable workday hours for hour durations",
+      "createdAt": "2026-05-09T15:27:29Z",
+      "diagramType": "gantt",
+      "author": "puneetdixit200"
+    },
+    {
+      "id": "pr:7798@fc6704a",
+      "pr": 7798,
+      "title": "Bug: XY chart - fix chart when x label is written after data",
+      "createdAt": "2026-06-01T15:37:15Z",
+      "diagramType": "xychart",
+      "author": "ngdaniels"
+    },
+    {
+      "id": "pr:7998@d96085c",
+      "pr": 7998,
+      "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+      "createdAt": "2026-07-25T18:47:48Z",
+      "diagramType": "sankey",
+      "author": "Lfan-ke"
+    },
+    {
+      "id": "pr:8010@144f112",
+      "pr": 8010,
+      "title": "fix(class): reuse declared classes in lollipop relationships",
+      "createdAt": "2026-07-29T16:30:04Z",
+      "diagramType": "class",
+      "author": "JamesNguyen42"
+    },
+    {
+      "id": "pr:8183@6c8d62a",
+      "pr": 8183,
+      "title": "fix(flowchart): warn when a click callback is ignored",
+      "createdAt": "2026-08-31T14:45:42Z",
+      "diagramType": "flowchart",
+      "author": "Kjubikstronk"
+    },
+    {
+      "id": "pr:8256@b1e8a26",
+      "pr": 8256,
+      "title": "fix(xychart): support accented Latin axis labels",
+      "createdAt": "2026-09-12T17:03:42Z",
+      "diagramType": "xychart",
+      "author": "pentaoa"
+    },
+    {
+      "id": "pr:8275@c4f06b0",
+      "pr": 8275,
+      "title": "fix(classDiagram): support nested generic types in class definitions (#7648)",
+      "createdAt": "2026-09-19T10:58:43Z",
+      "diagramType": "class",
+      "author": "aashish254"
+    },
+    {
+      "id": "pr:8295@9a3df83",
+      "pr": 8295,
+      "title": "fix(sankey): allow non-ASCII characters in labels",
+      "createdAt": "2026-09-23T08:01:49Z",
+      "diagramType": "sankey",
+      "author": "zlllw"
+    },
+    {
+      "id": "pr:8362@9bf23ec",
+      "pr": 8362,
+      "title": "fix(class): render generics with more than two type arguments",
+      "createdAt": "2026-10-02T14:34:49Z",
+      "diagramType": "class",
+      "author": "jayzhou2309"
+    },
+    {
+      "id": "pr:8378@17c4c80",
+      "pr": 8378,
+      "title": "feat(class): accept guillemet annotation delimiters",
+      "createdAt": "2026-10-04T04:29:55Z",
+      "diagramType": "class",
+      "author": "pasmud"
+    },
+    {
+      "id": "pr:8430@5805188",
+      "pr": 8430,
+      "title": "fix(gantt): honor explicit end dates with custom formats",
+      "createdAt": "2026-10-12T18:55:25Z",
+      "diagramType": "gantt",
+      "author": "Arthur031221"
+    },
+    {
+      "id": "pr:8437@0e125e7",
+      "pr": 8437,
+      "title": "feat(mindmap): support accTitle and accDescr",
+      "createdAt": "2026-10-14T03:16:01Z",
+      "diagramType": "mindmap",
+      "author": "ninadsutrave"
+    },
+    {
+      "id": "pr:8447@8f49fa1",
+      "pr": 8447,
+      "title": "fix: keep lines starting with %% inside quoted strings",
+      "createdAt": "2026-10-15T13:56:44Z",
+      "diagramType": "flowchart",
+      "author": "m-aziz-algullu"
+    },
+    {
+      "id": "pr:8514@acb4058",
+      "pr": 8514,
+      "title": "fix(quadrant): allow 1.0 as a point coordinate",
+      "createdAt": "2026-10-22T06:48:52Z",
+      "diagramType": "quadrant-chart",
+      "author": "spokodev"
+    },
+    {
+      "id": "pr:8524@154c8c9",
+      "pr": 8524,
+      "title": "fix(parser): ignore trailing whitespace in treemap rows",
+      "createdAt": "2026-10-23T14:43:09Z",
+      "diagramType": "treemap",
+      "author": "bercedev"
+    },
+    {
+      "id": "pr:8538@6a31f99",
+      "pr": 8538,
+      "title": "fix(kanban): reject unsupported style statements",
+      "createdAt": "2026-10-23T23:58:33Z",
+      "diagramType": "kanban",
+      "author": "HuizeLiao"
+    },
+    {
+      "id": "pr:8547@968bfaf",
+      "pr": 8547,
+      "title": "fix(xychart): treat orientation case-insensitively",
+      "createdAt": "2026-10-24T07:40:29Z",
+      "diagramType": "xychart",
+      "author": "pujitha24"
+    },
+    {
+      "id": "pr:8548@e9d1755",
+      "pr": 8548,
+      "title": "fix(xychart): only lex vertical/horizontal as orientation after the header",
+      "createdAt": "2026-10-24T07:41:04Z",
+      "diagramType": "xychart",
+      "author": "pujitha24"
+    },
+    {
+      "id": "pr:8561@f0264b6",
+      "pr": 8561,
+      "title": "fix(venn): allow identifiers starting with keyword prefixes followed by a hyphen",
+      "createdAt": "2026-10-26T06:46:34Z",
+      "diagramType": "venn",
+      "author": "SwastikTripathi"
+    },
+    {
+      "id": "pr:8563@9d5ed99",
+      "pr": 8563,
+      "title": "fix(venn): remove lexer rule that swallowed single-char tokens before %%",
+      "createdAt": "2026-10-26T06:55:28Z",
+      "diagramType": "venn",
+      "author": "SwastikTripathi"
+    },
+    {
+      "id": "pr:8578@195eb04",
+      "pr": 8578,
+      "title": "fix(radar): allow identifiers with reserved-word prefixes",
+      "createdAt": "2026-10-27T04:08:38Z",
+      "diagramType": "radar",
+      "author": "momooo15"
+    },
+    {
+      "id": "pr:8797@9005c03",
+      "pr": 8797,
+      "title": "fix(parser): keep the railroad-abnf rule terminator out of comments",
+      "createdAt": "2026-11-14T15:00:38Z",
+      "diagramType": "railroad",
+      "author": "SudeepGowda55"
+    },
+    {
+      "id": "pr:8811@9e73f46",
+      "pr": 8811,
+      "title": "fix(c4): apply named UpdateLayoutConfig attributes to the setting they name",
+      "createdAt": "2026-11-16T05:13:02Z",
+      "diagramType": "c4",
+      "author": "krish-goradia"
+    },
+    {
+      "id": "pr:8831@995f909",
+      "pr": 8831,
+      "title": "fix(parser): ignore trailing whitespace in treemap lines",
+      "createdAt": "2026-11-17T23:42:00Z",
+      "diagramType": "treemap",
+      "author": "scs0209"
+    },
+    {
+      "id": "pr:8892@9f020ce",
+      "pr": 8892,
+      "title": "fix(architecture): allow ids that start with a direction letter",
+      "createdAt": "2026-11-24T04:59:58Z",
+      "diagramType": "architecture",
+      "author": "sanketpatel32"
+    },
+    {
+      "id": "pr:8893@5958839",
+      "pr": 8893,
+      "title": "fix(gantt): honor explicit end dates in the chart dateFormat when excludes are set",
+      "createdAt": "2026-11-24T05:05:54Z",
+      "diagramType": "gantt",
+      "author": "sanketpatel32"
+    },
+    {
+      "id": "pr:8899@d6117d1",
+      "pr": 8899,
+      "title": "fix(flowchart): keep a trailing hex color in linkStyle from being entity-encoded",
+      "createdAt": "2026-11-24T05:34:47Z",
+      "diagramType": "unknown",
+      "author": "sanketpatel32"
+    },
+    {
+      "id": "pr:8904@ebe3ab6",
+      "pr": 8904,
+      "title": "test(flowchart): cover <br> line breaks in tooltips",
+      "createdAt": "2026-11-25T00:15:49Z",
+      "diagramType": "flowchart",
+      "author": "IG-ABHINAV"
+    },
+    {
+      "id": "pr:8923@2f964b2",
+      "pr": 8923,
+      "title": "fix(gantt): keep number-like section labels in declaration order",
+      "createdAt": "2026-11-27T22:36:30Z",
+      "diagramType": "gantt",
+      "author": "mokshupadhyay"
+    },
+    {
+      "id": "pr:8927@bae5143",
+      "pr": 8927,
+      "title": "fix(gantt): accept today as a task end date",
+      "createdAt": "2026-11-28T14:23:10Z",
+      "diagramType": "gantt",
+      "author": "Pra-j"
+    }
+  ],
+  "refused": [],
+  "total": 40,
+  "baseBranch": "main",
+  "readBack": {
+    "tickedRead": 0,
+    "ticksOffered": 0,
+    "tickTime": "00:00",
+    "merges": [],
+    "ticks": {
+      "prs": [],
+      "oneRunBox": false
+    },
+    "raiseCap": false,
+    "cap": 5,
+    "ownMergesTime": null,
+    "retries": [],
+    "portAnyway": [],
+    "answers": [],
+    "notes": [],
+    "record": {
+      "runId": null,
+      "runDate": null,
+      "owner": null,
+      "offered": [],
+      "ticked": [],
+      "ignored": [],
+      "actions": []
+    }
+  },
+  "endAt": "2026-12-20T13:00:00.000Z"
+}

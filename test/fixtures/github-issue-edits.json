@@ -1,0 +1,47 @@
+{
+  "data": {
+    "repository": {
+      "issue": {
+        "userContentEdits": {
+          "nodes": [
+            {
+              "editor": {
+                "login": "fresh-branch"
+              },
+              "editedAt": "2026-12-20T02:42:00Z",
+              "diff": "# Report, 20 Dec: Needs you: 3\n\n**Needs you: 3.** 5 of 9 checked, 3 ported, 0 merged.\n\nBoxes are read at 19:00 IST on 21 Dec. An unticked box changes nothing.\n\n- [x] Merge 6970 (#2). Contributor's values kept: 4 of 4. <!-- fb:2026-12-20:merge:6970 -->\n- [x] Merge 7311 (#3). Proof rewritten: 3 of 5 kept. <!-- fb:2026-12-20:merge:7311 -->\n- [ ] Merge 7500 (#4). Contributor's values kept: 2 of 2. <!-- fb:2026-12-20:merge:7500 -->\n- [x] Let the next run merge up to 5 of its own ports: every contributor's value kept, all three checks green. <!-- fb:2026-12-20:own-merges -->\n- [x] Raise the merge cap from 5 to 8. <!-- fb:2026-12-20:cap -->\n- [x] Merge 6970 (a box from the 19 Dec report). <!-- fb:2026-12-19:merge:6970 -->\n- [x] Port 9999 anyway. Typed by hand. <!-- fb:2026-12-20:port-anyway:9999 -->\n"
+            },
+            {
+              "editor": {
+                "login": "helper-bob"
+              },
+              "editedAt": "2026-12-20T02:30:00Z",
+              "diff": "# Report, 20 Dec: Needs you: 3\n\n**Needs you: 3.** 5 of 9 checked, 3 ported, 0 merged.\n\nBoxes are read at 19:00 IST on 21 Dec. An unticked box changes nothing.\n\n- [ ] Merge 6970 (#2). Contributor's values kept: 4 of 4. <!-- fb:2026-12-20:merge:6970 -->\n- [x] Merge 7311 (#3). Proof rewritten: 3 of 5 kept. <!-- fb:2026-12-20:merge:7311 -->\n- [ ] Merge 7500 (#4). Contributor's values kept: 2 of 2. <!-- fb:2026-12-20:merge:7500 -->\n- [x] Let the next run merge up to 5 of its own ports: every contributor's value kept, all three checks green. <!-- fb:2026-12-20:own-merges -->\n- [ ] Raise the merge cap from 5 to 8. <!-- fb:2026-12-20:cap -->\n- [x] Merge 6970 (a box from the 19 Dec report). <!-- fb:2026-12-19:merge:6970 -->\n- [x] Port 9999 anyway. Typed by hand. <!-- fb:2026-12-20:port-anyway:9999 -->\n"
+            },
+            {
+              "editor": {
+                "login": "fresh-branch"
+              },
+              "editedAt": "2026-12-20T02:20:00Z",
+              "diff": "# Report, 20 Dec: Needs you: 3\n\n**Needs you: 3.** 5 of 9 checked, 3 ported, 0 merged.\n\nBoxes are read at 19:00 IST on 21 Dec. An unticked box changes nothing.\n\n- [ ] Merge 6970 (#2). Contributor's values kept: 4 of 4. <!-- fb:2026-12-20:merge:6970 -->\n- [ ] Merge 7311 (#3). Proof rewritten: 3 of 5 kept. <!-- fb:2026-12-20:merge:7311 -->\n- [ ] Merge 7500 (#4). Contributor's values kept: 2 of 2. <!-- fb:2026-12-20:merge:7500 -->\n- [x] Let the next run merge up to 5 of its own ports: every contributor's value kept, all three checks green. <!-- fb:2026-12-20:own-merges -->\n- [ ] Raise the merge cap from 5 to 8. <!-- fb:2026-12-20:cap -->\n- [x] Merge 6970 (a box from the 19 Dec report). <!-- fb:2026-12-19:merge:6970 -->\n- [x] Port 9999 anyway. Typed by hand. <!-- fb:2026-12-20:port-anyway:9999 -->\n"
+            },
+            {
+              "editor": {
+                "login": "fresh-branch"
+              },
+              "editedAt": "2026-12-20T01:55:00Z",
+              "diff": "# Report, 20 Dec: Needs you: 3\n\n**Needs you: 3.** 5 of 9 checked, 3 ported, 0 merged.\n\nBoxes are read at 19:00 IST on 21 Dec. An unticked box changes nothing.\n\n- [ ] Merge 6970 (#2). Contributor's values kept: 4 of 4. <!-- fb:2026-12-20:merge:6970 -->\n- [ ] Merge 7311 (#3). Proof rewritten: 3 of 5 kept. <!-- fb:2026-12-20:merge:7311 -->\n- [ ] Merge 7500 (#4). Contributor's values kept: 2 of 2. <!-- fb:2026-12-20:merge:7500 -->\n- [x] Let the next run merge up to 5 of its own ports: every contributor's value kept, all three checks green. <!-- fb:2026-12-20:own-merges -->\n- [ ] Raise the merge cap from 5 to 8. <!-- fb:2026-12-20:cap -->\n"
+            },
+            {
+              "editor": {
+                "login": "fresh-branch"
+              },
+              "editedAt": "2026-12-20T00:30:00Z",
+              "diff": "# Report, 20 Dec: Needs you: 3\n\n**Needs you: 3.** 5 of 9 checked, 3 ported, 0 merged.\n\nBoxes are read at 19:00 IST on 21 Dec. An unticked box changes nothing.\n\n- [ ] Merge 6970 (#2). Contributor's values kept: 4 of 4. <!-- fb:2026-12-20:merge:6970 -->\n- [ ] Merge 7311 (#3). Proof rewritten: 3 of 5 kept. <!-- fb:2026-12-20:merge:7311 -->\n- [ ] Merge 7500 (#4). Contributor's values kept: 2 of 2. <!-- fb:2026-12-20:merge:7500 -->\n- [ ] Let the next run merge up to 5 of its own ports: every contributor's value kept, all three checks green. <!-- fb:2026-12-20:own-merges -->\n- [ ] Raise the merge cap from 5 to 8. <!-- fb:2026-12-20:cap -->\n"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

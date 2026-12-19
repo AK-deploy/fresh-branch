@@ -1,0 +1,42 @@
+{
+ "legId": "pr:8578@195eb04/verdict",
+ "item": "pr:8578@195eb04",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:8578@195eb04",
+   "pr": 8578,
+   "title": "fix(radar): allow identifiers with reserved-word prefixes",
+   "createdAt": "2026-10-27T04:08:38Z",
+   "diagramType": "unknown"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "The bug still reproduces on v13, but v13 rejects names that start with `circle`, `polygon`, `true`, `false` or `title` on purpose, as v12 does (D357, `lexer.ts`, `language.spec.ts`), so accepting them is new syntax that conflicts with D357 and needs a new decision file (D636) first.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "The bug still reproduces on v13, but v13 rejects names that start with `circle`, `polygon`, `true`, `false` or `title` on purpose, as v12 does (D357, `lexer.ts`, `language.spec.ts`), so accepting them is new syntax that conflicts with D357 and needs a new decision file (D636) first."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T17:09:41.093Z",
+ "omegaRuns": [
+  "workflow_run_52553f10-e62e-443f-8eee-a700fd7bc486"
+ ]
+}

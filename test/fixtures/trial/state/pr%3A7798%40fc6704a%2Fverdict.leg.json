@@ -1,0 +1,42 @@
+{
+ "legId": "pr:7798@fc6704a/verdict",
+ "item": "pr:7798@fc6704a",
+ "leg": "verdict",
+ "status": "finished",
+ "input": {
+  "item": {
+   "id": "pr:7798@fc6704a",
+   "pr": 7798,
+   "title": "Bug: XY chart - fix chart when x label is written after data",
+   "createdAt": "2026-06-01T15:37:15Z",
+   "diagramType": "xychart"
+  }
+ },
+ "checkpoint": null,
+ "output": {
+  "verdict": "NEEDS_DECISION",
+  "reason": "Porting the fix would reverse the recorded decision D386, which keeps v12's result for a plot written before its `x-axis` and warns with `XYCHART_PLOT_BEFORE_AXIS`, so a maintainer must supersede it (D636) first.",
+  "checked": false,
+  "toPort": false,
+  "testSaid": null,
+  "carried": false,
+  "reading": {
+   "verdict": "NEEDS_DECISION",
+   "reason": "Porting the fix would reverse the recorded decision D386, which keeps v12's result for a plot written before its `x-axis` and warns with `XYCHART_PLOT_BEFORE_AXIS`, so a maintainer must supersede it (D636) first."
+  }
+ },
+ "starts": {
+  "propose": 1,
+  "proof": 1,
+  "base_run": 1,
+  "compare": 1,
+  "reproduce": 1,
+  "reproduce_run": 1,
+  "decide": 1
+ },
+ "inflightStep": null,
+ "updatedAt": "2026-12-18T16:21:25.732Z",
+ "omegaRuns": [
+  "workflow_run_367b50c1-15eb-47ac-8440-2d83160a86bd"
+ ]
+}
