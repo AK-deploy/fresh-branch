@@ -345,6 +345,9 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       } else if (port.ready) {
         const closed = port.closedPr === undefined ? "" : ` #${port.closedPr} was closed, so it was not reused.`;
         write({ ...at, kind: "port.ready", role: "Gate", sentence: `${item.pr}: pushed ${port.branch}, opened #${port.prNumber} as a draft.${closed}`, data: { pr_number: port.prNumber, head_sha: port.headSha, ...(port.closedPr === undefined ? {} : { closed_pr: port.closedPr }) } });
+      } else if (port.stuck === true) {
+        // The Porter stopped, not the Examiner: its sentence is the line, and the park line follows.
+        write({ ...at, kind: "port.stuck", role: "Porter", sentence: `${item.pr}: ${port.reason}`, data: { reason: port.reason, step: port.parkStep ?? null } });
       } else if (!port.checksGreen) {
         const check = port.blockedCheck ?? null;
         const by = check ? `the Examiner's ${check} check` : "the Examiner";

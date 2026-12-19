@@ -31,10 +31,45 @@ export interface StoredItem {
   gateTries: number;
   /** The leg and step the item is parked at, and why. Absent when nothing is parked. */
   parked?: { leg: string; step: string | null; reason: string };
-  /** True when a merge attempt merged the port. */
+  /** True when a merge attempt merged the port, or GitHub says its copy pull request was merged outside Fresh Branch. */
   merged: boolean;
+  /**
+   * The port leg ended NEEDS_DECISION: the Porter stopped for a decision (role Porter, its `The port needs a decision:`
+   * sentence) or the Reviewer said one is needed (role Reviewer, its note).
+   */
+  decision?: { text: string; role: "Porter" | "Reviewer" };
+  /** The verdict leg finished but Tirion's verdict could not be read: what it said instead. */
+  notJudged?: string;
+  /** The newest merge attempt ended without merging, and why. Absent when none did, or a later one merged. */
+  mergeStop?: { reason: MergeStop; sentence: string };
+  /** The head the copy pull request should be at: the last repair a gate leg pushed, else the port's own. */
+  copyHead?: string;
+  /** What GitHub said at a night start about the copy pull request, when it changed outside Fresh Branch. */
+  outside?: CopyPrOutside;
   /** The newest write among the item's records, in milliseconds. */
   updatedMs: number;
+}
+
+/** How a merge attempt can end without merging and leave the port to be tried again. */
+export type MergeStop = "conflict" | "proof_failed" | "head_changed";
+const MERGE_STOPS: readonly string[] = ["conflict", "proof_failed", "head_changed"];
+
+/** The leg name of the record a night start writes when a copy pull request changed outside Fresh Branch. */
+export const COPY_PR_LEG = "copy-pr";
+
+/** The output of a `copy-pr` record: how the copy pull request changed outside Fresh Branch. */
+export interface CopyPrOutside {
+  state: "merged" | "closed" | "head_changed";
+  prNumber: number;
+  /** The head GitHub reported. */
+  headSha: string | null;
+  /** The sentence the report says once, such as `#45 was closed outside Fresh Branch.` */
+  sentence: string;
+}
+
+/** 1 for `merge`, n for `merge-n`. */
+function mergeNumber(leg: string): number {
+  return Number(/^merge-(\d+)$/.exec(leg)?.[1] ?? "1");
 }
 
 /** A finished record's output, or null. */
@@ -78,6 +113,7 @@ export function storedItems(store: Pick<CheckpointStore, "list">, asOfMs?: numbe
 
     const verdictLeg = leg("verdict");
     const verdict = outputOf<VerdictOutput>(verdictLeg);
+    if (verdict && verdict.verdict === null && verdict.judged === false) stored.notJudged = verdict.reason;
     if (verdict) {
       stored.verdict = verdict.verdict;
       if (verdict.testSaid === "fails" || verdict.testSaid === "passes") {
@@ -91,8 +127,11 @@ export function storedItems(store: Pick<CheckpointStore, "list">, asOfMs?: numbe
     const port = outputOf<PortOutput>(portLeg);
     if (portLeg?.status === "parked") stored.parked = parkOf(portLeg);
     else if (port?.parkReason !== undefined) stored.parked = { leg: "port", step: port.parkStep ?? null, reason: port.parkReason };
+    else if (port?.decision !== undefined) stored.decision = { text: port.decision, role: "Porter" };
+    else if (port?.downgraded === true && !port.ready) stored.decision = { text: port.reason, role: "Reviewer" };
     else if (port?.ready && port.prNumber !== null) {
       stored.copyPr = port.prNumber;
+      if (port.headSha) stored.copyHead = port.headSha;
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
         const gateLeg = leg(`gate-${attempt}`);
         if (!gateLeg) break;
@@ -103,6 +142,7 @@ export function storedItems(store: Pick<CheckpointStore, "list">, asOfMs?: numbe
         const gate = outputOf<GateOutput>(gateLeg);
         if (!gate) break;
         stored.gateTries = attempt;
+        if (gate.headSha) stored.copyHead = gate.headSha;
         if (gate.action === "pass") stored.gate = "passed";
         else if (gate.action === "park") stored.parked = { leg: gateLeg.leg, step: null, reason: gate.sentences.join(" ") };
         else stored.gate = "failed";
@@ -110,6 +150,17 @@ export function storedItems(store: Pick<CheckpointStore, "list">, asOfMs?: numbe
       }
     }
     stored.merged = records.some((r) => isMergeLeg(r.leg) && outputOf<MergeOutput>(r)?.merged === true);
+    // The newest merge attempt that finished says how merging stands: a conflict, a failed proof or a changed head waits
+    // for "Try again"; a later attempt that merged ends it.
+    const merges = records.filter((r) => isMergeLeg(r.leg) && r.status === "finished").sort((a, b) => mergeNumber(a.leg) - mergeNumber(b.leg));
+    const lastMerge = outputOf<MergeOutput>(merges[merges.length - 1]);
+    if (lastMerge && !lastMerge.merged && MERGE_STOPS.includes(lastMerge.reason)) stored.mergeStop = { reason: lastMerge.reason as MergeStop, sentence: lastMerge.sentence };
+    // What GitHub said about the copy pull request, when it is the one the store knows.
+    const outside = outputOf<CopyPrOutside>(leg(COPY_PR_LEG));
+    if (outside && stored.copyPr !== undefined && outside.prNumber === stored.copyPr) {
+      stored.outside = outside;
+      if (outside.state === "merged") stored.merged = true;
+    }
     out.push(stored);
   }
   return out.sort((a, b) => a.pr - b.pr || a.updatedMs - b.updatedMs);

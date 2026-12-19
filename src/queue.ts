@@ -17,6 +17,7 @@ import { judgeTicks, parseTicks } from "./readback.js";
 import type { BoxKind } from "./report.js";
 import type { SonarClient } from "./sonar.js";
 import type { MergeTick } from "./worker.js";
+import { COPY_PR_LEG } from "./storeFacts.js";
 import type { SavedQueue } from "./runFolder.js";
 
 const REFUSAL_SENTENCES: Record<string, string> = {
@@ -374,6 +375,8 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
   };
   const actions: ReadbackAction[] = [];
   const merges: MergeTick[] = [];
+  /** The raw time of the tick each merge in `merges` was made for. */
+  const mergeTickTimes = new Map<number, string>();
   const retries: number[] = [];
   const portAnyway: number[] = [];
   const answers: OwnerAnswer[] = [];
@@ -395,6 +398,16 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
     }
     switch (tick.kind) {
       case "merge": {
+        // The same port ticked on two reports, or in two edits, is merged once, at the time of its first tick.
+        const earlier = merges.find((m) => m.candidate.pr === pr);
+        if (earlier) {
+          const first = mergeTickTimes.get(pr!) ?? tick.time;
+          if (Date.parse(tick.time) < Date.parse(first)) {
+            earlier.tickTime = at;
+            mergeTickTimes.set(pr!, tick.time);
+          }
+          break;
+        }
         const offered = offeredBoxes.find((box) => box.marker === tick.marker);
         const copyPr = await deps.git.findPrByHead(`port/${pr}`);
         if (!copyPr || copyPr.state !== "OPEN") {
@@ -404,6 +417,7 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
         } else {
           const item = deps.items.find((i) => i.pr === pr) ?? toItem(await deps.reader.getPull(config.upstream, pr!), config.pin);
           merges.push(await mergeTickFor(config, deps, item, copyPr, offered.headSha, at));
+          mergeTickTimes.set(pr!, tick.time);
           act(tick.kind, pr, true, `${pr}: merged first this run if the head is still the one offered and the checks are green.`);
         }
         break;
@@ -479,7 +493,8 @@ export async function readBack(config: ReadBackConfig, deps: ReadBackDeps): Prom
  */
 export function resetAttempts(store: Pick<CheckpointStore, "list" | "save" | "remove">, pr: number): string[] {
   const mine = store.list().filter((record) => record.item.startsWith(`pr:${pr}@`));
-  const portWork = (record: LegRecord): boolean => record.leg === "port" || /^(?:gate|merge)-\d+$/.test(record.leg) || record.leg === "merge";
+  // What GitHub said about the old copy pull request goes too: the next port opens or reuses its own.
+  const portWork = (record: LegRecord): boolean => record.leg === "port" || /^(?:gate|merge)-\d+$/.test(record.leg) || record.leg === "merge" || record.leg === COPY_PR_LEG;
   // A verdict leg whose verdict could not be read judged nothing, and one no test could check (none ran, or it ran out
   // of time) showed nothing, so "Try again" runs it again.
   const notJudged = (record: LegRecord): boolean => record.leg === "verdict" && record.status === "finished" && (record.output as VerdictOutput | null)?.verdict === null;

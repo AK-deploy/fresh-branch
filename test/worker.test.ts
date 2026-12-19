@@ -1242,6 +1242,9 @@ describe("port anyway", () => {
     await night({ items: [P6970], merges: [] });
     expect(lines("port.needs_decision")).toEqual([]);
     expect(lines("item.parked").map((l) => l.sentence).join(" ")).toContain("The Porter could not go on: The capture tool hit its limit.");
+    // The Porter stopped, not the Examiner: a port.stuck line with its sentence, and no Examiner line.
+    expect(lines("examiner.blocked")).toEqual([]);
+    expect(lines("port.stuck").map((l) => [l.role, l.sentence])).toEqual([["Porter", "6970: The Porter could not go on: The capture tool hit its limit."]]);
     const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
     const boxes = report.boxes.map((b) => `${b.kind}:${b.pr}`);
     expect(boxes).toContain("retry:6970");

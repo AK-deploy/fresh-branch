@@ -461,6 +461,26 @@ describe("readBack", () => {
     expect(none).toMatchObject({ tickedRead: 0, record: { alsoRead: ["2026-12-01"] } });
   });
 
+  it("5. merges a port ticked on two reports once, at the time of its first tick", async () => {
+    const merge19 = "- [x] Merge 6970. <!-- fb:2026-12-19:merge:6970 -->";
+    const merge20 = "- [x] Merge 6970. <!-- fb:2026-12-20:merge:6970 -->";
+    const unread: LastReport = { runId: "2026-12-19", runDate: "2026-12-19", mergeCap: 5, mergeCapNext: 8, offered: [{ marker: "2026-12-19:merge:6970", kind: "merge", pr: 6970, headSha: HEAD }] };
+    const edits: IssueEdit[] = [
+      // Newest first: the owner ticked Merge 6970 on the 19 Dec report, which could not be read, and again on 20 Dec.
+      { login: "fresh-branch", editedAt: "2026-12-21T03:00:00Z", body: merge20 },
+      { login: "fresh-branch", editedAt: "2026-12-20T14:00:00Z", body: merge20.replace("[x]", "[ ]") },
+      { login: "fresh-branch", editedAt: "2026-12-20T02:00:00Z", body: merge19 },
+      { login: "fresh-branch", editedAt: "2026-12-19T14:00:00Z", body: merge19.replace("[x]", "[ ]") },
+    ];
+    const history: IssueHistory = { issueEdits: async () => edits, repoOwner: async () => "fresh-branch" };
+    const back = await readBack(config, deps({ 6970: info(2) }, "OK", JSON.stringify({ body: merge20 }), portedBoth, { history, last, unread: [unread] }));
+    expect(back.record.ticked.map((t) => t.marker)).toEqual(["2026-12-20:merge:6970", "2026-12-19:merge:6970"]);
+    expect(back.merges.map((m) => m.item.pr)).toEqual([6970]);
+    expect(back.ticks.prs).toEqual([6970]);
+    expect(back.merges[0]!.tickTime).toBe("07:30");
+    expect(back.record.actions.filter((a) => a.action === "merge")).toHaveLength(1);
+  });
+
   it("does not reset a retry for an item that is not in tonight's queue", async () => {
     const back = await readBack(config, deps({}, "OK", retryIssue, portedBoth, { history: ownerHistory, last: offeredAll, items: [] }));
     expect(back.retries).toEqual([]);

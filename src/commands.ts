@@ -29,6 +29,9 @@ import type { ReadBack } from "./queue.js";
 import { ghCommandRunner, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "./realDeps.js";
 import type { Io } from "./realDeps.js";
 import { cleanTirionStorage } from "./tirion.js";
+import { checkCopyPrs, copyPrViewArgs, parseCopyPrView } from "./copyPrs.js";
+import type { CheckpointStore } from "./checkpoints.js";
+import type { ToolRunner } from "./gitOps.js";
 import { renderIssue, summarise } from "./report.js";
 import { storedItems } from "./storeFacts.js";
 import type { StoredItem } from "./storeFacts.js";
@@ -136,7 +139,17 @@ export function resolveInfo(io: Io, paths: RunPaths, date: string, flags: InfoFl
 }
 
 function itemFacts(queue: SavedQueue): ItemFacts[] {
-  return queue.items.map((item) => ({ pr: item.pr, title: item.title, diagramType: item.diagramType, openedDate: item.createdAt.slice(0, 10) }));
+  return queue.items.map((item) => ({ pr: item.pr, id: item.id, title: item.title, diagramType: item.diagramType, openedDate: item.createdAt.slice(0, 10) }));
+}
+
+/**
+ * The context with each queued item's id, so the report knows the head tonight's queue holds. A context saved before
+ * ids were kept takes them from the saved queue.
+ */
+export function withQueueIds(context: RunContext, queue: Pick<SavedQueue, "items"> | null): RunContext {
+  if (!queue || !context.items) return context;
+  const ids = new Map(queue.items.map((item) => [item.pr, item.id]));
+  return { ...context, items: context.items.map((facts) => (facts.id === undefined && ids.has(facts.pr) ? { ...facts, id: ids.get(facts.pr) } : facts)) };
 }
 
 /** The merge cap this run has: what the read-back found, or the base cap. It is never carried over from an earlier run. */
@@ -146,7 +159,7 @@ function capOf(back: ReadBack | null | undefined): number {
 }
 
 /** The facts the report needs that the ledger lacks, from what the worker saved at its first start. */
-export function contextFor(date: string, queue: SavedQueue | null, back: ReadBack | null): RunContext {
+export function contextFor(date: string, queue: (SavedQueue & { outside?: string[] }) | null, back: ReadBack | null): RunContext {
   const cap = capOf(back);
   const readDate = back?.record?.runDate;
   return {
@@ -159,10 +172,33 @@ export function contextFor(date: string, queue: SavedQueue | null, back: ReadBac
     prevDate: readDate ? dayLabel(readDate) : dayLabel(date, -1),
     afterPin: 0,
     items: queue ? itemFacts(queue) : [],
+    ...(queue?.outside && queue.outside.length > 0 ? { outside: [...queue.outside] } : {}),
   };
 }
 
-type SavedNight = SavedQueue & { readBack: ReadBack };
+/**
+ * Reads the state of every open copy pull request once at the night start, one `gh pr view` each through the network
+ * retry, and records each one changed outside Fresh Branch. Returns the sentences for tonight's report. A read that
+ * still fails leaves the rest as the store has them, says so in the log, and the night runs on.
+ */
+export async function readCopyPrs(store: Pick<CheckpointStore, "list" | "load" | "save">, tools: ToolRunner, copy: string, io: Pick<Io, "now" | "sleep" | "err">, logPath: string): Promise<string[]> {
+  const clock = { now: () => io.now(), sleep: (ms: number) => io.sleep(ms) };
+  const log = (line: string): void => {
+    io.err(line);
+    appendFileSync(logPath, `${line}\n`, "utf8");
+  };
+  const view = (prNumber: number) =>
+    retryTransient(async () => parseCopyPrView(await tools("gh", copyPrViewArgs(copy, prNumber))), clock, STARTUP_NETWORK_LIMIT_MS, (waitMs, error) =>
+      log(waitSentence(`The read of copy pull request #${prNumber}`, waitMs, error)),
+    );
+  const done = await checkCopyPrs(store, view, () => io.now());
+  if (done.failed !== undefined) log(`The copy pull requests could not all be read from GitHub, so the rest keep what the store says: ${message(done.failed)}`);
+  for (const sentence of done.sentences) appendFileSync(logPath, `${sentence}\n`, "utf8");
+  return done.sentences;
+}
+
+/** What the worker saves at its first start: the queue, the read-back and what GitHub said about the copy pull requests. */
+type SavedNight = SavedQueue & { readBack: ReadBack; outside?: string[] };
 
 // ---- report ----
 
@@ -187,7 +223,7 @@ function buildReport(paths: RunPaths, date: string, stripUrl: string | null = "s
   const lines = readLedger(readText(paths.ledger));
   if (lines.length === 0) throw new UsageError(`There is no ledger for ${date} at ${paths.ledger}, so there is nothing to report.`);
   const saved = readJson<SavedNight>(paths.queue);
-  const known = readJson<RunContext>(paths.context) ?? contextFor(date, saved, saved?.readBack ?? null);
+  const known = withQueueIds(readJson<RunContext>(paths.context) ?? contextFor(date, saved, saved?.readBack ?? null), saved);
   // The timer's own file says when the plug could not be pulled; the ledger never hears of it.
   const notPulled = plugNotPulled(readText(paths.witness));
   const context = notPulled === undefined ? known : { ...known, plugNotPulled: notPulled };
@@ -522,8 +558,9 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         if (last) markUnread(root, last);
         writeJson(paths.readback, back.record);
       }
+      const outside = await readCopyPrs(checkpoints, tools, info.copy, io, paths.log);
       // The end is worked out once, here, and saved with the queue: a restart reuses it.
-      saved = { ...queue, baseBranch, readBack: back, endAt: endTime(cmd.date, cmd.end, io.now()).toISOString() };
+      saved = { ...queue, baseBranch, readBack: back, ...(outside.length > 0 ? { outside } : {}), endAt: endTime(cmd.date, cmd.end, io.now()).toISOString() };
       writeJson(paths.queue, saved);
       // The report's ticks are used up once this run has read them and saved what it did, whether or not the next report is posted.
       for (const runId of readDone) markConsumed(root, runId);

@@ -252,6 +252,11 @@ describe("renderIssue on the sample night", () => {
     // The same on a night with no kill line at all.
     const quiet = renderIssue(summarise([line("run.end", { data: { not_reached: 0 } })], plain({ plugNotPulled: "the supervisor had not written a worker id" })), { stripUrl: "s.png" });
     expect(quiet.body.split("\n")).toContain("The plug was not pulled: the supervisor had not written a worker id.");
+    // 7. Nothing else went wrong, but the plug was not pulled: the issue never says "Nothing." before it.
+    expect(quiet.body).not.toContain("Nothing.");
+    expect(quiet.body).toContain("### Went wrong\n\nThe plug was not pulled: the supervisor had not written a worker id.\n");
+    const calm = renderIssue(summarise([line("run.end", { data: { not_reached: 0 } })], plain()), { stripUrl: "s.png" });
+    expect(calm.body).toContain("### Went wrong\n\nNothing.\n");
   });
 });
 

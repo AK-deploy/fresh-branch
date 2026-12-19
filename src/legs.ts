@@ -354,6 +354,8 @@ export interface PortOutput {
   alreadyFixed?: boolean;
   /** The copy pull request an earlier round opened, closed or merged since, which this port did not reuse. */
   closedPr?: number;
+  /** The Porter ended `PORT: STUCK`: nothing was examined, and `reason` is the Porter's sentence. */
+  stuck?: boolean;
 }
 
 export interface GateOutput {
@@ -1112,7 +1114,7 @@ function portOutcome(a: Args): PortOutput {
   // The Porter stopped the work: nothing was examined, and the item needs a decision.
   if (end.kind === "stopped") return { ...nothingChecked, reason: end.reason, decision: end.reason };
   // The Porter is stuck: the item is parked with its sentence at the step that said it, and offered "Try again".
-  if (end.kind === "stuck") return { ...nothingChecked, reason: end.reason, parkReason: end.reason, parkStep: stuckStep(a) };
+  if (end.kind === "stuck") return { ...nothingChecked, reason: end.reason, parkReason: end.reason, parkStep: stuckStep(a), stuck: true };
   // The last examination: after the Reviewer's fix when there was one, else the one the Reviewer read.
   const examine = a.review_examine as { green: boolean; fixturesOutsideType: number; check?: string; sentence: string };
   const review = a.re_review as Review;

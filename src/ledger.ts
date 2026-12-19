@@ -16,7 +16,7 @@ export const ROLES = [
 export type Role = (typeof ROLES)[number];
 
 /** The kinds that appear only in the log and never on the strip: the four of the design, and the ticks the read-back ignored. */
-export const LOG_ONLY_KINDS = ["intake.refused", "port.ready", "tirion.wasted", "upstream.closed", "readback.ignored", "examiner.check", "reviewer.notes"] as const;
+export const LOG_ONLY_KINDS = ["intake.refused", "port.ready", "tirion.wasted", "upstream.closed", "readback.ignored", "examiner.check", "reviewer.notes", "port.stuck"] as const;
 
 export const EVENT_KINDS = [
   "readback",

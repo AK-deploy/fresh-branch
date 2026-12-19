@@ -107,7 +107,8 @@ describe("contextFor", () => {
     const queue: SavedQueue = { items: [{ id: "pr:1@abc1234", pr: 1, title: "T", createdAt: "2025-05-06T00:00:00Z", diagramType: "gantt" }], refused: [], total: 9 };
     const plain = contextFor(DATE, queue, null);
     expect(plain).toMatchObject({ runId: DATE, queueTotal: 9, mergeCap: 5, mergeCapNext: 8, nextDate: "22 Dec", prevDate: "20 Dec" });
-    expect(plain.items).toEqual([{ pr: 1, title: "T", diagramType: "gantt", openedDate: "2025-05-06" }]);
+    // Each item carries its id, so the report knows the head tonight's queue holds.
+    expect(plain.items).toEqual([{ pr: 1, id: "pr:1@abc1234", title: "T", diagramType: "gantt", openedDate: "2025-05-06" }]);
     const back: ReadBack = {
       tickedRead: 1,
       ticksOffered: 1,

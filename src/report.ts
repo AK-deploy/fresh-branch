@@ -3,7 +3,7 @@
 // Product design: section 7 "Morning report spec"; words from ui/issue/TEMPLATE.md.
 import type { LedgerLine } from "./ledger.js";
 import { accountTime, TIME_STATES, type MinutesByState } from "./timeStates.js";
-import type { StoredItem } from "./storeFacts.js";
+import type { MergeStop, StoredItem } from "./storeFacts.js";
 import { issueText } from "./textLint.js";
 import { lines, withoutStop } from "./lineText.js";
 
@@ -23,7 +23,7 @@ export const HEAD_BOX_KINDS: readonly string[] = ["port-anyway", "sweep-port", "
 export const MAX_SHOWN_BOXES = 7;
 const MAX_TIMELINE_LINES = 12;
 
-export type ItemState = "merged" | "open" | "parked" | "over_cap" | "held" | "not_ported";
+export type ItemState = "merged" | "open" | "closed" | "parked" | "over_cap" | "held" | "not_ported";
 export type QuoteRole = "Verdict" | "Reviewer" | "Porter";
 
 export interface GateScan {
@@ -77,6 +77,11 @@ export interface SummaryItem {
   parkedAt?: { leg: string; step: string | null };
   /** The ticked port conflicted with the base branch after an earlier merge, so it is offered to be ported again. */
   mergeConflict?: boolean;
+  /**
+   * The last merge attempt ended without merging: a conflict with the base branch, a proof that failed on it, or a port
+   * branch that changed (by a merge attempt, or outside Fresh Branch). The port is offered "Try again", never a merge.
+   */
+  mergeStopped?: MergeStop;
   pathsGone?: number;
   pathsTouched?: number;
   /** True when the verdict came from reading alone because no test could run. */
@@ -99,8 +104,11 @@ export interface SummaryItem {
   upstreamUrl?: string;
 }
 
-/** Facts about an item that the ledger lines do not carry. They win over what the lines say. */
-export type ItemFacts = Partial<Omit<SummaryItem, "id">> & { pr: number };
+/**
+ * Facts about an item that the ledger lines do not carry. They win over what the lines say. The id, when given, is the
+ * item as tonight's queue has it, so it names the pull request's current head.
+ */
+export type ItemFacts = Partial<SummaryItem> & { pr: number };
 
 /** What the report needs from outside the ledger lines. */
 export interface RunContext {
@@ -119,7 +127,13 @@ export interface RunContext {
   notReached?: number[];
   /** The item whose contributor's diagram failed at the pin and draws at the port. */
   pairPr?: number;
+  /**
+   * Tonight's queue. When given, a box that needs the item queued (port anyway, Try again) is offered only for an item in
+   * it; when absent, every item counts as queued.
+   */
   items?: ItemFacts[];
+  /** What GitHub said at the night start about copy pull requests changed outside Fresh Branch, one sentence each. */
+  outside?: string[];
 }
 
 export interface Box {
@@ -128,6 +142,15 @@ export interface Box {
   /** For a port-anyway, sweep-port or retry box: the item's upstream head, the part of its id after `@`. */
   head?: string;
   shown: boolean;
+}
+
+/** An open copy pull request of an older head of the upstream pull request. */
+export interface Superseded {
+  pr: number;
+  copyPr: number;
+  /** The head it was ported from, and the head the pull request has now. */
+  head: string;
+  now: string;
 }
 
 export interface KillFacts {
@@ -203,6 +226,10 @@ export interface LedgerSummary {
   timeMinutes: MinutesByState;
   timeline: { hm: string; sentence: string }[];
   pairPr?: number;
+  /** Open copy pull requests ported from a head the upstream pull request has since moved on from. */
+  superseded: Superseded[];
+  /** Copy pull requests that changed outside Fresh Branch, said once on the night it was found. */
+  outside: string[];
   oldest?: number;
   longest?: number;
   quickest?: number;
@@ -299,6 +326,8 @@ interface Work {
   /** A leg was parked after failing too often (not a SonarQube park). */
   stopped: boolean;
   merged: boolean;
+  /** GitHub says the copy pull request was closed outside Fresh Branch. */
+  closed: boolean;
   failed: GateScan[];
   /** Facts that came from the checkpoint store, not tonight's ledger: they never count toward tonight's figures. */
   stored: { verdict: boolean; copyPr: boolean; merged: boolean; gate: boolean };
@@ -359,26 +388,40 @@ function pickTimeline(lines: readonly LedgerLine[]): { hm: string; sentence: str
 
 /**
  * Adds what the checkpoint store says to the facts the lines built, where the lines say nothing. An item tonight's
- * ledger or context names takes the store's record for the same head; an item they do not name is added when its port
- * stands open (not merged) or a park of it still stands. A record for another head of the same pull request is not used.
+ * ledger or context names with a head takes only the store's records for that head; an open copy pull request of an
+ * older head is listed in `superseded` instead. An item named without a head takes its newest records. An item nobody
+ * names is added when its port stands open (not merged, not closed) or, while it is queued, a park of it still stands.
  */
 function applyStored(
   works: ReadonlyMap<number, Work>,
   work: (pr: number, id?: string) => Work,
   factKeys: ReadonlyMap<number, ReadonlySet<string>>,
   stored: readonly StoredItem[],
+  queued: (pr: number) => boolean,
+  superseded: Superseded[],
 ): void {
-  const chosen = new Map<number, StoredItem>();
-  for (const s of stored) {
-    const named = works.get(s.pr)?.item.id;
-    const current = chosen.get(s.pr);
-    if (current && current.id === named) continue;
-    if (!current || s.id === named || s.updatedMs >= current.updatedMs) chosen.set(s.pr, s);
+  const byPr = new Map<number, StoredItem[]>();
+  for (const s of stored) byPr.set(s.pr, [...(byPr.get(s.pr) ?? []), s]);
+  const chosen: StoredItem[] = [];
+  for (const [pr, records] of byPr) {
+    const named = works.get(pr)?.item.id;
+    const head = named === undefined ? undefined : headOf(named);
+    if (head === undefined) {
+      chosen.push(records.reduce((a, b) => (b.updatedMs >= a.updatedMs ? b : a)));
+      continue;
+    }
+    const same = records.find((s) => s.id === named);
+    if (same) chosen.push(same);
+    for (const old of records) {
+      const oldHead = headOf(old.id);
+      if (old === same || oldHead === undefined || old.copyPr === undefined || old.merged || old.outside?.state === "closed") continue;
+      superseded.push({ pr, copyPr: old.copyPr, head: oldHead, now: head });
+    }
   }
-  for (const s of chosen.values()) {
+  for (const s of chosen) {
     const have = works.get(s.pr);
-    if (have && headOf(have.item.id) !== undefined && have.item.id !== s.id) continue;
-    const standing = (s.copyPr !== undefined && !s.merged) || (s.parked !== undefined && !s.merged);
+    const closed = s.outside?.state === "closed";
+    const standing = (s.copyPr !== undefined && !s.merged && !closed) || (s.parked !== undefined && !s.merged && queued(s.pr));
     if (!have && !standing) continue;
     const w = work(s.pr, s.id);
     const item = w.item;
@@ -397,8 +440,21 @@ function applyStored(
       item.copyPr = s.copyPr;
       w.stored.copyPr = true;
     }
+    // A port that ended NEEDS_DECISION on an earlier night stays NEEDS_DECISION, with the port's question, until answered.
+    if (s.decision && w.downgradedTo === undefined) {
+      w.downgradedTo = "NEEDS_DECISION";
+      item.quote = { text: s.decision.text, role: s.decision.role };
+    }
+    if (s.notJudged !== undefined && item.notJudged === undefined && item.verdictRead === undefined) item.notJudged = s.notJudged;
+    if (closed) w.closed = true;
+    const headMoved = s.outside?.state === "head_changed";
+    if (!s.merged && !closed) {
+      if (s.mergeStop) item.mergeStopped ??= s.mergeStop.reason;
+      if (headMoved) item.mergeStopped ??= "head_changed";
+    }
     const gateLines = w.failed.length > 0 || w.gatePassed !== undefined || w.parked;
-    if (!gateLines && !given.has("gate") && s.gate === "passed") {
+    // A gate pass is for the head it read: once the copy pull request has another head, it counts for nothing.
+    if (!gateLines && !given.has("gate") && s.gate === "passed" && !headMoved) {
       w.gatePassed = { try: s.gateTries };
       w.stored.gate = true;
     }
@@ -442,6 +498,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
         parked: false,
         stopped: false,
         merged: false,
+        closed: false,
         failed: [],
         stored: { verdict: false, copyPr: false, merged: false, gate: false },
       };
@@ -588,7 +645,10 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
         }
         break;
       case "merge.conflict":
-        if (w) w.item.mergeConflict = true;
+        if (w) {
+          w.item.mergeConflict = true;
+          w.item.mergeStopped = "conflict";
+        }
         break;
       case "examiner.blocked":
         if (w) {
@@ -689,13 +749,17 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
 
   // Facts from outside the ledger lines, then the end-of-run rules for each item.
   const factKeys = new Map<number, Set<string>>();
+  // Tonight's queue: every item the ledger names, and every item the context lists. Without a list, every item counts.
+  const inQueue = new Set<number>([...works.keys(), ...(context.items ?? []).map((facts) => facts.pr)]);
+  const queued = (pr: number): boolean => context.items === undefined || inQueue.has(pr);
   for (const facts of context.items ?? []) {
     const w = work(facts.pr);
     const defined = Object.fromEntries(Object.entries(facts).filter(([, v]) => v !== undefined));
     Object.assign(w.item, defined);
     factKeys.set(facts.pr, new Set(Object.keys(defined)));
   }
-  applyStored(works, work, factKeys, stored);
+  const superseded: Superseded[] = [];
+  applyStored(works, work, factKeys, stored, queued, superseded);
 
   const sorted = [...refused].sort((a, b) => a.pr - b.pr);
   const times = lines.map((line) => Date.parse(line.t));
@@ -725,7 +789,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
       item.gateTries = item.gate.length;
     }
     if (!given.has("state")) {
-      item.state = w.merged ? "merged" : w.parked || w.stopped || w.held ? "parked" : item.copyPr !== undefined ? "open" : "not_ported";
+      item.state = w.merged ? "merged" : w.closed ? "closed" : w.parked || w.stopped || w.held ? "parked" : item.copyPr !== undefined ? "open" : "not_ported";
     }
     if (item.fixturesOutside > 0 && !w.held && !given.has("state") && item.state === "not_ported") item.state = "held";
     if (account && !given.has("minutes")) {
@@ -772,7 +836,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
     readback.mergedByBox = mergedOrder.filter((m) => m.by === "one-run box").map((m) => m.pr);
   }
 
-  const boxes = chooseBoxes(items, context, notReached.length > 0 || (notReachedCount ?? 0) > 0, capReached);
+  const boxes = chooseBoxes(items, context, notReached.length > 0 || (notReachedCount ?? 0) > 0, capReached, queued);
 
   const dated = checked.filter((i) => i.openedDate !== undefined);
   const timed = checked.filter((i) => i.minutes !== undefined && i.minutes > 0);
@@ -808,6 +872,8 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
     timeMinutes,
     timeline: pickTimeline(lines),
     pairPr: context.pairPr,
+    superseded: superseded.sort((a, b) => a.pr - b.pr),
+    outside: [...(context.outside ?? [])],
     oldest: pick(dated, (a, b) => (a.openedDate as string) < (b.openedDate as string)),
     longest: pick(timed, (a, b) => (a.minutes as number) > (b.minutes as number)),
     quickest: pick(timed, (a, b) => (a.minutes as number) < (b.minutes as number)),
@@ -819,20 +885,25 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
  * are more than seven, one box of each kind is shown first and then the rest in turn, so no kind
  * is folded away entirely while another has several showing.
  */
-function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToDo: boolean, capReached: boolean): Box[] {
+function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToDo: boolean, capReached: boolean, queued: (pr: number) => boolean = () => true): Box[] {
   const offered: Box[] = [];
   const add = (kind: BoxKind, pr: number | null): void => {
     const item = pr === null || !HEAD_BOX_KINDS.includes(kind) ? undefined : items.find((i) => i.pr === pr);
     const head = item ? headOf(item.id) : undefined;
     offered.push({ kind, pr, ...(head === undefined ? {} : { head }), shown: false });
   };
-  for (const i of items) if (i.state === "open" && i.copyPr !== undefined && i.mergeConflict !== true) add("merge", i.pr);
+  const stopped = (i: SummaryItem): boolean => i.mergeConflict === true || i.mergeStopped !== undefined;
+  // Only an open copy pull request whose last merge attempt did not stop is offered a merge.
+  for (const i of items) if (i.state === "open" && i.copyPr !== undefined && !stopped(i)) add("merge", i.pr);
+  // The boxes below act only on an item in tonight's queue: once its upstream pull request closes, they are not offered.
   // A parked item is offered a retry, never a port-anyway: its port already started and stopped at a stage.
-  for (const i of items) if (i.verdict === "NEEDS_DECISION" && i.copyPr === undefined && i.state !== "parked") add("port-anyway", i.pr);
-  for (const i of items) if (i.sweep?.result === "disagree" && i.copyPr === undefined && i.state !== "parked") add("sweep-port", i.pr);
-  // A parked item, and one whose verdict could not be read or that no test could check, is offered "Try again"; the latter
-  // two never a port-anyway.
-  for (const i of items) if (i.state === "parked" || i.mergeConflict === true || (i.verdict === undefined && (i.notJudged !== undefined || i.notChecked !== undefined))) add("retry", i.pr);
+  for (const i of items) if (queued(i.pr) && i.verdict === "NEEDS_DECISION" && i.copyPr === undefined && i.state !== "parked") add("port-anyway", i.pr);
+  for (const i of items) if (queued(i.pr) && i.sweep?.result === "disagree" && i.copyPr === undefined && i.state !== "parked") add("sweep-port", i.pr);
+  // A parked item, a port whose merge stopped, and one whose verdict could not be read or that no test could check, is
+  // offered "Try again"; the last two never a port-anyway.
+  const retry = (i: SummaryItem): boolean =>
+    i.state === "parked" || (stopped(i) && i.state !== "merged" && i.state !== "closed") || (i.verdict === undefined && (i.notJudged !== undefined || i.notChecked !== undefined));
+  for (const i of items) if (queued(i.pr) && retry(i)) add("retry", i.pr);
   const waiting = items.some((i) => i.verdict === "VALID_TO_PORT" && i.state !== "merged");
   if (context.mergeCap > 0 && (waiting || moreToDo)) add("own-merges", null);
   if (capReached || items.some((i) => i.state === "over_cap")) add("cap", null);
@@ -966,7 +1037,9 @@ function boxText(s: LedgerSummary, box: Box): string {
       return `Port ${pr}${type ? ` (${type})` : ""}. ${sweep} The contributor's test still fails.`;
     }
     case "retry":
-      if (it?.mergeConflict === true) return `Port ${pr} again. It conflicts with the base branch after an earlier merge.`;
+      if (it?.mergeStopped === "conflict" || it?.mergeConflict === true) return `Port ${pr} again. It conflicts with the base branch after an earlier merge.`;
+      if (it?.mergeStopped === "proof_failed") return `Port ${pr} again. Its proof failed on the base branch, so it was not merged.`;
+      if (it?.mergeStopped === "head_changed") return `Port ${pr} again. Its port branch has a new head, so it was not merged.`;
       if (it?.notJudged !== undefined && it.state !== "parked") return `Try ${pr} again. Not judged, below.`;
       if (it?.notChecked !== undefined && it.state !== "parked") return `Try ${pr} again. Not checked, below.`;
       return `Try ${pr} again. Parked, below.`;
@@ -1172,6 +1245,7 @@ function queueLine(s: LedgerSummary): string | undefined {
 function endWord(i: SummaryItem): string {
   if (i.state === "merged") return "merged";
   if (i.state === "open") return "open";
+  if (i.state === "closed") return "closed";
   if (i.state === "parked") return "parked";
   if (i.state === "held") return "held";
   if (i.state === "over_cap") return "over the cap";
@@ -1252,10 +1326,17 @@ function titleOf(i: SummaryItem): string | undefined {
 const STATE_WORDS: Record<ItemState, string> = {
   merged: "merged",
   open: "open",
+  closed: "closed outside Fresh Branch",
   parked: "parked",
   over_cap: "over the cap",
   held: "held",
   not_ported: "not ported",
+};
+
+const MERGE_STOP_WORDS: Record<MergeStop, string> = {
+  conflict: "not merged, it conflicts with the base branch",
+  proof_failed: "not merged, its proof failed on the base branch",
+  head_changed: "not merged, its port branch has a new head",
 };
 
 function portedRow(i: SummaryItem): string {
@@ -1264,6 +1345,7 @@ function portedRow(i: SummaryItem): string {
     i.gateStatus === "passed" ? `SonarQube passed on try ${i.gateTries}` : failedTries.length ? `SonarQube failed on tries ${list(failedTries)}` : undefined;
   return joinParts([
     `${i.pr} → #${i.copyPr} ${STATE_WORDS[i.state]}`,
+    i.state === "open" && i.mergeStopped !== undefined ? MERGE_STOP_WORDS[i.mergeStopped] : undefined,
     titleOf(i),
     i.testSaid === "fails" ? "test fails on v13, passes on the port" : undefined,
     readAs(i),
@@ -1383,10 +1465,15 @@ function bucketFold(s: LedgerSummary): string[] {
   const carried = s.items.filter((i) => i.carriedOver !== undefined && i.state !== "merged" && i.state !== "parked");
   const carriedHead = carried.length > 0 ? ` · Carried to the next night (${carried.length})` : "";
   const carriedRows = carried.map((i) => `Carried to the next night: ${i.pr}. ${esc(i.carriedOver ?? "")}`);
-  return fold(`${heads}${notCheckedHead}${notJudgedHead}${carriedHead}`, [
+  const supersededHead = s.superseded.length > 0 ? ` · Superseded (${s.superseded.length})` : "";
+  const supersededRows = s.superseded.map(
+    (o) => `Superseded: ${o.pr} (#${o.copyPr}). It was ported from ${esc(o.head)}, and the pull request is now at ${esc(o.now)}, so the copy pull request is out of date and is not offered a merge.`,
+  );
+  return fold(`${heads}${notCheckedHead}${notJudgedHead}${carriedHead}${supersededHead}`, [
     ...notCheckedRows,
     ...notJudgedRows,
     ...carriedRows,
+    ...supersededRows,
     `Parked: ${parked.length ? list(parked.map(parkedWhere)) : "none"}`,
     `Over the cap: ${over.length ? list(over.map(copyLabel)) : "none"}`,
     `Refused: ${s.refused.length ? `${list(s.refused.map((r) => String(r.pr)))}${generatedClause}` : "none"}`,
@@ -1463,11 +1550,16 @@ export function renderIssue(summary: LedgerSummary, images: ReportImages): Issue
     out.push("");
   }
 
-  out.push("### Went wrong", "", ...wentWrong(s), "");
+  // "Nothing." stands only when nothing at all went wrong: a plug that was not pulled is something.
+  const wrong = wentWrong(s);
+  const nothing = wrong.length === 1 && wrong[0] === "Nothing.";
+  out.push("### Went wrong", "");
+  if (!(nothing && s.plugNotPulled !== undefined)) out.push(...wrong, "");
   if (s.kill?.planned) out.push(plugLine(s.kill), "");
   if (s.plugNotPulled !== undefined) out.push(`The plug was not pulled: ${esc(withoutStop(s.plugNotPulled))}.`, "");
 
   out.push("### Done", "", readBackLine(s));
+  if (s.outside.length > 0) out.push(`**Outside Fresh Branch:** ${s.outside.map(esc).join(" ")}`);
   const queue = queueLine(s);
   if (queue) out.push(queue);
   out.push("");

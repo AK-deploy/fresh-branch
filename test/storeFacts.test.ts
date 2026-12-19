@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { LegRecord } from "../src/checkpoints.js";
 import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
-import { storedAtEnd, writeReport } from "../src/commands.js";
+import { contextFor, storedAtEnd, withQueueIds, writeReport } from "../src/commands.js";
+import { resetAttempts } from "../src/queue.js";
+import type { SavedQueue } from "../src/runFolder.js";
 import { readLedger } from "../src/ledger.js";
 import type { LedgerLine } from "../src/ledger.js";
 import { parseTicks } from "../src/readback.js";
@@ -189,5 +191,224 @@ describe("storedAtEnd", () => {
     mkdirSync(stateDir(root), { recursive: true });
     writeFileSync(join(stateDir(root), "broken.leg.json"), "not json");
     expect(storedAtEnd(runPaths(root, "2026-12-21"), [runEnd])).toEqual([]);
+  });
+});
+
+describe("every report shows each item's real standing", () => {
+  const queueOf = (date: string): SavedQueue => JSON.parse(readFileSync(join(TRIAL, "runs", date, "queue.json"), "utf8")) as SavedQueue;
+  /** The night's report as the report command renders it: the context with tonight's heads, and the store as the night left it. */
+  const nightReport = (date: string) => {
+    const lines = ledgerOf(date);
+    const summary = summarise(lines, withQueueIds(contextOf(date), queueOf(date)), storedItems(trialStore(), lastMs(lines) + 60_000));
+    return { summary, body: renderIssue(summary, { stripUrl: null }).body };
+  };
+  const DECIDED = [7155, 7513, 7610, 7611, 7998, 8183, 8256];
+  const boxesOf = (summary: ReturnType<typeof nightReport>["summary"], pr: number) => summary.boxes.filter((b) => b.pr === pr).map((b) => b.kind);
+
+  it("keeps 7155 and the others NEEDS_DECISION with a Port anyway box on 18, 19 and 20 Dec", () => {
+    for (const date of ["2026-12-18", "2026-12-19", "2026-12-20"]) {
+      const { summary, body } = nightReport(date);
+      for (const pr of DECIDED) {
+        const item = summary.items.find((i) => i.pr === pr)!;
+        expect(item, `${date} ${pr}`).toMatchObject({ verdict: "NEEDS_DECISION", state: "not_ported" });
+        expect(item.quote?.role, `${date} ${pr}`).toMatch(/^(Porter|Reviewer)$/);
+        expect(boxesOf(summary, pr), `${date} ${pr}`).toEqual(["port-anyway"]);
+        expect(body).not.toMatch(new RegExp(`^${pr} not ported`, "m"));
+      }
+    }
+    // 8275, 8447 and 8563 ended NEEDS_DECISION on 18 Dec too, after its report was written, so they are offered from 19 Dec on.
+    for (const date of ["2026-12-19", "2026-12-20"]) {
+      const { summary } = nightReport(date);
+      for (const pr of [8275, 8447, 8563]) expect(boxesOf(summary, pr), `${date} ${pr}`).toEqual(["port-anyway"]);
+    }
+    const { summary } = nightReport("2026-12-20");
+    expect(summary.items.find((i) => i.pr === 7155)!.quote).toMatchObject({ role: "Reviewer" });
+    expect(summary.items.find((i) => i.pr === 7611)!.quote!.text).toMatch(/^The port needs a decision: /);
+    // Nothing the store carried counts as tonight's verdict.
+    expect(summary.counts.needsDecision).toBe(0);
+  });
+
+  it("writes the 20 Dec report through the report command with a Port anyway box for 7155", () => {
+    const root = mkdtempSync(join(tmpdir(), "fresh-branch-trial-"));
+    try {
+      cpSync(join(TRIAL, "runs", "2026-12-20"), join(root, "runs", "2026-12-20"), { recursive: true });
+      cpSync(join(TRIAL, "state"), stateDir(root), { recursive: true });
+      const paths = runPaths(root, "2026-12-20");
+      writeReport(paths, "2026-12-20");
+      const report = readFileSync(paths.report, "utf8");
+      for (const pr of DECIDED) expect(report).toMatch(new RegExp(`fb:2026-12-20:port-anyway:${pr}@[0-9a-f]{7} `));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  describe("1. a port that ended NEEDS_DECISION, and a verdict not judged, on an earlier night", () => {
+    const PORTER = { ...READY, ready: false, prNumber: null, headSha: null, decision: "The port needs a decision: it changes v12 output." };
+    const REVIEWER = { ...READY, ready: false, prNumber: null, headSha: null, downgraded: true, reason: "It needs a maintainer decision." };
+    const records = [
+      record("pr:7001@1111111", "verdict", "finished", VALID),
+      record("pr:7001@1111111", "port", "finished", PORTER),
+      record("pr:7002@2222222", "verdict", "finished", VALID),
+      record("pr:7002@2222222", "port", "finished", REVIEWER),
+      record("pr:7003@3333333", "verdict", "finished", { verdict: null, judged: false, reason: "Tirion's verdict could not be read.", checked: false, toPort: false }),
+    ];
+    const queue = (...prs: number[]): RunContext => ({ ...plain(), items: prs.map((pr) => ({ pr, id: records.find((r) => r.item.startsWith(`pr:${pr}@`))!.item })) });
+
+    it("stores the port's decision and who asked it, and the not-judged reason", () => {
+      const out = storedItems(listOf(records));
+      expect(out.find((s) => s.pr === 7001)!.decision).toEqual({ text: PORTER.decision, role: "Porter" });
+      expect(out.find((s) => s.pr === 7002)!.decision).toEqual({ text: "It needs a maintainer decision.", role: "Reviewer" });
+      expect(out.find((s) => s.pr === 7003)!.notJudged).toBe("Tirion's verdict could not be read.");
+    });
+
+    it("keeps them NEEDS_DECISION with the port's question and a Port anyway box, and the not-judged one with Try again", () => {
+      const summary = summarise([runEnd], queue(7001, 7002, 7003), storedItems(listOf(records)));
+      expect(summary.items.find((i) => i.pr === 7001)).toMatchObject({ verdict: "NEEDS_DECISION", verdictRead: "VALID_TO_PORT", quote: { text: PORTER.decision, role: "Porter" } });
+      expect(summary.items.find((i) => i.pr === 7002)).toMatchObject({ verdict: "NEEDS_DECISION", quote: { text: "It needs a maintainer decision.", role: "Reviewer" } });
+      expect(summary.boxes.map((b) => `${b.kind}:${b.pr}`)).toEqual(["port-anyway:7001", "port-anyway:7002", "retry:7003"]);
+      const body = renderIssue(summary, { stripUrl: null }).body;
+      expect(body).toContain(`Port 7001 (gantt) anyway. "${PORTER.decision}" (Porter)`);
+      expect(body).toContain("Try 7003 again. Not judged, below.");
+      expect(body).toContain("Not judged: 7003. Tirion's verdict could not be read.");
+    });
+
+    it("drops the box once the upstream pull request leaves the queue, or once the tick started the next round", () => {
+      expect(summarise([runEnd], queue(7002), storedItems(listOf(records))).boxes.map((b) => `${b.kind}:${b.pr}`)).toEqual(["port-anyway:7002"]);
+      const dir = mkdtempSync(join(tmpdir(), "fresh-branch-decided-"));
+      try {
+        const store = fileCheckpointStore(dir);
+        for (const r of records) store.save(r);
+        resetAttempts(store, 7001);
+        const summary = summarise([runEnd], queue(7001), storedItems(store));
+        expect(summary.items.find((i) => i.pr === 7001)).toMatchObject({ verdict: "VALID_TO_PORT", state: "not_ported" });
+        expect(summary.boxes.some((b) => b.kind === "port-anyway")).toBe(false);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  });
+
+  describe("2. a merge attempt that stopped", () => {
+    const ported = (merge: unknown[]) => [
+      record("pr:7001@1111111", "verdict", "finished", VALID),
+      record("pr:7001@1111111", "port", "finished", READY),
+      record("pr:7001@1111111", "gate-1", "finished", { action: "pass", attempt: 1, sentences: [], headSha: "a".repeat(40) }),
+      ...merge.map((output, n) => record("pr:7001@1111111", n === 0 ? "merge" : `merge-${n + 1}`, "finished", output)),
+    ];
+    const cases = [
+      ["conflict", "Port 7001 again. It conflicts with the base branch after an earlier merge.", "not merged, it conflicts with the base branch"],
+      ["proof_failed", "Port 7001 again. Its proof failed on the base branch, so it was not merged.", "not merged, its proof failed on the base branch"],
+      ["head_changed", "Port 7001 again. Its port branch has a new head, so it was not merged.", "not merged, its port branch has a new head"],
+    ] as const;
+
+    it("shows a conflict, a failed proof and a changed head on every later report, each with Try again and no Merge box", () => {
+      for (const [reason, box, row] of cases) {
+        const stored = storedItems(listOf(ported([{ merged: false, reason, sentence: "Not merged." }])));
+        expect(stored[0]!.mergeStop).toEqual({ reason, sentence: "Not merged." });
+        for (const night of [1, 2]) {
+          const summary = summarise([{ ...runEnd, t: `2026-12-2${night}T01:00:00+05:30` }], plain(), stored);
+          expect(summary.items[0]).toMatchObject({ state: "open", mergeStopped: reason });
+          expect(summary.boxes.map((b) => `${b.kind}:${b.pr}`)).toEqual(["retry:7001", "own-merges:null"]);
+          const body = renderIssue(summary, { stripUrl: null }).body;
+          expect(body).toContain(box);
+          expect(body).toContain(`7001 → #12 open · ${row}`);
+        }
+      }
+    });
+
+    it("lets a later attempt decide: one that merged ends it, and a refusal leaves the Merge box", () => {
+      const merged = storedItems(listOf(ported([{ merged: false, reason: "conflict", sentence: "" }, { merged: true, reason: "ticked", sentence: "" }])));
+      expect(merged[0]).toMatchObject({ merged: true });
+      expect(merged[0]!.mergeStop).toBeUndefined();
+      const refused = storedItems(listOf(ported([{ merged: false, reason: "cap_reached", sentence: "" }])));
+      expect(refused[0]!.mergeStop).toBeUndefined();
+      expect(summarise([runEnd], plain(), refused).boxes.map((b) => `${b.kind}:${b.pr}`)).toContain("merge:7001");
+    });
+  });
+
+  describe("3. a copy pull request changed outside Fresh Branch", () => {
+    const ported = (outside?: unknown) => [
+      record("pr:7001@1111111", "verdict", "finished", VALID),
+      record("pr:7001@1111111", "port", "finished", READY),
+      record("pr:7001@1111111", "gate-1", "finished", { action: "pass", attempt: 1, sentences: [], headSha: "b".repeat(40) }),
+      ...(outside === undefined ? [] : [record("pr:7001@1111111", "copy-pr", "finished", outside)]),
+    ];
+
+    it("reads the head Fresh Branch last pushed, and what GitHub said", () => {
+      expect(storedItems(listOf(ported()))[0]).toMatchObject({ copyPr: 12, copyHead: "b".repeat(40) });
+      expect(storedItems(listOf(ported({ state: "merged", prNumber: 12, headSha: null, sentence: "" })))[0]).toMatchObject({ merged: true });
+      // A record about another pull request (an earlier round's) says nothing about this one.
+      const other = storedItems(listOf(ported({ state: "closed", prNumber: 9, headSha: null, sentence: "" })))[0]!;
+      expect(other.outside).toBeUndefined();
+    });
+
+    it("offers no Merge box for a pull request closed or merged outside, and Try again for one with a new head", () => {
+      const closed = summarise([runEnd], plain(), storedItems(listOf(ported({ state: "closed", prNumber: 12, headSha: null, sentence: "#12 was closed outside Fresh Branch." }))));
+      expect(closed.items).toEqual([]);
+      const queued: RunContext = { ...plain(), items: [{ pr: 7001, id: "pr:7001@1111111" }] };
+      const closedQueued = summarise([runEnd], queued, storedItems(listOf(ported({ state: "closed", prNumber: 12, headSha: null, sentence: "" }))));
+      expect(closedQueued.items[0]).toMatchObject({ state: "closed" });
+      expect(closedQueued.boxes.filter((b) => b.pr === 7001)).toEqual([]);
+      expect(renderIssue(closedQueued, { stripUrl: null }).body).toContain("7001 → #12 closed outside Fresh Branch");
+      const merged = summarise([runEnd], plain(), storedItems(listOf(ported({ state: "merged", prNumber: 12, headSha: null, sentence: "" }))));
+      expect(merged.items).toEqual([]);
+      const moved = summarise([runEnd], plain(), storedItems(listOf(ported({ state: "head_changed", prNumber: 12, headSha: "c".repeat(40), sentence: "" }))));
+      expect(moved.items[0]).toMatchObject({ state: "open", mergeStopped: "head_changed", gateStatus: "none" });
+      expect(moved.boxes.map((b) => `${b.kind}:${b.pr}`)).toEqual(["retry:7001", "own-merges:null"]);
+    });
+
+    it("says what changed once, on the night it was found", () => {
+      const queue = { total: 0, items: [], outside: ["#45 was closed outside Fresh Branch."] } as unknown as SavedQueue & { outside: string[] };
+      const context = contextFor("2026-12-21", queue, null);
+      expect(context.outside).toEqual(["#45 was closed outside Fresh Branch."]);
+      const body = renderIssue(summarise([runEnd], context), { stripUrl: null }).body;
+      expect(body.split("\n")).toContain("**Outside Fresh Branch:** #45 was closed outside Fresh Branch.");
+      const next = renderIssue(summarise([runEnd], contextFor("2026-12-22", { ...queue, outside: [] }, null)), { stripUrl: null }).body;
+      expect(next).not.toContain("Outside Fresh Branch");
+    });
+  });
+
+  it("4. uses only the records of the item's current head, and lists an old head's open copy pull request as superseded", () => {
+    const stored = storedItems(
+      listOf([
+        record("pr:7035@6f071ef", "verdict", "finished", VALID),
+        record("pr:7035@6f071ef", "port", "finished", { ...READY, prNumber: 42 }),
+        record("pr:7035@6f071ef", "gate-1", "finished", { action: "pass", attempt: 1, sentences: [], headSha: "a".repeat(40) }, "2026-12-20T16:00:00Z"),
+        record("pr:7035@9abcdef", "verdict", "finished", { ...VALID, verdict: "ALREADY_FIXED", testSaid: "passes" }, "2026-12-19T15:00:00Z"),
+      ]),
+    );
+    // Tonight's queue holds 7035 at 9abcdef, the night did not reach it, and the newest record is the old head's.
+    const context: RunContext = { ...plain(), items: [{ pr: 7035, id: "pr:7035@9abcdef" }] };
+    const summary = summarise([runEnd], context, stored);
+    expect(summary.items[0]).toMatchObject({ id: "pr:7035@9abcdef", verdict: "ALREADY_FIXED", state: "not_ported" });
+    expect(summary.items[0]!.copyPr).toBeUndefined();
+    expect(summary.boxes.filter((b) => b.pr === 7035)).toEqual([]);
+    expect(summary.superseded).toEqual([{ pr: 7035, copyPr: 42, head: "6f071ef", now: "9abcdef" }]);
+    const body = renderIssue(summary, { stripUrl: null }).body;
+    expect(body).toContain("Superseded (1)");
+    expect(body).toContain("Superseded: 7035 (#42). It was ported from 6f071ef, and the pull request is now at 9abcdef, so the copy pull request is out of date and is not offered a merge.");
+    // Without a head to go by, the newest records stand, as before.
+    expect(summarise([runEnd], { ...plain(), items: [{ pr: 7035 }] }, stored).items[0]).toMatchObject({ id: "pr:7035@6f071ef", copyPr: 42 });
+  });
+
+  it("6. offers a park Try again while its upstream pull request is queued, and not once it has left the queue", () => {
+    const parked = [
+      record("pr:8010@144f112", "verdict", "finished", VALID),
+      record("pr:8010@144f112", "port", "parked", null, undefined, { parked: { step: "re_review", reason: "The Reviewer still asks for a change." } }),
+    ];
+    const queued = summarise([runEnd], { ...plain(), items: [{ pr: 8010, id: "pr:8010@144f112" }] }, storedItems(listOf(parked)));
+    expect(queued.boxes.map((b) => `${b.kind}:${b.pr}`)).toContain("retry:8010");
+    const gone = summarise([runEnd], { ...plain(), items: [{ pr: 7001, id: "pr:7001@1111111" }] }, storedItems(listOf(parked)));
+    expect(gone.items.find((i) => i.pr === 8010)).toBeUndefined();
+    expect(gone.boxes.some((b) => b.kind === "retry")).toBe(false);
+  });
+
+  it("gives the report command's context the heads of tonight's queue", () => {
+    const queue = queueOf("2026-12-20");
+    const context = withQueueIds(contextOf("2026-12-20"), queue);
+    expect(context.items!.find((f) => f.pr === 7035)!.id).toBe("pr:7035@6f071ef");
+    expect(withQueueIds(plain(), queue)).toEqual(plain());
+    expect(withQueueIds(contextOf("2026-12-20"), null)).toEqual(contextOf("2026-12-20"));
+    expect(contextFor("2026-12-20", queue, null).items!.find((f) => f.pr === 7035)!.id).toBe("pr:7035@6f071ef");
   });
 });
