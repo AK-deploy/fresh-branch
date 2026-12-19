@@ -1,0 +1,117 @@
+diff --git a/.changeset/gantt-excludes-manual-end-date.md b/.changeset/gantt-excludes-manual-end-date.md
+new file mode 100644
+index 00000000000..fd157f1a39e
+--- /dev/null
++++ b/.changeset/gantt-excludes-manual-end-date.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: stop `excludes` from extending gantt tasks whose end was given as an explicit date in the chart `dateFormat` (e.g. `Task: 01/07/25,25/07/25` with `dateFormat DD/MM/YY`)
+diff --git a/packages/mermaid/src/diagrams/gantt/ganttDb.js b/packages/mermaid/src/diagrams/gantt/ganttDb.js
+index 0ca8f3f1eff..5a51bf22632 100644
+--- a/packages/mermaid/src/diagrams/gantt/ganttDb.js
++++ b/packages/mermaid/src/diagrams/gantt/ganttDb.js
+@@ -287,6 +287,26 @@ const fixTaskDates = function (startTime, endTime, dateFormat, excludes, include
+   return [endTime, renderEndTime];
+ };
+ 
++/**
++ * Checks whether the task's end was given as an explicit date (rather than a
++ * duration or an `until` statement). Explicit end dates are honored as-is, so
++ * `excludes` must not extend them.
++ *
++ * @param {string} str - The raw end time string.
++ * @param {string} dateFormat - Dayjs date format string.
++ * @returns {boolean} True when `str` parses as a date literal.
++ */
++const untilRePattern = /^until\s+(?<ids>[\d\w- ]+)/;
++
++const isDateLiteral = function (str, dateFormat) {
++  // `until` statements take precedence over date parsing in getEndDate, and a
++  // dateFormat like `[until ]YYYY-MM-DD` would otherwise match them here too.
++  if (untilRePattern.test(str.trim())) {
++    return false;
++  }
++  return dayjs(str, dateFormat.trim(), true).isValid() || dayjs(str, 'YYYY-MM-DD', true).isValid();
++};
++
+ /**
+  * Logs a warning about task ids that an `after` or `until` statement could not resolve.
+  *
+@@ -410,7 +430,6 @@ const getEndDate = function (prevTime, dateFormat, str, inclusive = false) {
+   str = str.trim();
+ 
+   // test for until
+-  const untilRePattern = /^until\s+(?<ids>[\d\w- ]+)/;
+   const untilStatement = untilRePattern.exec(str);
+ 
+   if (untilStatement !== null) {
+@@ -526,7 +545,7 @@ const compileData = function (prevTask, dataStr) {
+ 
+   if (endTimeData) {
+     task.endTime = getEndDate(task.startTime, dateFormat, endTimeData, inclusiveEndDates);
+-    task.manualEndTime = dayjs(endTimeData, 'YYYY-MM-DD', true).isValid();
++    task.manualEndTime = isDateLiteral(endTimeData, dateFormat);
+     checkTaskDates(task, dateFormat, excludes, includes);
+   }
+ 
+@@ -682,11 +701,7 @@ const compileTasks = function () {
+       );
+       if (rawTasks[pos].endTime) {
+         rawTasks[pos].processed = true;
+-        rawTasks[pos].manualEndTime = dayjs(
+-          rawTasks[pos].raw.endTime.data,
+-          'YYYY-MM-DD',
+-          true
+-        ).isValid();
++        rawTasks[pos].manualEndTime = isDateLiteral(rawTasks[pos].raw.endTime.data, dateFormat);
+         checkTaskDates(rawTasks[pos], dateFormat, excludes, includes);
+       }
+     }
+diff --git a/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts b/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
+index ea3523c9634..fb9d1a070d6 100644
+--- a/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
++++ b/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
+@@ -268,6 +268,40 @@ describe('when using the ganttDb', function () {
+     expect(tasks[6].task).toEqual('test7');
+   });
+ 
++  it('should not extend explicit end dates given in the chart dateFormat for excludes (issue #6794)', function () {
++    ganttDb.setDateFormat('DD/MM/YY');
++    ganttDb.setExcludes('weekends');
++    ganttDb.addSection('weekends skip test');
++    ganttDb.addTask('test1', 'id1,01/07/25,25/07/25');
++    ganttDb.addTask('test2', 'id2,01/07/25,5d');
++
++    const tasks = ganttDb.getTasks();
++
++    expect(tasks[0].startTime).toEqual(dayjs('01/07/25', 'DD/MM/YY').toDate());
++    expect(tasks[0].endTime).toEqual(dayjs('25/07/25', 'DD/MM/YY').toDate());
++    expect(tasks[0].renderEndTime).toBeNull(); // Fixed end
++    expect(tasks[0].manualEndTime).toBeTruthy();
++
++    // Tasks declared with a duration still get extended by `excludes`
++    expect(tasks[1].startTime).toEqual(dayjs('01/07/25', 'DD/MM/YY').toDate());
++    expect(tasks[1].endTime).toEqual(dayjs('08/07/25', 'DD/MM/YY').toDate());
++    expect(tasks[1].manualEndTime).toBeFalsy();
++  });
++
++  it('should not treat an `until` statement as a manual end date when the dateFormat also matches it (issue #6794)', function () {
++    ganttDb.setDateFormat('[until ]YYYY-MM-DD');
++    ganttDb.setExcludes('weekends');
++    ganttDb.addSection('until precedence test');
++    ganttDb.addTask('test1', 'id1,2025-07-01,2025-07-25');
++    ganttDb.addTask('test2', 'id2,2025-07-01,until 2025-07-25');
++
++    const tasks = ganttDb.getTasks();
++
++    // `until 2025-07-25` parses as a date under `[until ]YYYY-MM-DD`, but
++    // getEndDate resolves `until` statements first, so it must stay non-manual
++    expect(tasks[1].manualEndTime).toBeFalsy();
++  });
++
+   it('should ignore weekends starting on friday', function () {
+     ganttDb.setDateFormat('YYYY-MM-DD');
+     ganttDb.setExcludes('weekends');

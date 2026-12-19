@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_f8268c09-54d8-4fc2-8678-9f29e087ae15",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:09:21.605Z",
+    "updatedAt": "2026-12-19T13:09:21.605Z",
+    "startedAt": "2026-12-19T13:08:30.506Z",
+    "endedAt": "2026-12-19T13:09:21.596Z",
+    "input": {
+      "item": {
+        "id": "pr:7513@6ce8daa",
+        "pr": 7513,
+        "title": "fix: allow spaces between cardinality and connector in ER relationships",
+        "createdAt": "2026-03-22T00:45:32Z",
+        "diagramType": "er",
+        "author": "nabila401"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f:0:input",
+        "runId": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f8268c09-54d8-4fc2-8678-9f29e087ae15",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T13:08:30.507Z",
+        "endedAt": "2026-12-19T13:08:30.508Z",
+        "input": {
+          "item": {
+            "id": "pr:7513@6ce8daa",
+            "pr": 7513,
+            "title": "fix: allow spaces between cardinality and connector in ER relationships",
+            "createdAt": "2026-03-22T00:45:32Z",
+            "diagramType": "er",
+            "author": "nabila401"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:7513@6ce8daa",
+            "pr": 7513,
+            "title": "fix: allow spaces between cardinality and connector in ER relationships",
+            "createdAt": "2026-03-22T00:45:32Z",
+            "diagramType": "er",
+            "author": "nabila401"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_adf3f3ae-5166-4e9e-9eae-e61af31ecb5d"
+        ]
+      },
+      {
+        "id": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f:1:propose",
+        "runId": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f8268c09-54d8-4fc2-8678-9f29e087ae15",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T13:08:30.510Z",
+        "endedAt": "2026-12-19T13:09:21.548Z",
+        "input": {
+          "item": {
+            "id": "pr:7513@6ce8daa",
+            "pr": 7513,
+            "title": "fix: allow spaces between cardinality and connector in ER relationships",
+            "createdAt": "2026-03-22T00:45:32Z",
+            "diagramType": "er",
+            "author": "nabila401"
+          }
+        },
+        "output": {
+          "id": "tool_call_47a489aa-7407-4eaa-a61c-c58134509bf6",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+          },
+          "metadata": {
+            "durationMs": 50997,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_47a489aa-7407-4eaa-a61c-c58134509bf6",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+          },
+          "metadata": {
+            "durationMs": 50997,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_933a079d-3cce-44cc-aaca-91eefe6d8b4f"
+        ]
+      },
+      {
+        "id": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f:2:proof",
+        "runId": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f8268c09-54d8-4fc2-8678-9f29e087ae15",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:09:21.551Z",
+        "endedAt": "2026-12-19T13:09:21.563Z",
+        "input": {
+          "id": "tool_call_47a489aa-7407-4eaa-a61c-c58134509bf6",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+          },
+          "metadata": {
+            "durationMs": 50997,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d63ece80-8219-4730-9d95-9e1ff4f9566f",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d63ece80-8219-4730-9d95-9e1ff4f9566f",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6930c7a4-326c-46b1-8e3b-6cca04e56774"
+        ]
+      },
+      {
+        "id": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f:3:base_run",
+        "runId": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f8268c09-54d8-4fc2-8678-9f29e087ae15",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:09:21.563Z",
+        "endedAt": "2026-12-19T13:09:21.569Z",
+        "input": {
+          "id": "tool_call_d63ece80-8219-4730-9d95-9e1ff4f9566f",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4cc77e0a-8823-48ca-a54a-be6b3f2025eb",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4cc77e0a-8823-48ca-a54a-be6b3f2025eb",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bab02032-74aa-4276-b52b-1c487c763b24"
+        ]
+      },
+      {
+        "id": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f:4:compare",
+        "runId": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f8268c09-54d8-4fc2-8678-9f29e087ae15",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:09:21.569Z",
+        "endedAt": "2026-12-19T13:09:21.575Z",
+        "input": {
+          "id": "tool_call_4cc77e0a-8823-48ca-a54a-be6b3f2025eb",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_160ceda9-7741-45fc-8503-fa58a0820dca",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_160ceda9-7741-45fc-8503-fa58a0820dca",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c7380331-d79a-4a2f-a0f1-fccce6a19ed2"
+        ]
+      },
+      {
+        "id": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f:5:reproduce",
+        "runId": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f8268c09-54d8-4fc2-8678-9f29e087ae15",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:09:21.576Z",
+        "endedAt": "2026-12-19T13:09:21.581Z",
+        "input": {
+          "id": "tool_call_160ceda9-7741-45fc-8503-fa58a0820dca",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e1b6a422-296a-4a6b-8795-49e21a6c980a",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e1b6a422-296a-4a6b-8795-49e21a6c980a",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_92fe7da1-eb5e-4012-b3d8-a088cc2a2298"
+        ]
+      },
+      {
+        "id": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f:6:reproduce_run",
+        "runId": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f8268c09-54d8-4fc2-8678-9f29e087ae15",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:09:21.582Z",
+        "endedAt": "2026-12-19T13:09:21.586Z",
+        "input": {
+          "id": "tool_call_e1b6a422-296a-4a6b-8795-49e21a6c980a",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ddf1d593-6093-4377-a879-145bf0607ac4",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ddf1d593-6093-4377-a879-145bf0607ac4",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2946249d-83c6-4805-89ef-c24cf05e39e5"
+        ]
+      },
+      {
+        "id": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f:7:decide",
+        "runId": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f8268c09-54d8-4fc2-8678-9f29e087ae15",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:09:21.587Z",
+        "endedAt": "2026-12-19T13:09:21.593Z",
+        "input": {
+          "id": "tool_call_ddf1d593-6093-4377-a879-145bf0607ac4",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_889bc87c-887d-4d06-bf6b-98b566662d43",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_889bc87c-887d-4d06-bf6b-98b566662d43",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c918cbe1-759c-4b7c-932d-2aa78daeaf45"
+        ]
+      },
+      {
+        "id": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f:8:final",
+        "runId": "workflow_run_8b5f77c0-827d-4af3-a094-922174d3ca5f",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f8268c09-54d8-4fc2-8678-9f29e087ae15",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:09:21.595Z",
+        "endedAt": "2026-12-19T13:09:21.595Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9ba41435-a6e4-460c-b51f-f11a94e8aed5",
+          "workflow_checkpoint_82f0882b-e13f-461d-bbf9-dbb9e40f7e9f"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_adf3f3ae-5166-4e9e-9eae-e61af31ecb5d",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T13:08:30.508Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_933a079d-3cce-44cc-aaca-91eefe6d8b4f",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:09:21.550Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6930c7a4-326c-46b1-8e3b-6cca04e56774",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:09:21.563Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bab02032-74aa-4276-b52b-1c487c763b24",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:09:21.569Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c7380331-d79a-4a2f-a0f1-fccce6a19ed2",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:09:21.575Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_92fe7da1-eb5e-4012-b3d8-a088cc2a2298",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:09:21.581Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2946249d-83c6-4805-89ef-c24cf05e39e5",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:09:21.587Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c918cbe1-759c-4b7c-932d-2aa78daeaf45",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:09:21.593Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9ba41435-a6e4-460c-b51f-f11a94e8aed5",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:09:21.595Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_82f0882b-e13f-461d-bbf9-dbb9e40f7e9f",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:09:21.596Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7513@6ce8daa/verdict",
+      "runId": "pr:7513@6ce8daa/verdict"
+    }
+  }
+}

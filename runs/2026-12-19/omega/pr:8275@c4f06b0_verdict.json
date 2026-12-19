@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_cc8b17ba-89aa-49bd-827f-5e318dc92b35",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:13:29.215Z",
+    "updatedAt": "2026-12-19T14:13:29.215Z",
+    "startedAt": "2026-12-19T14:12:17.433Z",
+    "endedAt": "2026-12-19T14:13:29.182Z",
+    "input": {
+      "item": {
+        "id": "pr:8275@c4f06b0",
+        "pr": 8275,
+        "title": "fix(classDiagram): support nested generic types in class definitions (#7648)",
+        "createdAt": "2026-09-19T10:58:43Z",
+        "diagramType": "class",
+        "author": "aashish254"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c:0:input",
+        "runId": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_cc8b17ba-89aa-49bd-827f-5e318dc92b35",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:12:17.435Z",
+        "endedAt": "2026-12-19T14:12:17.436Z",
+        "input": {
+          "item": {
+            "id": "pr:8275@c4f06b0",
+            "pr": 8275,
+            "title": "fix(classDiagram): support nested generic types in class definitions (#7648)",
+            "createdAt": "2026-09-19T10:58:43Z",
+            "diagramType": "class",
+            "author": "aashish254"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8275@c4f06b0",
+            "pr": 8275,
+            "title": "fix(classDiagram): support nested generic types in class definitions (#7648)",
+            "createdAt": "2026-09-19T10:58:43Z",
+            "diagramType": "class",
+            "author": "aashish254"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6d1dac0a-69a1-45a0-9f11-2f3800c93478"
+        ]
+      },
+      {
+        "id": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c:1:propose",
+        "runId": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_cc8b17ba-89aa-49bd-827f-5e318dc92b35",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:12:17.440Z",
+        "endedAt": "2026-12-19T14:13:29.087Z",
+        "input": {
+          "item": {
+            "id": "pr:8275@c4f06b0",
+            "pr": 8275,
+            "title": "fix(classDiagram): support nested generic types in class definitions (#7648)",
+            "createdAt": "2026-09-19T10:58:43Z",
+            "diagramType": "class",
+            "author": "aashish254"
+          }
+        },
+        "output": {
+          "id": "tool_call_d798dc19-9a64-403f-8392-85c33aecd1e3",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names."
+          },
+          "metadata": {
+            "durationMs": 71608,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d798dc19-9a64-403f-8392-85c33aecd1e3",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names."
+          },
+          "metadata": {
+            "durationMs": 71608,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b65252e5-0965-417a-bda8-cbd481e8de62"
+        ]
+      },
+      {
+        "id": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c:2:proof",
+        "runId": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_cc8b17ba-89aa-49bd-827f-5e318dc92b35",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:13:29.090Z",
+        "endedAt": "2026-12-19T14:13:29.108Z",
+        "input": {
+          "id": "tool_call_d798dc19-9a64-403f-8392-85c33aecd1e3",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names."
+          },
+          "metadata": {
+            "durationMs": 71608,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_8903624c-a23c-4623-a837-b86f1c8ef7a7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_8903624c-a23c-4623-a837-b86f1c8ef7a7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8f65ec83-1d6b-4585-b4a8-7783bcc2aca2"
+        ]
+      },
+      {
+        "id": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c:3:base_run",
+        "runId": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_cc8b17ba-89aa-49bd-827f-5e318dc92b35",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:13:29.109Z",
+        "endedAt": "2026-12-19T14:13:29.127Z",
+        "input": {
+          "id": "tool_call_8903624c-a23c-4623-a837-b86f1c8ef7a7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2611e701-abc7-4219-bf8c-8fdec036abba",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2611e701-abc7-4219-bf8c-8fdec036abba",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0c614db0-868a-4825-96ba-a6da05614081"
+        ]
+      },
+      {
+        "id": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c:4:compare",
+        "runId": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_cc8b17ba-89aa-49bd-827f-5e318dc92b35",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:13:29.128Z",
+        "endedAt": "2026-12-19T14:13:29.144Z",
+        "input": {
+          "id": "tool_call_2611e701-abc7-4219-bf8c-8fdec036abba",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e7eff318-2a4d-4e67-a418-e8c1f7660f31",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e7eff318-2a4d-4e67-a418-e8c1f7660f31",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_37efa06e-232c-4b2d-8052-2ea5f38574c7"
+        ]
+      },
+      {
+        "id": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c:5:reproduce",
+        "runId": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_cc8b17ba-89aa-49bd-827f-5e318dc92b35",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:13:29.145Z",
+        "endedAt": "2026-12-19T14:13:29.153Z",
+        "input": {
+          "id": "tool_call_e7eff318-2a4d-4e67-a418-e8c1f7660f31",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_58332bec-73c4-4f97-b667-7f53b5489a3d",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_58332bec-73c4-4f97-b667-7f53b5489a3d",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e9d86443-d60f-4007-bbf2-f4f01288bbc1"
+        ]
+      },
+      {
+        "id": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c:6:reproduce_run",
+        "runId": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_cc8b17ba-89aa-49bd-827f-5e318dc92b35",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:13:29.155Z",
+        "endedAt": "2026-12-19T14:13:29.168Z",
+        "input": {
+          "id": "tool_call_58332bec-73c4-4f97-b667-7f53b5489a3d",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_fd23b7d8-2fb3-42a9-9961-299f70b69681",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_fd23b7d8-2fb3-42a9-9961-299f70b69681",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f84a8530-18ec-4d67-a8ec-8cd5ffa67563"
+        ]
+      },
+      {
+        "id": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c:7:decide",
+        "runId": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_cc8b17ba-89aa-49bd-827f-5e318dc92b35",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:13:29.169Z",
+        "endedAt": "2026-12-19T14:13:29.178Z",
+        "input": {
+          "id": "tool_call_fd23b7d8-2fb3-42a9-9961-299f70b69681",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_40ff8bcb-94c0-46bc-b320-883ca04c0eec",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_40ff8bcb-94c0-46bc-b320-883ca04c0eec",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ead6d27c-02f7-46c4-9fa5-f26ac8fe59de"
+        ]
+      },
+      {
+        "id": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c:8:final",
+        "runId": "workflow_run_dc90783a-ce17-45c1-8460-9c1cba6cc31c",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_cc8b17ba-89aa-49bd-827f-5e318dc92b35",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:13:29.180Z",
+        "endedAt": "2026-12-19T14:13:29.181Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's class parser deliberately mirrors v12's runtime lexer, where the `<generic>` state pops at the first inner `~`, and its `splitClassName` keeps only the first part of a nested type (`split('~')[1]`), so this PR would make v13 accept `class Foo~List~T~~` and give it a different model and label than v12. The \"v12 decides syntax\" and \"Escalate decisions\" rules require a maintainer's answer recorded as `v13/docs/decisions/D<n>.md`, even though v12's behaviour is a bug. I found no existing D-id that covers nested generics in class names."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_dda05bf5-05ff-45ad-b7e5-02078e9c0166",
+          "workflow_checkpoint_ef0957e4-98b1-4fdd-b310-2bdf621964bb"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_6d1dac0a-69a1-45a0-9f11-2f3800c93478",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:12:17.438Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b65252e5-0965-417a-bda8-cbd481e8de62",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:13:29.089Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8f65ec83-1d6b-4585-b4a8-7783bcc2aca2",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:13:29.108Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0c614db0-868a-4825-96ba-a6da05614081",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:13:29.127Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_37efa06e-232c-4b2d-8052-2ea5f38574c7",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:13:29.144Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e9d86443-d60f-4007-bbf2-f4f01288bbc1",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:13:29.154Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f84a8530-18ec-4d67-a8ec-8cd5ffa67563",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:13:29.168Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ead6d27c-02f7-46c4-9fa5-f26ac8fe59de",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:13:29.179Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_dda05bf5-05ff-45ad-b7e5-02078e9c0166",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:13:29.181Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_ef0957e4-98b1-4fdd-b310-2bdf621964bb",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:13:29.182Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8275@c4f06b0/verdict",
+      "runId": "pr:8275@c4f06b0/verdict"
+    }
+  }
+}

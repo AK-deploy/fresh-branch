@@ -1,0 +1,227 @@
+diff --git a/.changeset/nested-generic-class-diagram.md b/.changeset/nested-generic-class-diagram.md
+new file mode 100644
+index 00000000000..45ac1a32fd6
+--- /dev/null
++++ b/.changeset/nested-generic-class-diagram.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix(classDiagram): support nested generic types in class definitions
+diff --git a/docs/syntax/classDiagram.md b/docs/syntax/classDiagram.md
+index f641e3d1341..73ad2ca3d93 100644
+--- a/docs/syntax/classDiagram.md
++++ b/docs/syntax/classDiagram.md
+@@ -365,7 +365,7 @@ class BankAccount{
+ 
+ #### Generic Types
+ 
+-Generics can be represented as part of a class definition, and for class members/return types. In order to denote an item as generic, you enclose that type within `~` (**tilde**). **Nested** type declarations such as `List<List<int>>` are supported, though generics that include a comma are currently not supported. (such as `List<List<K, V>>`)
++Generics can be represented as part of a class definition (including nested generics such as `class People~List~Person~~`), and for class members/return types. In order to denote an item as generic, you enclose that type within `~` (**tilde**). **Nested** type declarations such as `List<List<int>>` and `People<List<Person>>` are supported.
+ 
+ > _note_ when a generic is used within a class definition, the generic type is NOT considered part of the class name. i.e.: for any syntax which required you to reference the class name, you need to drop the type part of the definition. This also means that mermaid does not currently support having two classes with the same name, but different generic types.
+ 
+@@ -377,6 +377,10 @@ class Square~Shape~{
+     setPoints(List~int~ points)
+     getPoints() List~int~
+ }
++class Collection~List~Item~~{
++    List~Item~ items
++    getItems() List~Item~
++}
+ 
+ Square : -List~string~ messages
+ Square : +setMessages(List~string~ messages)
+@@ -392,6 +396,10 @@ class Square~Shape~{
+     setPoints(List~int~ points)
+     getPoints() List~int~
+ }
++class Collection~List~Item~~{
++    List~Item~ items
++    getItems() List~Item~
++}
+ 
+ Square : -List~string~ messages
+ Square : +setMessages(List~string~ messages)
+diff --git a/packages/mermaid/src/diagrams/class/classDb.ts b/packages/mermaid/src/diagrams/class/classDb.ts
+index c39a0c76df6..9bc771a5f76 100644
+--- a/packages/mermaid/src/diagrams/class/classDb.ts
++++ b/packages/mermaid/src/diagrams/class/classDb.ts
+@@ -1,7 +1,7 @@
+ import { select } from 'd3';
+ import { log } from '../../logger.js';
+ import { getConfig } from '../../diagram-api/diagramAPI.js';
+-import common from '../common/common.js';
++import common, { parseGenericTypes } from '../common/common.js';
+ import utils, { getEdgeId } from '../../utils.js';
+ import {
+   setAccTitle,
+@@ -82,10 +82,11 @@ export class ClassDB implements DiagramDB {
+     let genericType = '';
+     let className = id;
+ 
+-    if (id.indexOf('~') > 0) {
+-      const split = id.split('~');
+-      className = sanitizeText(split[0]);
+-      genericType = sanitizeText(split[1]);
++    const firstTilde = id.indexOf('~');
++    if (firstTilde > 0) {
++      const lastTilde = id.lastIndexOf('~');
++      className = sanitizeText(id.substring(0, firstTilde));
++      genericType = sanitizeText(id.substring(firstTilde + 1, lastTilde));
+     }
+ 
+     return { className: className, type: genericType };
+@@ -99,8 +100,12 @@ export class ClassDB implements DiagramDB {
+ 
+     const { className } = this.splitClassNameAndType(id);
+     this.classes.get(className)!.label = label;
++    const type = this.classes.get(className)!.type;
++    const formattedType = type
++      ? parseGenericTypes(type).replaceAll('<', '&lt;').replaceAll('>', '&gt;')
++      : '';
+     this.classes.get(className)!.text =
+-      `${label}${this.classes.get(className)!.type ? `<${this.classes.get(className)!.type}>` : ''}`;
++      `${label}${formattedType ? `&lt;${formattedType}&gt;` : ''}`;
+   }
+ 
+   /**
+@@ -119,11 +124,14 @@ export class ClassDB implements DiagramDB {
+     // alert('Adding class: ' + className);
+     const name = common.sanitizeText(className, getConfig());
+     // alert('Adding class after: ' + name);
++    const formattedType = type
++      ? parseGenericTypes(type).replaceAll('<', '&lt;').replaceAll('>', '&gt;')
++      : '';
+     this.classes.set(name, {
+       id: name,
+       type: type,
+       label: name,
+-      text: `${name}${type ? `&lt;${type}&gt;` : ''}`,
++      text: `${name}${formattedType ? `&lt;${formattedType}&gt;` : ''}`,
+       shape: 'classBox',
+       cssClasses: 'default',
+       methods: [],
+diff --git a/packages/mermaid/src/diagrams/class/classDiagram.spec.ts b/packages/mermaid/src/diagrams/class/classDiagram.spec.ts
+index 457771bad42..863185ad6f8 100644
+--- a/packages/mermaid/src/diagrams/class/classDiagram.spec.ts
++++ b/packages/mermaid/src/diagrams/class/classDiagram.spec.ts
+@@ -1391,6 +1391,75 @@ describe('given a class diagram with generics, ', function () {
+       parser.parse(str);
+     });
+ 
++    it('should handle nested generic class (#7648)', function () {
++      const str = 'classDiagram\n' + 'class Foo~List~T~~';
++      parser.parse(str);
++      const cls = parser.yy.getClass('Foo');
++      expect(cls.type).toBe('List~T~');
++      expect(cls.text).toBe('Foo&lt;List&lt;T&gt;&gt;');
++    });
++
++    it('should handle deeply nested generic class (#7648)', function () {
++      const str = 'classDiagram\n' + 'class People~List~List~Person~~~';
++      parser.parse(str);
++      const cls = parser.yy.getClass('People');
++      expect(cls.type).toBe('List~List~Person~~');
++      expect(cls.text).toBe('People&lt;List&lt;List&lt;Person&gt;&gt;&gt;');
++    });
++
++    it('should handle nested generic class shorthand and members (#7648)', function () {
++      const str =
++        'classDiagram\n' +
++        '  class Person {\n' +
++        '    +ID : Guid\n' +
++        '    +FirstName : string\n' +
++        '    +LastName : string\n' +
++        '    -privateProperty : string\n' +
++        '    #ProtectedProperty : string\n' +
++        '    ~InternalProperty : string\n' +
++        '    ~AnotherInternalProperty : List~List~string~~\n' +
++        '  }\n' +
++        '  class People~List~Person~~\n' +
++        '  People~List~Person~~ -- Person : contains >';
++
++      parser.parse(str);
++      const person = parser.yy.getClass('Person');
++      const people = parser.yy.getClass('People');
++      expect(person.id).toBe('Person');
++      expect(people.id).toBe('People');
++      expect(people.type).toBe('List~Person~');
++      expect(people.text).toBe('People&lt;List&lt;Person&gt;&gt;');
++    });
++
++    it('should handle nested generic class shorthand without tilde separator (#7648)', function () {
++      const str = 'classDiagram\n' + 'class People List~List~Person~~';
++      parser.parse(str);
++      const classes = parser.yy.getClasses();
++      expect(classes.size).toBe(1);
++    });
++
++    it('should handle generic class with custom text label (#7648)', function () {
++      const str = 'classDiagram\n' + 'class C1~List~T~~["Class 1 with text label"]';
++      parser.parse(str);
++      const c1 = parser.yy.getClass('C1');
++      expect(c1.label).toBe('Class 1 with text label');
++      expect(c1.type).toBe('List~T~');
++      expect(c1.text).toBe('Class 1 with text label&lt;List&lt;T&gt;&gt;');
++    });
++
++    it('should handle nested generics with multiple parameters in relationships (#7648)', function () {
++      const str =
++        'classDiagram\n' +
++        'class Store~Map~string, List~Item~~~ {\n' +
++        '  +inventory: Map~string, List~Item~~\n' +
++        '}\n' +
++        'Store~Map~string, List~Item~~~ -- Item : stocks >';
++      parser.parse(str);
++      const store = parser.yy.getClass('Store');
++      expect(store.id).toBe('Store');
++      expect(store.type).toBe('Map~string, List~Item~~');
++    });
++
+     it('should handle generic class with relationships', function () {
+       const str =
+         'classDiagram\n' +
+diff --git a/packages/mermaid/src/diagrams/class/parser/classDiagram.jison b/packages/mermaid/src/diagrams/class/parser/classDiagram.jison
+index fd46484643e..8b509d1002d 100644
+--- a/packages/mermaid/src/diagrams/class/parser/classDiagram.jison
++++ b/packages/mermaid/src/diagrams/class/parser/classDiagram.jison
+@@ -103,9 +103,10 @@ line was introduced with 'click'.
+ */
+ <*>"href"                       return 'HREF';
+ 
+-<generic>[~]                    this.popState();
+-<generic>[^~]*                  return "GENERICTYPE";
+-<*>"~"                          this.begin("generic");
++<*>"~"[A-Za-z0-9_,\t .[\]~]*"~" {
++                                  yytext = yytext.slice(1, -1);
++                                  return 'GENERICTYPE';
++                                }
+ 
+ <bqstring>[`]                   this.popState();
+ <bqstring>[^`]+                 return "BQUOTE_STR";
+diff --git a/packages/mermaid/src/docs/syntax/classDiagram.md b/packages/mermaid/src/docs/syntax/classDiagram.md
+index dc674154e45..6c572df8a74 100644
+--- a/packages/mermaid/src/docs/syntax/classDiagram.md
++++ b/packages/mermaid/src/docs/syntax/classDiagram.md
+@@ -220,7 +220,7 @@ class BankAccount{
+ 
+ #### Generic Types
+ 
+-Generics can be represented as part of a class definition, and for class members/return types. In order to denote an item as generic, you enclose that type within `~` (**tilde**). **Nested** type declarations such as `List<List<int>>` are supported, though generics that include a comma are currently not supported. (such as `List<List<K, V>>`)
++Generics can be represented as part of a class definition (including nested generics such as `class People~List~Person~~`), and for class members/return types. In order to denote an item as generic, you enclose that type within `~` (**tilde**). **Nested** type declarations such as `List<List<int>>` and `People<List<Person>>` are supported.
+ 
+ > _note_ when a generic is used within a class definition, the generic type is NOT considered part of the class name. i.e.: for any syntax which required you to reference the class name, you need to drop the type part of the definition. This also means that mermaid does not currently support having two classes with the same name, but different generic types.
+ 
+@@ -232,6 +232,10 @@ class Square~Shape~{
+     setPoints(List~int~ points)
+     getPoints() List~int~
+ }
++class Collection~List~Item~~{
++    List~Item~ items
++    getItems() List~Item~
++}
+ 
+ Square : -List~string~ messages
+ Square : +setMessages(List~string~ messages)

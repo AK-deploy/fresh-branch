@@ -1,0 +1,104 @@
+diff --git a/.changeset/gantt-custom-end-dates.md b/.changeset/gantt-custom-end-dates.md
+new file mode 100644
+index 00000000000..bb5b051e62b
+--- /dev/null
++++ b/.changeset/gantt-custom-end-dates.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: preserve explicit Gantt end dates in the configured date format when excluding days
+diff --git a/packages/mermaid/src/diagrams/gantt/ganttDb.js b/packages/mermaid/src/diagrams/gantt/ganttDb.js
+index 0ca8f3f1eff..88d640c591b 100644
+--- a/packages/mermaid/src/diagrams/gantt/ganttDb.js
++++ b/packages/mermaid/src/diagrams/gantt/ganttDb.js
+@@ -406,6 +406,10 @@ const parseDuration = function (str) {
+   return [NaN, 'ms'];
+ };
+ 
++const isAbsoluteEndSpec = function (str, dateFormat) {
++  return dayjs(str, dateFormat.trim(), true).isValid();
++};
++
+ const getEndDate = function (prevTime, dateFormat, str, inclusive = false) {
+   str = str.trim();
+ 
+@@ -526,7 +530,7 @@ const compileData = function (prevTask, dataStr) {
+ 
+   if (endTimeData) {
+     task.endTime = getEndDate(task.startTime, dateFormat, endTimeData, inclusiveEndDates);
+-    task.manualEndTime = dayjs(endTimeData, 'YYYY-MM-DD', true).isValid();
++    task.manualEndTime = isAbsoluteEndSpec(endTimeData, dateFormat);
+     checkTaskDates(task, dateFormat, excludes, includes);
+   }
+ 
+@@ -682,11 +686,7 @@ const compileTasks = function () {
+       );
+       if (rawTasks[pos].endTime) {
+         rawTasks[pos].processed = true;
+-        rawTasks[pos].manualEndTime = dayjs(
+-          rawTasks[pos].raw.endTime.data,
+-          'YYYY-MM-DD',
+-          true
+-        ).isValid();
++        rawTasks[pos].manualEndTime = isAbsoluteEndSpec(rawTasks[pos].raw.endTime.data, dateFormat);
+         checkTaskDates(rawTasks[pos], dateFormat, excludes, includes);
+       }
+     }
+diff --git a/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts b/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
+index ea3523c9634..e1d3260baa4 100644
+--- a/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
++++ b/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
+@@ -268,6 +268,51 @@ describe('when using the ganttDb', function () {
+     expect(tasks[6].task).toEqual('test7');
+   });
+ 
++  it.each(convert`
++    dateFormat                    | taskData                                                        | taskId         | excludes              | expectedEnd
++    ${'DD.MM.YYYY'}                | ${'01.10.2021,31.10.2021'}                                       | ${'task1'}     | ${'weekends'}         | ${new Date(2021, 9, 31)}
++    ${'YYYY-MM-DD HH:mm:ss'}        | ${'deadline,2025-08-16 09:47:34,2025-08-25 17:36:40'}              | ${'deadline'}  | ${'weekends'}         | ${new Date(2025, 7, 25, 17, 36, 40)}
++    ${'DD.MM.YYYY'}                | ${'deadline,01.10.2021,08.10.2021'}                              | ${'deadline'}  | ${'04.10.2021'}       | ${new Date(2021, 9, 8)}
++  `)(
++    'should preserve explicit end dates with $dateFormat when excluding $excludes',
++    ({ dateFormat, taskData, taskId, excludes, expectedEnd }) => {
++      ganttDb.setDateFormat(dateFormat);
++      ganttDb.setExcludes(excludes);
++      ganttDb.addTask('deadline', taskData);
++      ganttDb.addTask('following', ['following,after ', taskId, ',1d'].join(''));
++
++      const tasks = ganttDb.getTasks();
++
++      expect(tasks[0].endTime).toEqual(expectedEnd);
++      expect(tasks[0].renderEndTime).toBeNull();
++      expect(tasks[1].startTime).toEqual(expectedEnd);
++    }
++  );
++
++  it('should preserve inclusive end dates with a custom date format when excluding weekends', function () {
++    ganttDb.setDateFormat('DD.MM.YYYY');
++    ganttDb.enableInclusiveEndDates();
++    ganttDb.setExcludes('weekends');
++    ganttDb.addTask('deadline', 'deadline,01.10.2021,31.10.2021');
++    ganttDb.addTask('following', 'following,after deadline,1d');
++
++    const tasks = ganttDb.getTasks();
++
++    expect(tasks[0].endTime).toEqual(new Date(2021, 10, 1));
++    expect(tasks[0].renderEndTime).toBeNull();
++    expect(tasks[1].startTime).toEqual(new Date(2021, 10, 1));
++  });
++
++  it('should extend durations with a custom date format when excluding weekends', function () {
++    ganttDb.setDateFormat('DD.MM.YYYY');
++    ganttDb.setExcludes('weekends');
++    ganttDb.addTask('duration', 'duration,01.10.2021,3d');
++
++    const tasks = ganttDb.getTasks();
++
++    expect(tasks[0].endTime).toEqual(new Date(2021, 9, 6));
++  });
++
+   it('should ignore weekends starting on friday', function () {
+     ganttDb.setDateFormat('YYYY-MM-DD');
+     ganttDb.setExcludes('weekends');

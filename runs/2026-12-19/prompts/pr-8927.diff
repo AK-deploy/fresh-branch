@@ -1,0 +1,158 @@
+diff --git a/.changeset/gantt-today-end-date.md b/.changeset/gantt-today-end-date.md
+new file mode 100644
+index 00000000000..e7c0e3c85e3
+--- /dev/null
++++ b/.changeset/gantt-today-end-date.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: allow `today` as the end date of a gantt task
+diff --git a/docs/syntax/gantt.md b/docs/syntax/gantt.md
+index 55891a73994..5bb4dc200fd 100644
+--- a/docs/syntax/gantt.md
++++ b/docs/syntax/gantt.md
+@@ -145,6 +145,20 @@ After processing the tags, the remaining metadata items are interpreted as follo
+ > **Note**
+ > Support for keyword `until` was added in (v10.9.0+). This can be used to define a task which is running until some other specific task or milestone starts.
+ 
++The keyword `today` can be used in place of an `<endDate>` to end a task on the current date, which is useful for tasks that are still ongoing (v\<MERMAID_RELEASE_VERSION>+).
++
++```mermaid
++gantt
++    dateFormat YYYY-MM-DD
++    Ongoing task :a1, 2024-01-01, today
++```
++
++```mermaid-example
++gantt
++    dateFormat YYYY-MM-DD
++    Ongoing task :a1, 2024-01-01, today
++```
++
+ #### Duration format
+ 
+ When specifying a `<length>`, use a number followed by one of these unit suffixes:
+diff --git a/packages/mermaid/src/diagrams/gantt/ganttDb.js b/packages/mermaid/src/diagrams/gantt/ganttDb.js
+index 0ca8f3f1eff..bd922e1bad0 100644
+--- a/packages/mermaid/src/diagrams/gantt/ganttDb.js
++++ b/packages/mermaid/src/diagrams/gantt/ganttDb.js
+@@ -442,7 +442,7 @@ const getEndDate = function (prevTime, dateFormat, str, inclusive = false) {
+   }
+ 
+   // check for actual date
+-  let parsedDate = dayjs(str, dateFormat.trim(), true);
++  let parsedDate = str === 'today' ? dayjs().startOf('day') : dayjs(str, dateFormat.trim(), true);
+   if (parsedDate.isValid()) {
+     if (inclusive) {
+       parsedDate = parsedDate.add(1, 'd');
+@@ -465,6 +465,10 @@ const getEndDate = function (prevTime, dateFormat, str, inclusive = false) {
+   return endTime.toDate();
+ };
+ 
++const isFixedEndDate = function (str) {
++  return str === 'today' || dayjs(str, 'YYYY-MM-DD', true).isValid();
++};
++
+ let taskCnt = 0;
+ const parseId = function (idStr) {
+   if (idStr === undefined) {
+@@ -526,7 +530,7 @@ const compileData = function (prevTask, dataStr) {
+ 
+   if (endTimeData) {
+     task.endTime = getEndDate(task.startTime, dateFormat, endTimeData, inclusiveEndDates);
+-    task.manualEndTime = dayjs(endTimeData, 'YYYY-MM-DD', true).isValid();
++    task.manualEndTime = isFixedEndDate(endTimeData);
+     checkTaskDates(task, dateFormat, excludes, includes);
+   }
+ 
+@@ -682,11 +686,7 @@ const compileTasks = function () {
+       );
+       if (rawTasks[pos].endTime) {
+         rawTasks[pos].processed = true;
+-        rawTasks[pos].manualEndTime = dayjs(
+-          rawTasks[pos].raw.endTime.data,
+-          'YYYY-MM-DD',
+-          true
+-        ).isValid();
++        rawTasks[pos].manualEndTime = isFixedEndDate(rawTasks[pos].raw.endTime.data);
+         checkTaskDates(rawTasks[pos], dateFormat, excludes, includes);
+       }
+     }
+diff --git a/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts b/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
+index ea3523c9634..a9ad6e87f66 100644
+--- a/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
++++ b/packages/mermaid/src/diagrams/gantt/ganttDb.spec.ts
+@@ -530,6 +530,52 @@ describe('when using the ganttDb', function () {
+     });
+   });
+ 
++  describe('when using today as the end date (issue #5911)', function () {
++    beforeEach(function () {
++      vi.useFakeTimers();
++      vi.setSystemTime(new Date(2024, 9, 15, 13, 45));
++      ganttDb.setDateFormat('YYYY-MM-DD');
++    });
++    afterEach(function () {
++      vi.useRealTimers();
++    });
++
++    it('should end the task at the start of the current day', function () {
++      ganttDb.addTask('test1', 'id1,2024-10-01,today');
++      ganttDb.addTask('test2', '2024-10-02,today');
++      ganttDb.addTask('test3', 'today');
++      const tasks = ganttDb.getTasks();
++      const today = dayjs('2024-10-15', 'YYYY-MM-DD').toDate();
++      expect(tasks[0].startTime).toEqual(dayjs('2024-10-01', 'YYYY-MM-DD').toDate());
++      expect(tasks[0].endTime).toEqual(today);
++      expect(tasks[1].endTime).toEqual(today);
++      expect(tasks[2].endTime).toEqual(today);
++    });
++
++    it('should resolve today for tasks that start after another task', function () {
++      ganttDb.addTask('test1', 'id1,2024-10-01,2d');
++      ganttDb.addTask('test2', 'id2,after id1,today');
++      const tasks = ganttDb.getTasks();
++      expect(tasks[1].startTime).toEqual(dayjs('2024-10-03', 'YYYY-MM-DD').toDate());
++      expect(tasks[1].endTime).toEqual(dayjs('2024-10-15', 'YYYY-MM-DD').toDate());
++    });
++
++    it('should include the current day when inclusive end dates are enabled', function () {
++      ganttDb.enableInclusiveEndDates();
++      ganttDb.addTask('test1', 'id1,2024-10-01,today');
++      const tasks = ganttDb.getTasks();
++      expect(tasks[0].endTime).toEqual(dayjs('2024-10-16', 'YYYY-MM-DD').toDate());
++    });
++
++    it('should not move the end date past excluded days', function () {
++      ganttDb.setExcludes('weekends');
++      ganttDb.addTask('test1', 'id1,2024-10-01,today');
++      const tasks = ganttDb.getTasks();
++      expect(tasks[0].endTime).toEqual(dayjs('2024-10-15', 'YYYY-MM-DD').toDate());
++      expect(tasks[0].manualEndTime).toBe(true);
++    });
++  });
++
+   it.each(convert`
+     type       | expected
+     ${'hide'}  | ${'off'}
+diff --git a/packages/mermaid/src/docs/syntax/gantt.md b/packages/mermaid/src/docs/syntax/gantt.md
+index 6b1534ab1a6..0f8459912f3 100644
+--- a/packages/mermaid/src/docs/syntax/gantt.md
++++ b/packages/mermaid/src/docs/syntax/gantt.md
+@@ -99,6 +99,14 @@ After processing the tags, the remaining metadata items are interpreted as follo
+ Support for keyword `until` was added in (v10.9.0+). This can be used to define a task which is running until some other specific task or milestone starts.
+ ```
+ 
++The keyword `today` can be used in place of an `<endDate>` to end a task on the current date, which is useful for tasks that are still ongoing (v<MERMAID_RELEASE_VERSION>+).
++
++```mermaid-example
++gantt
++    dateFormat YYYY-MM-DD
++    Ongoing task :a1, 2024-01-01, today
++```
++
+ #### Duration format
+ 
+ When specifying a `<length>`, use a number followed by one of these unit suffixes:

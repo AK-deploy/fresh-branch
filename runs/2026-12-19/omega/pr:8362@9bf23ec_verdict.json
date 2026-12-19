@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_a619ca30-fb3c-4adf-8767-b8257d590aa6",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:16:34.277Z",
+    "updatedAt": "2026-12-19T14:16:34.277Z",
+    "startedAt": "2026-12-19T14:15:18.933Z",
+    "endedAt": "2026-12-19T14:16:34.214Z",
+    "input": {
+      "item": {
+        "id": "pr:8362@9bf23ec",
+        "pr": 8362,
+        "title": "fix(class): render generics with more than two type arguments",
+        "createdAt": "2026-10-02T14:34:49Z",
+        "diagramType": "class",
+        "author": "jayzhou2309"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0:0:input",
+        "runId": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a619ca30-fb3c-4adf-8767-b8257d590aa6",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:15:18.938Z",
+        "endedAt": "2026-12-19T14:15:18.939Z",
+        "input": {
+          "item": {
+            "id": "pr:8362@9bf23ec",
+            "pr": 8362,
+            "title": "fix(class): render generics with more than two type arguments",
+            "createdAt": "2026-10-02T14:34:49Z",
+            "diagramType": "class",
+            "author": "jayzhou2309"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8362@9bf23ec",
+            "pr": 8362,
+            "title": "fix(class): render generics with more than two type arguments",
+            "createdAt": "2026-10-02T14:34:49Z",
+            "diagramType": "class",
+            "author": "jayzhou2309"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_361fe775-3c7e-4d0e-adf6-a386fb415d6a"
+        ]
+      },
+      {
+        "id": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0:1:propose",
+        "runId": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a619ca30-fb3c-4adf-8767-b8257d590aa6",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:15:18.949Z",
+        "endedAt": "2026-12-19T14:16:34.015Z",
+        "input": {
+          "item": {
+            "id": "pr:8362@9bf23ec",
+            "pr": 8362,
+            "title": "fix(class): render generics with more than two type arguments",
+            "createdAt": "2026-10-02T14:34:49Z",
+            "diagramType": "class",
+            "author": "jayzhou2309"
+          }
+        },
+        "output": {
+          "id": "tool_call_9f863be2-f7b2-4439-b223-3f8e47fcac87",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+          },
+          "metadata": {
+            "durationMs": 74990,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_9f863be2-f7b2-4439-b223-3f8e47fcac87",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+          },
+          "metadata": {
+            "durationMs": 74990,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a9c5f0bd-8c22-40c4-8986-d0f01ebb399a"
+        ]
+      },
+      {
+        "id": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0:2:proof",
+        "runId": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a619ca30-fb3c-4adf-8767-b8257d590aa6",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:16:34.024Z",
+        "endedAt": "2026-12-19T14:16:34.055Z",
+        "input": {
+          "id": "tool_call_9f863be2-f7b2-4439-b223-3f8e47fcac87",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+          },
+          "metadata": {
+            "durationMs": 74990,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0838eeff-6728-49f9-8f61-416ec623c77d",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0838eeff-6728-49f9-8f61-416ec623c77d",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8cd69dd5-0a1b-4798-b02b-51aaab6bd5ee"
+        ]
+      },
+      {
+        "id": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0:3:base_run",
+        "runId": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a619ca30-fb3c-4adf-8767-b8257d590aa6",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:16:34.057Z",
+        "endedAt": "2026-12-19T14:16:34.104Z",
+        "input": {
+          "id": "tool_call_0838eeff-6728-49f9-8f61-416ec623c77d",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c24a8604-000e-48f9-b519-556d906977b9",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c24a8604-000e-48f9-b519-556d906977b9",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c544496c-d82f-4b54-8fb2-9df97a39c419"
+        ]
+      },
+      {
+        "id": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0:4:compare",
+        "runId": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a619ca30-fb3c-4adf-8767-b8257d590aa6",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:16:34.106Z",
+        "endedAt": "2026-12-19T14:16:34.148Z",
+        "input": {
+          "id": "tool_call_c24a8604-000e-48f9-b519-556d906977b9",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c6572544-14db-45ea-b736-74783cdf9c4a",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c6572544-14db-45ea-b736-74783cdf9c4a",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c84dfd61-a994-4646-a792-b22c1171eaa4"
+        ]
+      },
+      {
+        "id": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0:5:reproduce",
+        "runId": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a619ca30-fb3c-4adf-8767-b8257d590aa6",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:16:34.152Z",
+        "endedAt": "2026-12-19T14:16:34.172Z",
+        "input": {
+          "id": "tool_call_c6572544-14db-45ea-b736-74783cdf9c4a",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c5de137f-2854-44a7-bbbd-ae4e44322d4f",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c5de137f-2854-44a7-bbbd-ae4e44322d4f",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8033c391-3d8e-48d2-9b15-ebcd566cdec0"
+        ]
+      },
+      {
+        "id": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0:6:reproduce_run",
+        "runId": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a619ca30-fb3c-4adf-8767-b8257d590aa6",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:16:34.174Z",
+        "endedAt": "2026-12-19T14:16:34.191Z",
+        "input": {
+          "id": "tool_call_c5de137f-2854-44a7-bbbd-ae4e44322d4f",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_07c752dd-20c0-476d-b5b7-cbd73601dfdb",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_07c752dd-20c0-476d-b5b7-cbd73601dfdb",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fbf02c59-0825-4a0a-8204-4ef9f5767a40"
+        ]
+      },
+      {
+        "id": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0:7:decide",
+        "runId": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a619ca30-fb3c-4adf-8767-b8257d590aa6",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:16:34.193Z",
+        "endedAt": "2026-12-19T14:16:34.206Z",
+        "input": {
+          "id": "tool_call_07c752dd-20c0-476d-b5b7-cbd73601dfdb",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_11b6d58a-1c93-4fcd-95f9-65e6e4ed3bdf",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_11b6d58a-1c93-4fcd-95f9-65e6e4ed3bdf",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_256fd92a-19f0-4a57-8a34-389ee21de24a"
+        ]
+      },
+      {
+        "id": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0:8:final",
+        "runId": "workflow_run_fb2546ea-1b11-49cb-97b8-fd7316095cd0",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_a619ca30-fb3c-4adf-8767-b8257d590aa6",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:16:34.211Z",
+        "endedAt": "2026-12-19T14:16:34.211Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_cc4ca80f-0d91-4f69-80ac-97444c40c337",
+          "workflow_checkpoint_67c775d4-d151-4e65-a3f4-ec3a319f8108"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_361fe775-3c7e-4d0e-adf6-a386fb415d6a",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:15:18.940Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a9c5f0bd-8c22-40c4-8986-d0f01ebb399a",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:16:34.019Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8cd69dd5-0a1b-4798-b02b-51aaab6bd5ee",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:16:34.055Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c544496c-d82f-4b54-8fb2-9df97a39c419",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:16:34.104Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c84dfd61-a994-4646-a792-b22c1171eaa4",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:16:34.149Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8033c391-3d8e-48d2-9b15-ebcd566cdec0",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:16:34.172Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fbf02c59-0825-4a0a-8204-4ef9f5767a40",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:16:34.191Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_256fd92a-19f0-4a57-8a34-389ee21de24a",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:16:34.209Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_cc4ca80f-0d91-4f69-80ac-97444c40c337",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:16:34.212Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_67c775d4-d151-4e65-a3f4-ec3a319f8108",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:16:34.214Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8362@9bf23ec/verdict",
+      "runId": "pr:8362@9bf23ec/verdict"
+    }
+  }
+}

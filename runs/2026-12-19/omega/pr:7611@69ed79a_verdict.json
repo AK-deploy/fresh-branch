@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_af007f67-02f0-4ac6-a70c-51e5d02058c4",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:14:31.014Z",
+    "updatedAt": "2026-12-19T13:14:31.014Z",
+    "startedAt": "2026-12-19T13:13:03.250Z",
+    "endedAt": "2026-12-19T13:14:31.001Z",
+    "input": {
+      "item": {
+        "id": "pr:7611@69ed79a",
+        "pr": 7611,
+        "title": "fix: support dashed CSS properties and functions in class diagram styles",
+        "createdAt": "2026-04-12T02:56:43Z",
+        "diagramType": "class",
+        "author": "M-a-c"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636).",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636)."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2:0:input",
+        "runId": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_af007f67-02f0-4ac6-a70c-51e5d02058c4",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T13:13:03.251Z",
+        "endedAt": "2026-12-19T13:13:03.251Z",
+        "input": {
+          "item": {
+            "id": "pr:7611@69ed79a",
+            "pr": 7611,
+            "title": "fix: support dashed CSS properties and functions in class diagram styles",
+            "createdAt": "2026-04-12T02:56:43Z",
+            "diagramType": "class",
+            "author": "M-a-c"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:7611@69ed79a",
+            "pr": 7611,
+            "title": "fix: support dashed CSS properties and functions in class diagram styles",
+            "createdAt": "2026-04-12T02:56:43Z",
+            "diagramType": "class",
+            "author": "M-a-c"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1c1562b2-f261-4c2a-bf26-db52d8fa76cf"
+        ]
+      },
+      {
+        "id": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2:1:propose",
+        "runId": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_af007f67-02f0-4ac6-a70c-51e5d02058c4",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T13:13:03.253Z",
+        "endedAt": "2026-12-19T13:14:30.972Z",
+        "input": {
+          "item": {
+            "id": "pr:7611@69ed79a",
+            "pr": 7611,
+            "title": "fix: support dashed CSS properties and functions in class diagram styles",
+            "createdAt": "2026-04-12T02:56:43Z",
+            "diagramType": "class",
+            "author": "M-a-c"
+          }
+        },
+        "output": {
+          "id": "tool_call_16c848e4-4da8-443c-9935-806c2ca5a58a",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636)."
+          },
+          "metadata": {
+            "durationMs": 87696,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_16c848e4-4da8-443c-9935-806c2ca5a58a",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636)."
+          },
+          "metadata": {
+            "durationMs": 87696,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_08a77633-1806-4489-9b58-3bf289b68d62"
+        ]
+      },
+      {
+        "id": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2:2:proof",
+        "runId": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_af007f67-02f0-4ac6-a70c-51e5d02058c4",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:14:30.974Z",
+        "endedAt": "2026-12-19T13:14:30.981Z",
+        "input": {
+          "id": "tool_call_16c848e4-4da8-443c-9935-806c2ca5a58a",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636)."
+          },
+          "metadata": {
+            "durationMs": 87696,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_8a99f5ff-73ee-40c2-abb3-26fe6127310a",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_8a99f5ff-73ee-40c2-abb3-26fe6127310a",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_eefb1222-14c2-4178-9d2f-2252f30c76d0"
+        ]
+      },
+      {
+        "id": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2:3:base_run",
+        "runId": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_af007f67-02f0-4ac6-a70c-51e5d02058c4",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:14:30.982Z",
+        "endedAt": "2026-12-19T13:14:30.984Z",
+        "input": {
+          "id": "tool_call_8a99f5ff-73ee-40c2-abb3-26fe6127310a",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_88f2ede1-7f90-434e-9601-24732bfa571c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_88f2ede1-7f90-434e-9601-24732bfa571c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_27308657-b36b-456e-b105-d7ab3925179f"
+        ]
+      },
+      {
+        "id": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2:4:compare",
+        "runId": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_af007f67-02f0-4ac6-a70c-51e5d02058c4",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:14:30.985Z",
+        "endedAt": "2026-12-19T13:14:30.987Z",
+        "input": {
+          "id": "tool_call_88f2ede1-7f90-434e-9601-24732bfa571c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2aa69953-471f-4aff-9912-db33b82fc7d7",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636)."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2aa69953-471f-4aff-9912-db33b82fc7d7",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636)."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_51419538-983f-4ea3-bd71-44e254b84362"
+        ]
+      },
+      {
+        "id": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2:5:reproduce",
+        "runId": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_af007f67-02f0-4ac6-a70c-51e5d02058c4",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:14:30.988Z",
+        "endedAt": "2026-12-19T13:14:30.993Z",
+        "input": {
+          "id": "tool_call_2aa69953-471f-4aff-9912-db33b82fc7d7",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636)."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_69b25381-77a5-4ad5-a701-9c16f5c4ede1",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_69b25381-77a5-4ad5-a701-9c16f5c4ede1",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_17570f8c-133c-449f-a206-9e33922a96e3"
+        ]
+      },
+      {
+        "id": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2:6:reproduce_run",
+        "runId": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_af007f67-02f0-4ac6-a70c-51e5d02058c4",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:14:30.993Z",
+        "endedAt": "2026-12-19T13:14:30.995Z",
+        "input": {
+          "id": "tool_call_69b25381-77a5-4ad5-a701-9c16f5c4ede1",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_69785040-bc5e-4dcc-a56f-b08cba366069",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_69785040-bc5e-4dcc-a56f-b08cba366069",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7f652e73-7b41-4d17-8126-91f952657a27"
+        ]
+      },
+      {
+        "id": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2:7:decide",
+        "runId": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_af007f67-02f0-4ac6-a70c-51e5d02058c4",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:14:30.996Z",
+        "endedAt": "2026-12-19T13:14:31.000Z",
+        "input": {
+          "id": "tool_call_69785040-bc5e-4dcc-a56f-b08cba366069",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b3e16200-b6e5-455a-a826-dc4f86136419",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636).",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636)."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b3e16200-b6e5-455a-a826-dc4f86136419",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636).",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636)."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2aade16c-1c2e-44cb-9744-f6c87986ce92"
+        ]
+      },
+      {
+        "id": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2:8:final",
+        "runId": "workflow_run_62e511f4-ebac-40bf-88ee-87f17562afd2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_af007f67-02f0-4ac6-a70c-51e5d02058c4",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:14:31.001Z",
+        "endedAt": "2026-12-19T13:14:31.001Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636).",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636)."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636).",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR's real effect is to make v13 accept input v12's runtime rejects: a `style` line whose first property is dashed (`style C1 font-family:Arial`), because `MINUS` is not in `STYLE_PART_KINDS` or the `style` rule in `class.ebnf`. That falls under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and D706 states that parsers keep rejecting what v12 rejects. No D-id answers this PR. A maintainer needs to write a new `v13/docs/decisions/D<n>.md` (D636)."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f6aec9b5-ea64-4ce3-ac3e-2a4df47d4e42",
+          "workflow_checkpoint_54e53814-c107-4343-8d08-2397f700818b"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_1c1562b2-f261-4c2a-bf26-db52d8fa76cf",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T13:13:03.252Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_08a77633-1806-4489-9b58-3bf289b68d62",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:14:30.973Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_eefb1222-14c2-4178-9d2f-2252f30c76d0",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:14:30.981Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_27308657-b36b-456e-b105-d7ab3925179f",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:14:30.984Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_51419538-983f-4ea3-bd71-44e254b84362",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:14:30.987Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_17570f8c-133c-449f-a206-9e33922a96e3",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:14:30.993Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_7f652e73-7b41-4d17-8126-91f952657a27",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:14:30.995Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2aade16c-1c2e-44cb-9744-f6c87986ce92",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:14:31.000Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f6aec9b5-ea64-4ce3-ac3e-2a4df47d4e42",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:14:31.001Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_54e53814-c107-4343-8d08-2397f700818b",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:14:31.001Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7611@69ed79a/verdict",
+      "runId": "pr:7611@69ed79a/verdict"
+    }
+  }
+}

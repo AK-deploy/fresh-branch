@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_3306eb5f-4228-462a-9a9b-c7112a25ddba",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:23:37.587Z",
+    "updatedAt": "2026-12-19T14:23:37.587Z",
+    "startedAt": "2026-12-19T14:22:41.995Z",
+    "endedAt": "2026-12-19T14:23:37.568Z",
+    "input": {
+      "item": {
+        "id": "pr:8514@acb4058",
+        "pr": 8514,
+        "title": "fix(quadrant): allow 1.0 as a point coordinate",
+        "createdAt": "2026-10-22T06:48:52Z",
+        "diagramType": "quadrant-chart",
+        "author": "spokodev"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519:0:input",
+        "runId": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3306eb5f-4228-462a-9a9b-c7112a25ddba",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:22:41.996Z",
+        "endedAt": "2026-12-19T14:22:41.997Z",
+        "input": {
+          "item": {
+            "id": "pr:8514@acb4058",
+            "pr": 8514,
+            "title": "fix(quadrant): allow 1.0 as a point coordinate",
+            "createdAt": "2026-10-22T06:48:52Z",
+            "diagramType": "quadrant-chart",
+            "author": "spokodev"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8514@acb4058",
+            "pr": 8514,
+            "title": "fix(quadrant): allow 1.0 as a point coordinate",
+            "createdAt": "2026-10-22T06:48:52Z",
+            "diagramType": "quadrant-chart",
+            "author": "spokodev"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3907ae22-9df7-47fc-bd89-a95768803b0c"
+        ]
+      },
+      {
+        "id": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519:1:propose",
+        "runId": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3306eb5f-4228-462a-9a9b-c7112a25ddba",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:22:41.999Z",
+        "endedAt": "2026-12-19T14:23:37.522Z",
+        "input": {
+          "item": {
+            "id": "pr:8514@acb4058",
+            "pr": 8514,
+            "title": "fix(quadrant): allow 1.0 as a point coordinate",
+            "createdAt": "2026-10-22T06:48:52Z",
+            "diagramType": "quadrant-chart",
+            "author": "spokodev"
+          }
+        },
+        "output": {
+          "id": "tool_call_57859de2-7ecd-4154-b375-1f9d6f6a38bc",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry."
+          },
+          "metadata": {
+            "durationMs": 55484,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_57859de2-7ecd-4154-b375-1f9d6f6a38bc",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry."
+          },
+          "metadata": {
+            "durationMs": 55484,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c2860a17-2c54-4a8c-9163-3638656d29d6"
+        ]
+      },
+      {
+        "id": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519:2:proof",
+        "runId": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3306eb5f-4228-462a-9a9b-c7112a25ddba",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:23:37.526Z",
+        "endedAt": "2026-12-19T14:23:37.532Z",
+        "input": {
+          "id": "tool_call_57859de2-7ecd-4154-b375-1f9d6f6a38bc",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry."
+          },
+          "metadata": {
+            "durationMs": 55484,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b635099b-0b6a-4e0e-93ab-f01bfb4b972b",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b635099b-0b6a-4e0e-93ab-f01bfb4b972b",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8f4aeacc-e028-430a-90f3-cae019561a1c"
+        ]
+      },
+      {
+        "id": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519:3:base_run",
+        "runId": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3306eb5f-4228-462a-9a9b-c7112a25ddba",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:23:37.532Z",
+        "endedAt": "2026-12-19T14:23:37.544Z",
+        "input": {
+          "id": "tool_call_b635099b-0b6a-4e0e-93ab-f01bfb4b972b",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_5ff5c333-1ae0-48a0-bade-cd923a651d55",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_5ff5c333-1ae0-48a0-bade-cd923a651d55",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_26b19209-37fe-498b-86d6-8dae8cdc1d9c"
+        ]
+      },
+      {
+        "id": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519:4:compare",
+        "runId": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3306eb5f-4228-462a-9a9b-c7112a25ddba",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:23:37.544Z",
+        "endedAt": "2026-12-19T14:23:37.550Z",
+        "input": {
+          "id": "tool_call_5ff5c333-1ae0-48a0-bade-cd923a651d55",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_aa7d25f6-0981-4cdd-9181-2f646ccc51e2",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_aa7d25f6-0981-4cdd-9181-2f646ccc51e2",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_41bada98-b717-4c2c-bcb5-bc3dec3106e5"
+        ]
+      },
+      {
+        "id": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519:5:reproduce",
+        "runId": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3306eb5f-4228-462a-9a9b-c7112a25ddba",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:23:37.551Z",
+        "endedAt": "2026-12-19T14:23:37.554Z",
+        "input": {
+          "id": "tool_call_aa7d25f6-0981-4cdd-9181-2f646ccc51e2",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f8f15758-12a9-4698-84ff-3f012f5f2af5",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f8f15758-12a9-4698-84ff-3f012f5f2af5",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_591afb74-97c0-43c4-8bc4-1596b2bd524d"
+        ]
+      },
+      {
+        "id": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519:6:reproduce_run",
+        "runId": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3306eb5f-4228-462a-9a9b-c7112a25ddba",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:23:37.555Z",
+        "endedAt": "2026-12-19T14:23:37.559Z",
+        "input": {
+          "id": "tool_call_f8f15758-12a9-4698-84ff-3f012f5f2af5",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_123d0a2f-7b24-4dbc-ae41-4df20d88e1f6",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_123d0a2f-7b24-4dbc-ae41-4df20d88e1f6",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_222a5bd5-4e7f-4449-84b3-7fa522a97b8a"
+        ]
+      },
+      {
+        "id": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519:7:decide",
+        "runId": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3306eb5f-4228-462a-9a9b-c7112a25ddba",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:23:37.560Z",
+        "endedAt": "2026-12-19T14:23:37.566Z",
+        "input": {
+          "id": "tool_call_123d0a2f-7b24-4dbc-ae41-4df20d88e1f6",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_9136750c-a62f-46de-a7f0-f284ff1a4e46",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_9136750c-a62f-46de-a7f0-f284ff1a4e46",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6e245cf2-f051-4b03-a0b6-1f505f64f8e6"
+        ]
+      },
+      {
+        "id": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519:8:final",
+        "runId": "workflow_run_24a9b22a-1bb8-42c4-a103-daf655d90519",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3306eb5f-4228-462a-9a9b-c7112a25ddba",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:23:37.567Z",
+        "endedAt": "2026-12-19T14:23:37.568Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's quadrant lexer (`packages/diagram-quadrant/grammar/quadrant.ebnf`, `/1|0(?:.\\d+)?/`) rejects `1.0` just as v12's runtime does, so the bug is still present. Accepting it would make v13 take input v12 rejects, which AGENTS.md (\"v12 decides syntax\", \"Escalate decisions\") sends to a maintainer, and no D-id covers it. That answer would be a new `v13/docs/decisions/D<n>.md` plus a `packages/conformance/divergences/quadrant.json` entry."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bedd7e81-df09-4826-98b2-74a258dcc6af",
+          "workflow_checkpoint_95457c6e-c908-43bc-a6ec-bda4f33e5180"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_3907ae22-9df7-47fc-bd89-a95768803b0c",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:22:41.998Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c2860a17-2c54-4a8c-9163-3638656d29d6",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:23:37.523Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8f4aeacc-e028-430a-90f3-cae019561a1c",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:23:37.532Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_26b19209-37fe-498b-86d6-8dae8cdc1d9c",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:23:37.544Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_41bada98-b717-4c2c-bcb5-bc3dec3106e5",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:23:37.550Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_591afb74-97c0-43c4-8bc4-1596b2bd524d",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:23:37.554Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_222a5bd5-4e7f-4449-84b3-7fa522a97b8a",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:23:37.559Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6e245cf2-f051-4b03-a0b6-1f505f64f8e6",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:23:37.567Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bedd7e81-df09-4826-98b2-74a258dcc6af",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:23:37.568Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_95457c6e-c908-43bc-a6ec-bda4f33e5180",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:23:37.568Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8514@acb4058/verdict",
+      "runId": "pr:8514@acb4058/verdict"
+    }
+  }
+}

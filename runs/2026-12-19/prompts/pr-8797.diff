@@ -1,0 +1,114 @@
+diff --git a/.changeset/railroad-abnf-terminator.md b/.changeset/railroad-abnf-terminator.md
+new file mode 100644
+index 00000000000..e2d945ffc54
+--- /dev/null
++++ b/.changeset/railroad-abnf-terminator.md
+@@ -0,0 +1,5 @@
++---
++'@mermaid-js/parser': patch
++---
++
++fix: railroad-abnf-beta no longer lexes a rule's `;` terminator as a comment when trailing whitespace, a `;` comment or another rule follows it on the same line
+diff --git a/packages/parser/src/language/railroad-abnf/tokenBuilder.ts b/packages/parser/src/language/railroad-abnf/tokenBuilder.ts
+index 4b41d112ebe..5d76d49d6ab 100644
+--- a/packages/parser/src/language/railroad-abnf/tokenBuilder.ts
++++ b/packages/parser/src/language/railroad-abnf/tokenBuilder.ts
+@@ -1,7 +1,60 @@
++import type { Grammar, TokenBuilderOptions } from 'langium';
++import type { IToken, TokenType, TokenVocabulary } from 'chevrotain';
++
+ import { AbstractMermaidTokenBuilder } from '../common/index.js';
+ 
++const COMMENT = /;[^\n\r]*/y;
++// Inside a rule, `;` is the terminator when only whitespace, a comment or the next rule follows it.
++const TERMINATOR_FOLLOWER = /[\t ]*(?:[\n\r;]|$|[A-Za-z][\dA-Za-z-]*[\t ]*=)/y;
++// A `;` starting a line is a commented-out line unless only whitespace or a spaced-out comment follows it.
++const LINE_START_TERMINATOR_FOLLOWER = /[\t ]*(?:[\n\r]|$)|[\t ]+;/y;
++
++const startsLine = (text: string, offset: number): boolean => {
++  let i = offset - 1;
++  while (text[i] === ' ' || text[i] === '\t') {
++    i--;
++  }
++  return i < 0 || text[i] === '\n' || text[i] === '\r';
++};
++
++const isInsideRule = (tokens: IToken[]): boolean => {
++  for (let i = tokens.length - 1; i >= 0; i--) {
++    if (tokens[i].image === ';') {
++      return false;
++    }
++    if (tokens[i].image === '=') {
++      return true;
++    }
++  }
++  return false;
++};
++
++const matchComment = (text: string, offset: number, tokens: IToken[]) => {
++  if (isInsideRule(tokens)) {
++    const follower = startsLine(text, offset)
++      ? LINE_START_TERMINATOR_FOLLOWER
++      : TERMINATOR_FOLLOWER;
++    follower.lastIndex = offset + 1;
++    if (follower.test(text)) {
++      return null;
++    }
++  }
++  COMMENT.lastIndex = offset;
++  return COMMENT.exec(text);
++};
++
+ export class RailroadAbnfTokenBuilder extends AbstractMermaidTokenBuilder {
+   constructor() {
+     super(['railroad-abnf-beta']);
+   }
++
++  public override buildTokens(grammar: Grammar, options?: TokenBuilderOptions): TokenVocabulary {
++    const tokens = super.buildTokens(grammar, options) as TokenType[];
++    // Swapped in after the build so the `;` keyword still gets the comment as its longer alternative.
++    const comment = tokens.find(({ name }) => name === 'ABNF_COMMENT')!;
++    comment.PATTERN = matchComment;
++    comment.START_CHARS_HINT = [';'];
++    comment.LINE_BREAKS = false;
++    return tokens;
++  }
+ }
+diff --git a/packages/parser/tests/railroad-abnf.test.ts b/packages/parser/tests/railroad-abnf.test.ts
+new file mode 100644
+index 00000000000..268dd1181e6
+--- /dev/null
++++ b/packages/parser/tests/railroad-abnf.test.ts
+@@ -0,0 +1,32 @@
++import { describe, expect, it } from 'vitest';
++
++import type { RailroadAbnf } from '../src/language/generated/ast.js';
++import { createRailroadAbnfServices } from '../src/language/railroad-abnf/module.js';
++import { expectNoErrorsOrAlternatives } from './test-util.js';
++
++describe('Railroad ABNF parser', () => {
++  const parser = createRailroadAbnfServices().RailroadAbnf.parser.LangiumParser;
++
++  it.each([
++    ['trailing whitespace', 'a = "x" ; \nb = "y" ;'],
++    ['a comment after the terminator', 'a = "x" ; ; comment\nb = "y" ;'],
++    ['two rules on one line', 'a = "x" ; b = "y" ;'],
++    ['comment lines', '; a = "z" ;\na = "x" ;\n;; b = "z" ;\nb = "y" ;'],
++    ['a comment inside a rule', 'a = "x" ; first\n  / "z" ;\nb = "y" ;'],
++    ['the terminator on its own line', 'a = "x"\n  ; \nb = "y" ;'],
++    ['a comment after a terminator on its own line', 'a = "x"\n  ; ; comment\nb = "y" ;'],
++  ])('should keep the rule terminator with %s', (_, rules) => {
++    const result = parser.parse<RailroadAbnf>(`railroad-abnf-beta\n${rules}`);
++    expectNoErrorsOrAlternatives(result);
++    expect(result.value.rules.map((rule) => rule.name)).toEqual(['a', 'b']);
++  });
++
++  it.each([';', ';;'])('should keep a %s commented-out definition inside a rule', (prefix) => {
++    const result = parser.parse<RailroadAbnf>(
++      `railroad-abnf-beta\na = "x"\n  ${prefix} disabled = "z"\n  / "y" ;\nb = "b" ;`
++    );
++    expectNoErrorsOrAlternatives(result);
++    expect(result.value.rules.map((rule) => rule.name)).toEqual(['a', 'b']);
++    expect(result.value.rules[0].definition.alternatives).toHaveLength(2);
++  });
++});

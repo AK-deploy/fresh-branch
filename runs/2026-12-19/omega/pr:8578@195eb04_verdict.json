@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_7b128c5b-b389-4707-93c2-92ebcdfc8fc7",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:33:52.697Z",
+    "updatedAt": "2026-12-19T14:33:52.697Z",
+    "startedAt": "2026-12-19T14:32:45.796Z",
+    "endedAt": "2026-12-19T14:33:52.629Z",
+    "input": {
+      "item": {
+        "id": "pr:8578@195eb04",
+        "pr": 8578,
+        "title": "fix(radar): allow identifiers with reserved-word prefixes",
+        "createdAt": "2026-10-27T04:08:38Z",
+        "diagramType": "radar",
+        "author": "momooo15"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693:0:input",
+        "runId": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7b128c5b-b389-4707-93c2-92ebcdfc8fc7",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:32:34.188Z",
+        "endedAt": "2026-12-19T14:32:34.189Z",
+        "input": {
+          "item": {
+            "id": "pr:8578@195eb04",
+            "pr": 8578,
+            "title": "fix(radar): allow identifiers with reserved-word prefixes",
+            "createdAt": "2026-10-27T04:08:38Z",
+            "diagramType": "radar",
+            "author": "momooo15"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8578@195eb04",
+            "pr": 8578,
+            "title": "fix(radar): allow identifiers with reserved-word prefixes",
+            "createdAt": "2026-10-27T04:08:38Z",
+            "diagramType": "radar",
+            "author": "momooo15"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_865349b1-3711-4ede-b82e-26cd63d8c975"
+        ]
+      },
+      {
+        "id": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693:1:propose",
+        "runId": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7b128c5b-b389-4707-93c2-92ebcdfc8fc7",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:32:45.796Z",
+        "endedAt": "2026-12-19T14:33:52.503Z",
+        "input": {
+          "item": {
+            "id": "pr:8578@195eb04",
+            "pr": 8578,
+            "title": "fix(radar): allow identifiers with reserved-word prefixes",
+            "createdAt": "2026-10-27T04:08:38Z",
+            "diagramType": "radar",
+            "author": "momooo15"
+          }
+        },
+        "output": {
+          "id": "tool_call_bf7ce53f-078e-4d99-9c95-8ddf1742818c",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 66704,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bf7ce53f-078e-4d99-9c95-8ddf1742818c",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 66704,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_27ba887a-e52a-47f3-bf62-a376708f4527"
+        ]
+      },
+      {
+        "id": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693:2:proof",
+        "runId": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7b128c5b-b389-4707-93c2-92ebcdfc8fc7",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:33:52.508Z",
+        "endedAt": "2026-12-19T14:33:52.529Z",
+        "input": {
+          "id": "tool_call_bf7ce53f-078e-4d99-9c95-8ddf1742818c",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 66704,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_64d958bb-6182-4138-b8f3-b4e6f51233e3",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_64d958bb-6182-4138-b8f3-b4e6f51233e3",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_011b2fd1-9ad6-4f0a-9567-65e2bec3b343"
+        ]
+      },
+      {
+        "id": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693:3:base_run",
+        "runId": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7b128c5b-b389-4707-93c2-92ebcdfc8fc7",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:33:52.530Z",
+        "endedAt": "2026-12-19T14:33:52.551Z",
+        "input": {
+          "id": "tool_call_64d958bb-6182-4138-b8f3-b4e6f51233e3",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_004e6030-16b7-4399-ab04-347b16caeeb6",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_004e6030-16b7-4399-ab04-347b16caeeb6",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_839191e6-c4d4-43e1-a74f-364265b7a27b"
+        ]
+      },
+      {
+        "id": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693:4:compare",
+        "runId": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7b128c5b-b389-4707-93c2-92ebcdfc8fc7",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:33:52.553Z",
+        "endedAt": "2026-12-19T14:33:52.565Z",
+        "input": {
+          "id": "tool_call_004e6030-16b7-4399-ab04-347b16caeeb6",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bd69be03-17c1-48c6-81b9-e68fc79fcbea",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bd69be03-17c1-48c6-81b9-e68fc79fcbea",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e24a5f91-8d1d-4b1f-b3f7-e2c25c262cdc"
+        ]
+      },
+      {
+        "id": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693:5:reproduce",
+        "runId": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7b128c5b-b389-4707-93c2-92ebcdfc8fc7",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:33:52.566Z",
+        "endedAt": "2026-12-19T14:33:52.586Z",
+        "input": {
+          "id": "tool_call_bd69be03-17c1-48c6-81b9-e68fc79fcbea",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2792326d-fede-43a5-9a5f-a32f266f644d",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2792326d-fede-43a5-9a5f-a32f266f644d",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a095a98d-9716-45de-ac9e-e788158dc2eb"
+        ]
+      },
+      {
+        "id": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693:6:reproduce_run",
+        "runId": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7b128c5b-b389-4707-93c2-92ebcdfc8fc7",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:33:52.591Z",
+        "endedAt": "2026-12-19T14:33:52.601Z",
+        "input": {
+          "id": "tool_call_2792326d-fede-43a5-9a5f-a32f266f644d",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d95bbc75-1e5e-4b43-9eac-3d80480a2347",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d95bbc75-1e5e-4b43-9eac-3d80480a2347",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8685077a-c798-4bf6-afe6-1e30b6e90981"
+        ]
+      },
+      {
+        "id": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693:7:decide",
+        "runId": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7b128c5b-b389-4707-93c2-92ebcdfc8fc7",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:33:52.602Z",
+        "endedAt": "2026-12-19T14:33:52.618Z",
+        "input": {
+          "id": "tool_call_d95bbc75-1e5e-4b43-9eac-3d80480a2347",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d2e45c6d-c98a-42c2-bf14-3200a1fdd80f",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d2e45c6d-c98a-42c2-bf14-3200a1fdd80f",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_61912681-4a07-4e1c-ad4e-ab169347cc2b"
+        ]
+      },
+      {
+        "id": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693:8:final",
+        "runId": "workflow_run_e06c67c3-efd1-4ea5-b82b-9bd36d0aa693",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_7b128c5b-b389-4707-93c2-92ebcdfc8fc7",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:33:52.620Z",
+        "endedAt": "2026-12-19T14:33:52.621Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes radar accept names such as `circles`, `trueNorth` and `titles` that v12's runtime rejects, so v13 would accept input v12 rejects and contradict D357 (\"radar names that start with a keyword are rejected, as in v12\"); a maintainer must supersede D357 with a new `v13/docs/decisions/D<n>.md` first."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e5579c94-f080-47c0-ac70-427d8c14c1e3",
+          "workflow_checkpoint_4ae936fc-06d9-40a4-9b7f-b65406f43666"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_865349b1-3711-4ede-b82e-26cd63d8c975",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:32:34.189Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_27ba887a-e52a-47f3-bf62-a376708f4527",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:33:52.506Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_011b2fd1-9ad6-4f0a-9567-65e2bec3b343",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:33:52.529Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_839191e6-c4d4-43e1-a74f-364265b7a27b",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:33:52.552Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e24a5f91-8d1d-4b1f-b3f7-e2c25c262cdc",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:33:52.565Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a095a98d-9716-45de-ac9e-e788158dc2eb",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:33:52.590Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8685077a-c798-4bf6-afe6-1e30b6e90981",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:33:52.601Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_61912681-4a07-4e1c-ad4e-ab169347cc2b",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:33:52.619Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e5579c94-f080-47c0-ac70-427d8c14c1e3",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:33:52.621Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_4ae936fc-06d9-40a4-9b7f-b65406f43666",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:33:52.629Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8578@195eb04/verdict",
+      "runId": "pr:8578@195eb04/verdict"
+    }
+  }
+}

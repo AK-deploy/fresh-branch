@@ -1,0 +1,113 @@
+diff --git a/.changeset/linkstyle-hex-last-attribute.md b/.changeset/linkstyle-hex-last-attribute.md
+new file mode 100644
+index 00000000000..734ce24e365
+--- /dev/null
++++ b/.changeset/linkstyle-hex-last-attribute.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: keep a hex color as the last attribute of a linkStyle from being mangled by entity encoding
+diff --git a/packages/mermaid/src/mermaidAPI.spec.ts b/packages/mermaid/src/mermaidAPI.spec.ts
+index 056bb90f91d..95a2be80cfa 100644
+--- a/packages/mermaid/src/mermaidAPI.spec.ts
++++ b/packages/mermaid/src/mermaidAPI.spec.ts
+@@ -69,6 +69,48 @@ describe('mermaidAPI', () => {
+         'classDef this; is ; everything :something#not-nothing; and this too'
+       );
+     });
++    it('removes the ending ; from linkStyle [text1]:[optional word]#[text2]; (issue #5498)', () => {
++      const text = 'linkStyle 0 stroke-width:4px,stroke:#FF69B4;';
++      expect(encodeEntities(text)).toEqual('linkStyle 0 stroke-width:4px,stroke:#FF69B4');
++    });
++
++    it('keeps ; that separate statements on the same line (issue #5498)', () => {
++      const text = 'graph TD;A-->B;linkStyle 0 stroke:#f00,stroke-width:4px;B-->C;D-->E';
++      expect(encodeEntities(text)).toEqual(text);
++    });
++
++    it('keeps a ; inside a quoted label that mentions linkStyle (issue #5498)', () => {
++      const text = 'A["linkStyle:ref#35; total;"]';
++      // `#35;` still encodes as a numeric entity, but no `;` is stripped.
++      expect(encodeEntities(text)).toEqual('A["linkStyle:refﬂ°°35¶ß total;"]');
++    });
++
++    it('keeps a final hex color before a same-line statement (issue #5498)', () => {
++      const text = 'graph TD;A-->B;linkStyle 0 stroke-width:4px,stroke:#FF69B4;B-->C';
++      // `:#FF69B4` is a declaration color, not an entity; its `;` stays.
++      expect(encodeEntities(text)).toEqual(text);
++    });
++
++    it('does not start a declaration match inside a multi-line quoted label (issue #5498)', () => {
++      const text = 'A["linkStyle:ref#35; total;\ncontinued"]';
++      expect(encodeEntities(text)).toEqual('A["linkStyle:refﬂ°°35¶ß total;\ncontinued"]');
++    });
++
++    it('keeps colors in adjacent same-line declarations (issue #5498)', () => {
++      const text = 'graph TD;A-->B;B-->C;linkStyle 0 stroke:#f00;linkStyle 1 stroke:#0f0;A-->C';
++      // Both declarations share a `;` boundary; neither color may be encoded.
++      expect(encodeEntities(text)).toEqual(text);
++    });
++
++    it('still encodes entities after a colon inside quoted labels (issue #5498)', () => {
++      // Documented example: only `:#...;` inside declarations is a color.
++      const text = 'A["A double quote:#quot;"] --> B["A dec char:#9829;"]';
++      const encoded = encodeEntities(text);
++      expect(encoded).toEqual('A["A double quote:ﬂ°quot¶ß"] --> B["A dec char:ﬂ°°9829¶ß"]');
++      expect(decodeEntities(encoded)).toEqual(
++        'A["A double quote:&quot;"] --> B["A dec char:&#9829;"]'
++      );
++    });
+ 
+     describe('replaces words starting with # and ending with ;', () => {
+       const testStr = 'Hello #there;';
+diff --git a/packages/mermaid/src/utils.ts b/packages/mermaid/src/utils.ts
+index 48ac4a60cd2..627f92d9b32 100644
+--- a/packages/mermaid/src/utils.ts
++++ b/packages/mermaid/src/utils.ts
+@@ -895,12 +895,29 @@ export default {
+ export const encodeEntities = function (text: string): string {
+   let txt = text;
+ 
+-  txt = txt.replace(/style.*:\S*#.*;/g, function (s): string {
+-    return s.substring(0, s.length - 1);
+-  });
+-  txt = txt.replace(/classDef.*:\S*#.*;/g, function (s): string {
+-    return s.substring(0, s.length - 1);
+-  });
++  // Only strip a `;` that ends a style/classDef/linkStyle declaration line:
++  // the declaration must start a statement (line start or after `;`) so the
++  // match cannot begin inside a quoted label, and the `;` must be the last
++  // non-whitespace char on the line so `;` separating same-line statements
++  // (e.g. `A-->B;linkStyle ...;C-->D`) is kept.
++  txt = txt.replace(
++    /(?<=^|;)[^\S\n\r]*(?:style|classDef|linkStyle)[^\n\r]*:\S*#[^\n\r]*;(?=[^\S\n\r]*(?:\r?\n|$))/gm,
++    function (s): string {
++      return s.substring(0, s.length - 1);
++    }
++  );
++
++  // Inside a style/classDef/linkStyle declaration statement, `:#...;` is a
++  // color value, not an entity — its `;` may separate same-line statements
++  // (e.g. `linkStyle 0 stroke:#FF69B4;B-->C`). Mask that `;` so the entity
++  // pass below leaves it alone. Outside declarations a `#...;` is an entity
++  // even after `:` (e.g. `A["A double quote:#quot;"]`).
++  txt = txt.replace(
++    /(?<=^|;)[^\S\n\r]*(?:style|classDef|linkStyle)[^\n\r;]*:#\w+;/gm,
++    function (s): string {
++      return s.substring(0, s.length - 1) + 'ﬂ§';
++    }
++  );
+ 
+   txt = txt.replace(/#\w+;/g, function (s) {
+     const innerTxt = s.substring(1, s.length - 1);
+@@ -913,7 +930,7 @@ export const encodeEntities = function (text: string): string {
+     }
+   });
+ 
+-  return txt;
++  return txt.replace(/ﬂ§/g, ';');
+ };
+ 
+ /**

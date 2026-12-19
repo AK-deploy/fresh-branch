@@ -1,0 +1,96 @@
+diff --git a/.changeset/warn-on-ignored-click-callback.md b/.changeset/warn-on-ignored-click-callback.md
+new file mode 100644
+index 00000000000..757bca7f012
+--- /dev/null
++++ b/.changeset/warn-on-ignored-click-callback.md
+@@ -0,0 +1,9 @@
++---
++'mermaid': patch
++---
++
++fix(flowchart): warn when a click callback is ignored
++
++`click ... call foo()` was dropped silently unless `securityLevel` was `loose`, so a diagram
++that looked correct simply did nothing when clicked and gave no hint why. Binding now logs a
++warning naming the node and the current security level.
+diff --git a/packages/mermaid/src/diagrams/flowchart/flowDb.spec.ts b/packages/mermaid/src/diagrams/flowchart/flowDb.spec.ts
+index a8ed924bc27..f0ede90952c 100644
+--- a/packages/mermaid/src/diagrams/flowchart/flowDb.spec.ts
++++ b/packages/mermaid/src/diagrams/flowchart/flowDb.spec.ts
+@@ -1,5 +1,7 @@
+ import { FlowDB } from './flowDb.js';
+ import type { FlowSubGraph, FlowText } from './types.js';
++import { log } from '../../logger.js';
++import { setSiteConfig, reset } from '../../config.js';
+ import flow from './parser/flowParser.js';
+ 
+ describe('flow db subgraphs', () => {
+@@ -388,6 +390,51 @@ describe('flow db subgraph colour slots', () => {
+   });
+ });
+ 
++describe('flow db click callbacks', () => {
++  let flowDb: FlowDB;
++
++  beforeEach(() => {
++    flowDb = new FlowDB();
++    flowDb.addVertex(
++      'nodeA',
++      { text: 'nodeA', type: 'text' } as FlowText,
++      'square',
++      [],
++      [],
++      '',
++      {},
++      undefined
++    );
++  });
++
++  afterEach(() => {
++    vi.restoreAllMocks();
++    setSiteConfig({});
++    reset();
++  });
++
++  it('warns when a click callback is ignored because securityLevel is not loose', () => {
++    setSiteConfig({ securityLevel: 'strict' });
++    const warn = vi.spyOn(log, 'warn').mockImplementation(() => undefined);
++
++    flowDb.setClickEvent('nodeA', 'someCallback', '');
++
++    expect(warn).toHaveBeenCalledTimes(1);
++    expect(warn.mock.calls[0][0]).toContain('nodeA');
++    expect(warn.mock.calls[0][0]).toContain('loose');
++    expect(warn.mock.calls[0][0]).toContain('strict');
++  });
++
++  it('does not warn when securityLevel is loose', () => {
++    setSiteConfig({ securityLevel: 'loose' });
++    const warn = vi.spyOn(log, 'warn').mockImplementation(() => undefined);
++
++    flowDb.setClickEvent('nodeA', 'someCallback', '');
++
++    expect(warn).not.toHaveBeenCalled();
++  });
++});
++
+ describe('flow db repeated subgraph ids (issue #8326)', () => {
+   let flowDb: FlowDB;
+   beforeEach(() => {
+diff --git a/packages/mermaid/src/diagrams/flowchart/flowDb.ts b/packages/mermaid/src/diagrams/flowchart/flowDb.ts
+index 3b2cd013f4a..17f1e338964 100644
+--- a/packages/mermaid/src/diagrams/flowchart/flowDb.ts
++++ b/packages/mermaid/src/diagrams/flowchart/flowDb.ts
+@@ -497,7 +497,11 @@ You have to call mermaid.initialize.`
+ 
+   private setClickFun(id: string, functionName: string, functionArgs: string) {
+     // if (_id[0].match(/\d/)) id = MERMAID_DOM_ID_PREFIX + id;
+-    if (getConfig().securityLevel !== 'loose') {
++    const securityLevel = getConfig().securityLevel;
++    if (securityLevel !== 'loose') {
++      log.warn(
++        `Ignoring the click callback for node "${id}". Click callbacks require securityLevel "loose", but it is "${securityLevel}".`
++      );
+       return;
+     }
+     if (functionName === undefined) {

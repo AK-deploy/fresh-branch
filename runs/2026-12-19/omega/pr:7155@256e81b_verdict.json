@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_f44754ef-04c3-4a83-aec3-8525ef249538",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:08:08.855Z",
+    "updatedAt": "2026-12-19T13:08:08.855Z",
+    "startedAt": "2026-12-19T13:07:22.947Z",
+    "endedAt": "2026-12-19T13:08:08.842Z",
+    "input": {
+      "item": {
+        "id": "pr:7155@256e81b",
+        "pr": 7155,
+        "title": "7125: Support merging master/main into other branches in GitGraph",
+        "createdAt": "2025-11-11T14:54:14Z",
+        "diagramType": "git",
+        "author": "darshanr0107"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1:0:input",
+        "runId": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f44754ef-04c3-4a83-aec3-8525ef249538",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T13:07:22.947Z",
+        "endedAt": "2026-12-19T13:07:22.947Z",
+        "input": {
+          "item": {
+            "id": "pr:7155@256e81b",
+            "pr": 7155,
+            "title": "7125: Support merging master/main into other branches in GitGraph",
+            "createdAt": "2025-11-11T14:54:14Z",
+            "diagramType": "git",
+            "author": "darshanr0107"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:7155@256e81b",
+            "pr": 7155,
+            "title": "7125: Support merging master/main into other branches in GitGraph",
+            "createdAt": "2025-11-11T14:54:14Z",
+            "diagramType": "git",
+            "author": "darshanr0107"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_99673899-c158-44d9-9675-86ffde2e1855"
+        ]
+      },
+      {
+        "id": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1:1:propose",
+        "runId": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f44754ef-04c3-4a83-aec3-8525ef249538",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T13:07:22.948Z",
+        "endedAt": "2026-12-19T13:08:08.788Z",
+        "input": {
+          "item": {
+            "id": "pr:7155@256e81b",
+            "pr": 7155,
+            "title": "7125: Support merging master/main into other branches in GitGraph",
+            "createdAt": "2025-11-11T14:54:14Z",
+            "diagramType": "git",
+            "author": "darshanr0107"
+          }
+        },
+        "output": {
+          "id": "tool_call_0adedb57-caf3-48f3-abc4-c221ee36f03e",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 45824,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0adedb57-caf3-48f3-abc4-c221ee36f03e",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 45824,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_09eb3672-e02f-4951-8daa-f6138601af89"
+        ]
+      },
+      {
+        "id": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1:2:proof",
+        "runId": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f44754ef-04c3-4a83-aec3-8525ef249538",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:08:08.790Z",
+        "endedAt": "2026-12-19T13:08:08.802Z",
+        "input": {
+          "id": "tool_call_0adedb57-caf3-48f3-abc4-c221ee36f03e",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 45824,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_fe53daad-e1b6-4562-926b-9a0c16466fd5",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_fe53daad-e1b6-4562-926b-9a0c16466fd5",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_05c385cb-c127-4e81-9feb-77b52b5b483b"
+        ]
+      },
+      {
+        "id": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1:3:base_run",
+        "runId": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f44754ef-04c3-4a83-aec3-8525ef249538",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:08:08.803Z",
+        "endedAt": "2026-12-19T13:08:08.808Z",
+        "input": {
+          "id": "tool_call_fe53daad-e1b6-4562-926b-9a0c16466fd5",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d6d11f75-2ec9-4c17-9b0a-02f09b0e623c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d6d11f75-2ec9-4c17-9b0a-02f09b0e623c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0c9db9ed-da85-45b0-a25a-e23847c78a47"
+        ]
+      },
+      {
+        "id": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1:4:compare",
+        "runId": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f44754ef-04c3-4a83-aec3-8525ef249538",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:08:08.808Z",
+        "endedAt": "2026-12-19T13:08:08.815Z",
+        "input": {
+          "id": "tool_call_d6d11f75-2ec9-4c17-9b0a-02f09b0e623c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f18c3644-44e0-43e5-a09a-4591e93f8ef9",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f18c3644-44e0-43e5-a09a-4591e93f8ef9",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8fb8d6e1-4047-4087-af4e-307c64c3f7b4"
+        ]
+      },
+      {
+        "id": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1:5:reproduce",
+        "runId": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f44754ef-04c3-4a83-aec3-8525ef249538",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:08:08.816Z",
+        "endedAt": "2026-12-19T13:08:08.821Z",
+        "input": {
+          "id": "tool_call_f18c3644-44e0-43e5-a09a-4591e93f8ef9",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2c4f6b88-47bf-47d5-9a8f-7e77b9ad1cbb",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2c4f6b88-47bf-47d5-9a8f-7e77b9ad1cbb",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a80cf8fd-d3a2-432c-97ea-9d5859a26fe6"
+        ]
+      },
+      {
+        "id": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1:6:reproduce_run",
+        "runId": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f44754ef-04c3-4a83-aec3-8525ef249538",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:08:08.822Z",
+        "endedAt": "2026-12-19T13:08:08.829Z",
+        "input": {
+          "id": "tool_call_2c4f6b88-47bf-47d5-9a8f-7e77b9ad1cbb",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_621e232b-64e4-4ec0-9f81-4eb18380aba9",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_621e232b-64e4-4ec0-9f81-4eb18380aba9",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d33eaeb3-b8a7-4b78-bdb4-001814e1603b"
+        ]
+      },
+      {
+        "id": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1:7:decide",
+        "runId": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f44754ef-04c3-4a83-aec3-8525ef249538",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:08:08.830Z",
+        "endedAt": "2026-12-19T13:08:08.839Z",
+        "input": {
+          "id": "tool_call_621e232b-64e4-4ec0-9f81-4eb18380aba9",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_210b398a-5612-4fcd-9376-a6ca5a13f9d6",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_210b398a-5612-4fcd-9376-a6ca5a13f9d6",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d28681e2-6042-4cf4-8f85-553dfa3aa4c5"
+        ]
+      },
+      {
+        "id": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1:8:final",
+        "runId": "workflow_run_453a5ec4-9fad-4b29-a841-d2bba595adf1",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_f44754ef-04c3-4a83-aec3-8525ef249538",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:08:08.841Z",
+        "endedAt": "2026-12-19T13:08:08.841Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c0e918b6-7676-43ff-bb96-819c9661681f",
+          "workflow_checkpoint_a26ba2f8-1959-4674-9033-610fb01abe4c"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_99673899-c158-44d9-9675-86ffde2e1855",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T13:07:22.948Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_09eb3672-e02f-4951-8daa-f6138601af89",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:08:08.789Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_05c385cb-c127-4e81-9feb-77b52b5b483b",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:08:08.802Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0c9db9ed-da85-45b0-a25a-e23847c78a47",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:08:08.808Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8fb8d6e1-4047-4087-af4e-307c64c3f7b4",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:08:08.816Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a80cf8fd-d3a2-432c-97ea-9d5859a26fe6",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:08:08.821Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d33eaeb3-b8a7-4b78-bdb4-001814e1603b",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:08:08.829Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d28681e2-6042-4cf4-8f85-553dfa3aa4c5",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:08:08.840Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c0e918b6-7676-43ff-bb96-819c9661681f",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:08:08.841Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_a26ba2f8-1959-4674-9033-610fb01abe4c",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:08:08.842Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7155@256e81b/verdict",
+      "runId": "pr:7155@256e81b/verdict"
+    }
+  }
+}

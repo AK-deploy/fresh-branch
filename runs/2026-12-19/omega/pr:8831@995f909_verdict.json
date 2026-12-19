@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_9cd849c2-4f56-455a-bd87-2af7880f87b2",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:39:08.938Z",
+    "updatedAt": "2026-12-19T14:39:08.938Z",
+    "startedAt": "2026-12-19T14:38:10.747Z",
+    "endedAt": "2026-12-19T14:39:08.902Z",
+    "input": {
+      "item": {
+        "id": "pr:8831@995f909",
+        "pr": 8831,
+        "title": "fix(parser): ignore trailing whitespace in treemap lines",
+        "createdAt": "2026-11-17T23:42:00Z",
+        "diagramType": "treemap",
+        "author": "scs0209"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e:0:input",
+        "runId": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_9cd849c2-4f56-455a-bd87-2af7880f87b2",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:38:10.747Z",
+        "endedAt": "2026-12-19T14:38:10.748Z",
+        "input": {
+          "item": {
+            "id": "pr:8831@995f909",
+            "pr": 8831,
+            "title": "fix(parser): ignore trailing whitespace in treemap lines",
+            "createdAt": "2026-11-17T23:42:00Z",
+            "diagramType": "treemap",
+            "author": "scs0209"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8831@995f909",
+            "pr": 8831,
+            "title": "fix(parser): ignore trailing whitespace in treemap lines",
+            "createdAt": "2026-11-17T23:42:00Z",
+            "diagramType": "treemap",
+            "author": "scs0209"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_749763a7-a5b8-4d52-92c7-491594df9737"
+        ]
+      },
+      {
+        "id": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e:1:propose",
+        "runId": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_9cd849c2-4f56-455a-bd87-2af7880f87b2",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:38:10.748Z",
+        "endedAt": "2026-12-19T14:39:08.861Z",
+        "input": {
+          "item": {
+            "id": "pr:8831@995f909",
+            "pr": 8831,
+            "title": "fix(parser): ignore trailing whitespace in treemap lines",
+            "createdAt": "2026-11-17T23:42:00Z",
+            "diagramType": "treemap",
+            "author": "scs0209"
+          }
+        },
+        "output": {
+          "id": "tool_call_7825b7a1-2c01-4c1e-bab9-0fbffd64a705",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 58083,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7825b7a1-2c01-4c1e-bab9-0fbffd64a705",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 58083,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_18791058-3c53-4e24-b215-2413c2c0406f"
+        ]
+      },
+      {
+        "id": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e:2:proof",
+        "runId": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_9cd849c2-4f56-455a-bd87-2af7880f87b2",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:39:08.864Z",
+        "endedAt": "2026-12-19T14:39:08.869Z",
+        "input": {
+          "id": "tool_call_7825b7a1-2c01-4c1e-bab9-0fbffd64a705",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 58083,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ccd8ae7a-fc98-40ad-a004-1ddf6afe8857",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ccd8ae7a-fc98-40ad-a004-1ddf6afe8857",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3e9ee5f8-de88-4ab2-8f1d-659d833216e0"
+        ]
+      },
+      {
+        "id": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e:3:base_run",
+        "runId": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_9cd849c2-4f56-455a-bd87-2af7880f87b2",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:39:08.869Z",
+        "endedAt": "2026-12-19T14:39:08.878Z",
+        "input": {
+          "id": "tool_call_ccd8ae7a-fc98-40ad-a004-1ddf6afe8857",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7075a322-7527-4de8-a836-31552df1a77f",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7075a322-7527-4de8-a836-31552df1a77f",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_005ce7da-36cb-4855-85fd-5ed3399f9858"
+        ]
+      },
+      {
+        "id": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e:4:compare",
+        "runId": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_9cd849c2-4f56-455a-bd87-2af7880f87b2",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:39:08.879Z",
+        "endedAt": "2026-12-19T14:39:08.883Z",
+        "input": {
+          "id": "tool_call_7075a322-7527-4de8-a836-31552df1a77f",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_74ae11f2-e74a-40f9-bffc-54064b2176eb",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_74ae11f2-e74a-40f9-bffc-54064b2176eb",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b513c555-495a-437d-aa52-3c80927fd958"
+        ]
+      },
+      {
+        "id": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e:5:reproduce",
+        "runId": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_9cd849c2-4f56-455a-bd87-2af7880f87b2",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:39:08.884Z",
+        "endedAt": "2026-12-19T14:39:08.889Z",
+        "input": {
+          "id": "tool_call_74ae11f2-e74a-40f9-bffc-54064b2176eb",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c26d9cd7-7b20-4b63-81ed-d04d6eb12535",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c26d9cd7-7b20-4b63-81ed-d04d6eb12535",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_30b4079d-4576-4f6f-9df4-9bd8c3360867"
+        ]
+      },
+      {
+        "id": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e:6:reproduce_run",
+        "runId": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_9cd849c2-4f56-455a-bd87-2af7880f87b2",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:39:08.889Z",
+        "endedAt": "2026-12-19T14:39:08.892Z",
+        "input": {
+          "id": "tool_call_c26d9cd7-7b20-4b63-81ed-d04d6eb12535",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_92d88aba-3a6f-455e-b9c2-ac614ee5bb37",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_92d88aba-3a6f-455e-b9c2-ac614ee5bb37",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_150eaf56-60cb-4717-85a7-daae8f19067b"
+        ]
+      },
+      {
+        "id": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e:7:decide",
+        "runId": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_9cd849c2-4f56-455a-bd87-2af7880f87b2",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:39:08.893Z",
+        "endedAt": "2026-12-19T14:39:08.900Z",
+        "input": {
+          "id": "tool_call_92d88aba-3a6f-455e-b9c2-ac614ee5bb37",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bb58129c-d8da-4bc3-8103-d210f8863d94",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bb58129c-d8da-4bc3-8103-d210f8863d94",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3512b3cd-104f-466f-9569-880b89489125"
+        ]
+      },
+      {
+        "id": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e:8:final",
+        "runId": "workflow_run_ed99ea46-500f-49fa-a49c-a2e99e5fb90e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_9cd849c2-4f56-455a-bd87-2af7880f87b2",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:39:08.901Z",
+        "endedAt": "2026-12-19T14:39:08.902Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes treemap accept trailing blanks that v12's runtime rejects, and D401 keeps v12's rejection (`STRAY_BLANK`) and calls accepting a superset \"a later syntax decision\", so a maintainer must answer in a new `v13/docs/decisions/D<n>.md` first."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_dce43f37-2ec8-444f-8a1d-b42a411b0c23",
+          "workflow_checkpoint_b1da979c-2384-48f8-8892-307bdaf46d51"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_749763a7-a5b8-4d52-92c7-491594df9737",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:38:10.748Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_18791058-3c53-4e24-b215-2413c2c0406f",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:39:08.863Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3e9ee5f8-de88-4ab2-8f1d-659d833216e0",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:39:08.869Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_005ce7da-36cb-4855-85fd-5ed3399f9858",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:39:08.879Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b513c555-495a-437d-aa52-3c80927fd958",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:39:08.884Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_30b4079d-4576-4f6f-9df4-9bd8c3360867",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:39:08.889Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_150eaf56-60cb-4717-85a7-daae8f19067b",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:39:08.892Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3512b3cd-104f-466f-9569-880b89489125",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:39:08.901Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_dce43f37-2ec8-444f-8a1d-b42a411b0c23",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:39:08.902Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_b1da979c-2384-48f8-8892-307bdaf46d51",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:39:08.902Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8831@995f909/verdict",
+      "runId": "pr:8831@995f909/verdict"
+    }
+  }
+}

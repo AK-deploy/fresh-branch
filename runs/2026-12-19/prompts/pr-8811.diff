@@ -1,0 +1,105 @@
+diff --git a/.changeset/c4-update-layout-config-named.md b/.changeset/c4-update-layout-config-named.md
+new file mode 100644
+index 00000000000..23e7214cd65
+--- /dev/null
++++ b/.changeset/c4-update-layout-config-named.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix(c4): Apply named `UpdateLayoutConfig` attributes to the setting they name instead of by position
+diff --git a/packages/mermaid/src/diagrams/c4/c4Db.ts b/packages/mermaid/src/diagrams/c4/c4Db.ts
+index 5a7b057cab4..d69e7a3ce23 100644
+--- a/packages/mermaid/src/diagrams/c4/c4Db.ts
++++ b/packages/mermaid/src/diagrams/c4/c4Db.ts
+@@ -643,21 +643,21 @@ export const updateLayoutConfig = function (
+   c4ShapeInRowParam: ParserAttribute,
+   c4BoundaryInRowParam: ParserAttribute
+ ) {
+-  let c4ShapeInRowValue = c4ShapeInRow;
+-  let c4BoundaryInRowValue = c4BoundaryInRow;
++  // A named attribute (`$c4BoundaryInRow="1"`) applies to the setting it names,
++  // whichever slot it arrives in; a positional value applies to its own slot.
++  const values: Record<string, string | undefined> = {};
++  const slots = ['c4ShapeInRow', 'c4BoundaryInRow'] as const;
++  [c4ShapeInRowParam, c4BoundaryInRowParam].forEach((param, index) => {
++    if (typeof param === 'object' && param !== null) {
++      const [key, value] = Object.entries(param)[0];
++      values[key] = value;
++    } else if (param !== undefined) {
++      values[slots[index]] = param;
++    }
++  });
+ 
+-  if (typeof c4ShapeInRowParam === 'object') {
+-    const value = Object.values(c4ShapeInRowParam)[0];
+-    c4ShapeInRowValue = parseInt(value);
+-  } else {
+-    c4ShapeInRowValue = parseInt(c4ShapeInRowParam);
+-  }
+-  if (typeof c4BoundaryInRowParam === 'object') {
+-    const value = Object.values(c4BoundaryInRowParam)[0];
+-    c4BoundaryInRowValue = parseInt(value);
+-  } else {
+-    c4BoundaryInRowValue = parseInt(c4BoundaryInRowParam);
+-  }
++  const c4ShapeInRowValue = parseInt(values.c4ShapeInRow ?? '');
++  const c4BoundaryInRowValue = parseInt(values.c4BoundaryInRow ?? '');
+ 
+   if (c4ShapeInRowValue >= 1) {
+     c4ShapeInRow = c4ShapeInRowValue;
+diff --git a/packages/mermaid/src/diagrams/c4/parser/c4LayoutConfig.spec.ts b/packages/mermaid/src/diagrams/c4/parser/c4LayoutConfig.spec.ts
+new file mode 100644
+index 00000000000..2aa8d9def15
+--- /dev/null
++++ b/packages/mermaid/src/diagrams/c4/parser/c4LayoutConfig.spec.ts
+@@ -0,0 +1,48 @@
++import c4Db from '../c4Db.js';
++// @ts-ignore: JISON doesn't support types
++import c4 from './c4Diagram.jison';
++import { setConfig } from '../../../config.js';
++
++setConfig({ securityLevel: 'strict' });
++
++describe('UpdateLayoutConfig', function () {
++  beforeEach(function () {
++    c4.parser.yy = c4Db;
++    c4.parser.yy.clear();
++  });
++
++  it('applies positional values in order', function () {
++    c4.parser.parse(`C4Context\nUpdateLayoutConfig("3", "1")`);
++
++    expect(c4Db.getC4ShapeInRow()).toBe(3);
++    expect(c4Db.getC4BoundaryInRow()).toBe(1);
++  });
++
++  it('applies named values in the documented order', function () {
++    c4.parser.parse(`C4Context\nUpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")`);
++
++    expect(c4Db.getC4ShapeInRow()).toBe(3);
++    expect(c4Db.getC4BoundaryInRow()).toBe(1);
++  });
++
++  it('applies named values given in reverse order to the right setting', function () {
++    c4.parser.parse(`C4Context\nUpdateLayoutConfig($c4BoundaryInRow="1", $c4ShapeInRow="3")`);
++
++    expect(c4Db.getC4ShapeInRow()).toBe(3);
++    expect(c4Db.getC4BoundaryInRow()).toBe(1);
++  });
++
++  it('applies a lone $c4BoundaryInRow to boundaries only', function () {
++    c4.parser.parse(`C4Context\nUpdateLayoutConfig($c4BoundaryInRow="1")`);
++
++    expect(c4Db.getC4ShapeInRow()).toBe(4);
++    expect(c4Db.getC4BoundaryInRow()).toBe(1);
++  });
++
++  it('applies a named $c4BoundaryInRow after a positional shape count', function () {
++    c4.parser.parse(`C4Context\nUpdateLayoutConfig("3", $c4BoundaryInRow="1")`);
++
++    expect(c4Db.getC4ShapeInRow()).toBe(3);
++    expect(c4Db.getC4BoundaryInRow()).toBe(1);
++  });
++});

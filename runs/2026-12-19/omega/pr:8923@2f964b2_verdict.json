@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_c94270d1-f0a8-4dbe-a7aa-94780de6a679",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:45:20.640Z",
+    "updatedAt": "2026-12-19T14:45:20.640Z",
+    "startedAt": "2026-12-19T14:44:40.436Z",
+    "endedAt": "2026-12-19T14:45:20.615Z",
+    "input": {
+      "item": {
+        "id": "pr:8923@2f964b2",
+        "pr": 8923,
+        "title": "fix(gantt): keep number-like section labels in declaration order",
+        "createdAt": "2026-11-27T22:36:30Z",
+        "diagramType": "gantt",
+        "author": "mokshupadhyay"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2:0:input",
+        "runId": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_c94270d1-f0a8-4dbe-a7aa-94780de6a679",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:44:40.436Z",
+        "endedAt": "2026-12-19T14:44:40.436Z",
+        "input": {
+          "item": {
+            "id": "pr:8923@2f964b2",
+            "pr": 8923,
+            "title": "fix(gantt): keep number-like section labels in declaration order",
+            "createdAt": "2026-11-27T22:36:30Z",
+            "diagramType": "gantt",
+            "author": "mokshupadhyay"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8923@2f964b2",
+            "pr": 8923,
+            "title": "fix(gantt): keep number-like section labels in declaration order",
+            "createdAt": "2026-11-27T22:36:30Z",
+            "diagramType": "gantt",
+            "author": "mokshupadhyay"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_23f774f9-dc6a-4153-b3d1-7df71049afcc"
+        ]
+      },
+      {
+        "id": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2:1:propose",
+        "runId": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_c94270d1-f0a8-4dbe-a7aa-94780de6a679",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:44:40.437Z",
+        "endedAt": "2026-12-19T14:45:20.579Z",
+        "input": {
+          "item": {
+            "id": "pr:8923@2f964b2",
+            "pr": 8923,
+            "title": "fix(gantt): keep number-like section labels in declaration order",
+            "createdAt": "2026-11-27T22:36:30Z",
+            "diagramType": "gantt",
+            "author": "mokshupadhyay"
+          }
+        },
+        "output": {
+          "id": "tool_call_0c42d89f-1e9d-491e-891f-9a24ed00b466",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting."
+          },
+          "metadata": {
+            "durationMs": 40130,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0c42d89f-1e9d-491e-891f-9a24ed00b466",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting."
+          },
+          "metadata": {
+            "durationMs": 40130,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2aaf6f57-5313-41a0-98ba-1754b6aae390"
+        ]
+      },
+      {
+        "id": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2:2:proof",
+        "runId": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_c94270d1-f0a8-4dbe-a7aa-94780de6a679",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:45:20.580Z",
+        "endedAt": "2026-12-19T14:45:20.587Z",
+        "input": {
+          "id": "tool_call_0c42d89f-1e9d-491e-891f-9a24ed00b466",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting."
+          },
+          "metadata": {
+            "durationMs": 40130,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d611ce92-cb65-493d-a1b3-97580a39c99b",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d611ce92-cb65-493d-a1b3-97580a39c99b",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3bf5de25-d6c3-40ef-bd15-34ce1fcd747e"
+        ]
+      },
+      {
+        "id": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2:3:base_run",
+        "runId": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_c94270d1-f0a8-4dbe-a7aa-94780de6a679",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:45:20.588Z",
+        "endedAt": "2026-12-19T14:45:20.594Z",
+        "input": {
+          "id": "tool_call_d611ce92-cb65-493d-a1b3-97580a39c99b",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2c7f3834-d5e9-4bf8-8c58-a6b0af48b541",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2c7f3834-d5e9-4bf8-8c58-a6b0af48b541",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_aadf9272-06b6-408b-bcde-e7dbc5f1bcc0"
+        ]
+      },
+      {
+        "id": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2:4:compare",
+        "runId": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_c94270d1-f0a8-4dbe-a7aa-94780de6a679",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:45:20.595Z",
+        "endedAt": "2026-12-19T14:45:20.600Z",
+        "input": {
+          "id": "tool_call_2c7f3834-d5e9-4bf8-8c58-a6b0af48b541",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a761c0c6-fab6-4830-9fd3-68e1c76da64b",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a761c0c6-fab6-4830-9fd3-68e1c76da64b",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1d9d2836-524e-4ec7-91fb-991148b6ec73"
+        ]
+      },
+      {
+        "id": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2:5:reproduce",
+        "runId": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_c94270d1-f0a8-4dbe-a7aa-94780de6a679",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:45:20.601Z",
+        "endedAt": "2026-12-19T14:45:20.604Z",
+        "input": {
+          "id": "tool_call_a761c0c6-fab6-4830-9fd3-68e1c76da64b",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_60f813c8-ac1a-4805-854c-b06a6f8a6e6b",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_60f813c8-ac1a-4805-854c-b06a6f8a6e6b",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_76f3eadf-0551-4ef1-902b-a2a8bf26d9ae"
+        ]
+      },
+      {
+        "id": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2:6:reproduce_run",
+        "runId": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_c94270d1-f0a8-4dbe-a7aa-94780de6a679",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:45:20.605Z",
+        "endedAt": "2026-12-19T14:45:20.608Z",
+        "input": {
+          "id": "tool_call_60f813c8-ac1a-4805-854c-b06a6f8a6e6b",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f3c2ace2-2596-4ec7-9a93-876f899589cb",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f3c2ace2-2596-4ec7-9a93-876f899589cb",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3e2f6c1c-9bc1-4069-98ac-5fd945b4e609"
+        ]
+      },
+      {
+        "id": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2:7:decide",
+        "runId": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_c94270d1-f0a8-4dbe-a7aa-94780de6a679",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:45:20.609Z",
+        "endedAt": "2026-12-19T14:45:20.614Z",
+        "input": {
+          "id": "tool_call_f3c2ace2-2596-4ec7-9a93-876f899589cb",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_99fe4ceb-2948-4ce5-90d0-de1951fb38a6",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_99fe4ceb-2948-4ce5-90d0-de1951fb38a6",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_76adaab4-e2db-40b0-ad66-9163f1f88ddf"
+        ]
+      },
+      {
+        "id": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2:8:final",
+        "runId": "workflow_run_f2789f85-d0b8-4abe-be85-133448b4e9a2",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_c94270d1-f0a8-4dbe-a7aa-94780de6a679",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:45:20.615Z",
+        "endedAt": "2026-12-19T14:45:20.615Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 deliberately keeps v12's runtime `Object.keys` section order (integer-like names first) in `diagram-gantt/src/layout/rows.ts`, and `layout.spec.ts` pins it, so the PR's fix would give accepted input a different result than v12's runtime, even though that result is a bug. This is the \"different result than v12\" case from the rules. No D-id covers it, so a maintainer's answer (a new `v13/docs/decisions/D<n>.md`, plus a gantt divergence and migration note) is needed before porting."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f3840f3a-3e73-4621-a343-9afcbb975850",
+          "workflow_checkpoint_12485df4-f993-4f10-a936-b27c41880692"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_23f774f9-dc6a-4153-b3d1-7df71049afcc",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:44:40.436Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2aaf6f57-5313-41a0-98ba-1754b6aae390",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:45:20.580Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3bf5de25-d6c3-40ef-bd15-34ce1fcd747e",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:45:20.587Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_aadf9272-06b6-408b-bcde-e7dbc5f1bcc0",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:45:20.595Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1d9d2836-524e-4ec7-91fb-991148b6ec73",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:45:20.601Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_76f3eadf-0551-4ef1-902b-a2a8bf26d9ae",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:45:20.604Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3e2f6c1c-9bc1-4069-98ac-5fd945b4e609",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:45:20.608Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_76adaab4-e2db-40b0-ad66-9163f1f88ddf",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:45:20.614Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f3840f3a-3e73-4621-a343-9afcbb975850",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:45:20.615Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_12485df4-f993-4f10-a936-b27c41880692",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:45:20.615Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8923@2f964b2/verdict",
+      "runId": "pr:8923@2f964b2/verdict"
+    }
+  }
+}

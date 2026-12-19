@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_b49d1743-af6e-401a-a9fc-b051bb664aec",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:43:05.021Z",
+    "updatedAt": "2026-12-19T14:43:05.021Z",
+    "startedAt": "2026-12-19T14:42:14.673Z",
+    "endedAt": "2026-12-19T14:43:04.986Z",
+    "input": {
+      "item": {
+        "id": "pr:8899@d6117d1",
+        "pr": 8899,
+        "title": "fix(flowchart): keep a trailing hex color in linkStyle from being entity-encoded",
+        "createdAt": "2026-11-24T05:34:47Z",
+        "diagramType": "unknown",
+        "author": "sanketpatel32"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a:0:input",
+        "runId": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_b49d1743-af6e-401a-a9fc-b051bb664aec",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:42:14.673Z",
+        "endedAt": "2026-12-19T14:42:14.673Z",
+        "input": {
+          "item": {
+            "id": "pr:8899@d6117d1",
+            "pr": 8899,
+            "title": "fix(flowchart): keep a trailing hex color in linkStyle from being entity-encoded",
+            "createdAt": "2026-11-24T05:34:47Z",
+            "diagramType": "unknown",
+            "author": "sanketpatel32"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8899@d6117d1",
+            "pr": 8899,
+            "title": "fix(flowchart): keep a trailing hex color in linkStyle from being entity-encoded",
+            "createdAt": "2026-11-24T05:34:47Z",
+            "diagramType": "unknown",
+            "author": "sanketpatel32"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e59a84c8-ad11-40ab-97f8-d66aa926bec1"
+        ]
+      },
+      {
+        "id": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a:1:propose",
+        "runId": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_b49d1743-af6e-401a-a9fc-b051bb664aec",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:42:14.674Z",
+        "endedAt": "2026-12-19T14:43:04.912Z",
+        "input": {
+          "item": {
+            "id": "pr:8899@d6117d1",
+            "pr": 8899,
+            "title": "fix(flowchart): keep a trailing hex color in linkStyle from being entity-encoded",
+            "createdAt": "2026-11-24T05:34:47Z",
+            "diagramType": "unknown",
+            "author": "sanketpatel32"
+          }
+        },
+        "output": {
+          "id": "tool_call_db2dbf48-2aa7-4a5a-a34c-36ab1b3d06e4",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug."
+          },
+          "metadata": {
+            "durationMs": 50216,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_db2dbf48-2aa7-4a5a-a34c-36ab1b3d06e4",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug."
+          },
+          "metadata": {
+            "durationMs": 50216,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_cc50fd2f-dc91-494d-b9b2-6ab38578eef1"
+        ]
+      },
+      {
+        "id": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a:2:proof",
+        "runId": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_b49d1743-af6e-401a-a9fc-b051bb664aec",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:43:04.915Z",
+        "endedAt": "2026-12-19T14:43:04.930Z",
+        "input": {
+          "id": "tool_call_db2dbf48-2aa7-4a5a-a34c-36ab1b3d06e4",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug."
+          },
+          "metadata": {
+            "durationMs": 50216,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_fbd2c7ac-f781-445e-bc4f-40379b5812a5",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_fbd2c7ac-f781-445e-bc4f-40379b5812a5",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b5c3bd29-2ebb-42fe-a0ea-881fc59fde56"
+        ]
+      },
+      {
+        "id": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a:3:base_run",
+        "runId": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_b49d1743-af6e-401a-a9fc-b051bb664aec",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:43:04.930Z",
+        "endedAt": "2026-12-19T14:43:04.941Z",
+        "input": {
+          "id": "tool_call_fbd2c7ac-f781-445e-bc4f-40379b5812a5",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3ba29d25-6e80-402d-8eb7-99b2c2c67d41",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3ba29d25-6e80-402d-8eb7-99b2c2c67d41",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d95ae5da-0d43-45a7-818d-fb53ff8d5026"
+        ]
+      },
+      {
+        "id": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a:4:compare",
+        "runId": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_b49d1743-af6e-401a-a9fc-b051bb664aec",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:43:04.942Z",
+        "endedAt": "2026-12-19T14:43:04.956Z",
+        "input": {
+          "id": "tool_call_3ba29d25-6e80-402d-8eb7-99b2c2c67d41",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6b6e5568-3bfd-4550-9c32-246e1c0dbb78",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6b6e5568-3bfd-4550-9c32-246e1c0dbb78",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_029f9899-31ab-4a22-8801-75120ea6b0b7"
+        ]
+      },
+      {
+        "id": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a:5:reproduce",
+        "runId": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_b49d1743-af6e-401a-a9fc-b051bb664aec",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:43:04.957Z",
+        "endedAt": "2026-12-19T14:43:04.964Z",
+        "input": {
+          "id": "tool_call_6b6e5568-3bfd-4550-9c32-246e1c0dbb78",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_8a3d8a0c-bdfa-4dec-9a0e-0a70fea69a7c",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_8a3d8a0c-bdfa-4dec-9a0e-0a70fea69a7c",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f4d19535-f97f-4c5e-b86f-b601ed315586"
+        ]
+      },
+      {
+        "id": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a:6:reproduce_run",
+        "runId": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_b49d1743-af6e-401a-a9fc-b051bb664aec",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:43:04.964Z",
+        "endedAt": "2026-12-19T14:43:04.972Z",
+        "input": {
+          "id": "tool_call_8a3d8a0c-bdfa-4dec-9a0e-0a70fea69a7c",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1d321c42-094c-49e2-b5c0-aacb6358d069",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1d321c42-094c-49e2-b5c0-aacb6358d069",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d335e7df-34ea-404f-b4b1-576cb88f766b"
+        ]
+      },
+      {
+        "id": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a:7:decide",
+        "runId": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_b49d1743-af6e-401a-a9fc-b051bb664aec",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:43:04.973Z",
+        "endedAt": "2026-12-19T14:43:04.984Z",
+        "input": {
+          "id": "tool_call_1d321c42-094c-49e2-b5c0-aacb6358d069",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_135f82e9-ffe7-4616-a0f7-72e5f4a72f0d",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_135f82e9-ffe7-4616-a0f7-72e5f4a72f0d",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_01f7c1b1-1bf6-4c4e-ab20-b57844f35798"
+        ]
+      },
+      {
+        "id": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a:8:final",
+        "runId": "workflow_run_bfa67d38-aa15-4555-bbe3-383527b2318a",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_b49d1743-af6e-401a-a9fc-b051bb664aec",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:43:04.985Z",
+        "endedAt": "2026-12-19T14:43:04.986Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's source-view (D114) mirrors v12's `encodeEntities`, which only drops the trailing `;` for lowercase `style`/`classDef`. A trailing-hex `linkStyle` is therefore rejected as in v12, and porting the fix would accept input v12's runtime rejects, which needs a maintainer's `D<n>.md` answer even though v12's behaviour is a bug."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e12eb250-9913-46b0-a6a0-a37ced6d6726",
+          "workflow_checkpoint_1d2937f5-b0c8-45d6-ae33-0c632a9003bd"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_e59a84c8-ad11-40ab-97f8-d66aa926bec1",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:42:14.673Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_cc50fd2f-dc91-494d-b9b2-6ab38578eef1",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:43:04.914Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b5c3bd29-2ebb-42fe-a0ea-881fc59fde56",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:43:04.930Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d95ae5da-0d43-45a7-818d-fb53ff8d5026",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:43:04.941Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_029f9899-31ab-4a22-8801-75120ea6b0b7",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:43:04.957Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f4d19535-f97f-4c5e-b86f-b601ed315586",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:43:04.964Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d335e7df-34ea-404f-b4b1-576cb88f766b",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:43:04.972Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_01f7c1b1-1bf6-4c4e-ab20-b57844f35798",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:43:04.985Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e12eb250-9913-46b0-a6a0-a37ced6d6726",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:43:04.986Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_1d2937f5-b0c8-45d6-ae33-0c632a9003bd",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:43:04.986Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8899@d6117d1/verdict",
+      "runId": "pr:8899@d6117d1/verdict"
+    }
+  }
+}

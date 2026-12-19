@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_86f32fa5-9a37-48a7-acde-5be53dc88f59",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:43:52.680Z",
+    "updatedAt": "2026-12-19T14:43:52.680Z",
+    "startedAt": "2026-12-19T14:43:12.859Z",
+    "endedAt": "2026-12-19T14:43:52.655Z",
+    "input": {
+      "item": {
+        "id": "pr:8904@ebe3ab6",
+        "pr": 8904,
+        "title": "test(flowchart): cover <br> line breaks in tooltips",
+        "createdAt": "2026-11-25T00:15:49Z",
+        "diagramType": "flowchart",
+        "author": "IG-ABHINAV"
+      }
+    },
+    "output": {
+      "verdict": "OBSOLETE_IN_V13",
+      "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "OBSOLETE_IN_V13",
+        "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe:0:input",
+        "runId": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_86f32fa5-9a37-48a7-acde-5be53dc88f59",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:43:12.859Z",
+        "endedAt": "2026-12-19T14:43:12.859Z",
+        "input": {
+          "item": {
+            "id": "pr:8904@ebe3ab6",
+            "pr": 8904,
+            "title": "test(flowchart): cover <br> line breaks in tooltips",
+            "createdAt": "2026-11-25T00:15:49Z",
+            "diagramType": "flowchart",
+            "author": "IG-ABHINAV"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8904@ebe3ab6",
+            "pr": 8904,
+            "title": "test(flowchart): cover <br> line breaks in tooltips",
+            "createdAt": "2026-11-25T00:15:49Z",
+            "diagramType": "flowchart",
+            "author": "IG-ABHINAV"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_61a15fee-06bb-418a-ae88-61423e8405d9"
+        ]
+      },
+      {
+        "id": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe:1:propose",
+        "runId": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_86f32fa5-9a37-48a7-acde-5be53dc88f59",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:43:12.860Z",
+        "endedAt": "2026-12-19T14:43:52.628Z",
+        "input": {
+          "item": {
+            "id": "pr:8904@ebe3ab6",
+            "pr": 8904,
+            "title": "test(flowchart): cover <br> line breaks in tooltips",
+            "createdAt": "2026-11-25T00:15:49Z",
+            "diagramType": "flowchart",
+            "author": "IG-ABHINAV"
+          }
+        },
+        "output": {
+          "id": "tool_call_720739d7-3120-4f24-a55a-2d04a8e7182c",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "OBSOLETE_IN_V13",
+            "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover."
+          },
+          "metadata": {
+            "durationMs": 39747,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_720739d7-3120-4f24-a55a-2d04a8e7182c",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "OBSOLETE_IN_V13",
+            "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover."
+          },
+          "metadata": {
+            "durationMs": 39747,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_58fa5578-4f46-4fdc-8ac2-0f67766a1e5d"
+        ]
+      },
+      {
+        "id": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe:2:proof",
+        "runId": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_86f32fa5-9a37-48a7-acde-5be53dc88f59",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:43:52.630Z",
+        "endedAt": "2026-12-19T14:43:52.633Z",
+        "input": {
+          "id": "tool_call_720739d7-3120-4f24-a55a-2d04a8e7182c",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "OBSOLETE_IN_V13",
+            "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover."
+          },
+          "metadata": {
+            "durationMs": 39747,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6615c0d4-d5b6-4528-98e7-b0db2e40ad4a",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6615c0d4-d5b6-4528-98e7-b0db2e40ad4a",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fb56dcd7-bba6-46ab-a52b-6632b81a856c"
+        ]
+      },
+      {
+        "id": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe:3:base_run",
+        "runId": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_86f32fa5-9a37-48a7-acde-5be53dc88f59",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:43:52.633Z",
+        "endedAt": "2026-12-19T14:43:52.636Z",
+        "input": {
+          "id": "tool_call_6615c0d4-d5b6-4528-98e7-b0db2e40ad4a",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_dd0e4f74-fd3a-4a41-be28-fbffbd7e5e56",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_dd0e4f74-fd3a-4a41-be28-fbffbd7e5e56",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f27d33df-604d-4ead-9b6f-037ef91638b5"
+        ]
+      },
+      {
+        "id": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe:4:compare",
+        "runId": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_86f32fa5-9a37-48a7-acde-5be53dc88f59",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:43:52.637Z",
+        "endedAt": "2026-12-19T14:43:52.640Z",
+        "input": {
+          "id": "tool_call_dd0e4f74-fd3a-4a41-be28-fbffbd7e5e56",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_20a75a32-893c-45ba-ad5f-838387f7e78c",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_20a75a32-893c-45ba-ad5f-838387f7e78c",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_71c2ce49-6b03-4ec6-bb2a-9a6db11276a9"
+        ]
+      },
+      {
+        "id": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe:5:reproduce",
+        "runId": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_86f32fa5-9a37-48a7-acde-5be53dc88f59",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:43:52.641Z",
+        "endedAt": "2026-12-19T14:43:52.645Z",
+        "input": {
+          "id": "tool_call_20a75a32-893c-45ba-ad5f-838387f7e78c",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_8a03dd49-7d10-4932-b965-9844a4b082ed",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_8a03dd49-7d10-4932-b965-9844a4b082ed",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_10fff411-39aa-481e-9053-7bfece2f9bf8"
+        ]
+      },
+      {
+        "id": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe:6:reproduce_run",
+        "runId": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_86f32fa5-9a37-48a7-acde-5be53dc88f59",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:43:52.645Z",
+        "endedAt": "2026-12-19T14:43:52.649Z",
+        "input": {
+          "id": "tool_call_8a03dd49-7d10-4932-b965-9844a4b082ed",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_69b94e9b-a19a-4f74-b2ca-f8d176d18e65",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_69b94e9b-a19a-4f74-b2ca-f8d176d18e65",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b44695ef-688e-4abd-8bea-bc1f373a2e3f"
+        ]
+      },
+      {
+        "id": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe:7:decide",
+        "runId": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_86f32fa5-9a37-48a7-acde-5be53dc88f59",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:43:52.650Z",
+        "endedAt": "2026-12-19T14:43:52.654Z",
+        "input": {
+          "id": "tool_call_69b94e9b-a19a-4f74-b2ca-f8d176d18e65",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_12c934da-d42b-4782-8c69-e72eeb654756",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "OBSOLETE_IN_V13",
+            "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "OBSOLETE_IN_V13",
+              "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_12c934da-d42b-4782-8c69-e72eeb654756",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "OBSOLETE_IN_V13",
+            "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "OBSOLETE_IN_V13",
+              "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5746dbaa-e297-409d-882c-5dea3518fa4e"
+        ]
+      },
+      {
+        "id": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe:8:final",
+        "runId": "workflow_run_754192d8-5a60-48ac-9ca4-a74f811c71fe",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_86f32fa5-9a37-48a7-acde-5be53dc88f59",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:43:52.655Z",
+        "endedAt": "2026-12-19T14:43:52.655Z",
+        "input": {
+          "verdict": "OBSOLETE_IN_V13",
+          "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "OBSOLETE_IN_V13",
+            "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover."
+          }
+        },
+        "output": {
+          "verdict": "OBSOLETE_IN_V13",
+          "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "OBSOLETE_IN_V13",
+            "reason": "The PR only tests v12's DOM tooltip path (`FlowDB.setupToolTips` writing DOMPurify-sanitized HTML into a `.mermaidTooltip` div), which v13 removed by design: flowchart tooltips are SVG `<title>` elements (D854, `render.ts:866`) and v13 has no HTML sanitizer (MIGRATION.md `dompurifyConfig` removed), so there is no code or bug to cover."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3b0ddf6d-4184-4c91-a59e-e4e6bd64371a",
+          "workflow_checkpoint_aeee555d-aa90-401a-a4b5-39913ce4a63e"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_61a15fee-06bb-418a-ae88-61423e8405d9",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:43:12.860Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_58fa5578-4f46-4fdc-8ac2-0f67766a1e5d",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:43:52.629Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fb56dcd7-bba6-46ab-a52b-6632b81a856c",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:43:52.633Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f27d33df-604d-4ead-9b6f-037ef91638b5",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:43:52.636Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_71c2ce49-6b03-4ec6-bb2a-9a6db11276a9",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:43:52.640Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_10fff411-39aa-481e-9053-7bfece2f9bf8",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:43:52.645Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b44695ef-688e-4abd-8bea-bc1f373a2e3f",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:43:52.649Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5746dbaa-e297-409d-882c-5dea3518fa4e",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:43:52.654Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3b0ddf6d-4184-4c91-a59e-e4e6bd64371a",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:43:52.655Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_aeee555d-aa90-401a-a4b5-39913ce4a63e",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:43:52.655Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8904@ebe3ab6/verdict",
+      "runId": "pr:8904@ebe3ab6/verdict"
+    }
+  }
+}

@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_d0cff44a-285a-4872-89ab-dee4ce211331",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:06:06.374Z",
+    "updatedAt": "2026-12-19T13:06:06.374Z",
+    "startedAt": "2026-12-19T13:05:09.508Z",
+    "endedAt": "2026-12-19T13:06:06.368Z",
+    "input": {
+      "item": {
+        "id": "pr:7035@6f071ef",
+        "pr": 7035,
+        "title": "Fix for Gantt end date",
+        "createdAt": "2025-10-02T18:21:03Z",
+        "diagramType": "gantt",
+        "author": "EHel00"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673:0:input",
+        "runId": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d0cff44a-285a-4872-89ab-dee4ce211331",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T13:05:09.508Z",
+        "endedAt": "2026-12-19T13:05:09.509Z",
+        "input": {
+          "item": {
+            "id": "pr:7035@6f071ef",
+            "pr": 7035,
+            "title": "Fix for Gantt end date",
+            "createdAt": "2025-10-02T18:21:03Z",
+            "diagramType": "gantt",
+            "author": "EHel00"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:7035@6f071ef",
+            "pr": 7035,
+            "title": "Fix for Gantt end date",
+            "createdAt": "2025-10-02T18:21:03Z",
+            "diagramType": "gantt",
+            "author": "EHel00"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_36877aaf-be68-4005-b5f0-a2a2a94ef0f2"
+        ]
+      },
+      {
+        "id": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673:1:propose",
+        "runId": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d0cff44a-285a-4872-89ab-dee4ce211331",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T13:05:09.519Z",
+        "endedAt": "2026-12-19T13:06:06.331Z",
+        "input": {
+          "item": {
+            "id": "pr:7035@6f071ef",
+            "pr": 7035,
+            "title": "Fix for Gantt end date",
+            "createdAt": "2025-10-02T18:21:03Z",
+            "diagramType": "gantt",
+            "author": "EHel00"
+          }
+        },
+        "output": {
+          "id": "tool_call_8c62bfd0-4fbd-4f34-beed-9775a1e38d7a",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+          },
+          "metadata": {
+            "durationMs": 56782,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_8c62bfd0-4fbd-4f34-beed-9775a1e38d7a",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+          },
+          "metadata": {
+            "durationMs": 56782,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c0c52c6b-4b71-47b2-b535-d7fa7f1457af"
+        ]
+      },
+      {
+        "id": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673:2:proof",
+        "runId": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d0cff44a-285a-4872-89ab-dee4ce211331",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:06:06.333Z",
+        "endedAt": "2026-12-19T13:06:06.338Z",
+        "input": {
+          "id": "tool_call_8c62bfd0-4fbd-4f34-beed-9775a1e38d7a",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+          },
+          "metadata": {
+            "durationMs": 56782,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_9c132747-3764-4ff8-81d3-f4eb70fe5eca",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_9c132747-3764-4ff8-81d3-f4eb70fe5eca",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5743ebfb-d61c-4e79-a739-e0d898092185"
+        ]
+      },
+      {
+        "id": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673:3:base_run",
+        "runId": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d0cff44a-285a-4872-89ab-dee4ce211331",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:06:06.339Z",
+        "endedAt": "2026-12-19T13:06:06.344Z",
+        "input": {
+          "id": "tool_call_9c132747-3764-4ff8-81d3-f4eb70fe5eca",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4f55deb3-b685-41a2-b66a-7ff62752c387",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4f55deb3-b685-41a2-b66a-7ff62752c387",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_520b8c6e-8042-4a89-8abd-8ad8bff9ad52"
+        ]
+      },
+      {
+        "id": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673:4:compare",
+        "runId": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d0cff44a-285a-4872-89ab-dee4ce211331",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:06:06.344Z",
+        "endedAt": "2026-12-19T13:06:06.350Z",
+        "input": {
+          "id": "tool_call_4f55deb3-b685-41a2-b66a-7ff62752c387",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_31215190-620c-42bb-bd56-ac5197765868",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_31215190-620c-42bb-bd56-ac5197765868",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_386d3ddb-38ff-4c09-9f77-b718fdae8127"
+        ]
+      },
+      {
+        "id": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673:5:reproduce",
+        "runId": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d0cff44a-285a-4872-89ab-dee4ce211331",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:06:06.351Z",
+        "endedAt": "2026-12-19T13:06:06.355Z",
+        "input": {
+          "id": "tool_call_31215190-620c-42bb-bd56-ac5197765868",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_eb9bdc51-aeb0-49e9-9d9e-819483f7a449",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_eb9bdc51-aeb0-49e9-9d9e-819483f7a449",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_78ee3995-409b-4d41-a563-1f7e6bdb6b29"
+        ]
+      },
+      {
+        "id": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673:6:reproduce_run",
+        "runId": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d0cff44a-285a-4872-89ab-dee4ce211331",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:06:06.356Z",
+        "endedAt": "2026-12-19T13:06:06.360Z",
+        "input": {
+          "id": "tool_call_eb9bdc51-aeb0-49e9-9d9e-819483f7a449",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d70a52f9-2a9c-41a0-b4b7-58d987b4abf7",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d70a52f9-2a9c-41a0-b4b7-58d987b4abf7",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4ae2e295-548a-4d4e-9dd9-741f0d84c99f"
+        ]
+      },
+      {
+        "id": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673:7:decide",
+        "runId": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d0cff44a-285a-4872-89ab-dee4ce211331",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:06:06.361Z",
+        "endedAt": "2026-12-19T13:06:06.365Z",
+        "input": {
+          "id": "tool_call_d70a52f9-2a9c-41a0-b4b7-58d987b4abf7",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_dd50bca5-c35a-43e9-a8b6-8af947523210",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_dd50bca5-c35a-43e9-a8b6-8af947523210",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_45643f05-c9f8-4ecb-9cdc-aadc7cfdc7d2"
+        ]
+      },
+      {
+        "id": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673:8:final",
+        "runId": "workflow_run_3338fab7-9cfc-414c-9b0f-c4666382c673",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_d0cff44a-285a-4872-89ab-dee4ce211331",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:06:06.366Z",
+        "endedAt": "2026-12-19T13:06:06.366Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_33d6ca6a-0081-49a5-a284-56d246c4c25d",
+          "workflow_checkpoint_1a45ad30-1fb4-4176-a976-d6eaefe4941f"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_36877aaf-be68-4005-b5f0-a2a2a94ef0f2",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T13:05:09.510Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c0c52c6b-4b71-47b2-b535-d7fa7f1457af",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:06:06.332Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5743ebfb-d61c-4e79-a739-e0d898092185",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:06:06.338Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_520b8c6e-8042-4a89-8abd-8ad8bff9ad52",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:06:06.344Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_386d3ddb-38ff-4c09-9f77-b718fdae8127",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:06:06.350Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_78ee3995-409b-4d41-a563-1f7e6bdb6b29",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:06:06.355Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4ae2e295-548a-4d4e-9dd9-741f0d84c99f",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:06:06.360Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_45643f05-c9f8-4ecb-9cdc-aadc7cfdc7d2",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:06:06.365Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_33d6ca6a-0081-49a5-a284-56d246c4c25d",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:06:06.366Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_1a45ad30-1fb4-4176-a976-d6eaefe4941f",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:06:06.368Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7035@6f071ef/verdict",
+      "runId": "pr:7035@6f071ef/verdict"
+    }
+  }
+}

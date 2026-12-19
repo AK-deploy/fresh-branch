@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_22ae6048-5a32-4053-8082-d251effecb3a",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T13:02:20.568Z",
+    "updatedAt": "2026-12-19T13:02:20.568Z",
+    "startedAt": "2026-12-19T13:01:22.338Z",
+    "endedAt": "2026-12-19T13:02:20.553Z",
+    "input": {
+      "item": {
+        "id": "pr:6882@ee0d320",
+        "pr": 6882,
+        "title": "6777: Make relationship-label optional in ER diagrams",
+        "createdAt": "2025-08-20T13:07:23Z",
+        "diagramType": "er",
+        "author": "darshanr0107"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea:0:input",
+        "runId": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22ae6048-5a32-4053-8082-d251effecb3a",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T13:01:22.338Z",
+        "endedAt": "2026-12-19T13:01:22.340Z",
+        "input": {
+          "item": {
+            "id": "pr:6882@ee0d320",
+            "pr": 6882,
+            "title": "6777: Make relationship-label optional in ER diagrams",
+            "createdAt": "2025-08-20T13:07:23Z",
+            "diagramType": "er",
+            "author": "darshanr0107"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:6882@ee0d320",
+            "pr": 6882,
+            "title": "6777: Make relationship-label optional in ER diagrams",
+            "createdAt": "2025-08-20T13:07:23Z",
+            "diagramType": "er",
+            "author": "darshanr0107"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7344cf3b-2898-43f6-a558-8ff0bc40ee6f"
+        ]
+      },
+      {
+        "id": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea:1:propose",
+        "runId": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22ae6048-5a32-4053-8082-d251effecb3a",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T13:01:22.342Z",
+        "endedAt": "2026-12-19T13:02:20.442Z",
+        "input": {
+          "item": {
+            "id": "pr:6882@ee0d320",
+            "pr": 6882,
+            "title": "6777: Make relationship-label optional in ER diagrams",
+            "createdAt": "2025-08-20T13:07:23Z",
+            "diagramType": "er",
+            "author": "darshanr0107"
+          }
+        },
+        "output": {
+          "id": "tool_call_19bef8a4-e4c1-4efb-8b4f-9cc8e8b713a7",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 58064,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_19bef8a4-e4c1-4efb-8b4f-9cc8e8b713a7",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 58064,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1ba941f6-6bac-40cf-a9e8-66edb50fdb8f"
+        ]
+      },
+      {
+        "id": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea:2:proof",
+        "runId": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22ae6048-5a32-4053-8082-d251effecb3a",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T13:02:20.447Z",
+        "endedAt": "2026-12-19T13:02:20.467Z",
+        "input": {
+          "id": "tool_call_19bef8a4-e4c1-4efb-8b4f-9cc8e8b713a7",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 58064,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_178bfbe0-7bdd-4976-9112-7c162a42cf23",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_178bfbe0-7bdd-4976-9112-7c162a42cf23",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d66b6b88-4fef-4bda-825a-57ed14b5adce"
+        ]
+      },
+      {
+        "id": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea:3:base_run",
+        "runId": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22ae6048-5a32-4053-8082-d251effecb3a",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T13:02:20.469Z",
+        "endedAt": "2026-12-19T13:02:20.484Z",
+        "input": {
+          "id": "tool_call_178bfbe0-7bdd-4976-9112-7c162a42cf23",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_8be65a7b-78f7-48ce-b546-19e1860c37d6",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_8be65a7b-78f7-48ce-b546-19e1860c37d6",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9f50a077-509f-4050-8f2f-afc15ff450f5"
+        ]
+      },
+      {
+        "id": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea:4:compare",
+        "runId": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22ae6048-5a32-4053-8082-d251effecb3a",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T13:02:20.485Z",
+        "endedAt": "2026-12-19T13:02:20.497Z",
+        "input": {
+          "id": "tool_call_8be65a7b-78f7-48ce-b546-19e1860c37d6",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_cc74922c-56ab-4942-8397-db32c4fd1b83",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_cc74922c-56ab-4942-8397-db32c4fd1b83",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5965da42-163d-4b26-a44a-1918c1f38d3a"
+        ]
+      },
+      {
+        "id": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea:5:reproduce",
+        "runId": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22ae6048-5a32-4053-8082-d251effecb3a",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T13:02:20.499Z",
+        "endedAt": "2026-12-19T13:02:20.515Z",
+        "input": {
+          "id": "tool_call_cc74922c-56ab-4942-8397-db32c4fd1b83",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c8492a0c-9952-459a-9996-06c21fd2a01e",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c8492a0c-9952-459a-9996-06c21fd2a01e",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f98b80af-4489-49ba-a7ac-0d2f9723d2f5"
+        ]
+      },
+      {
+        "id": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea:6:reproduce_run",
+        "runId": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22ae6048-5a32-4053-8082-d251effecb3a",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T13:02:20.516Z",
+        "endedAt": "2026-12-19T13:02:20.533Z",
+        "input": {
+          "id": "tool_call_c8492a0c-9952-459a-9996-06c21fd2a01e",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_31ed3d5f-ff99-4650-8c28-71cd7359e3bb",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_31ed3d5f-ff99-4650-8c28-71cd7359e3bb",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_45523f93-83d2-409e-afca-6e4413a785ad"
+        ]
+      },
+      {
+        "id": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea:7:decide",
+        "runId": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22ae6048-5a32-4053-8082-d251effecb3a",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T13:02:20.536Z",
+        "endedAt": "2026-12-19T13:02:20.548Z",
+        "input": {
+          "id": "tool_call_31ed3d5f-ff99-4650-8c28-71cd7359e3bb",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e9b5ec51-431c-4204-a40d-db9de14321be",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e9b5ec51-431c-4204-a40d-db9de14321be",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7f7d2e39-a692-477e-b1f8-bdb2267a06fc"
+        ]
+      },
+      {
+        "id": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea:8:final",
+        "runId": "workflow_run_2b295df8-44d0-4e0c-acc0-65c7d612e0ea",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_22ae6048-5a32-4053-8082-d251effecb3a",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T13:02:20.550Z",
+        "endedAt": "2026-12-19T13:02:20.550Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d1592aa1-f06b-4764-80b6-44f31c5551e4",
+          "workflow_checkpoint_640d3447-6c2a-4c9a-b2a7-961650b4ff40"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_7344cf3b-2898-43f6-a558-8ff0bc40ee6f",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T13:01:22.341Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1ba941f6-6bac-40cf-a9e8-66edb50fdb8f",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T13:02:20.445Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d66b6b88-4fef-4bda-825a-57ed14b5adce",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T13:02:20.468Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9f50a077-509f-4050-8f2f-afc15ff450f5",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T13:02:20.484Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5965da42-163d-4b26-a44a-1918c1f38d3a",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T13:02:20.498Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f98b80af-4489-49ba-a7ac-0d2f9723d2f5",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T13:02:20.515Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_45523f93-83d2-409e-afca-6e4413a785ad",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T13:02:20.534Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_7f7d2e39-a692-477e-b1f8-bdb2267a06fc",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T13:02:20.548Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d1592aa1-f06b-4764-80b6-44f31c5551e4",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:02:20.550Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_640d3447-6c2a-4c9a-b2a7-961650b4ff40",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T13:02:20.553Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:6882@ee0d320/verdict",
+      "runId": "pr:6882@ee0d320/verdict"
+    }
+  }
+}

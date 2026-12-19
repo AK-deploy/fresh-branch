@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_0e534ae7-0c1e-471f-938b-d45757bdfabe",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:29:47.534Z",
+    "updatedAt": "2026-12-19T14:29:47.534Z",
+    "startedAt": "2026-12-19T14:28:56.928Z",
+    "endedAt": "2026-12-19T14:29:47.497Z",
+    "input": {
+      "item": {
+        "id": "pr:8548@e9d1755",
+        "pr": 8548,
+        "title": "fix(xychart): only lex vertical/horizontal as orientation after the header",
+        "createdAt": "2026-10-24T07:41:04Z",
+        "diagramType": "xychart",
+        "author": "pujitha24"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR).",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR)."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf:0:input",
+        "runId": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_0e534ae7-0c1e-471f-938b-d45757bdfabe",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:28:56.928Z",
+        "endedAt": "2026-12-19T14:28:56.929Z",
+        "input": {
+          "item": {
+            "id": "pr:8548@e9d1755",
+            "pr": 8548,
+            "title": "fix(xychart): only lex vertical/horizontal as orientation after the header",
+            "createdAt": "2026-10-24T07:41:04Z",
+            "diagramType": "xychart",
+            "author": "pujitha24"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8548@e9d1755",
+            "pr": 8548,
+            "title": "fix(xychart): only lex vertical/horizontal as orientation after the header",
+            "createdAt": "2026-10-24T07:41:04Z",
+            "diagramType": "xychart",
+            "author": "pujitha24"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_480cd5b6-f0ec-4226-970b-b90b177c3781"
+        ]
+      },
+      {
+        "id": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf:1:propose",
+        "runId": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_0e534ae7-0c1e-471f-938b-d45757bdfabe",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:28:56.930Z",
+        "endedAt": "2026-12-19T14:29:47.443Z",
+        "input": {
+          "item": {
+            "id": "pr:8548@e9d1755",
+            "pr": 8548,
+            "title": "fix(xychart): only lex vertical/horizontal as orientation after the header",
+            "createdAt": "2026-10-24T07:41:04Z",
+            "diagramType": "xychart",
+            "author": "pujitha24"
+          }
+        },
+        "output": {
+          "id": "tool_call_d00529e7-cc23-4df4-956f-f16f0af7ff28",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR)."
+          },
+          "metadata": {
+            "durationMs": 50492,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d00529e7-cc23-4df4-956f-f16f0af7ff28",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR)."
+          },
+          "metadata": {
+            "durationMs": 50492,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_29027c2b-e19f-4794-bc04-61bcbd5a9743"
+        ]
+      },
+      {
+        "id": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf:2:proof",
+        "runId": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_0e534ae7-0c1e-471f-938b-d45757bdfabe",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:29:47.445Z",
+        "endedAt": "2026-12-19T14:29:47.449Z",
+        "input": {
+          "id": "tool_call_d00529e7-cc23-4df4-956f-f16f0af7ff28",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR)."
+          },
+          "metadata": {
+            "durationMs": 50492,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bec3139c-0482-42da-9156-6e72fbf3f136",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bec3139c-0482-42da-9156-6e72fbf3f136",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_dcaede73-1ec3-4cda-b333-8fb124a9aa57"
+        ]
+      },
+      {
+        "id": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf:3:base_run",
+        "runId": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_0e534ae7-0c1e-471f-938b-d45757bdfabe",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:29:47.449Z",
+        "endedAt": "2026-12-19T14:29:47.453Z",
+        "input": {
+          "id": "tool_call_bec3139c-0482-42da-9156-6e72fbf3f136",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a9d839b6-8363-4cda-8451-605997416965",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a9d839b6-8363-4cda-8451-605997416965",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0098ba3b-c09c-4322-9ab1-7aef63414e1a"
+        ]
+      },
+      {
+        "id": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf:4:compare",
+        "runId": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_0e534ae7-0c1e-471f-938b-d45757bdfabe",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:29:47.454Z",
+        "endedAt": "2026-12-19T14:29:47.463Z",
+        "input": {
+          "id": "tool_call_a9d839b6-8363-4cda-8451-605997416965",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2a3030c2-744c-4ded-9852-0d5637489e42",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR)."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2a3030c2-744c-4ded-9852-0d5637489e42",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR)."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a8c788f1-d658-40a8-8875-83091d682989"
+        ]
+      },
+      {
+        "id": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf:5:reproduce",
+        "runId": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_0e534ae7-0c1e-471f-938b-d45757bdfabe",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:29:47.463Z",
+        "endedAt": "2026-12-19T14:29:47.470Z",
+        "input": {
+          "id": "tool_call_2a3030c2-744c-4ded-9852-0d5637489e42",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR)."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1c5bf890-3583-4153-900c-ada716df3133",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1c5bf890-3583-4153-900c-ada716df3133",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_484928a0-646c-4e67-af9c-6e5ca9fb4315"
+        ]
+      },
+      {
+        "id": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf:6:reproduce_run",
+        "runId": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_0e534ae7-0c1e-471f-938b-d45757bdfabe",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:29:47.471Z",
+        "endedAt": "2026-12-19T14:29:47.488Z",
+        "input": {
+          "id": "tool_call_1c5bf890-3583-4153-900c-ada716df3133",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4c632681-3971-4941-a986-a507c3e8cc0a",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4c632681-3971-4941-a986-a507c3e8cc0a",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e262cf4b-7294-4a57-9e6e-5ba7277cea6d"
+        ]
+      },
+      {
+        "id": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf:7:decide",
+        "runId": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_0e534ae7-0c1e-471f-938b-d45757bdfabe",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:29:47.489Z",
+        "endedAt": "2026-12-19T14:29:47.495Z",
+        "input": {
+          "id": "tool_call_4c632681-3971-4941-a986-a507c3e8cc0a",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e44e1610-2645-4d36-ae33-e9715a860153",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR).",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR)."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e44e1610-2645-4d36-ae33-e9715a860153",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR).",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR)."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_86d7b757-a5d6-4892-8092-53fc6fb24acd"
+        ]
+      },
+      {
+        "id": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf:8:final",
+        "runId": "workflow_run_2c5b01d9-6cc7-4299-82f5-91a4b2af73bf",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_0e534ae7-0c1e-471f-938b-d45757bdfabe",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:29:47.497Z",
+        "endedAt": "2026-12-19T14:29:47.497Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR).",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR)."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR).",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13's xychart lexer deliberately copies v12's runtime rule, which matches `vertical`/`horizontal` anywhere with no `\\b`, so the PR would make v13 accept input v12's runtime rejects (for example `title verticality`), which needs a maintainer's D-id decision (none exists for this PR)."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_38f66f1c-f983-4169-b784-cc40ab750551",
+          "workflow_checkpoint_49fd44d3-1464-4579-b079-21a9a0164bda"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_480cd5b6-f0ec-4226-970b-b90b177c3781",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:28:56.929Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_29027c2b-e19f-4794-bc04-61bcbd5a9743",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:29:47.444Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_dcaede73-1ec3-4cda-b333-8fb124a9aa57",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:29:47.449Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0098ba3b-c09c-4322-9ab1-7aef63414e1a",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:29:47.453Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a8c788f1-d658-40a8-8875-83091d682989",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:29:47.463Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_484928a0-646c-4e67-af9c-6e5ca9fb4315",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:29:47.471Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e262cf4b-7294-4a57-9e6e-5ba7277cea6d",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:29:47.488Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_86d7b757-a5d6-4892-8092-53fc6fb24acd",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:29:47.496Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_38f66f1c-f983-4169-b784-cc40ab750551",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:29:47.497Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_49fd44d3-1464-4579-b079-21a9a0164bda",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:29:47.498Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8548@e9d1755/verdict",
+      "runId": "pr:8548@e9d1755/verdict"
+    }
+  }
+}

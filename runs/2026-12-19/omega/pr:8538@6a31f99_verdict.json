@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_ab64a299-31bd-4ecd-9ab1-ece9e094a4a8",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:26:20.421Z",
+    "updatedAt": "2026-12-19T14:26:20.421Z",
+    "startedAt": "2026-12-19T14:25:06.986Z",
+    "endedAt": "2026-12-19T14:26:20.375Z",
+    "input": {
+      "item": {
+        "id": "pr:8538@6a31f99",
+        "pr": 8538,
+        "title": "fix(kanban): reject unsupported style statements",
+        "createdAt": "2026-10-23T23:58:33Z",
+        "diagramType": "kanban",
+        "author": "HuizeLiao"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`.",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc:0:input",
+        "runId": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_ab64a299-31bd-4ecd-9ab1-ece9e094a4a8",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:25:06.987Z",
+        "endedAt": "2026-12-19T14:25:06.988Z",
+        "input": {
+          "item": {
+            "id": "pr:8538@6a31f99",
+            "pr": 8538,
+            "title": "fix(kanban): reject unsupported style statements",
+            "createdAt": "2026-10-23T23:58:33Z",
+            "diagramType": "kanban",
+            "author": "HuizeLiao"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8538@6a31f99",
+            "pr": 8538,
+            "title": "fix(kanban): reject unsupported style statements",
+            "createdAt": "2026-10-23T23:58:33Z",
+            "diagramType": "kanban",
+            "author": "HuizeLiao"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bb26a0e7-12a2-45cc-97f5-be9196e92b47"
+        ]
+      },
+      {
+        "id": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc:1:propose",
+        "runId": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_ab64a299-31bd-4ecd-9ab1-ece9e094a4a8",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:25:06.990Z",
+        "endedAt": "2026-12-19T14:26:20.252Z",
+        "input": {
+          "item": {
+            "id": "pr:8538@6a31f99",
+            "pr": 8538,
+            "title": "fix(kanban): reject unsupported style statements",
+            "createdAt": "2026-10-23T23:58:33Z",
+            "diagramType": "kanban",
+            "author": "HuizeLiao"
+          }
+        },
+        "output": {
+          "id": "tool_call_c20a2676-2135-44d0-965d-aa847672f7fd",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 73215,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c20a2676-2135-44d0-965d-aa847672f7fd",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 73215,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b4115015-60df-4309-beb5-5df45d7a1536"
+        ]
+      },
+      {
+        "id": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc:2:proof",
+        "runId": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_ab64a299-31bd-4ecd-9ab1-ece9e094a4a8",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:26:20.256Z",
+        "endedAt": "2026-12-19T14:26:20.268Z",
+        "input": {
+          "id": "tool_call_c20a2676-2135-44d0-965d-aa847672f7fd",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 73215,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a90adaf8-fb77-4222-8d59-5a38fcd6edfa",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a90adaf8-fb77-4222-8d59-5a38fcd6edfa",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c878dd91-f2f7-4014-aa68-ae94030ae97d"
+        ]
+      },
+      {
+        "id": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc:3:base_run",
+        "runId": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_ab64a299-31bd-4ecd-9ab1-ece9e094a4a8",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:26:20.269Z",
+        "endedAt": "2026-12-19T14:26:20.280Z",
+        "input": {
+          "id": "tool_call_a90adaf8-fb77-4222-8d59-5a38fcd6edfa",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d94f46ed-f9ab-4f51-87f5-dc48dee7f9d3",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d94f46ed-f9ab-4f51-87f5-dc48dee7f9d3",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_63a1f2be-959d-43fc-96d1-976ad1f8d5fd"
+        ]
+      },
+      {
+        "id": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc:4:compare",
+        "runId": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_ab64a299-31bd-4ecd-9ab1-ece9e094a4a8",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:26:20.282Z",
+        "endedAt": "2026-12-19T14:26:20.305Z",
+        "input": {
+          "id": "tool_call_d94f46ed-f9ab-4f51-87f5-dc48dee7f9d3",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c64498fc-cf5c-4634-89a1-b81b09c7eb44",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c64498fc-cf5c-4634-89a1-b81b09c7eb44",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_efe65712-5211-4648-bd1a-c1e824171265"
+        ]
+      },
+      {
+        "id": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc:5:reproduce",
+        "runId": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_ab64a299-31bd-4ecd-9ab1-ece9e094a4a8",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:26:20.311Z",
+        "endedAt": "2026-12-19T14:26:20.332Z",
+        "input": {
+          "id": "tool_call_c64498fc-cf5c-4634-89a1-b81b09c7eb44",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bdc29f5d-42fd-4746-a110-8b7e3d061d48",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bdc29f5d-42fd-4746-a110-8b7e3d061d48",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_656c734a-cab2-4983-81b9-0ba643d2e68d"
+        ]
+      },
+      {
+        "id": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc:6:reproduce_run",
+        "runId": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_ab64a299-31bd-4ecd-9ab1-ece9e094a4a8",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:26:20.334Z",
+        "endedAt": "2026-12-19T14:26:20.349Z",
+        "input": {
+          "id": "tool_call_bdc29f5d-42fd-4746-a110-8b7e3d061d48",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3abce416-fc70-4281-b849-6eefb95b3164",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3abce416-fc70-4281-b849-6eefb95b3164",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_66b5b4ae-ddc4-4ab3-b384-31682788533b"
+        ]
+      },
+      {
+        "id": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc:7:decide",
+        "runId": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_ab64a299-31bd-4ecd-9ab1-ece9e094a4a8",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:26:20.351Z",
+        "endedAt": "2026-12-19T14:26:20.369Z",
+        "input": {
+          "id": "tool_call_3abce416-fc70-4281-b849-6eefb95b3164",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_27b9f53b-6194-4d2e-96b0-7fe0d49c1544",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_27b9f53b-6194-4d2e-96b0-7fe0d49c1544",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`.",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`."
+            }
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fce45dd6-b423-47b6-91ab-4f1aeef66497"
+        ]
+      },
+      {
+        "id": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc:8:final",
+        "runId": "workflow_run_eae4dff2-1106-4178-87b4-d70ef0645acc",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_ab64a299-31bd-4ecd-9ab1-ece9e094a4a8",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:26:20.373Z",
+        "endedAt": "2026-12-19T14:26:20.373Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`.",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "The PR makes kanban reject `style <id> <css>` lines that v12's runtime accepts (as an extra column) and v13 still parses the same way, which is the \"reject input v12 accepts\" case under AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\"; no D-id covers it, so it needs a new `v13/docs/decisions/D<n>.md`."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f7b06414-76fc-4f01-be32-bf1d1059ad63",
+          "workflow_checkpoint_aa2c1302-da75-4622-9bbf-be3896186424"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_bb26a0e7-12a2-45cc-97f5-be9196e92b47",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:25:06.989Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b4115015-60df-4309-beb5-5df45d7a1536",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:26:20.254Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c878dd91-f2f7-4014-aa68-ae94030ae97d",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:26:20.268Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_63a1f2be-959d-43fc-96d1-976ad1f8d5fd",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:26:20.280Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_efe65712-5211-4648-bd1a-c1e824171265",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:26:20.306Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_656c734a-cab2-4983-81b9-0ba643d2e68d",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:26:20.332Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_66b5b4ae-ddc4-4ab3-b384-31682788533b",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:26:20.350Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fce45dd6-b423-47b6-91ab-4f1aeef66497",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:26:20.370Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f7b06414-76fc-4f01-be32-bf1d1059ad63",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:26:20.373Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_aa2c1302-da75-4622-9bbf-be3896186424",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:26:20.375Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8538@6a31f99/verdict",
+      "runId": "pr:8538@6a31f99/verdict"
+    }
+  }
+}

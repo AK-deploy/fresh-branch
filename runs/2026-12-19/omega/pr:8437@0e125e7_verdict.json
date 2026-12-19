@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_500d449c-3174-47fc-89d2-a6cddb655bb2",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:20:30.192Z",
+    "updatedAt": "2026-12-19T14:20:30.192Z",
+    "startedAt": "2026-12-19T14:19:33.798Z",
+    "endedAt": "2026-12-19T14:20:30.178Z",
+    "input": {
+      "item": {
+        "id": "pr:8437@0e125e7",
+        "pr": 8437,
+        "title": "feat(mindmap): support accTitle and accDescr",
+        "createdAt": "2026-10-14T03:16:01Z",
+        "diagramType": "mindmap",
+        "author": "ninadsutrave"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\".",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4:0:input",
+        "runId": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_500d449c-3174-47fc-89d2-a6cddb655bb2",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:19:33.798Z",
+        "endedAt": "2026-12-19T14:19:33.799Z",
+        "input": {
+          "item": {
+            "id": "pr:8437@0e125e7",
+            "pr": 8437,
+            "title": "feat(mindmap): support accTitle and accDescr",
+            "createdAt": "2026-10-14T03:16:01Z",
+            "diagramType": "mindmap",
+            "author": "ninadsutrave"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8437@0e125e7",
+            "pr": 8437,
+            "title": "feat(mindmap): support accTitle and accDescr",
+            "createdAt": "2026-10-14T03:16:01Z",
+            "diagramType": "mindmap",
+            "author": "ninadsutrave"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_acfe9c1b-ad0c-4ba6-b81a-bee228db56ce"
+        ]
+      },
+      {
+        "id": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4:1:propose",
+        "runId": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_500d449c-3174-47fc-89d2-a6cddb655bb2",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:19:33.799Z",
+        "endedAt": "2026-12-19T14:20:30.153Z",
+        "input": {
+          "item": {
+            "id": "pr:8437@0e125e7",
+            "pr": 8437,
+            "title": "feat(mindmap): support accTitle and accDescr",
+            "createdAt": "2026-10-14T03:16:01Z",
+            "diagramType": "mindmap",
+            "author": "ninadsutrave"
+          }
+        },
+        "output": {
+          "id": "tool_call_b69906c0-67f8-416a-9a71-30397cddb717",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+          },
+          "metadata": {
+            "durationMs": 56335,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b69906c0-67f8-416a-9a71-30397cddb717",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+          },
+          "metadata": {
+            "durationMs": 56335,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e910e92e-3cc8-4cc2-a2cc-befe81784972"
+        ]
+      },
+      {
+        "id": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4:2:proof",
+        "runId": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_500d449c-3174-47fc-89d2-a6cddb655bb2",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:20:30.154Z",
+        "endedAt": "2026-12-19T14:20:30.157Z",
+        "input": {
+          "id": "tool_call_b69906c0-67f8-416a-9a71-30397cddb717",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+          },
+          "metadata": {
+            "durationMs": 56335,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f4c2555a-39a2-4f78-96f7-f258c7394141",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f4c2555a-39a2-4f78-96f7-f258c7394141",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8f3c93a5-8e93-4daf-969c-08d42991adcf"
+        ]
+      },
+      {
+        "id": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4:3:base_run",
+        "runId": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_500d449c-3174-47fc-89d2-a6cddb655bb2",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:20:30.157Z",
+        "endedAt": "2026-12-19T14:20:30.159Z",
+        "input": {
+          "id": "tool_call_f4c2555a-39a2-4f78-96f7-f258c7394141",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_756ef491-bdcb-4107-b447-a0a37ee3c57c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_756ef491-bdcb-4107-b447-a0a37ee3c57c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0d341995-1f27-430b-aacc-6696d19ca14a"
+        ]
+      },
+      {
+        "id": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4:4:compare",
+        "runId": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_500d449c-3174-47fc-89d2-a6cddb655bb2",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:20:30.159Z",
+        "endedAt": "2026-12-19T14:20:30.166Z",
+        "input": {
+          "id": "tool_call_756ef491-bdcb-4107-b447-a0a37ee3c57c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_459c8e56-281d-4a8d-96db-e5e2a6e40bfc",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_459c8e56-281d-4a8d-96db-e5e2a6e40bfc",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_91854e5a-323c-4d87-8819-59d6189cd132"
+        ]
+      },
+      {
+        "id": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4:5:reproduce",
+        "runId": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_500d449c-3174-47fc-89d2-a6cddb655bb2",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:20:30.166Z",
+        "endedAt": "2026-12-19T14:20:30.168Z",
+        "input": {
+          "id": "tool_call_459c8e56-281d-4a8d-96db-e5e2a6e40bfc",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a1894ce1-5d41-44de-aae5-d0a3c3c10007",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a1894ce1-5d41-44de-aae5-d0a3c3c10007",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_99a8e03e-63db-460d-b754-f088acb20f9f"
+        ]
+      },
+      {
+        "id": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4:6:reproduce_run",
+        "runId": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_500d449c-3174-47fc-89d2-a6cddb655bb2",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:20:30.169Z",
+        "endedAt": "2026-12-19T14:20:30.173Z",
+        "input": {
+          "id": "tool_call_a1894ce1-5d41-44de-aae5-d0a3c3c10007",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_efe9012c-c6d0-424e-8345-6a204362c80c",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_efe9012c-c6d0-424e-8345-6a204362c80c",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2127c8c7-8799-43bc-9551-2147adf8ffd2"
+        ]
+      },
+      {
+        "id": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4:7:decide",
+        "runId": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_500d449c-3174-47fc-89d2-a6cddb655bb2",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:20:30.173Z",
+        "endedAt": "2026-12-19T14:20:30.177Z",
+        "input": {
+          "id": "tool_call_efe9012c-c6d0-424e-8345-6a204362c80c",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ba08e8fd-5d27-4020-9cfa-8b32d9638865",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\".",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ba08e8fd-5d27-4020-9cfa-8b32d9638865",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\".",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b02df6c7-cecd-4673-b67a-38017c7cd9ad"
+        ]
+      },
+      {
+        "id": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4:8:final",
+        "runId": "workflow_run_07310055-908a-4976-b74b-aff4b038a6b4",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_500d449c-3174-47fc-89d2-a6cddb655bb2",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:20:30.178Z",
+        "endedAt": "2026-12-19T14:20:30.178Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\".",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\".",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2a7bce90-4a89-4def-93d7-8b0fa2a43f29",
+          "workflow_checkpoint_391a1340-7c10-45df-b565-2549e51379a4"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_acfe9c1b-ad0c-4ba6-b81a-bee228db56ce",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:19:33.799Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e910e92e-3cc8-4cc2-a2cc-befe81784972",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:20:30.153Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8f3c93a5-8e93-4daf-969c-08d42991adcf",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:20:30.157Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0d341995-1f27-430b-aacc-6696d19ca14a",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:20:30.159Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_91854e5a-323c-4d87-8819-59d6189cd132",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:20:30.166Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_99a8e03e-63db-460d-b754-f088acb20f9f",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:20:30.168Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2127c8c7-8799-43bc-9551-2147adf8ffd2",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:20:30.173Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b02df6c7-cecd-4673-b67a-38017c7cd9ad",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:20:30.177Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2a7bce90-4a89-4def-93d7-8b0fa2a43f29",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:20:30.178Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_391a1340-7c10-45df-b565-2549e51379a4",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:20:30.178Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8437@0e125e7/verdict",
+      "runId": "pr:8437@0e125e7/verdict"
+    }
+  }
+}

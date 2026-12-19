@@ -1,0 +1,846 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e",
+    "workflowId": "fresh-branch-verdict",
+    "traceId": "trace_3e788ace-24c3-43c2-965e-8a76ff0fd1c7",
+    "status": "succeeded",
+    "createdAt": "2026-12-19T14:27:40.176Z",
+    "updatedAt": "2026-12-19T14:27:40.176Z",
+    "startedAt": "2026-12-19T14:26:39.071Z",
+    "endedAt": "2026-12-19T14:27:40.145Z",
+    "input": {
+      "item": {
+        "id": "pr:8547@968bfaf",
+        "pr": 8547,
+        "title": "fix(xychart): treat orientation case-insensitively",
+        "createdAt": "2026-10-24T07:40:29Z",
+        "diagramType": "xychart",
+        "author": "pujitha24"
+      }
+    },
+    "output": {
+      "verdict": "NEEDS_DECISION",
+      "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md).",
+      "checked": false,
+      "toPort": false,
+      "testSaid": null,
+      "carried": false,
+      "reading": {
+        "verdict": "NEEDS_DECISION",
+        "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md)."
+      }
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e:0:input",
+        "runId": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3e788ace-24c3-43c2-965e-8a76ff0fd1c7",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-19T14:26:39.071Z",
+        "endedAt": "2026-12-19T14:26:39.072Z",
+        "input": {
+          "item": {
+            "id": "pr:8547@968bfaf",
+            "pr": 8547,
+            "title": "fix(xychart): treat orientation case-insensitively",
+            "createdAt": "2026-10-24T07:40:29Z",
+            "diagramType": "xychart",
+            "author": "pujitha24"
+          }
+        },
+        "output": {
+          "item": {
+            "id": "pr:8547@968bfaf",
+            "pr": 8547,
+            "title": "fix(xychart): treat orientation case-insensitively",
+            "createdAt": "2026-10-24T07:40:29Z",
+            "diagramType": "xychart",
+            "author": "pujitha24"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8c2b662c-01e8-4a69-9ee4-feb76d880bdf"
+        ]
+      },
+      {
+        "id": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e:1:propose",
+        "runId": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3e788ace-24c3-43c2-965e-8a76ff0fd1c7",
+        "nodeId": "propose",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-19T14:26:39.073Z",
+        "endedAt": "2026-12-19T14:27:40.081Z",
+        "input": {
+          "item": {
+            "id": "pr:8547@968bfaf",
+            "pr": 8547,
+            "title": "fix(xychart): treat orientation case-insensitively",
+            "createdAt": "2026-10-24T07:40:29Z",
+            "diagramType": "xychart",
+            "author": "pujitha24"
+          }
+        },
+        "output": {
+          "id": "tool_call_e52ef255-707e-4f3f-a862-6fee83579ccc",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md)."
+          },
+          "metadata": {
+            "durationMs": 60986,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e52ef255-707e-4f3f-a862-6fee83579ccc",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md)."
+          },
+          "metadata": {
+            "durationMs": 60986,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c227cb53-3249-4fcf-9137-bd304c7974b0"
+        ]
+      },
+      {
+        "id": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e:2:proof",
+        "runId": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3e788ace-24c3-43c2-965e-8a76ff0fd1c7",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-19T14:27:40.083Z",
+        "endedAt": "2026-12-19T14:27:40.094Z",
+        "input": {
+          "id": "tool_call_e52ef255-707e-4f3f-a862-6fee83579ccc",
+          "name": "propose",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md)."
+          },
+          "metadata": {
+            "durationMs": 60986,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e5b6d422-fe24-4f25-ba52-9769c444d37c",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e5b6d422-fe24-4f25-ba52-9769c444d37c",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_add2476b-a4c2-4190-94ee-bed37ed5e1c0"
+        ]
+      },
+      {
+        "id": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e:3:base_run",
+        "runId": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3e788ace-24c3-43c2-965e-8a76ff0fd1c7",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-19T14:27:40.095Z",
+        "endedAt": "2026-12-19T14:27:40.100Z",
+        "input": {
+          "id": "tool_call_e5b6d422-fe24-4f25-ba52-9769c444d37c",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a0e35bef-4027-4505-a745-2288c5cf1caf",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a0e35bef-4027-4505-a745-2288c5cf1caf",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_eb376b59-3241-4b56-80ca-5a064121efe6"
+        ]
+      },
+      {
+        "id": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e:4:compare",
+        "runId": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3e788ace-24c3-43c2-965e-8a76ff0fd1c7",
+        "nodeId": "compare",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-19T14:27:40.101Z",
+        "endedAt": "2026-12-19T14:27:40.110Z",
+        "input": {
+          "id": "tool_call_a0e35bef-4027-4505-a745-2288c5cf1caf",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_75890317-f8f6-4485-8ef6-ffdd0224b2d5",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md)."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_75890317-f8f6-4485-8ef6-ffdd0224b2d5",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md)."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6b704013-5719-4761-a637-a86f374c1726"
+        ]
+      },
+      {
+        "id": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e:5:reproduce",
+        "runId": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3e788ace-24c3-43c2-965e-8a76ff0fd1c7",
+        "nodeId": "reproduce",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-19T14:27:40.111Z",
+        "endedAt": "2026-12-19T14:27:40.119Z",
+        "input": {
+          "id": "tool_call_75890317-f8f6-4485-8ef6-ffdd0224b2d5",
+          "name": "compare",
+          "ok": true,
+          "content": {
+            "disagree": false,
+            "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md)."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c1cb68c6-995f-4515-991e-0c4a643abbfa",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c1cb68c6-995f-4515-991e-0c4a643abbfa",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2ac15d22-c5d6-4569-8b5a-03df51c0c274"
+        ]
+      },
+      {
+        "id": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e:6:reproduce_run",
+        "runId": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3e788ace-24c3-43c2-965e-8a76ff0fd1c7",
+        "nodeId": "reproduce_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-19T14:27:40.120Z",
+        "endedAt": "2026-12-19T14:27:40.128Z",
+        "input": {
+          "id": "tool_call_c1cb68c6-995f-4515-991e-0c4a643abbfa",
+          "name": "reproduce",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_23cb03e8-6212-4354-8ccb-5bc135918e7d",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_23cb03e8-6212-4354-8ccb-5bc135918e7d",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ae48001f-4294-4332-b3d2-91e942410f9f"
+        ]
+      },
+      {
+        "id": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e:7:decide",
+        "runId": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3e788ace-24c3-43c2-965e-8a76ff0fd1c7",
+        "nodeId": "decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-19T14:27:40.128Z",
+        "endedAt": "2026-12-19T14:27:40.142Z",
+        "input": {
+          "id": "tool_call_23cb03e8-6212-4354-8ccb-5bc135918e7d",
+          "name": "reproduce_run",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_36ac74ec-58e2-4fe9-bdc3-1020393401f8",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md).",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md)."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_36ac74ec-58e2-4fe9-bdc3-1020393401f8",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md).",
+            "checked": false,
+            "toPort": false,
+            "testSaid": null,
+            "carried": false,
+            "reading": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md)."
+            }
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3cad5a7f-df92-4292-bd72-33541420f1c6"
+        ]
+      },
+      {
+        "id": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e:8:final",
+        "runId": "workflow_run_826e7cec-74c2-4938-be30-52874d8fe00e",
+        "workflowId": "fresh-branch-verdict",
+        "traceId": "trace_3e788ace-24c3-43c2-965e-8a76ff0fd1c7",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-19T14:27:40.144Z",
+        "endedAt": "2026-12-19T14:27:40.144Z",
+        "input": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md).",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md)."
+          }
+        },
+        "output": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md).",
+          "checked": false,
+          "toPort": false,
+          "testSaid": null,
+          "carried": false,
+          "reading": {
+            "verdict": "NEEDS_DECISION",
+            "reason": "v13 intentionally reproduces v12's runtime, where only lower-case `horizontal` turns the chart (`xychart HORIZONTAL` draws vertical), and the PR changes that result for input v12 accepts, so it needs a maintainer's D-id file (none exists for #8547 or #8528; the closest record is the \"Choice, for the maintainer (#513)\" row in MIGRATION.md)."
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_cef5f7a4-be2e-4cad-8bbd-2098e9776dcf",
+          "workflow_checkpoint_51f9d2ce-feea-4e29-a0cc-ebdf660d35e4"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_8c2b662c-01e8-4a69-9ee4-feb76d880bdf",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-19T14:26:39.072Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-propose"
+        ],
+        "nextNodeIds": [
+          "propose"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c227cb53-3249-4fcf-9137-bd304c7974b0",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-19T14:27:40.082Z",
+        "completedNodeIds": [
+          "input",
+          "propose"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_add2476b-a4c2-4190-94ee-bed37ed5e1c0",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-19T14:27:40.094Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_eb376b59-3241-4b56-80ca-5a064121efe6",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-19T14:27:40.100Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare"
+        ],
+        "nextNodeIds": [
+          "compare"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6b704013-5719-4761-a637-a86f374c1726",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-19T14:27:40.110Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce"
+        ],
+        "nextNodeIds": [
+          "reproduce"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2ac15d22-c5d6-4569-8b5a-03df51c0c274",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-19T14:27:40.119Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run"
+        ],
+        "nextNodeIds": [
+          "reproduce_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ae48001f-4294-4332-b3d2-91e942410f9f",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-19T14:27:40.128Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide"
+        ],
+        "nextNodeIds": [
+          "decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3cad5a7f-df92-4292-bd72-33541420f1c6",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-19T14:27:40.143Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_cef5f7a4-be2e-4cad-8bbd-2098e9776dcf",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:27:40.144Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_51f9d2ce-feea-4e29-a0cc-ebdf660d35e4",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-19T14:27:40.145Z",
+        "completedNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "propose",
+          "proof",
+          "base_run",
+          "compare",
+          "reproduce",
+          "reproduce_run",
+          "decide",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-propose",
+          "propose-proof",
+          "proof-base-run",
+          "base-run-compare",
+          "compare-reproduce",
+          "reproduce-reproduce-run",
+          "reproduce-run-decide",
+          "decide-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8547@968bfaf/verdict",
+      "runId": "pr:8547@968bfaf/verdict"
+    }
+  }
+}
