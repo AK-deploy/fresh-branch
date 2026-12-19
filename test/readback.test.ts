@@ -4,7 +4,7 @@ import { readLedger } from "../src/ledger.js";
 import type { IssueEdit } from "../src/github.js";
 import type { LastReport } from "../src/lastReport.js";
 import { judgeTicks, nextRunActions, parseTicks, whoTicked } from "../src/readback.js";
-import { FAST_MS, LONG, timed } from "./fast.js";
+import { grows } from "./fast.js";
 
 describe("parseTicks, read in parts", () => {
   it("reads a box line with its hidden id at the end as before", () => {
@@ -28,9 +28,8 @@ describe("parseTicks, read in parts", () => {
   });
 
   it("is quick on a long box line with no id, or a comment that never closes", () => {
-    const { value, ms } = timed(() => [parseTicks(`- [ ] ${"a".repeat(LONG)}`), parseTicks(`- [ ] <!--${" ".repeat(LONG)}`), parseTicks(`- [ ] ${"<!-".repeat(LONG)}`)]);
+    const value = grows((n) => [parseTicks(`- [ ] ${"a".repeat(n)}`), parseTicks(`- [ ] <!--${" ".repeat(n)}`), parseTicks(`- [ ] ${"<!-".repeat(n)}`)]);
     expect(value).toEqual([[], [], []]);
-    expect(ms).toBeLessThan(FAST_MS);
   });
 });
 import { boxId, renderIssue, summarise, type RunContext } from "../src/report.js";

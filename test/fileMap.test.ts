@@ -1,21 +1,20 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FILE_MAP_PATH, fileMapRowsSentence, isInsideRow, loadFileMap, parseFileMap, rowOfPath, rowOfType } from "../src/fileMap.js";
-import { FAST_MS, LONG, timed } from "./fast.js";
+import { grows } from "./fast.js";
 
 describe("the copy folder of the file map", () => {
   it("loses its closing slashes as before, and is quick on a long run of them that does not end it", () => {
     const map = readFileSync(new URL("./fixtures/file-map.md", import.meta.url), "utf8");
     expect(loadFileMap("copy///", (path) => (path === `copy/${FILE_MAP_PATH}` ? map : null)).length).toBeGreaterThan(0);
-    const { value, ms } = timed(() => {
+    const value = grows((n) => {
       try {
-        return loadFileMap(`c${"/".repeat(LONG)}x`, () => null);
+        return loadFileMap(`c${"/".repeat(n)}x`, () => null);
       } catch (error) {
         return (error as Error).message;
       }
     });
     expect(value).toContain("was not found in the copy");
-    expect(ms).toBeLessThan(FAST_MS);
   });
 });
 

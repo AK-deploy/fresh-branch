@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { parseJsonl } from "../src/tirion.js";
 import { slowCommandNote, DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, NO_REVIEWER_LINE, PORT_LINE_RULE, PROOF_CHANGED, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, proofHash, firstLineOf, reviewerLimit, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
-import { FAST_MS, LONG, timed } from "./fast.js";
+import { LONG, grows } from "./fast.js";
 
 describe("the Porter's and the verdict's lines on long hostile text", () => {
   it("read decorated labels, and a value on a later line, as before", () => {
@@ -16,20 +16,19 @@ describe("the Porter's and the verdict's lines on long hostile text", () => {
   });
 
   it("are quick on long runs of blank lines, spaces and decorations", () => {
-    const { value, ms } = timed(() => [
-      parseVerdict(`${"\n".repeat(LONG)}x`),
-      parseVerdict(`VERDICT:${"\n".repeat(LONG)}`),
-      parseVerdict(`${"REASON:\n".repeat(LONG)}`),
-      parseVerdict(`VERDICT: VALID_TO_PORT\nREASON: a${" `".repeat(LONG)}b`),
-      parsePortLine(`${"\n".repeat(LONG)}x`),
-      parsePortLine(`PORT: STUCK ${" ".repeat(LONG)}x`),
+    const value = grows((n) => [
+      parseVerdict(`${"\n".repeat(n)}x`),
+      parseVerdict(`VERDICT:${"\n".repeat(n)}`),
+      parseVerdict(`${"REASON:\n".repeat(n)}`),
+      parseVerdict(`VERDICT: VALID_TO_PORT\nREASON: a${" `".repeat(n)}b`),
+      parsePortLine(`${"\n".repeat(n)}x`),
+      parsePortLine(`PORT: STUCK ${" ".repeat(n)}x`),
     ]);
     expect(value[0]).toMatchObject({ verdict: null });
     expect(value[1]).toMatchObject({ verdict: null });
     expect(value[3]).toEqual({ verdict: "VALID_TO_PORT", reason: `a${" `".repeat(LONG)}b` });
     expect(value[4]).toBeNull();
     expect(value[5]).toEqual({ kind: "stuck", sentence: "x" });
-    expect(ms).toBeLessThan(FAST_MS);
   });
 });
 import { NOT_JUDGED, TEST_TIMED_OUT, commitMarker, commitOnce } from "../src/legs.js";

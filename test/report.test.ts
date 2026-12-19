@@ -5,7 +5,7 @@ import { readLedger } from "../src/ledger.js";
 import { parseTicks } from "../src/readback.js";
 import { renderIssue, stateWord, summarise, type LedgerSummary, type RunContext } from "../src/report.js";
 import { inParentheses } from "../src/report.js";
-import { FAST_MS, LONG, timed } from "./fast.js";
+import { grows } from "./fast.js";
 
 describe("inParentheses", () => {
   it("reads from the first ( of a line to its last ) as before", () => {
@@ -18,9 +18,7 @@ describe("inParentheses", () => {
   });
 
   it("is quick on a long run of opening parentheses", () => {
-    const { value, ms } = timed(() => inParentheses("(".repeat(LONG)));
-    expect(value).toBeUndefined();
-    expect(ms).toBeLessThan(FAST_MS);
+    expect(grows((n) => inParentheses("(".repeat(n)))).toBeUndefined();
   });
 });
 

@@ -1,6 +1,6 @@
 // The real adapters: processes and HTTP behind the small interfaces the rest of the program uses.
 // Each is a thin wrapper around a primitive that tests can replace (an exec function, a fetch function).
-import { execFile, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { closeSync, mkdirSync, openSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { nodeProcessTable, nodeTimers, watchRun } from "./processes.js";
@@ -29,6 +29,8 @@ export interface ExecOptions {
   env?: Record<string, string | undefined>;
   /** The program and everything it started are stopped after this long, and the run says it timed out. Default: no limit. */
   timeoutMs?: number;
+  /** The most output (both streams together) that is kept; a program that writes more is stopped. Default: 256 MiB. */
+  maxOutputBytes?: number;
 }
 
 /** Runs a program to its end. It never rejects: a program that cannot start gives code 127. */
@@ -36,29 +38,98 @@ export type Exec = (file: string, args: string[], opts?: ExecOptions) => Promise
 
 const MAX_BUFFER = 256 * 1024 * 1024;
 
+/** How long a program's group has to leave after SIGTERM at its time limit before it gets SIGKILL. */
+export const EXEC_KILL_GRACE_MS = 5000;
+
+/** True while any process of the group is there. */
+function groupAlive(pgid: number): boolean {
+  try {
+    process.kill(-pgid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const nodeExec: Exec = (file, args, opts = {}) =>
   new Promise((resolve) => {
     const limited = opts.timeoutMs !== undefined && opts.timeoutMs > 0;
     let timedOut = false;
-    let timer: NodeJS.Timeout | undefined;
-    // A program with a time limit leads its own process group, so its helpers (a test runner's workers) stop with it.
-    const child = execFile(file, args, { cwd: opts.cwd, env: opts.env ? { ...process.env, ...opts.env } : process.env, maxBuffer: MAX_BUFFER, encoding: "utf8", ...(limited ? { detached: true } : {}) }, (error, stdout, stderr) => {
-      if (timer) clearTimeout(timer);
-      if (!error) return resolve({ code: 0, stdout, stderr });
-      const code = (error as NodeJS.ErrnoException).code;
-      if (code === "ENOENT") return resolve({ code: 127, stdout, stderr: `${file} was not found.` });
-      resolve({ code: typeof code === "number" ? code : 1, stdout, stderr: stderr || error.message, ...(timedOut ? { timedOut: true } : {}) });
+    let overflowed = false;
+    let settled = false;
+    let exitCode: number | null = null;
+    let size = 0;
+    const out: Buffer[] = [];
+    const err: Buffer[] = [];
+    const timers = new Set<NodeJS.Timeout>();
+    // A program leads its own process group, so its helpers (a test runner's workers) stop with it.
+    const child = spawn(file, args, { cwd: opts.cwd, env: opts.env ? { ...process.env, ...opts.env } : process.env, stdio: ["ignore", "pipe", "pipe"], detached: true });
+
+    const text = (parts: Buffer[]): string => Buffer.concat(parts).toString("utf8");
+    const finish = (result: ExecResult): void => {
+      if (settled) return;
+      settled = true;
+      for (const t of timers) clearTimeout(t);
+      // A helper that still holds the pipes must not keep this call waiting.
+      child.stdout?.destroy();
+      child.stderr?.destroy();
+      resolve(result);
+    };
+    const signal = (which: NodeJS.Signals): void => {
+      try {
+        if (child.pid !== undefined) process.kill(-child.pid, which);
+        else child.kill(which);
+      } catch {
+        // The group is already gone.
+      }
+    };
+    const collect = (parts: Buffer[]) => (chunk: Buffer): void => {
+      if (overflowed) return;
+      size += chunk.length;
+      if (size > (opts.maxOutputBytes ?? MAX_BUFFER)) {
+        overflowed = true;
+        signal("SIGKILL");
+        return;
+      }
+      parts.push(chunk);
+    };
+    child.stdout?.on("data", collect(out));
+    child.stderr?.on("data", collect(err));
+    // The program's own words and a streams error (a pipe closed under us) never reject the call.
+    child.stdout?.on("error", () => undefined);
+    child.stderr?.on("error", () => undefined);
+
+    child.once("error", (error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return finish({ code: 127, stdout: text(out), stderr: `${file} was not found.` });
+      finish({ code: 1, stdout: text(out), stderr: error.message });
     });
-    if (limited) {
-      timer = setTimeout(() => {
+    child.once("exit", (code) => {
+      exitCode = code;
+    });
+    child.once("close", (code, sig) => {
+      const status = code ?? exitCode ?? (sig ? 1 : 0);
+      const stderr = text(err);
+      // A member of the group that ignored SIGTERM and holds no pipe is still there: the grace timer sends SIGKILL and ends the call.
+      if (timedOut && child.pid !== undefined && groupAlive(child.pid)) return;
+      if (timedOut) return finish({ code: status || 1, stdout: text(out), stderr: stderr || "The command passed its time limit and was stopped.", timedOut: true });
+      if (overflowed) return finish({ code: 1, stdout: text(out), stderr: stderr || "The command wrote more output than is kept, so it was stopped." });
+      if (status === 0) return finish({ code: 0, stdout: text(out), stderr });
+      finish({ code: status, stdout: text(out), stderr: stderr || `${file} ended with code ${status}.` });
+    });
+
+    if (limited && child.pid !== undefined) {
+      const pgid = child.pid;
+      const limit = setTimeout(() => {
         timedOut = true;
-        try {
-          if (child.pid === undefined) throw new Error("no pid");
-          process.kill(-child.pid, "SIGKILL");
-        } catch {
-          child.kill("SIGKILL");
-        }
+        signal("SIGTERM");
+        // When the whole group leaves, the program closes and the call ends there. Otherwise SIGKILL goes to what is left.
+        const grace = setTimeout(() => {
+          if (groupAlive(pgid)) signal("SIGKILL");
+          finish({ code: exitCode || 1, stdout: text(out), stderr: text(err) || "The command passed its time limit and was stopped.", timedOut: true });
+        }, EXEC_KILL_GRACE_MS);
+        timers.add(grace);
       }, opts.timeoutMs);
+      timers.add(limit);
     }
   });
 

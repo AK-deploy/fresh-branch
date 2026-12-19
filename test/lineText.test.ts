@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DECORATION, LINE_LEAD, afterLead, isSpace, isWordChar, jsonLine, lines, trimEndOf, trimOf, trimStartOf, withoutStop } from "../src/lineText.js";
-import { FAST_MS, LONG, timed } from "./fast.js";
+import { LONG, grows } from "./fast.js";
 
 describe("isSpace and isWordChar", () => {
   it("read one character as \\s and \\w do", () => {
@@ -25,10 +25,8 @@ describe("trimEndOf, trimStartOf and trimOf", () => {
 
   it("take no time on a long run that does not reach the end", () => {
     for (const ch of [" ", ".", "/", "\n", "-", "`"]) {
-      const hostile = `${ch.repeat(LONG)}x`;
-      const { value, ms } = timed(() => [trimEndOf(hostile, ch, true), trimStartOf(`x${ch.repeat(LONG)}`, ch, true), trimOf(hostile, ch, true)]);
-      expect(value).toEqual([hostile, `x${ch.repeat(LONG)}`, "x"]);
-      expect(ms).toBeLessThan(FAST_MS);
+      const value = grows((n) => [trimEndOf(`${ch.repeat(n)}x`, ch, true), trimStartOf(`x${ch.repeat(n)}`, ch, true), trimOf(`${ch.repeat(n)}x`, ch, true)]);
+      expect(value).toEqual([`${ch.repeat(LONG)}x`, `x${ch.repeat(LONG)}`, "x"]);
     }
   });
 });
@@ -41,10 +39,8 @@ describe("withoutStop", () => {
   });
 
   it("is quick on a long run of spaces and stops before a word", () => {
-    const hostile = `a${" .".repeat(LONG)}x`;
-    const { value, ms } = timed(() => withoutStop(hostile));
-    expect(value).toBe(hostile);
-    expect(ms).toBeLessThan(FAST_MS);
+    const value = grows((n) => withoutStop(`a${" .".repeat(n)}x`));
+    expect(value).toBe(`a${" .".repeat(LONG)}x`);
   });
 });
 
@@ -56,9 +52,7 @@ describe("afterLead", () => {
   });
 
   it("is quick on a long line of lead characters", () => {
-    const { value, ms } = timed(() => afterLead(`${"> ".repeat(LONG)}x`, "PORT:"));
-    expect(value).toBeNull();
-    expect(ms).toBeLessThan(FAST_MS);
+    expect(grows((n) => afterLead(`${"> ".repeat(n)}x`, "PORT:"))).toBeNull();
   });
 });
 
@@ -72,9 +66,7 @@ describe("lines", () => {
   });
 
   it("is quick on a long run of line breaks", () => {
-    const { value, ms } = timed(() => lines("\r".repeat(LONG)).length);
-    expect(value).toBe(LONG + 1);
-    expect(ms).toBeLessThan(FAST_MS);
+    expect(grows((n) => lines("\r".repeat(n)).length)).toBe(LONG + 1);
   });
 });
 

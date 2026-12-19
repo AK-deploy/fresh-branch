@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cleanOutgoing, issueText, lintOutgoing } from "../src/textLint.js";
-import { FAST_MS, LONG, timed } from "./fast.js";
+import { LONG, grows } from "./fast.js";
 
 describe("handles and line starts on long hostile text", () => {
   it("reads a handle with its team, and escapes a list or rule start, as before", () => {
@@ -13,14 +13,13 @@ describe("handles and line starts on long hostile text", () => {
   });
 
   it("is quick on a long team name, a long name and a long rule", () => {
-    const { value, ms } = timed(() => [
-      lintOutgoing(`@a/${"a-".repeat(LONG)}`).map((f) => f.text.length),
-      lintOutgoing(`@${"a".repeat(LONG)}`).map((f) => f.text.length),
-      issueText(`${"-".repeat(LONG)}x`).startsWith("\\"),
-      issueText("=".repeat(LONG)).startsWith("\\"),
+    const value = grows((n) => [
+      lintOutgoing(`@a/${"a-".repeat(n)}`).map((f) => f.text.length),
+      lintOutgoing(`@${"a".repeat(n)}`).map((f) => f.text.length),
+      issueText(`${"-".repeat(n)}x`).startsWith("\\"),
+      issueText("=".repeat(n)).startsWith("\\"),
     ]);
     expect(value).toEqual([[3 + 2 * LONG], [40], false, true]);
-    expect(ms).toBeLessThan(FAST_MS);
   });
 });
 

@@ -4,15 +4,13 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { scrubFolder, scrubLocal } from "../src/localPaths.js";
 import type { LocalRoots } from "../src/localPaths.js";
-import { FAST_MS, LONG, timed } from "./fast.js";
+import { grows } from "./fast.js";
 
 describe("a local folder written with slashes at its end", () => {
   it("is still replaced as a whole path, and a long run of slashes at its end is quick", () => {
     const roots: LocalRoots = { root: "/Users/ann/fresh-branch//\\", worktrees: "/w", home: "/h" };
     expect(scrubLocal("in /Users/ann/fresh-branch/runs", roots)).toBe("in <root>/runs");
-    const { value, ms } = timed(() => scrubLocal("in /a/runs", { root: `/a${"/\\".repeat(LONG)}`, worktrees: "/w", home: "/h" }));
-    expect(value).toBe("in <root>/runs");
-    expect(ms).toBeLessThan(FAST_MS);
+    expect(grows((n) => scrubLocal("in /a/runs", { root: `/a${"/\\".repeat(n)}`, worktrees: "/w", home: "/h" }))).toBe("in <root>/runs");
   });
 });
 import { scanFolder } from "../src/secrets.js";

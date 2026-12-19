@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { KILL_GRACE_MS, WATCHDOG_GRACE_SEC, nodeProcessTable, nodePs, nodeTimers, parsePs, refusedSentence, terminateGroups, watchRun } from "../src/processes.js";
 import type { GroupSignal, ProcessExit, ProcessTable, Timers } from "../src/processes.js";
-import { FAST_MS, LONG, timed } from "./fast.js";
+import { LONG, grows } from "./fast.js";
 
 describe("parsePs on long hostile text", () => {
   it("reads the start and the command as before", () => {
@@ -15,10 +15,9 @@ describe("parsePs on long hostile text", () => {
   });
 
   it("is quick on a command with a long run of spaces inside it, or after the year", () => {
-    const { value, ms } = timed(() => [parsePs(`Mon Dec 21 19:00:03 2026 a${" ".repeat(LONG)}b`), parsePs(`Mon Dec 21 19:00:03 2026${" ".repeat(LONG)}`)]);
+    const value = grows((n) => [parsePs(`Mon Dec 21 19:00:03 2026 a${" ".repeat(n)}b`), parsePs(`Mon Dec 21 19:00:03 2026${" ".repeat(n)}`)]);
     expect(value[0]?.command).toBe(`a${" ".repeat(LONG)}b`);
     expect(value[1]).toBeNull();
-    expect(ms).toBeLessThan(FAST_MS);
   });
 });
 

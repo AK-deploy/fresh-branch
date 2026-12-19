@@ -25,15 +25,13 @@ import {
 } from "../src/legs.js";
 import type { GateOutput, Item, MergeOutput, PortOutput, VerdictOutput } from "../src/legs.js";
 import type { Crew } from "../src/legs.js";
-import { FAST_MS, LONG, timed, timedAsync } from "./fast.js";
+import { LONG, grows, growsAsync } from "./fast.js";
 
 describe("markers on long hostile text", () => {
   it("commitMarker keeps letters, digits and single dashes as before, and is quick on a long id", () => {
     expect(commitMarker("pr:7311@08e038d/port")).toBe("Fresh-Branch-Leg: 7311-08e038d-port");
     expect(commitMarker("pr:--a..b--")).toBe("Fresh-Branch-Leg: a-b");
-    const { value, ms } = timed(() => commitMarker(`pr:${"-!".repeat(LONG)}x${"-".repeat(LONG)}y`));
-    expect(value).toBe("Fresh-Branch-Leg: x-y");
-    expect(ms).toBeLessThan(FAST_MS);
+    expect(grows((n) => commitMarker(`pr:${"-!".repeat(n)}x${"-".repeat(n)}y`))).toBe("Fresh-Branch-Leg: x-y");
   });
 
   it("editIssueOnce drops the body's closing blank lines as before, and is quick on a long run of them", async () => {
@@ -41,10 +39,9 @@ describe("markers on long hostile text", () => {
     const crewWith = (body: string): Crew => ({ readIssue: async () => body, editIssue: async (next: string) => void edits.push(next) }) as unknown as Crew;
     await editIssueOnce(crewWith("Body\n\n\n"), "<!-- m -->", "Line");
     expect(edits).toEqual(["Body\n\nLine <!-- m -->\n"]);
-    const body = `${"\n".repeat(LONG)}x`;
-    const { ms } = await timedAsync(() => editIssueOnce(crewWith(body), "<!-- m -->", "Line"));
-    expect(edits[1]).toBe(`${body}\n\nLine <!-- m -->\n`);
-    expect(ms).toBeLessThan(FAST_MS);
+    await growsAsync(async (n) => editIssueOnce(crewWith(`${"\n".repeat(n)}x`), "<!-- m -->", "Line"));
+    // The runs are the warm-up, the one on LONG and the one on eight times that; the second one edited the body of LONG lines.
+    expect(edits[2]).toBe(`${"\n".repeat(LONG)}x\n\nLine <!-- m -->\n`);
   });
 });
 import type { DraftPrRequest } from "../src/gitOps.js";

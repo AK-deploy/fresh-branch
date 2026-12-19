@@ -7,6 +7,26 @@ import type { spawn } from "node:child_process";
 import { detachedTirionSpawn, ghCommandRunner, holdAwake, httpGetJson, nodeExec, nodeWorker, realIo, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "../src/realDeps.js";
 import type { DetachedDeps, Exec } from "../src/realDeps.js";
 
+const pidExists = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const groupExists = (pgid: number): boolean => pidExists(-pgid);
+
+/** True once the check turns false, looked at for up to two seconds. */
+async function goneSoon(exists: () => boolean): Promise<boolean> {
+  for (let i = 0; i < 40; i++) {
+    if (!exists()) return true;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return false;
+}
+
 describe("nodeExec", () => {
   it("runs a program and gives its output", async () => {
     const result = await nodeExec(process.execPath, ["-e", "process.stdout.write('hello')"]);
@@ -31,6 +51,69 @@ describe("nodeExec", () => {
     const fails = await nodeExec(process.execPath, ["-e", "process.exit(3)"], { timeoutMs: 20_000 });
     expect(fails.code).toBe(3);
     expect(fails.timedOut).toBeUndefined();
+  });
+
+  it("stops a shell and the background helper it started, and returns at the limit", async () => {
+    const started = Date.now();
+    const result = await nodeExec("sh", ["-c", "sleep 30 & echo $!; echo $$; sleep 30"], { timeoutMs: 1000 });
+    expect(Date.now() - started).toBeLessThan(7000);
+    expect(result.timedOut).toBe(true);
+    expect(result.code).not.toBe(0);
+    const [helper, leader] = result.stdout.trim().split("\n").map(Number) as [number, number];
+    expect(await goneSoon(() => groupExists(leader))).toBe(true);
+    expect(await goneSoon(() => pidExists(helper))).toBe(true);
+  }, 15_000);
+
+  it("stops a forked busy worker that holds the output pipes, and leaves nothing running", async () => {
+    const main = [
+      "const { spawn } = require('node:child_process');",
+      "const w = spawn(process.execPath, ['-e', 'while(true){}'], { stdio: ['ignore', 'inherit', 'inherit'] });",
+      "console.log(w.pid); console.log(process.pid);",
+      "setInterval(() => {}, 1000);",
+    ].join("");
+    const started = Date.now();
+    const result = await nodeExec(process.execPath, ["-e", main], { timeoutMs: 1000 });
+    expect(Date.now() - started).toBeLessThan(7000);
+    expect(result.timedOut).toBe(true);
+    const [worker, leader] = result.stdout.trim().split("\n").map(Number) as [number, number];
+    expect(await goneSoon(() => groupExists(leader))).toBe(true);
+    expect(await goneSoon(() => pidExists(worker))).toBe(true);
+  }, 15_000);
+
+  it("kills with SIGKILL a program that ignores SIGTERM, five seconds after the limit", async () => {
+    const script = "process.on('SIGTERM', () => {}); console.log(process.pid); setInterval(() => {}, 1000);";
+    const started = Date.now();
+    const result = await nodeExec(process.execPath, ["-e", script], { timeoutMs: 500 });
+    const took = Date.now() - started;
+    expect(result.timedOut).toBe(true);
+    expect(took).toBeGreaterThanOrEqual(4500);
+    expect(took).toBeLessThan(6500);
+    expect(await goneSoon(() => groupExists(Number(result.stdout.trim())))).toBe(true);
+  }, 15_000);
+
+  it("kills with SIGKILL a helper that ignores SIGTERM and holds no pipe, after its leader has left", async () => {
+    const result = await nodeExec("sh", ["-c", "(trap '' TERM; exec sleep 30 >/dev/null 2>&1) & echo $!; sleep 30"], { timeoutMs: 500 });
+    expect(result.timedOut).toBe(true);
+    expect(await goneSoon(() => pidExists(Number(result.stdout.trim())))).toBe(true);
+  }, 15_000);
+
+  it("keeps the output a program wrote before its time limit", async () => {
+    const result = await nodeExec(process.execPath, ["-e", "process.stdout.write('before');process.stderr.write('warn');setInterval(() => {}, 1000)"], { timeoutMs: 700 });
+    expect(result).toMatchObject({ timedOut: true, stdout: "before", stderr: "warn" });
+  });
+
+  it("stops a program that writes more than the output cap", async () => {
+    const script = "const chunk = Buffer.alloc(1 << 20, 97); (function w() { while (process.stdout.write(chunk)) {} process.stdout.once('drain', w); })();";
+    const result = await nodeExec(process.execPath, ["-e", script], { maxOutputBytes: 4 * 1024 * 1024 });
+    expect(result.code).not.toBe(0);
+    expect(result.stderr).toContain("more output");
+    expect(result.stdout.length).toBeLessThanOrEqual(4 * 1024 * 1024);
+  }, 15_000);
+
+  it("gives a plain sentence for a program that cannot be run", async () => {
+    const result = await nodeExec("/", []);
+    expect(result.code).not.toBe(0);
+    expect(result.stderr).not.toBe("");
   });
 
   it("gives code 127 for a program that is not there, and passes the folder and extra environment", async () => {

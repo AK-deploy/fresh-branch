@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COLOURS, decisions, renderStrip, STRIP_ROLES, type StripSummary } from "../src/strip.js";
 import { nbspInParentheses } from "../src/strip.js";
-import { FAST_MS, LONG, timed } from "./fast.js";
+import { LONG, grows } from "./fast.js";
 
 describe("nbspInParentheses", () => {
   it("makes the spaces inside each (...) pair non-breaking as before", () => {
@@ -11,9 +11,7 @@ describe("nbspInParentheses", () => {
   });
 
   it("is quick on a long run of opening parentheses", () => {
-    const { value, ms } = timed(() => nbspInParentheses(`${"( ".repeat(LONG)}`));
-    expect(value).toBe("( ".repeat(LONG));
-    expect(ms).toBeLessThan(FAST_MS);
+    expect(grows((n) => nbspInParentheses("( ".repeat(n)))).toBe("( ".repeat(LONG));
   });
 });
 

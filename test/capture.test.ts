@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CAPTURE_RULE, captureBody, captureCommand, captureSentence, lastLines, parseCaptures, withCapture } from "../src/capture.js";
-import { FAST_MS, LONG, timed } from "./fast.js";
+import { LONG, grows } from "./fast.js";
 
 describe("capture readers on long hostile text", () => {
   it("read decorated CAPTURE lines as before", () => {
@@ -14,17 +14,16 @@ describe("capture readers on long hostile text", () => {
   });
 
   it("are quick on long runs of blank lines, spaces and full stops", () => {
-    const { value, ms } = timed(() => [
-      parseCaptures(`${"\n".repeat(LONG)}x`),
-      parseCaptures(`CAPTURE: ${" ".repeat(LONG)}x`),
-      parseCaptures(`CAPTURE: pie: ${"`".repeat(LONG)}x`),
-      lastLines(`${" ".repeat(LONG)}x`),
-      captureBody([{ type: "pie", seconds: 1, code: 0, reason: `${".".repeat(LONG)}x` }]),
+    const value = grows((n) => [
+      parseCaptures(`${"\n".repeat(n)}x`),
+      parseCaptures(`CAPTURE: ${" ".repeat(n)}x`),
+      parseCaptures(`CAPTURE: pie: ${"`".repeat(n)}x`),
+      lastLines(`${" ".repeat(n)}x`),
+      captureBody([{ type: "pie", seconds: 1, code: 0, reason: `${".".repeat(n)}x` }]),
     ]);
     expect(value[0]).toEqual({ types: [], bad: [], reasons: {} });
     expect(value[1]).toEqual({ types: ["x"], bad: [], reasons: {} });
     expect(value[2]).toEqual({ types: ["pie"], bad: [], reasons: { pie: `${"`".repeat(LONG)}x` } });
-    expect(ms).toBeLessThan(FAST_MS);
   });
 });
 

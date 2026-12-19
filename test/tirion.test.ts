@@ -19,7 +19,7 @@ import {
 } from "../src/tirion.js";
 import { parseVerdict } from "../src/crew.js";
 import { isoAfterReset } from "../src/tirion.js";
-import { FAST_MS, LONG, timed } from "./fast.js";
+import { grows } from "./fast.js";
 
 describe("the reset time in a message", () => {
   it("is read after 'reset' or 'resets' with at most 20 other characters between, as before", () => {
@@ -34,9 +34,8 @@ describe("the reset time in a message", () => {
   });
 
   it("is quick on a long run of the word or of digits after it", () => {
-    const { value, ms } = timed(() => [isoAfterReset("reset".repeat(LONG)), isoAfterReset(`reset ${"1".repeat(LONG)}`), resetTimeOf({ message: `resets${" 2026-12-21".repeat(LONG)}` })]);
+    const value = grows((n) => [isoAfterReset("reset".repeat(n)), isoAfterReset(`reset ${"1".repeat(n)}`), resetTimeOf({ message: `resets${" 2026-12-21".repeat(n)}` })]);
     expect(value).toEqual([undefined, undefined, null]);
-    expect(ms).toBeLessThan(FAST_MS);
   });
 });
 import type { JournalEntry, JournalStore } from "../src/journal.js";
