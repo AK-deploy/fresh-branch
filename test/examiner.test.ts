@@ -1,10 +1,15 @@
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseFileMap } from "../src/fileMap.js";
 import {
   DIAGRAM_TYPES,
   NETWORK_OFF_PROFILE,
   canonicalType,
+  caseNotRunSentence,
   errorLines,
   fixturesOutsideType,
   generatedSteps,
@@ -165,6 +170,58 @@ describe("testOutcome", () => {
     expect(testOutcome("{not json", "just words")).toEqual({ result: "not_run", sentence: "The tests did not run: just words." });
     expect(testOutcome("", "")).toEqual({ result: "not_run", sentence: "The tests wrote no report, so none ran." });
     expect(testOutcome("42", "")).toEqual({ result: "not_run", sentence: "The tests wrote no report, so none ran." });
+  });
+
+  describe("a proof counts only when its own cases ran", () => {
+    const folder = fileURLToPath(new URL("./fixtures/skip-block/", import.meta.url));
+    const SEQ = "packages/mermaid/src/diagrams/sequence/sequenceDiagram.spec.ts";
+    const STATE = "packages/mermaid/src/diagrams/state/stateDb.spec.ts";
+    const vitest = fileURLToPath(new URL("../node_modules/.bin/vitest", import.meta.url));
+
+    /** Runs the fixture specs through real vitest, as the crew runs a proof: its JSON report, what it printed and its exit code. */
+    function realRun(...specs: string[]): { json: string; printed: string; code: number } {
+      const out = join(mkdtempSync(join(tmpdir(), "skip-block-")), "tests.json");
+      const run = spawnSync(vitest, ["run", "--config", "vitest.config.mjs", ...specs, ...jsonReporterArgs(out)], { cwd: folder, encoding: "utf8", timeout: 60_000 });
+      return { json: readFileSync(out, "utf8"), printed: `${run.stdout}\n${run.stderr}`, code: run.status ?? -1 };
+    }
+
+    it("reads a proof laid inside an existing describe.skip as not run (real vitest: passed 1, failed 0, pending 2, exit 0)", () => {
+      const run = realRun("sequenceDiagram.spec.ts", "stateDb.spec.ts");
+      const report = JSON.parse(run.json) as Record<string, unknown>;
+      expect(report).toMatchObject({ numPassedTests: 2, numFailedTests: 1, numPendingTests: 2, success: false });
+      const skippedOnly = realRun("sequenceDiagram.spec.ts");
+      expect(JSON.parse(skippedOnly.json)).toMatchObject({ numPassedTests: 1, numFailedTests: 0, numPendingTests: 2, success: true });
+      expect(skippedOnly.code).toBe(0);
+      // The run as a whole reads as a pass; the proof's own case is what decides.
+      const proofCase = { file: "sequenceDiagram.spec.ts", title: "keeps the label of a message with a colon" };
+      expect(testOutcome(skippedOnly.json, skippedOnly.printed, skippedOnly.code)).toEqual({ result: "pass" });
+      expect(testOutcome(skippedOnly.json, skippedOnly.printed, skippedOnly.code, [proofCase])).toEqual({
+        result: "not_run",
+        sentence: "The proof's case 'keeps the label of a message with a colon' did not run (inside a skipped block).",
+      });
+      expect(caseNotRunSentence("x")).toBe("The proof's case 'x' did not run (inside a skipped block).");
+      // The same title in a block that runs, in the other file, ran and failed: that file's case is the one that counts.
+      const stateCase = { file: "stateDb.spec.ts", title: "keeps the label of a note with a colon" };
+      expect(testOutcome(run.json, run.printed, run.code, [stateCase])).toEqual({ result: "fail" });
+      expect(testOutcome(run.json, run.printed, run.code, [stateCase, proofCase]).result).toBe("not_run");
+      // A case named in the wrong file is missing there.
+      expect(testOutcome(run.json, run.printed, run.code, [{ file: "stateDb.spec.ts", title: proofCase.title }]).result).toBe("not_run");
+    }, 60_000);
+
+    it("matches the report's absolute paths to the tree's spec paths, and needs passed or failed", () => {
+      const report = (status: string, name = `/wt/pr-1/${SEQ}`) =>
+        JSON.stringify({ numPassedTests: 1, numFailedTests: 0, numFailedTestSuites: 0, testResults: [{ name, assertionResults: [{ title: "other", status: "passed" }, { title: "mine", status }] }] });
+      const mine = [{ file: SEQ, title: "mine" }];
+      expect(testOutcome(report("passed"), "", 0, mine)).toEqual({ result: "pass" });
+      for (const status of ["skipped", "pending", "todo", "disabled"]) {
+        expect(testOutcome(report(status), "", 0, mine)).toEqual({ result: "not_run", sentence: "The proof's case 'mine' did not run (inside a skipped block)." });
+      }
+      expect(testOutcome(report("passed", `/wt/pr-1/${STATE}`), "", 0, mine).result).toBe("not_run");
+      expect(testOutcome(report("passed", SEQ), "", 0, mine).result).toBe("pass");
+      expect(testOutcome(report("passed", `/wt/pr-1/x${SEQ}`), "", 0, [{ file: SEQ, title: "mine" }]).result).toBe("not_run");
+      // A run that did not run at all keeps its own sentence.
+      expect(testOutcome(null, "", 1, mine)).toEqual({ result: "not_run", sentence: "The tests wrote no report, so none ran." });
+    });
   });
 });
 

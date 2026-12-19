@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import { basename, dirname, join } from "node:path";
 import { proofMarkersAdded, proofMarkersSentence, valuesKept, valuesVerdict, weakened } from "./evidence.js";
-import { addedCases, layCases } from "./proofCases.js";
+import { addedCases, caseTitles, layCases } from "./proofCases.js";
 import type { ProofCase } from "./proofCases.js";
 import type { SpecFile } from "./evidence.js";
 import {
@@ -32,13 +32,13 @@ import {
   testOutcome,
   usesTimers,
 } from "./examiner.js";
-import type { ExamCheck, FailedTest, PackageRun } from "./examiner.js";
+import type { ExamCheck, FailedTest, PackageRun, ProofCaseTitle } from "./examiner.js";
 import { foreignPushSentence, gitOps, isOurCommit, withoutHooks, withoutHooksFor } from "./gitOps.js";
 import type { ToolRunner } from "./gitOps.js";
 import { TEST_TIMED_OUT, TEST_TIMEOUT_MS, portBranch } from "./legs.js";
 import { NOT_JUDGED } from "./legs.js";
 import type { BaseReading, BaseResult, Crew, GateReading, Item, PortSaid, PortTree, TirionCall, TrialMerge, Verdict } from "./legs.js";
-import { gateForbidden, isCheckTooling, proofPathsOk, scriptsChanged, toolingForbidden, toolingSentence } from "./paths.js";
+import { gateForbidden, isCheckTooling, proofPathsOk, scriptsChanged, suppressionsPruned, toolingForbidden, toolingSentence } from "./paths.js";
 import type { SonarClient } from "./sonar.js";
 import { NightEnded, NightStopped, ParkItem, ReviewerStopped, TirionStopped } from "./failures.js";
 import { cleanOutgoing } from "./textLint.js";
@@ -151,6 +151,10 @@ export const GENERATED_CHECK = "tools/workspace/check-generated-cli.ts";
 /** The type checker, run once per changed package that has a `tsconfig.json`. */
 export const TSC = "./node_modules/.bin/tsc";
 export const ESLINT = "./node_modules/.bin/eslint";
+/** The ESLint flag that lets a run pass when a suppressed violation no longer occurs (ESLint 9.24 and later). */
+export const PASS_ON_UNPRUNED = "--pass-on-unpruned-suppressions";
+/** The file ESLint keeps its bulk suppressions in. */
+const SUPPRESSIONS = "eslint-suppressions.json";
 /** The most of a check's output the Examiner keeps for the Porter, in characters. */
 const KEPT_OUTPUT = 4000;
 
@@ -344,11 +348,11 @@ export function outputOf(problems: readonly { check: string; output?: string }[]
 /**
  * The proof as the verdict leg's proof step wrote it: each file's bytes at the pin and their SHA-256, and the cases it
  * added to the file as it is at the pin, which a later round lays onto the file as it is on the base. Fixed once
- * written. `carried`: whether this proof kept every value the contributor added, recorded next to it when it was
+ * written. `titles`: the titles of the tests the cases added, each of which a run must show as run. `carried`: whether this proof kept every value the contributor added, recorded next to it when it was
  * saved; the one-run box reads it. Missing in a proof saved before it was recorded.
  */
 interface SavedProof {
-  files: { path: string; text: string; hash?: string; cases?: ProofCase[] }[];
+  files: { path: string; text: string; hash?: string; cases?: ProofCase[]; titles?: string[] }[];
   carried?: boolean;
 }
 
@@ -571,7 +575,21 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
    * failed and an exit code of 0. Anything else (a file that did not load, an unhandled error, no test, all skipped) is
    * `not_run` with the sentence why.
    */
-  async function runTests(dir: string, specs: string[]): Promise<TestRun> {
+  /**
+   * The proof's own cases in these spec files: each saved file's titles, or for a proof saved before they were kept, the
+   * titles in its saved cases.
+   */
+  function proofCasesIn(pr: number, specs: readonly string[]): ProofCaseTitle[] {
+    return savedProof(pr)
+      .files.filter((file) => specs.includes(file.path))
+      .flatMap((file) => (file.titles ?? caseTitles((file.cases ?? []).flatMap((c) => c.added))).map((title) => ({ file: file.path, title })));
+  }
+
+  /**
+   * Runs the spec files. With `pr`, the run is a proof run: each case the item's saved proof added to these files must
+   * have run (passed or failed), else the run is `not_run`.
+   */
+  async function runTests(dir: string, specs: string[], pr?: number): Promise<TestRun> {
     if (specs.length === 0) return { result: "not_run" };
     const report = join(config.worktrees, `${basename(dir)}.tests.json`);
     deps.makeDir(config.worktrees);
@@ -588,7 +606,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     // Program not found: the worktree is not set up, which is not a result about the item.
     if (code === 127) throw new ParkItem(RUNNER_MISSING);
     // The exit code is read too: vitest's JSON report says success with an unhandled error, and only the exit code shows it.
-    const outcome = testOutcome(deps.readFile(report), `${stdout}\n${stderr ?? ""}`, code);
+    const outcome = testOutcome(deps.readFile(report), `${stdout}\n${stderr ?? ""}`, code, pr === undefined ? [] : proofCasesIn(pr, specs));
     // An error ended the run with no failed test: that counts as not run, never as a pass.
     return outcome.result === "not_run" || outcome.result === "error" ? { result: "not_run", sentence: outcome.sentence } : { result: outcome.result };
   }
@@ -784,7 +802,8 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     const proof: SavedProof = { files: [] };
     for (const file of files) {
       const text = (await shell("cat", [file], dir)).stdout;
-      proof.files.push({ path: file, text, hash: proofHash(text), cases: addedCases(await showAt(dir, pin, file), text) });
+      const cases = addedCases(await showAt(dir, pin, file), text);
+      proof.files.push({ path: file, text, hash: proofHash(text), cases, titles: caseTitles(cases.flatMap((c) => c.added)) });
     }
     writeSavedProof(item.pr, proof);
     const added = proof.files.flatMap((f) => (f.cases ?? []).flatMap((c) => c.added)).join("\n");
@@ -1107,7 +1126,12 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     for (const file of files.filter((f) => basename(f) === "package.json")) {
       if (scriptsChanged(await showAt(dir, base, file), await readInTree(dir, file))) scripts.push(file);
     }
-    const candidates = files.filter((f) => isCheckTooling(f) || scripts.includes(f));
+    const candidates: string[] = [];
+    for (const file of files.filter((f) => isCheckTooling(f) || scripts.includes(f))) {
+      // ESLint's suppressions file may lose the entries of files the port changed: that is pruning, not a change to the checks.
+      if (basename(file) === SUPPRESSIONS && suppressionsPruned(file, await showAt(dir, base, file), await readInTree(dir, file), files)) continue;
+      candidates.push(file);
+    }
     if (candidates.length === 0) return [];
     const upstream = (await tools("gh", ["pr", "diff", String(item.pr), "--repo", config.upstream, "--name-only"])).split("\n").map((p) => p.trim()).filter((p) => p !== "");
     return toolingForbidden(candidates, scripts, upstream);
@@ -1219,7 +1243,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
 
     async baseRun(item): Promise<BaseReading> {
       const dir = await verdictTree(item);
-      return runTests(dir, (await changedFiles(dir)).filter(isSpec));
+      return runTests(dir, (await changedFiles(dir)).filter(isSpec), item.pr);
     },
 
     async port(item, call, notes, from = "sonar", tree: PortTree = "fresh") {
@@ -1299,7 +1323,8 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       // The proof is fixed once written: every proof file must be in the port tree byte for byte as the Proof step saved
       // it, or, on a later round's base, as its saved cases laid onto that base's file.
       const changedProof: string[] = [];
-      for (const file of await proofOnBase(item.pr, dir)) {
+      const proofFiles = await proofOnBase(item.pr, dir);
+      for (const file of proofFiles) {
         const text = await readInTree(dir, file.path);
         if (text === null || file.hash === null || proofHash(text) !== file.hash) changedProof.push(file.path);
       }
@@ -1316,7 +1341,9 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         const text = await readInTree(dir, file);
         if (text !== null) afterBase.push({ path: file, text });
       }
-      const findings = weakened(atBase, afterBase);
+      // A modifier the contributor wrote is in the proof as it was laid: only one beyond the proof's own weakens it.
+      const laidProofs = proofFiles.flatMap((file) => (file.text === null ? [] : [{ path: file.path, text: file.text }]));
+      const findings = weakened(atBase, afterBase, laidProofs);
       if (findings.length > 0) {
         const kinds = [...new Set(findings.map((f) => f.kind))].join(", ");
         problems.push({ check: "weakened spec", reason: `An existing spec was weakened (${kinds}).` });
@@ -1325,7 +1352,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       const checks: ExamCheck[] = [];
       const specs = files.filter(isSpec);
       const proofStart = clock();
-      const run = await runTests(dir, specs);
+      const run = await runTests(dir, specs, item.pr);
       const result = run.result;
       const ranSentence = run.sentence ?? proofSentence(result);
       checks.push({
@@ -1348,7 +1375,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           let failedRun = 0;
           let hung = false;
           for (let run = 1; run <= TIMER_RUNS && failedRun === 0; run += 1) {
-            const again = (await runTests(dir, timed)).result;
+            const again = (await runTests(dir, timed, item.pr)).result;
             if (again !== "pass") {
               failedRun = run;
               hung = again === "timed_out";
@@ -1390,7 +1417,8 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
       if (toLint.length === 0) {
         checks.push({ check: "lint", result: "not_run", seconds: secondsSince(lintStart), sentence: "The port changed no TypeScript file to lint." });
       } else {
-        const lint = await reading(dir, ESLINT, ["--no-cache", ...toLint], CHECK_TIMEOUT_MS);
+        // A suppression the port made unneeded is not an error: ESLint would otherwise exit 2 until the entry is pruned.
+        const lint = await reading(dir, ESLINT, ["--no-cache", PASS_ON_UNPRUNED, ...toLint], CHECK_TIMEOUT_MS);
         if (lint.code === 127) {
           checks.push({ check: "lint", result: "not_run", seconds: lint.seconds, sentence: "The linter could not run, so it blocks nothing." });
         } else if (lint.code === 0) {
@@ -1575,7 +1603,7 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
           return { outcome: "conflict", proof: "not_run", sentence: `${branch} conflicts with ${config.baseBranch} in ${conflicted.join(", ")}.` };
         }
         await install(dir);
-        const proof = (await runTests(dir, specs)).result;
+        const proof = (await runTests(dir, specs, item.pr)).result;
         const said = proof === "pass" ? "passes" : proof === "fail" ? "fails" : proof === "timed_out" ? `did not finish in ${TEST_TIMEOUT_MS / 60_000} minutes` : "could not run";
         return { outcome: "clean", proof, sentence: `The proof ${said} on ${branch} merged with the current ${config.baseBranch}.` };
       } finally {

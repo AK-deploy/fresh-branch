@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gateForbidden, isCheckTooling, normalizePath, proofPathsOk, scriptsChanged, toolingForbidden, toolingSentence } from "../src/paths.js";
+import { gateForbidden, isCheckTooling, normalizePath, proofPathsOk, scriptsChanged, suppressionsPruned, toolingForbidden, toolingSentence } from "../src/paths.js";
 
 describe("check tooling", () => {
   it("names the tools, the eslint, vitest and tsconfig files, wherever they are", () => {
@@ -30,6 +30,57 @@ describe("check tooling", () => {
     const files = ["tools/workspace/check-generated-cli.ts", "vitest.config.ts", "packages/a/package.json", "package.json", "packages/a/src/a.ts"];
     expect(toolingForbidden(files, ["packages/a/package.json"], ["./vitest.config.ts"])).toEqual(["tools/workspace/check-generated-cli.ts", "packages/a/package.json"]);
     expect(toolingSentence(["tools/x.ts", "tsconfig.json"])).toBe("The port changed check tooling: tools/x.ts, tsconfig.json.");
+  });
+});
+
+describe("pruning ESLint's suppressions", () => {
+  const MODEL = "packages/diagram-flowchart/src/parser/model.ts";
+  const RENDER = "packages/diagram-er/src/render.ts";
+  const before = JSON.stringify({
+    [MODEL]: { "@typescript-eslint/no-base-to-string": { count: 6 }, "tsdoc/syntax": { count: 2 } },
+    [RENDER]: { "mermaid/no-brand-cast": { count: 1 } },
+  });
+  /** The suppressions with these entries for the two files; null leaves a file's entry out. */
+  const after = (model: unknown, render: unknown = { "mermaid/no-brand-cast": { count: 1 } }): string =>
+    JSON.stringify({ ...(model === null ? {} : { [MODEL]: model }), ...(render === null ? {} : { [RENDER]: render }) });
+
+  it("lets the port lower counts or remove entries for files it changed", () => {
+    const lowered = after({ "@typescript-eslint/no-base-to-string": { count: 5 }, "tsdoc/syntax": { count: 2 } });
+    expect(suppressionsPruned("eslint-suppressions.json", before, lowered, [MODEL])).toBe(true);
+    expect(suppressionsPruned("./eslint-suppressions.json", before, after({ "tsdoc/syntax": { count: 2 } }), [`./${MODEL}`])).toBe(true);
+    expect(suppressionsPruned("eslint-suppressions.json", before, after(null), [MODEL])).toBe(true);
+    expect(suppressionsPruned("eslint-suppressions.json", before, before, [])).toBe(true);
+    // File names are relative to the folder the suppressions file is in.
+    const nested = JSON.stringify({ "src/a.ts": { r: { count: 2 } } });
+    expect(suppressionsPruned("packages/a/eslint-suppressions.json", nested, JSON.stringify({ "src/a.ts": { r: { count: 1 } } }), ["packages/a/src/a.ts"])).toBe(true);
+    expect(suppressionsPruned("packages/a/eslint-suppressions.json", nested, JSON.stringify({}), ["src/a.ts"])).toBe(false);
+  });
+
+  it("counts any other change as check tooling", () => {
+    const lowered = after({ "@typescript-eslint/no-base-to-string": { count: 5 }, "tsdoc/syntax": { count: 2 } });
+    // A file the port did not change.
+    expect(suppressionsPruned("eslint-suppressions.json", before, lowered, [RENDER])).toBe(false);
+    expect(suppressionsPruned("eslint-suppressions.json", before, after({ "@typescript-eslint/no-base-to-string": { count: 6 }, "tsdoc/syntax": { count: 2 } }, null), [MODEL])).toBe(false);
+    // A raised count, a count of zero, a new rule, a new file, a changed field.
+    for (const model of [
+      { "@typescript-eslint/no-base-to-string": { count: 7 }, "tsdoc/syntax": { count: 2 } },
+      { "@typescript-eslint/no-base-to-string": { count: 0 }, "tsdoc/syntax": { count: 2 } },
+      { "@typescript-eslint/no-base-to-string": { count: 1.5 }, "tsdoc/syntax": { count: 2 } },
+      { "@typescript-eslint/no-base-to-string": { count: "1" }, "tsdoc/syntax": { count: 2 } },
+      { "@typescript-eslint/no-base-to-string": { count: 5, note: "x" }, "tsdoc/syntax": { count: 2 } },
+      { "@typescript-eslint/no-base-to-string": { count: 6 }, "tsdoc/syntax": { count: 2 }, "no-console": { count: 1 } },
+    ]) {
+      expect(suppressionsPruned("eslint-suppressions.json", before, after(model), [MODEL]), JSON.stringify(model)).toBe(false);
+    }
+    const added = JSON.stringify({ ...JSON.parse(before), "packages/a/src/new.ts": { r: { count: 1 } } });
+    expect(suppressionsPruned("eslint-suppressions.json", before, added, ["packages/a/src/new.ts"])).toBe(false);
+    // A file that is new, removed or not suppressions.
+    expect(suppressionsPruned("eslint-suppressions.json", null, before, [MODEL])).toBe(false);
+    expect(suppressionsPruned("eslint-suppressions.json", before, null, [MODEL])).toBe(false);
+    for (const text of ["{ not json", "[]", "null", JSON.stringify({ [MODEL]: [] }), JSON.stringify({ [MODEL]: { r: 1 } })]) {
+      expect(suppressionsPruned("eslint-suppressions.json", before, text, [MODEL]), text).toBe(false);
+    }
+    expect(suppressionsPruned("eslint-suppressions.json", JSON.stringify({ toString: { r: { count: 1 } } }), JSON.stringify({ constructor: { r: { count: 1 } } }), ["constructor"])).toBe(false);
   });
 });
 

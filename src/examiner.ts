@@ -204,11 +204,48 @@ function errorOutcome(sentence: string): TestOutcome {
 /**
  * Reads vitest's JSON report (`json`, null when none was written), what the run printed and its exit code (null when
  * not known). `fail`: at least one test ran and one failed. `pass`: at least one test ran, none failed, every file
- * loaded and the run exited 0. Skipped cases do not matter: the proof's bytes are fixed, so a skip in it is the
- * contributor's own. vitest's JSON reporter says success with unhandled errors, so a non-zero exit with no failed test
+ * loaded and the run exited 0. Other skipped cases do not matter, but each of the proof's own cases (`cases`, each a
+ * title in a spec file) must be in the report as passed or failed: one that was skipped, pending or missing (laid inside
+ * an existing `describe.skip`) makes a pass or a fail `not_run` with the sentence that names it. vitest's JSON reporter says success with unhandled errors, so a non-zero exit with no failed test
  * is `error` with the first error line. `not_run`: no test ran, or no report was written.
  */
-export function testOutcome(json: string | null, printed: string, exitCode: number | null = null): TestOutcome {
+export function testOutcome(json: string | null, printed: string, exitCode: number | null = null, cases: readonly ProofCaseTitle[] = []): TestOutcome {
+  const outcome = runOutcome(json, printed, exitCode);
+  if (outcome.result === "not_run" || outcome.result === "error" || cases.length === 0) return outcome;
+  // The proof's outcome is read from its own cases: one that was skipped, pending or missing did not run.
+  const missing = casesNotRun(JSON.parse(json!) as Record<string, unknown>, cases);
+  return missing === undefined ? outcome : notRun(caseNotRunSentence(missing.title));
+}
+
+/** One case the proof added: the spec file it is in, relative to the tree, and its title. */
+export interface ProofCaseTitle {
+  file: string;
+  title: string;
+}
+
+/** The sentence when one of the proof's own cases did not run. */
+export function caseNotRunSentence(title: string): string {
+  return `The proof's case '${title}' did not run (inside a skipped block).`;
+}
+
+/** Whether a report's file path is the spec file (relative to the tree the run was in). */
+function isFile(reported: string, file: string): boolean {
+  const [name, want] = [normalizePath(reported), normalizePath(file)];
+  return name === want || name.endsWith(`/${want}`);
+}
+
+/** The first of the proof's cases that the report does not show as passed or failed in its file, if any. */
+function casesNotRun(report: Record<string, unknown>, cases: readonly ProofCaseTitle[]): ProofCaseTitle | undefined {
+  const results = entriesOf(report.testResults);
+  return cases.find(({ file, title }) =>
+    !results
+      .filter((result) => typeof result.name === "string" && isFile(result.name, file))
+      .some((result) => entriesOf(result.assertionResults).some((a) => a.title === title && (a.status === "passed" || a.status === "failed"))),
+  );
+}
+
+/** What the run as a whole showed, before the proof's own cases are looked at. */
+function runOutcome(json: string | null, printed: string, exitCode: number | null): TestOutcome {
   let report: Record<string, unknown> | null = null;
   try {
     const parsed: unknown = json ? JSON.parse(json) : null;

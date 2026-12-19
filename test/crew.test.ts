@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseJsonl } from "../src/tirion.js";
-import { addedCases } from "../src/proofCases.js";
+import { addedCases, caseTitles } from "../src/proofCases.js";
 import { proofNotLaidSentence, slowCommandNote, DO_NOT_RUN_PROOF, INSTALL_TIMEOUT_MS, MERMAID_RULES, NO_REVIEWER_LINE, PORT_LINE_RULE, PROOF_CHANGED, REPRODUCE_TASK, RUNNER_MISSING, buildCrew, proofHash, firstLineOf, reviewerLimit, parsePortLine, cleanOutgoing, descriptionText, outputOf, parseReview, parseVerdict, prepareBaseCopy } from "../src/crew.js";
 import type { CrewConfig, CrewDeps } from "../src/crew.js";
 import { LONG, grows } from "./fast.js";
@@ -393,7 +393,7 @@ describe("the Verdict and the worktree", () => {
     expect(w.written[`/wt/pr-7311-verdict/${SPEC}`]).toBe("it('passes', () => {});");
     const bug = "it('shows the bug', () => { expect(1).toBe(2); });";
     // The spec is the Reproduce step's own, not the contributor's: it is recorded as not carried.
-    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: bug, hash: proofHash(bug), cases: [{ at: 0, removed: [""], added: [bug] }] }], carried: false });
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: bug, hash: proofHash(bug), cases: [{ at: 0, removed: [""], added: [bug] }], titles: ["shows the bug"] }], carried: false });
     expect(await crewFor(w).proofCarried!(item)).toBe(false);
   });
 
@@ -744,7 +744,10 @@ describe("the Proof", () => {
     // The proof is kept outside every worktree, so a fresh port worktree can carry it.
     // Its bytes and their hash: the proof is fixed once written. The cases it added at the pin (here a new spec), and
     // whether it kept every value, recorded next to it.
-    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: diff, hash: proofHash(diff), cases: [{ at: 0, removed: [], added: diff.split("\n") }] }], carried: true });
+    expect(JSON.parse(w.written["/wt/pr-7311.proof.json"]!)).toEqual({ files: [{ path: SPEC, text: diff, hash: proofHash(diff), cases: [{ at: 0, removed: [], added: diff.split("\n") }], titles: caseTitles(diff.split("\n")) }], carried: true });
+    // The titles of the tests the proof added, which each proof run must show as run.
+    // (Here the proof's text is the fixture diff itself, so its context line's test counts too.)
+    expect(caseTitles(diff.split("\n"))).toEqual(["should be able to parse 1 with a fractional part of zeros in points", "should be able to parse the whole chart"]);
     expect(await crewFor(w).proofCarried!(item)).toBe(true);
   });
 
@@ -844,6 +847,22 @@ describe("the base run", () => {
     const zone = readFileSync(new URL("./fixtures/vitest-zone.json", import.meta.url), "utf8");
     const skipped = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code: 0, stdout: "", report: zone }) });
     expect(await crewFor(skipped).baseRun(item)).toEqual({ result: "pass" });
+  });
+
+  it("says not_run when the proof's own case did not run, though another test in the file passed (exit 0)", async () => {
+    const report = JSON.stringify({ numPassedTests: 1, numFailedTests: 0, numPendingTests: 2, testResults: [{ name: `/wt/pr-7311-verdict/${SPEC}`, assertionResults: [{ title: "other", status: "passed" }, { title: "draws the arrow", status: "skipped" }] }] });
+    const proof = "describe.skip('v12', () => {\n  it('draws the arrow', () => {});\n});\n";
+    const saved = (file: Record<string, unknown>) => {
+      const w = world({ answers: [...spec, [/worktree list/, "worktree /wt/pr-7311-verdict\n"]], shellAnswer: () => ({ code: 0, stdout: "", report }) });
+      w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [file] });
+      return w;
+    };
+    const sentence = "The proof's case 'draws the arrow' did not run (inside a skipped block).";
+    expect(await crewFor(saved({ path: SPEC, text: proof, titles: ["draws the arrow"] })).baseRun(item)).toEqual({ result: "not_run", sentence });
+    // A proof saved before its titles were kept: they are read from its cases.
+    expect(await crewFor(saved({ path: SPEC, text: proof, cases: addedCases(null, proof) })).baseRun(item)).toEqual({ result: "not_run", sentence });
+    // With neither, the run is read as a whole.
+    expect(await crewFor(saved({ path: SPEC, text: proof })).baseRun(item)).toEqual({ result: "pass" });
   });
 
   it("says not_run when every test was skipped, though the exit code is zero", async () => {
@@ -1073,7 +1092,9 @@ describe("the Porter and the Examiner", () => {
         const w = roundTwo(onMain);
         w.answers.unshift([/diff --name-only/, `${SPEC}\n`], [/worktree list/, "worktree /wt/pr-7311\n"]);
         w.written["/wt/pr-7311.base"] = `${MAIN}\n`;
-        w.shellAnswer = (c) => ({ code: 0, stdout: c === "cat" ? inTree : "" });
+        // The proof run's report shows B's own case as run: the proof counts only when its own cases ran.
+        const report = JSON.stringify({ numPassedTests: 3, numFailedTests: 0, testResults: [{ name: `/wt/pr-7311/${SPEC}`, assertionResults: ["old", "A one", "A two", "B"].map((title) => ({ title, status: "passed" })) }] });
+        w.shellAnswer = (c) => ({ code: 0, stdout: c === "cat" ? inTree : "", ...(c.endsWith("vitest") ? { report } : {}) });
         return crewFor(w).examine(item);
       };
       expect(await exam(laid)).toMatchObject({ green: true });
@@ -1926,6 +1947,55 @@ describe("the Examiner's code checks", () => {
     expect(ran(plain, /--name-only$/)).toBe(false);
   });
 
+  it("lets a port prune eslint-suppressions.json for the files it changed, and blocks any other change to it", async () => {
+    const A = "packages/mermaid/src/a.ts";
+    const before = JSON.stringify({ [A]: { "mermaid/no-brand-cast": { count: 2 } }, "packages/b.ts": { r: { count: 1 } } });
+    const suppressions = (now: string) => {
+      const w = exam({ changed: [SPEC, A, "eslint-suppressions.json"] });
+      const shellAnswer = w.shellAnswer;
+      w.shellAnswer = (command, args, cwd) => (command === "cat" && args[0] === "eslint-suppressions.json" ? { code: 0, stdout: now } : shellAnswer(command, args, cwd));
+      w.answers.unshift([/show 1234567:eslint-suppressions\.json/, before], [/--name-only$/, ""]);
+      return w;
+    };
+    const pruned = suppressions(JSON.stringify({ [A]: { "mermaid/no-brand-cast": { count: 1 } }, "packages/b.ts": { r: { count: 1 } } }));
+    const out = await crewWith(pruned).examine(item);
+    expect(out.green).toBe(true);
+    // Pruned, nothing is left to clear: the upstream files are not asked for.
+    expect(ran(pruned, /--name-only$/)).toBe(false);
+    const other = await crewWith(suppressions(JSON.stringify({ [A]: { "mermaid/no-brand-cast": { count: 2 } } }))).examine(item);
+    expect(other).toMatchObject({ green: false });
+    expect(other.sentence).toContain("The port changed check tooling: eslint-suppressions.json.");
+  });
+
+  it("does not count the contributor's own it.skip in the proof as weakening the spec", async () => {
+    const proof = `${twoTests}it.skip('only on LA time', () => {});\n`;
+    const w = exam({ specText: proof });
+    w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [{ path: SPEC, text: proof, hash: proofHash(proof) }] });
+    expect(await crewWith(w).examine(item)).toMatchObject({ green: true });
+    // One the port added beyond the proof's own is still a weakened spec.
+    const more = exam({ specText: `${proof}it.skip('c', () => {});\n` });
+    more.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [{ path: SPEC, text: proof, hash: proofHash(proof) }] });
+    expect((await crewWith(more).examine(item)).sentence).toContain("skip-added");
+  });
+
+  it("blocks a proof run in which the proof's own case was skipped (laid inside a describe.skip)", async () => {
+    const proof = `${twoTests}describe.skip('v12 block', () => {\n  it('the bug', () => {});\n});\n`;
+    const reportWith = (status: string) =>
+      JSON.stringify({ numPassedTests: 2, numFailedTests: 0, numPendingTests: 1, testResults: [{ name: `/wt/pr-7311/${SPEC}`, assertionResults: [{ title: "a", status: "passed" }, { title: "b", status: "passed" }, { title: "the bug", status }] }] });
+    const run = async (status: string) => {
+      const w = exam({ specText: proof });
+      w.written["/wt/pr-7311.proof.json"] = JSON.stringify({ files: [{ path: SPEC, text: proof, hash: proofHash(proof), titles: ["the bug"] }] });
+      const shellAnswer = w.shellAnswer;
+      w.shellAnswer = (command, args, cwd) => (command.endsWith("vitest") && !isPackageRun(args) ? { code: 0, stdout: "", report: reportWith(status) } : shellAnswer(command, args, cwd));
+      return crewWith(w).examine(item);
+    };
+    const skipped = await run("skipped");
+    const sentence = "The proof's case 'the bug' did not run (inside a skipped block).";
+    expect(skipped).toMatchObject({ green: false, check: "proof run" });
+    expect(skipped.checks!.find((c) => c.check === "proof run")).toMatchObject({ result: "not_run", sentence });
+    expect(await run("passed")).toMatchObject({ green: true });
+  });
+
   it("blocks a proof run whose tests were all skipped, with the sentence", async () => {
     const w = exam();
     const shellAnswer = w.shellAnswer;
@@ -2103,7 +2173,8 @@ describe("the Examiner's code checks", () => {
     const w = exam({ changed: [SPEC, "README.md", "packages/mermaid/src/a.ts"], lint: { code: 1, stdout: "✖ 3 problems (2 errors, 1 warning)\n" } });
     const out = await crewWith(w).examine(item);
     const lint = w.shells.find((s) => s.command === "./node_modules/.bin/eslint")!;
-    expect(lint.args).toEqual(["--no-cache", SPEC, "packages/mermaid/src/a.ts"]);
+    // A suppression the port made unneeded does not fail the run (ESLint 9.35 exits 2 on one without the flag).
+    expect(lint.args).toEqual(["--no-cache", "--pass-on-unpruned-suppressions", SPEC, "packages/mermaid/src/a.ts"]);
     expect(lint.cwd).toBe("/wt/pr-7311");
     expect(out).toMatchObject({ green: false, check: "lint" });
     expect(out.sentence).toContain("2 errors");

@@ -4,6 +4,8 @@
 import { lines } from "./lineText.js";
 
 const TEST_FILE = /\.(?:spec|test)\.ts$/;
+/** A test file in any of the languages a contributor's diff may carry, for the modifiers the contributor wrote. */
+const ANY_TEST_FILE = /\.(?:spec|test)\.[cm]?[jt]sx?$/;
 
 /** Reads a quoted literal that starts at `start` (a quote character). Returns the end index and the text inside. */
 function readQuoted(line: string, start: number): { end: number; value: string } | null {
@@ -182,11 +184,17 @@ function count(text: string, pattern: RegExp): number {
 // `it.fails(` is not counted: such a test passes when its body fails, so it inverts what it checks.
 const TEST_CALL = /(?<![.\w$])(?:it|test)(?:\.(?:each|concurrent|sequential|skip|only|todo))*\s*\(/g;
 const EXPECT_CALL = /(?<![.\w$])expect\s*\(/g;
-const MARKERS: ReadonlyArray<{ word: string; kind: WeakeningKind }> = [
-  { word: "skip", kind: "skip-added" },
-  { word: "only", kind: "only-added" },
-  { word: "todo", kind: "todo-added" },
-  { word: "fails", kind: "fails-added" },
+const SKIP_OPTION = /\bskip\s*:\s*true\b/g;
+const TODO_OPTION = /\btodo\s*:\s*true\b/g;
+const MARKERS: ReadonlyArray<{ name: string; pattern: RegExp; kind: WeakeningKind }> = [
+  { name: ".skip", pattern: /\.skip\b/g, kind: "skip-added" },
+  { name: ".skipIf(", pattern: /\.skipIf\s*\(/g, kind: "skip-added" },
+  { name: ".runIf(", pattern: /\.runIf\s*\(/g, kind: "skip-added" },
+  { name: "{ skip: true }", pattern: SKIP_OPTION, kind: "skip-added" },
+  { name: ".only", pattern: /\.only\b/g, kind: "only-added" },
+  { name: ".todo", pattern: /\.todo\b/g, kind: "todo-added" },
+  { name: "{ todo: true }", pattern: TODO_OPTION, kind: "todo-added" },
+  { name: ".fails", pattern: /\.fails\b/g, kind: "fails-added" },
 ];
 
 /** The modifiers a proof may not add to the contributor's test: each inverts, hides or narrows what it checks. */
@@ -195,16 +203,20 @@ const PROOF_MARKERS: ReadonlyArray<{ name: string; pattern: RegExp }> = [
   { name: ".skip", pattern: /\.skip\b/g },
   { name: ".todo", pattern: /\.todo\b/g },
   { name: ".only", pattern: /\.only\b/g },
+  { name: ".skipIf(", pattern: /\.skipIf\s*\(/g },
+  { name: ".runIf(", pattern: /\.runIf\s*\(/g },
+  { name: "{ skip: true }", pattern: SKIP_OPTION },
+  { name: "{ todo: true }", pattern: TODO_OPTION },
 ];
 
-/** The lines a unified diff added to test files, joined. */
+/** The lines a unified diff added to test files (`.ts` or `.js` specs and tests alike), joined. */
 function addedTestLines(diffText: string): string {
   const added: string[] = [];
   let inTestFile = false;
   for (const line of lines(diffText)) {
     if (line.startsWith("+++ ")) {
       const target = line.slice(4).trim();
-      inTestFile = target !== "/dev/null" && TEST_FILE.test(target);
+      inTestFile = target !== "/dev/null" && ANY_TEST_FILE.test(target);
       continue;
     }
     if (inTestFile && line.startsWith("+")) added.push(line.slice(1));
@@ -213,9 +225,10 @@ function addedTestLines(diffText: string): string {
 }
 
 /**
- * The modifiers of `PROOF_MARKERS` (`.fails(`, `.skip`, `.only` and the rest) the proof added that the contributor did not write: for each,
- * whether the code the proof added at the pin (`proofAdded`) uses it more often than the lines the contributor's diff
- * added to test files. Comments do not count. Empty when the proof added none of its own.
+ * The modifiers of `PROOF_MARKERS` (`.fails(`, `.skip`, `.only`, `.skipIf(`, `.runIf(`, `{ skip: true }` and the rest)
+ * the proof added that the contributor did not write: for each, whether the lines the proof added at the pin
+ * (`proofAdded`, never the spec's own lines) use it more often than the lines the contributor's diff added to its test
+ * files, `.ts` and `.js` alike. Comments do not count. Empty when the proof added none of its own.
  */
 export function proofMarkersAdded(contributorDiff: string, proofAdded: string): string[] {
   const theirs = withoutComments(addedTestLines(contributorDiff));
@@ -225,15 +238,18 @@ export function proofMarkersAdded(contributorDiff: string, proofAdded: string): 
 
 /** The sentence that sends a proof back for the modifiers it added. */
 export function proofMarkersSentence(markers: readonly string[]): string {
-  return `The proof added ${markers.join(", ")}, which the contributor's test does not use. Write the contributor's cases as plain tests that run and pass only when the bug is fixed: no .fails, .skip, .todo or .only of your own.`;
+  return `The proof added ${markers.join(", ")}, which the contributor's test does not use. Write the contributor's cases as plain tests that run and pass only when the bug is fixed: no .fails, .skip, .todo, .only, .skipIf, .runIf, { skip: true } or { todo: true } of your own.`;
 }
 
 /**
  * Findings where a spec file got weaker. For every spec present before, the count of `it(` and `test(`
- * calls and of `expect(` calls must not drop and the file must still exist. No skip, only or to-do modifier
- * may be added to a test in any spec, new files included. Commented-out code is not counted.
+ * calls and of `expect(` calls must not drop and the file must still exist. No skip, only, to-do or fails modifier
+ * (nor a `skipIf`, `runIf` or `{ skip: true }` option) may be added to a test in any spec, new files included.
+ * Commented-out code is not counted. For a proof file (`proofs`, each spec as the proof laid it), the modifiers are
+ * counted against the proof's text: the proof step already held those to the contributor's own, and the proof's bytes
+ * are fixed.
  */
-export function weakened(beforeSpecs: readonly SpecFile[], afterSpecs: readonly SpecFile[]): WeakeningFinding[] {
+export function weakened(beforeSpecs: readonly SpecFile[], afterSpecs: readonly SpecFile[], proofs: readonly SpecFile[] = []): WeakeningFinding[] {
   const findings: WeakeningFinding[] = [];
   const afterByPath = new Map(afterSpecs.map((spec) => [spec.path, stripComments(spec.text)]));
   const beforeByPath = new Map(beforeSpecs.map((spec) => [spec.path, stripComments(spec.text)]));
@@ -254,13 +270,13 @@ export function weakened(beforeSpecs: readonly SpecFile[], afterSpecs: readonly 
     }
   }
 
+  const proofByPath = new Map(proofs.map((spec) => [spec.path, stripComments(spec.text)]));
   for (const [path, after] of afterByPath) {
-    const before = beforeByPath.get(path) ?? "";
-    for (const { word, kind } of MARKERS) {
-      const pattern = new RegExp(`\\.${word}\\b`, "g");
+    const before = proofByPath.get(path) ?? beforeByPath.get(path) ?? "";
+    for (const { name, pattern, kind } of MARKERS) {
       const [was, now] = [count(before, pattern), count(after, pattern)];
       if (now > was) {
-        findings.push({ kind, path, before: was, after: now, message: `${path} gained ${now - was} use of .${word}.` });
+        findings.push({ kind, path, before: was, after: now, message: `${path} gained ${now - was} use of ${name}.` });
       }
     }
   }

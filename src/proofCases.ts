@@ -2,6 +2,8 @@
 // round's port is built from the base branch, where another merged port may have added its own tests to the same spec:
 // laying only what the proof added keeps them, where writing the whole saved file would remove them. All pure.
 
+import { withoutComments } from "./evidence.js";
+
 /** One change the proof made to a spec at the pin: from line `at`, `removed` lines gave way to `added` lines. */
 export interface ProofCase {
   /** The index of the pin's line where the change starts (a line break splits lines; the text after the last one counts). */
@@ -12,55 +14,89 @@ export interface ProofCase {
   added: string[];
 }
 
-/** Above this many line pairs, the middle part of two texts is not aligned line by line: it counts as all changed. */
-const MAX_CELLS = 4_000_000;
-
 function linesOf(text: string): string[] {
   return text.split("\n");
 }
 
+/** A snake of Myers' algorithm: the run of equal lines from (x0, y0) to (x1, y1), relative to the part being aligned. */
+interface Snake {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
 /**
- * For each line of `a`, the index of the same line in `b` on a longest common subsequence, or -1 when it has none. The
- * common start and end are matched first, so only the part between them is aligned.
+ * The middle snake of a[aLo..aHi) and b[bLo..bHi) (Myers 1986, section 4b): the furthest-reaching forward and backward
+ * paths meet on it. Both parts are non-empty and differ in their first and in their last line.
+ */
+function middleSnake(a: readonly string[], aLo: number, aHi: number, b: readonly string[], bLo: number, bHi: number): Snake {
+  const n = aHi - aLo;
+  const m = bHi - bLo;
+  const delta = n - m;
+  const odd = (delta & 1) !== 0;
+  const max = Math.ceil((n + m) / 2);
+  const offset = max + 1;
+  // forward[k]: the furthest x on diagonal k (x - y) from the start; backward[k]: the same from the end, on reversed parts.
+  const forward = new Int32Array(2 * max + 3);
+  const backward = new Int32Array(2 * max + 3);
+  for (let d = 0; d <= max; d += 1) {
+    for (let k = -d; k <= d; k += 2) {
+      let x = k === -d || (k !== d && forward[offset + k - 1]! < forward[offset + k + 1]!) ? forward[offset + k + 1]! : forward[offset + k - 1]! + 1;
+      let y = x - k;
+      const [x0, y0] = [x, y];
+      while (x < n && y < m && a[aLo + x] === b[bLo + y]) {
+        x += 1;
+        y += 1;
+      }
+      forward[offset + k] = x;
+      const kb = delta - k;
+      if (odd && kb >= -(d - 1) && kb <= d - 1 && x + backward[offset + kb]! >= n) return { x0, y0, x1: x, y1: y };
+    }
+    for (let k = -d; k <= d; k += 2) {
+      let x = k === -d || (k !== d && backward[offset + k - 1]! < backward[offset + k + 1]!) ? backward[offset + k + 1]! : backward[offset + k - 1]! + 1;
+      let y = x - k;
+      const [x0, y0] = [x, y];
+      while (x < n && y < m && a[aHi - 1 - x] === b[bHi - 1 - y]) {
+        x += 1;
+        y += 1;
+      }
+      backward[offset + k] = x;
+      const kf = delta - k;
+      if (!odd && kf >= -d && kf <= d && x + forward[offset + kf]! >= n) return { x0: n - x, y0: m - y, x1: n - x0, y1: m - y0 };
+    }
+  }
+  /* c8 ignore next */
+  throw new Error("The middle snake was not found.");
+}
+
+/** Writes into `map` an alignment of a[aLo..aHi) with b[bLo..bHi) on a longest common subsequence, in linear space. */
+function align(a: readonly string[], aLo: number, aHi: number, b: readonly string[], bLo: number, bHi: number, map: number[]): void {
+  while (aLo < aHi && bLo < bHi && a[aLo] === b[bLo]) {
+    map[aLo] = bLo;
+    aLo += 1;
+    bLo += 1;
+  }
+  while (aHi > aLo && bHi > bLo && a[aHi - 1] === b[bHi - 1]) {
+    aHi -= 1;
+    bHi -= 1;
+    map[aHi] = bHi;
+  }
+  // With the common start and end taken off, a part of one line or less on either side has nothing left in common.
+  if (aLo === aHi || bLo === bHi) return;
+  const snake = middleSnake(a, aLo, aHi, b, bLo, bHi);
+  for (let k = 0; k < snake.x1 - snake.x0; k += 1) map[aLo + snake.x0 + k] = bLo + snake.y0 + k;
+  align(a, aLo, aLo + snake.x0, b, bLo, bLo + snake.y0, map);
+  align(a, aLo + snake.x1, aHi, b, bLo + snake.y1, bHi, map);
+}
+
+/**
+ * For each line of `a`, the index of the same line in `b` on a longest common subsequence, or -1 when it has none.
+ * Myers' diff in linear space, so a long spec is aligned line by line like a short one.
  */
 export function matchLines(a: readonly string[], b: readonly string[]): number[] {
   const map = new Array<number>(a.length).fill(-1);
-  let start = 0;
-  while (start < a.length && start < b.length && a[start] === b[start]) {
-    map[start] = start;
-    start += 1;
-  }
-  let endA = a.length;
-  let endB = b.length;
-  while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) {
-    endA -= 1;
-    endB -= 1;
-    map[endA] = endB;
-  }
-  const n = endA - start;
-  const m = endB - start;
-  if (n === 0 || m === 0 || n * m > MAX_CELLS) return map;
-  // lengths[i][j]: the longest common subsequence of a[start+i..endA) and b[start+j..endB).
-  const width = m + 1;
-  const lengths = new Uint32Array((n + 1) * width);
-  for (let i = n - 1; i >= 0; i -= 1) {
-    for (let j = m - 1; j >= 0; j -= 1) {
-      lengths[i * width + j] = a[start + i] === b[start + j] ? lengths[(i + 1) * width + j + 1]! + 1 : Math.max(lengths[(i + 1) * width + j]!, lengths[i * width + j + 1]!);
-    }
-  }
-  let i = 0;
-  let j = 0;
-  while (i < n && j < m) {
-    if (a[start + i] === b[start + j]) {
-      map[start + i] = start + j;
-      i += 1;
-      j += 1;
-    } else if (lengths[(i + 1) * width + j]! >= lengths[i * width + j + 1]!) {
-      i += 1;
-    } else {
-      j += 1;
-    }
-  }
+  align(a, 0, a.length, b, 0, b.length, map);
   return map;
 }
 
@@ -98,12 +134,133 @@ function applied(lines: readonly string[], placed: readonly { start: number; end
   return out.join("\n");
 }
 
+/** A test call's head: `it` or `test`, its modifiers, and the quoted title it opens with. */
+const TEST_HEAD = /(?<![.\w$])(?:it|test)((?:\.\w+)*)\s*\(\s*(['"`])((?:\\.|(?!\2)[^\\])*)\2/g;
+
+/** Modifiers whose test is not meant to run, or whose title is a pattern filled in per row. */
+const NOT_A_RUN = /\.(?:skip|todo|skipIf|runIf|each|for)\b/;
+
+/** A quoted title with its escapes read: the title vitest reports. */
+function unescaped(text: string): string {
+  return text.replaceAll(/\\(u\{[\da-fA-F]+\}|u[\da-fA-F]{4}|x[\da-fA-F]{2}|.)/g, (_, code: string) => {
+    if (code.startsWith("u{")) return String.fromCodePoint(Number.parseInt(code.slice(2, -1), 16));
+    if (/^[ux]/.test(code) && code.length > 1) return String.fromCodePoint(Number.parseInt(code.slice(1), 16));
+    return ({ n: "\n", t: "\t", r: "\r" } as Record<string, string>)[code] ?? code;
+  });
+}
+
+/**
+ * The titles of the tests whose heads are in the lines a proof added (`it('title'` or `test("title"`), in order and
+ * without repeats. A test the contributor marked as not run (`.skip`, `.todo`, `.skipIf`, `.runIf`) and a table test
+ * (`.each`, `.for`, whose title is a pattern) are left out, and so is a template title with `${`.
+ */
+export function caseTitles(added: readonly string[]): string[] {
+  const titles: string[] = [];
+  for (const match of withoutComments(added.join("\n")).matchAll(TEST_HEAD)) {
+    const [, modifiers = "", quote, raw = ""] = match;
+    if (NOT_A_RUN.test(modifiers) || (quote === "`" && raw.includes("${"))) continue;
+    const title = unescaped(raw);
+    if (!titles.includes(title)) titles.push(title);
+  }
+  return titles;
+}
+
+/** The change in bracket depth over the code of the lines, and whether it ever went below where it started. */
+function bracketWalk(lines: readonly string[]): { depth: number; dipped: boolean } {
+  let depth = 0;
+  let dipped = false;
+  for (const line of lines) {
+    let quote = "";
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i]!;
+      if (quote !== "") {
+        if (ch === "\\") i += 1;
+        else if (ch === quote) quote = "";
+        continue;
+      }
+      if (ch === "/" && line[i + 1] === "/") break;
+      if (ch === "'" || ch === '"' || ch === "`") quote = ch;
+      else if (ch === "(" || ch === "[" || ch === "{") depth += 1;
+      else if (ch === ")" || ch === "]" || ch === "}") {
+        depth -= 1;
+        if (depth < 0) dipped = true;
+      }
+    }
+  }
+  return { depth, dipped };
+}
+
+/** Whether the lines are whole blocks: every bracket they open they close, and they close none they did not open. */
+function balanced(lines: readonly string[]): boolean {
+  const walk = bracketWalk(lines);
+  return walk.depth === 0 && !walk.dipped;
+}
+
+const DESCRIBE = /^(\s*)describe(?:\.\w+|\([^)]*\))*\s*\(\s*(['"`])((?:\\.|(?!\2)[^\\])*)\2/;
+
+function indentOf(line: string): number {
+  return /^\s*/.exec(line)![0].length;
+}
+
+/** Where the end of the text's lines is: before the empty line a closing line break leaves. */
+function endOf(lines: readonly string[]): number {
+  return lines.length > 0 && lines[lines.length - 1] === "" ? lines.length - 1 : lines.length;
+}
+
+/**
+ * Where on the base a case goes whose anchor is gone: before the closing line of the `describe` that holds it at the pin,
+ * found on the base by its line or by its title, else at the end of the file.
+ */
+function endOfDescribe(pin: readonly string[], base: readonly string[], map: readonly number[], at: number, added: readonly string[]): number {
+  const first = added.find((line) => line.trim() !== "");
+  const indent = first === undefined ? 0 : indentOf(first);
+  for (let h = at - 1; h >= 0; h -= 1) {
+    const header = DESCRIBE.exec(pin[h]!);
+    if (header === null || header[1]!.length >= indent) continue;
+    let onBase = map[h]!;
+    if (onBase === -1) {
+      const named = base.flatMap((line, k) => (DESCRIBE.exec(line)?.[3] === header[3] ? [k] : []));
+      onBase = named.length === 1 ? named[0]! : -1;
+    }
+    if (onBase === -1) break;
+    // The describe's closing line is where the bracket depth from its header comes back to nothing.
+    let depth = bracketWalk([base[onBase]!]).depth;
+    if (depth <= 0) break;
+    for (let k = onBase + 1; k < base.length; k += 1) {
+      depth += bracketWalk([base[k]!]).depth;
+      if (depth <= 0) return k;
+    }
+    break;
+  }
+  return endOf(base);
+}
+
+/**
+ * Where on the base a case the proof inserted (it replaced no line) goes. Its anchor is the last line before it at the
+ * pin that is not blank, normally the closing line of the test it follows: the case goes after that line and the blank
+ * lines that followed it there. Whole blocks the base added right after that place (another port's tests) stay first.
+ * When the anchor is gone from the base, the case goes at the end of its `describe`, else of the file.
+ */
+function insertAt(pin: readonly string[], base: readonly string[], map: readonly number[], c: ProofCase): number {
+  let anchor = c.at - 1;
+  while (anchor >= 0 && pin[anchor]!.trim() === "") anchor -= 1;
+  if (anchor >= 0 && map[anchor] === -1) return endOfDescribe(pin, base, map, c.at, c.added);
+  let start = anchor >= 0 ? map[anchor]! + 1 : 0;
+  for (let k = anchor + 1; k < c.at && map[k] === start; k += 1) start += 1;
+  // The base's own lines up to the pin line that followed the case: kept before the case when they are whole blocks.
+  let next = c.at;
+  while (next < pin.length && map[next] === -1) next += 1;
+  const after = next < pin.length ? map[next]! : endOf(base);
+  return after > start && balanced(base.slice(start, after)) ? after : start;
+}
+
 /**
  * The spec as the port carries the proof: the cases laid onto the spec as it is on the base (`baseText`, null when the
- * base has no such file). A spec the base did not change since the pin gets the proof's text exactly. A case lands
- * where its pin lines are on the base; an added case goes before the pin line that followed it, so tests the base
- * added at the same place stay and come first. Null when a case cannot be laid: its replaced lines were changed on the
- * base, the base removed the spec, or the base added a different spec where the proof's is new.
+ * base has no such file). A spec the base did not change since the pin gets the proof's text exactly. A case that
+ * replaced lines lands where those lines are on the base. A case the proof inserted goes after its anchor, the closing
+ * line of the test it follows (see `insertAt`), so it never lands inside a test whose header the base changed. Null
+ * when a case cannot be laid: its replaced lines were changed on the base, the base removed the spec, or the base added
+ * a different spec where the proof's is new.
  */
 export function layCases(baseText: string | null, pinText: string | null, cases: readonly ProofCase[], proofText: string): string | null {
   if (pinText === null) return baseText === null || baseText === proofText ? proofText : null;
@@ -125,9 +282,7 @@ export function layCases(baseText: string | null, pinText: string | null, cases:
       placed.push({ start: first, end: first + c.removed.length, added: c.added });
       continue;
     }
-    let next = c.at;
-    while (next < pin.length && map[next] === -1) next += 1;
-    const start = next < pin.length ? map[next]! : base.length;
+    const start = insertAt(pin, base, map, c);
     placed.push({ start, end: start, added: c.added });
   }
   const ordered = [...placed].sort((x, y) => x.start - y.start || x.end - y.end);

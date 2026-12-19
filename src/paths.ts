@@ -120,6 +120,54 @@ export function toolingForbidden(files: readonly string[], packageScripts: reado
   });
 }
 
+type Suppressions = Record<string, Record<string, Record<string, unknown>>>;
+
+/** ESLint's suppressions text as an object of files, each an object of rules, each an object; null when it is not. */
+function suppressionsOf(text: string | null): Suppressions | null {
+  if (text === null) return null;
+  const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (!isObject(parsed)) return null;
+    const ok = Object.values(parsed).every((rules) => isObject(rules) && Object.values(rules).every(isObject));
+    return ok ? (parsed as Suppressions) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether one suppression is the other with its count the same or lower and above zero, and nothing else changed. */
+function countLowered(before: Record<string, unknown>, after: Record<string, unknown>): boolean {
+  const { count: was, ...wasRest } = before;
+  const { count: now, ...nowRest } = after;
+  if (typeof was !== "number" || typeof now !== "number" || !Number.isInteger(now) || now < 1 || now > was) return false;
+  return JSON.stringify(wasRest) === JSON.stringify(nowRest);
+}
+
+/**
+ * Whether a change to ESLint's suppressions file (`eslint-suppressions.json` at `path`, `before` and `after` its texts)
+ * only pruned it for the files the port changed (`changed`): their entries were removed or their counts lowered. Its
+ * file names are relative to the folder it is in. Adding, raising or touching another file's entry, a new or removed
+ * suppressions file, or text that is not suppressions, is a change to the check tooling.
+ */
+export function suppressionsPruned(path: string, before: string | null, after: string | null, changed: readonly string[]): boolean {
+  const [was, now] = [suppressionsOf(before), suppressionsOf(after)];
+  if (was === null || now === null) return false;
+  const folder = posix.dirname(normalizePath(path));
+  const ours = new Set(changed.map(normalizePath));
+  const isOurs = (file: string): boolean => ours.has(normalizePath(folder === "." ? file : `${folder}/${file}`));
+  for (const [file, rules] of Object.entries(now)) {
+    if (!Object.hasOwn(was, file)) return false;
+    const old = was[file]!;
+    if (JSON.stringify(old) === JSON.stringify(rules)) continue;
+    if (!isOurs(file)) return false;
+    for (const [rule, entry] of Object.entries(rules)) {
+      if (!Object.hasOwn(old, rule) || !countLowered(old[rule]!, entry)) return false;
+    }
+  }
+  return Object.keys(was).every((file) => Object.hasOwn(now, file) || isOurs(file));
+}
+
 /** The sentence that blocks a port which changed check tooling. */
 export function toolingSentence(files: readonly string[]): string {
   return `The port changed check tooling: ${files.join(", ")}.`;

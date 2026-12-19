@@ -156,12 +156,30 @@ describe("the modifiers a proof added", () => {
     expect(proofMarkersAdded(contributor, "it.skip('only on LA time', f);\ndescribe.runIf(la)('dst', f);\nit('x', f);")).toEqual([]);
     expect(proofMarkersAdded(contributor, "it.skip('only on LA time', f);\nit.skip('x', f);")).toEqual([".skip"]);
     expect(proofMarkersAdded(contributor, "// it.only('x') was tried\n/* test.todo('y') */\nit('x', f);")).toEqual([]);
-    expect(proofMarkersAdded(contributor, "it.skipIf(ci)('x', f);")).toEqual([]);
+    // A skipIf the contributor did not write is the proof's own.
+    expect(proofMarkersAdded(contributor, "it.skipIf(ci)('x', f);")).toEqual([".skipIf("]);
+  });
+
+  it("finds .skipIf(, .runIf( and { skip: true } or { todo: true } options the proof added", () => {
+    const contributor = diff("it('x', f);");
+    expect(proofMarkersAdded(contributor, "describe.runIf(false)('d', f);\nit('a', { skip: true }, f);\nit('b', {todo:true}, f);\nit('c', { skip: false }, f);")).toEqual([".runIf(", "{ skip: true }", "{ todo: true }"]);
+    // The contributor's own are theirs.
+    const own = diff("it('a', { skip: true }, f);", "describe.runIf(la)('dst', f);");
+    expect(proofMarkersAdded(own, "it('a', { skip: true }, f);\ndescribe.runIf(la)('dst', f);")).toEqual([]);
+  });
+
+  it("counts the contributor's modifiers in .js specs and tests too", () => {
+    const js = ["diff --git a/er/parser/erDiagram.spec.js b/er/parser/erDiagram.spec.js", "--- a/er/parser/erDiagram.spec.js", "+++ b/er/parser/erDiagram.spec.js", "@@ -1 +1 @@", "+it.skip('only on LA time', f);", "+it.fails('the bug', f);"].join("\n");
+    expect(proofMarkersAdded(js, "it.skip('only on LA time', f);\nit.fails('the bug', f);")).toEqual([]);
+    const removed = js.replace("+++ b/er/parser/erDiagram.spec.js", "+++ /dev/null");
+    expect(proofMarkersAdded(removed, "it.skip('only on LA time', f);")).toEqual([".skip"]);
+    const product = js.replaceAll("erDiagram.spec.js", "erDiagram.js");
+    expect(proofMarkersAdded(product, "it.skip('only on LA time', f);")).toEqual([".skip"]);
   });
 
   it("says what to write instead", () => {
     expect(proofMarkersSentence([".fails(", ".skip"])).toBe(
-      "The proof added .fails(, .skip, which the contributor's test does not use. Write the contributor's cases as plain tests that run and pass only when the bug is fixed: no .fails, .skip, .todo or .only of your own.",
+      "The proof added .fails(, .skip, which the contributor's test does not use. Write the contributor's cases as plain tests that run and pass only when the bug is fixed: no .fails, .skip, .todo, .only, .skipIf, .runIf, { skip: true } or { todo: true } of your own.",
     );
   });
 });
@@ -208,6 +226,26 @@ describe("weakened", () => {
     const after = base.replace("it('a'", "it.fails('a'");
     const kinds = weakened([spec("a.spec.ts", base)], [spec("a.spec.ts", after)]).map((f) => f.kind);
     expect(kinds).toEqual(["tests-dropped", "fails-added"]);
+  });
+
+  it("finds skipIf, runIf and skip or todo options the port added", () => {
+    const after = base.replace("it('a', () => {", "it.skipIf(ci)('a', () => {").replace("test('b', () => {", "test('b', { todo: true }, () => {");
+    const findings = weakened([spec("a.spec.ts", base)], [spec("a.spec.ts", after)]);
+    // An it.skipIf(...)( test is not counted as a test either, so the spec also lost one.
+    expect(findings.map((f) => f.message)).toEqual(["a.spec.ts went from 2 tests to 1.", "a.spec.ts gained 1 use of .skipIf(.", "a.spec.ts gained 1 use of { todo: true }."]);
+    expect(findings.map((f) => f.kind)).toEqual(["tests-dropped", "skip-added", "todo-added"]);
+  });
+
+  it("counts a proof file's modifiers against the proof as laid: the contributor's own skip and fails are not the port's", () => {
+    const proof = base.replace("});\n", "});\n  it.skip('only on LA time', f);\n  it.fails('inverted by the contributor', f);\n");
+    expect(weakened([spec("a.spec.ts", base)], [spec("a.spec.ts", proof)]).map((f) => f.kind)).toEqual(["skip-added", "fails-added"]);
+    expect(weakened([spec("a.spec.ts", base)], [spec("a.spec.ts", proof)], [spec("a.spec.ts", proof)])).toEqual([]);
+    // One more beyond the proof's own is still the port's.
+    const more = proof.replace("test('b'", "test.skip('b'");
+    expect(weakened([spec("a.spec.ts", base)], [spec("a.spec.ts", more)], [spec("a.spec.ts", proof)]).map((f) => f.kind)).toEqual(["skip-added"]);
+    // Tests and expects are still compared with the spec at the base.
+    const dropped = proof.replace("    expect(3).toBe(3);\n", "");
+    expect(weakened([spec("a.spec.ts", base)], [spec("a.spec.ts", dropped)], [spec("a.spec.ts", dropped)]).map((f) => f.kind)).toEqual(["expects-dropped"]);
   });
 
   it("does not flag a skip that was already there", () => {
