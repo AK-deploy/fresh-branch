@@ -1,9 +1,8 @@
 name: CI
 
+# Started by hand: the tests, the type check and the coverage run on the machine that builds this program.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
