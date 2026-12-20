@@ -18,7 +18,7 @@ import { DISAGREE_SENTENCE, LegStopped, NOT_CHECKED, STEP_INFO, isMergeLeg, legI
 import { LONG_OUTAGE_MS, nextNetworkWait, outageMinutes, waitSentence } from "./network.js";
 import type { ExamCheck } from "./examiner.js";
 import { formatLogLine } from "./runLog.js";
-import type { CompareOutput, Crew, GateLegInput, GateOutput, Item, LegName, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
+import type { CompareOutput, Crew, GateLegInput, GateOutput, Item, LegName, MergeLegInput, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
 import type { TimeState } from "./timeStates.js";
 import type { OwnerAnswer } from "./decisions.js";
 import { withoutStop } from "./lineText.js";
@@ -397,9 +397,11 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         return;
       }
       if (!merge.merged) return;
-      const by = merge.reason === "one_run_box" ? "the one-run box" : "it";
+      const input = store.load(leg)?.input as MergeLegInput;
+      // What covered it is in the leg's input ticks: a tick naming the pull request comes before the one-run box.
+      const by = input.ticks.prs.includes(item.pr) ? "it" : "the one-run box";
       // A leg an earlier night started keeps that night's tick time in its input.
-      const tickTime = tickTimes.get(item.id) ?? (store.load(leg)?.input as { tickTime?: string } | undefined)?.tickTime ?? "";
+      const tickTime = tickTimes.get(item.id) ?? input.tickTime ?? "";
       write({ ...at, kind: "merged", role: "Gate", sentence: `${item.pr} merged here. You ticked ${by} at ${tickTime}.`, data: { tick_time: tickTime } });
     } else if (step === "push" && leg.includes("/gate-")) {
       const gate = output as GateOutput;
@@ -778,6 +780,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
           return false;
         }
         if (now + MINUTE > deadline) break;
+        // The trial before this wait left the state at tests; the next trial sets tests again itself.
+        setState("waiting", null);
         await clock.sleep(MINUTE);
       }
     } catch (error) {

@@ -1437,6 +1437,28 @@ describe("the owner's decision (point 2)", () => {
     expect(prompt).toContain(`then this last line exactly: \`${LINE}\`. Each divergence entry and migration note this port adds cites D954.`);
   });
 
+  it("keeps the id and takes the newer answer when the owner answers the same pull request again", async () => {
+    const w = treeWorld();
+    await crewFor(w).port({ ...item, ownerAnswer: answer }, call("port"), []);
+    const newer = { ...answer, login: "second-owner", at: "2026-12-23T03:00:00Z", url: "https://github.com/fresh-branch/copy/issues/2", question: "The port changes a default." };
+    const line = "(second-owner, 2026-12-23, https://github.com/fresh-branch/copy/issues/2.)";
+    const logs: string[] = [];
+    await crewFor(w, { log: (l) => logs.push(l) }).port({ ...item, ownerAnswer: newer }, call("port"), []);
+    expect(stored(w)).toEqual([{ ...newer, item: item.id, id: 953 }]);
+    const prompt = promptOf(w);
+    expect(prompt).toContain("The question for this pull request: The port changes a default.");
+    expect(prompt).toContain("The owner answered this question on 2026-12-23 in https://github.com/fresh-branch/copy/issues/2: port it.");
+    expect(prompt).toContain(`then this last line exactly: \`${line}\`.`);
+    expect(prompt).not.toContain(answer.question);
+    expect(logs).toContain("7311: the owner's answer becomes v13/docs/decisions/D953.md.");
+    // The Examiner's decision file check reads the stored entry, so it asks for the second answer's last line.
+    const exam = world({ answers: [[/diff --name-only/, "v13/docs/decisions/D953.md\n"]] });
+    exam.written["/wt/decisions.json"] = w.written["/wt/decisions.json"]!;
+    exam.written["/wt/pr-7311/v13/docs/decisions/D953.md"] = `# D953: v13 keeps it\n\nIt is kept.\n\n${LINE}\n`;
+    const checked = await crewFor(exam).examine(item);
+    expect(checked.sentence).toContain(`The last line of v13/docs/decisions/D953.md is not "${line}".`);
+  });
+
   it("does not count the id of a port that merged, and a repair carries the decision the port was given", async () => {
     const w = treeWorld();
     w.written["/wt/decisions.json"] = JSON.stringify({ given: [given(953, 8010)] });

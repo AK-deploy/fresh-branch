@@ -3,6 +3,7 @@
 // so tests replace them. Product design: section 5, the roles table and "What counts as evidence".
 import { createHash } from "node:crypto";
 import { basename, dirname, join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { proofMarkersAdded, proofMarkersSentence, valuesKept, valuesVerdict, weakened } from "./evidence.js";
 import { addedCases, caseTitles, layCases } from "./proofCases.js";
 import type { ProofCase } from "./proofCases.js";
@@ -696,8 +697,8 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
   /**
    * Gives the owner's answer its decision id. The ids taken are read from the port's base commit (the same base the
    * Reviewer's diff uses) and from the copy's base branch as last fetched, never from the port worktree, which holds the port's
-   * own decision file after the first call. `chooseDecisionId` decides; the state store is written only when the id changes,
-   * and the ledger says which id the item had and why it moved.
+   * own decision file after the first call. `chooseDecisionId` decides the id, and a kept id still takes the newest answer.
+   * The state store is written only when the id or the answer changes; the ledger says which id the item had and why it moved.
    */
   async function giveDecision(item: Item): Promise<GivenDecision> {
     const answer = item.ownerAnswer!;
@@ -717,11 +718,9 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
     const list = givenDecisions();
     const merged = (g: GivenDecision): boolean => deps.merged?.(g.item) ?? false;
     const choice = chooseDecisionId([...decisionIdsIn(onBase.split("\n")), ...decisionIdsIn(onMain.split("\n"))], list.map((g) => ({ pr: g.pr, id: g.id, merged: merged(g) })), item.pr);
-    if (choice.kept) {
-      const own = list.find((g) => g.pr === item.pr && g.id === choice.id);
-      if (own) return own;
-    }
     const entry: GivenDecision = { ...answer, item: item.id, id: choice.id };
+    const own = list.find((g) => g.pr === item.pr);
+    if (isDeepStrictEqual(own, entry)) return entry;
     deps.makeDir(dirname(decisionsFile));
     deps.writeFile(decisionsFile, writeGiven(list, entry));
     if (choice.reason !== null) {

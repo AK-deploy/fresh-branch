@@ -757,7 +757,7 @@ describe("runLeg", () => {
     c.kill = { at: "merge", when: "after" };
     await expect(runLeg(deps(c), ITEM, "merge", mergeInput)).rejects.toBeInstanceOf(LegStopped);
     const out = (await runLeg(deps(c), ITEM, "merge", mergeInput)).output as MergeOutput;
-    expect(out).toMatchObject({ merged: true, reason: "already_merged" });
+    expect(out).toMatchObject({ merged: true, reason: "ticked", alreadyMerged: true });
     expect(c.count("merge")).toBe(1);
     expect(c.count("issue_edit")).toBe(1);
     expect(c.issueBody).toContain(mergedMarker(ITEM.id));

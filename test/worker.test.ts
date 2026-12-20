@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import type { CheckpointStore } from "../src/checkpoints.js";
-import { createMemoryStore, readLedger } from "../src/ledger.js";
+import { appendLine, createMemoryStore, readLedger } from "../src/ledger.js";
 import type { LedgerStore } from "../src/ledger.js";
 import { LegStopped, NOT_CHECKED, NOT_JUDGED, NO_FAILING_PROOF, TEST_TIMED_OUT } from "../src/legs.js";
 import { portAgainForAnswers, resetAttempts } from "../src/queue.js";
@@ -699,6 +699,21 @@ describe("the merge path", () => {
     expect(logs.filter((l) => l.includes(`The proof fails on port/${MERGE_ITEM.pr} merged with the current develop.`))).toHaveLength(1);
   });
 
+  it("counts the wait for the base branch's analysis as waiting, not as local tests", async () => {
+    crew.mainDelayMinutes = 6;
+    const trialMerge = crew.trialMerge.bind(crew);
+    crew.trialMerge = async (item, headSha) => {
+      clock.advance(5);
+      return trialMerge(item, headSha);
+    };
+    const summary = await twoMerges([]);
+    expect(summary.merged).toBe(2);
+    const account = accountTime(readLedger(ledger.read()), START, clock.now());
+    // Two trials of 5 minutes: the fake crew's own trial takes no time.
+    expect(account.total.tests).toBeCloseTo(10);
+    expect(account.total.waiting).toBeCloseTo(6);
+  });
+
   it("3. stops merging when main's analysis cannot be read", async () => {
     crew.baseAnalysis = async () => {
       throw new Error("SonarQube is down.");
@@ -917,7 +932,7 @@ describe("the merge path", () => {
       expect(store.load(MERGE_LEG)!.starts["issue_edit"] ?? 0).toBe(0);
 
       await nextNight();
-      expect(store.load(MERGE_LEG)).toMatchObject({ status: "finished", output: { merged: true, reason: "already_merged", mergeCommit: "main001" } });
+      expect(store.load(MERGE_LEG)).toMatchObject({ status: "finished", output: { merged: true, reason: "ticked", alreadyMerged: true, mergeCommit: "main001" } });
       expect(itemMerged(store, MERGE_ITEM.id)).toBe(true);
       // The merge step ran again, found the pull request merged, and merged nothing twice.
       expect(crew.count("merge")).toBe(1);
@@ -1012,6 +1027,25 @@ describe("the one-run box", () => {
     expect(crew.count("merge")).toBe(2);
     expect(mergedLines().map((l) => l.sentence)).toEqual(["6970 merged here. You ticked the one-run box at 07:25.", "7311 merged here. You ticked the one-run box at 07:25."]);
     expect(readLedger(ledger.read()).filter((l) => l.kind === "cap.reached")).toEqual([]);
+  });
+
+  it("says the one-run box merged a port whose merge answer was lost after GitHub merged it", async () => {
+    const mergeSquash = crew.git.mergeSquash;
+    let lost = 0;
+    crew.git.mergeSquash = async (number, headSha) => {
+      await mergeSquash(number, headSha);
+      if (lost++ === 0) throw new Error("read ECONNRESET: connection reset by peer");
+    };
+    appendLine(ledger, { t: START, leg: "run", superstep: 1, kind: "readback", role: "Intake", item: null, sentence: "Read back: 1 of 1 ticked on the 20 Dec report at 07:25.", loud: true, data: { prev: "20 Dec", ticked_read: 1, ticks_offered: 1, tick_time: "07:25", ignored: 0 } });
+    const summary = await withBox({ items: [P6970] });
+    expect(summary.merged).toBe(1);
+    expect(crew.count("merge")).toBe(1);
+    expect(store.load("pr:6970@08e038d/merge")).toMatchObject({ output: { merged: true, reason: "one_run_box", alreadyMerged: true } });
+    expect(mergedLines().map((l) => l.sentence)).toEqual(["6970 merged here. You ticked the one-run box at 07:25."]);
+    const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
+    const body = renderIssue(report, { stripUrl: null }).body;
+    expect(body).toContain("The one-run box merged 6970.");
+    expect(body).not.toContain("Your ticks merged");
   });
 
   it("stops at the cap and says how many wait", async () => {
