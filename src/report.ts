@@ -35,6 +35,21 @@ export interface GateScan {
   file?: string;
   rule?: string;
   message?: string;
+  /** Every failed condition and new issue of the scan. The single fields above are the first of each. */
+  conditions?: ScanCondition[];
+  issues?: ScanIssue[];
+}
+
+export interface ScanCondition {
+  condition: string;
+  value?: string;
+  threshold?: string;
+}
+
+export interface ScanIssue {
+  file?: string;
+  rule?: string;
+  message?: string;
 }
 
 export interface SummaryItem {
@@ -99,6 +114,8 @@ export interface SummaryItem {
   notJudged?: string;
   /** The night ended with one of the item's legs left to resume next night: the sentence says before which step. */
   carriedOver?: string;
+  /** The owner ticked a port of the item and no leg of it ran tonight, so the box is offered again. */
+  tickedNotReached?: "port" | "retry";
   /** The night ended with the item's merge attempt refused before its merge step: the next night closes it and decides again. */
   recheck?: string;
   tirionMin?: number;
@@ -313,6 +330,58 @@ function legName(leg: string): string {
 
 function sum(values: readonly number[]): number {
   return values.reduce((a, b) => a + b, 0);
+}
+
+function numbers(value: unknown): number[] {
+  return Array.isArray(value) ? value.filter((v): v is number => typeof v === "number") : [];
+}
+
+function records(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value) ? value.filter((v): v is Record<string, unknown> => typeof v === "object" && v !== null) : [];
+}
+
+/** The failed scan a `gate.failed` or `gate.parked` line carries. */
+function failedScan(data: Record<string, unknown>, fallbackTry: number): GateScan {
+  const conditions = records(data.conditions).map((c) => ({ condition: str(c.condition) ?? "a condition", value: str(c.value), threshold: str(c.threshold) }));
+  const issues = records(data.issues).map((i) => ({ file: str(i.file), rule: str(i.rule), message: str(i.message) }));
+  return {
+    try: num(data.gate_try) ?? fallbackTry,
+    status: "failed",
+    condition: str(data.condition),
+    value: str(data.value),
+    threshold: str(data.threshold),
+    file: str(data.file),
+    rule: str(data.rule),
+    message: str(data.message),
+    ...(conditions.length ? { conditions } : {}),
+    ...(issues.length ? { issues } : {}),
+  };
+}
+
+function conditionsOf(g: GateScan): ScanCondition[] {
+  if (g.conditions?.length) return g.conditions;
+  return g.condition === undefined ? [] : [{ condition: g.condition, value: g.value, threshold: g.threshold }];
+}
+
+function issuesOf(g: GateScan): ScanIssue[] {
+  if (g.issues?.length) return g.issues;
+  return g.file === undefined && g.rule === undefined ? [] : [{ file: g.file, rule: g.rule, message: g.message }];
+}
+
+/**
+ * The new issues SonarQube found on an item's port. A later try reads the same issue again, so tries are not added up:
+ * the count is the most one scan reported, or the number of different issues the scans list, whichever is larger.
+ */
+function newIssueCount(item: SummaryItem): number {
+  let most = 0;
+  const listed = new Set<string>();
+  for (const g of item.gate) {
+    const found = g.status === "failed" ? conditionsOf(g).find((c) => /new issues/i.test(c.condition)) : undefined;
+    if (!found) continue;
+    most = Math.max(most, Number(found.value) || 0);
+    for (const i of g.issues ?? []) listed.add(JSON.stringify([i.file, i.rule, i.message]));
+  }
+  return Math.max(most, listed.size);
 }
 
 function newItem(pr: number, id: string): SummaryItem {
@@ -546,6 +615,9 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
   let windowWait: LedgerSummary["windowWait"];
   let capReached = false;
   let notReachedCount: number | undefined;
+  let notReachedPrs: number[] = [];
+  let tickedPrs: number[] = [];
+  let retriedPrs: number[] = [];
   let runEnd: LedgerLine | undefined;
   let adoptedMin: number | undefined;
   const wasted = { count: 0, minutes: 0 };
@@ -634,20 +706,15 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
         if (w) {
           w.gatePassed = undefined;
           w.pushedHead = str(data.head_sha) ?? w.pushedHead;
-          w.failed.push({
-            try: w.failed.length + 1,
-            status: "failed",
-            condition: str(data.condition),
-            value: str(data.value),
-            threshold: str(data.threshold),
-            file: str(data.file),
-            rule: str(data.rule),
-            message: str(data.message),
-          });
+          w.failed.push(failedScan(data, w.failed.length + 1));
         }
         break;
       case "gate.parked":
         if (w) {
+          // A park on a failed gate is a failed scan too: the last try has no `gate.failed` line of its own.
+          const scan = failedScan(data, w.failed.length + 1);
+          const failed = str(data.condition) !== undefined || Array.isArray(data.conditions);
+          if (failed && !w.failed.some((g) => g.try === scan.try)) w.failed.push(scan);
           w.parked = true;
           const gateLeg = legName(line.leg);
           if (gateLeg !== "" && w.item.parkedAt === undefined) w.item.parkedAt = { leg: gateLeg, step: null };
@@ -782,6 +849,9 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
       case "run.end":
         runEnd = line;
         notReachedCount = num(data.not_reached);
+        notReachedPrs = numbers(data.not_reached_prs);
+        tickedPrs = numbers(data.not_reached_ticked);
+        retriedPrs = numbers(data.not_reached_retried);
         break;
       default:
         break;
@@ -846,6 +916,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
   }
 
   const items = [...works.values()].map((w) => w.item).sort((a, b) => a.pr - b.pr);
+  for (const item of items) if (tickedPrs.includes(item.pr)) item.tickedNotReached = retriedPrs.includes(item.pr) ? "retry" : "port";
   // Tonight's figures count what tonight's ledger (or the context) says, never a fact the store carried over.
   const from = (i: SummaryItem): Work["stored"] => works.get(i.pr)!.stored;
   const checked = items.filter((i) => i.verdict !== undefined && !from(i).verdict);
@@ -853,7 +924,7 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
   const scanTries = items.filter((i) => i.copyPr !== undefined && i.gateTries > 0 && !from(i).gate);
   const failedScans = items.flatMap((i) => i.gate.filter((g) => g.status === "failed"));
   const overCap = items.filter((i) => i.state === "over_cap");
-  const notReached = context.notReached ?? [];
+  const notReached = context.notReached?.length ? context.notReached : notReachedPrs;
 
   const counts = {
     checked: checked.length,
@@ -869,8 +940,8 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
     gateGreen: scanTries.filter((i) => i.gateStatus === "passed").length,
     gateParked: items.filter((i) => i.gateStatus === "parked").length,
     overCap: overCap.length,
-    sonarNewIssues: sum(failedScans.filter((g) => /new issues/i.test(g.condition ?? "")).map((g) => Number(g.value) || 0)),
-    securityHotspots: sum(failedScans.filter((g) => /hotspot/i.test(g.condition ?? "")).map((g) => Number(g.value) || 0)),
+    sonarNewIssues: sum(items.map(newIssueCount)),
+    securityHotspots: sum(failedScans.flatMap((g) => conditionsOf(g).filter((c) => /hotspot/i.test(c.condition))).map((c) => Number(c.value) || 0)),
     notReached: notReachedCount ?? notReached.length,
     afterPin: context.afterPin ?? 0,
   };
@@ -966,6 +1037,11 @@ function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToD
   const retry = (i: SummaryItem): boolean =>
     i.state === "parked" || (stopped(i) && i.state !== "merged" && i.state !== "closed") || (i.verdict === undefined && (i.notJudged !== undefined || i.notChecked !== undefined));
   for (const i of items) if (queued(i.pr) && retry(i)) add("retry", i.pr);
+  // A tick no leg was run for is offered again, as the kind it was, when nothing above offers the item a port or a retry.
+  for (const i of items) {
+    if (!i.tickedNotReached || offered.some((b) => b.pr === i.pr && b.kind !== "merge")) continue;
+    add(i.tickedNotReached === "port" && i.verdict === "NEEDS_DECISION" ? "port-anyway" : i.tickedNotReached === "port" && i.sweep?.result === "disagree" ? "sweep-port" : "retry", i.pr);
+  }
   const waiting = items.some((i) => i.verdict === "VALID_TO_PORT" && i.state !== "merged");
   if (context.mergeCap > 0 && (waiting || moreToDo)) add("own-merges", null);
   if (capReached || items.some((i) => i.state === "over_cap")) add("cap", null);
@@ -1061,9 +1137,12 @@ function leadLine(s: LedgerSummary, state: StateWord): string {
       ? `Stopped at ${s.endedHm}. ${decisionsSentence(s.boxes.length)}`
       : decisionsSentence(s.boxes.length);
   const st = s.standing ?? { of: s.queueTotal, verdict: c.checked, ported: c.ported, merged: c.merged };
+  const unreached = s.items.filter((i) => i.tickedNotReached).length;
+  const again =
+    unreached === 0 ? "" : unreached === 1 ? " 1 ticked port was not reached, so its box is offered again." : ` ${unreached} ticked ports were not reached, so their boxes are offered again.`;
   return (
     `**${head}** Of the ${plural(st.of, "pull request", "pull requests")} stranded by v13, ${st.verdict} ${st.verdict === 1 ? "has" : "have"} a verdict ` +
-    `(${c.checked} new tonight), ${st.ported} ${st.ported === 1 ? "was" : "were"} ported and ${st.merged} merged.`
+    `(${c.checked} new tonight), ${st.ported} ${st.ported === 1 ? "was" : "were"} ported and ${st.merged} merged.${again}`
   );
 }
 
@@ -1118,6 +1197,7 @@ function boxText(s: LedgerSummary, box: Box): string {
       if (it?.mergeStopped === "head_changed") return `Port ${pr} again. Its port branch has a new head, so it was not merged.`;
       if (it?.notJudged !== undefined && it.state !== "parked") return `Try ${pr} again. Not judged, below.`;
       if (it?.notChecked !== undefined && it.state !== "parked") return `Try ${pr} again. Not checked, below.`;
+      if (it?.tickedNotReached && it.state !== "parked") return `Try ${pr} again. Not reached, below.`;
       return `Try ${pr} again. Parked, below.`;
     case "own-merges":
       return `Let the next run merge up to ${s.mergeCap} of its own ports: every contributor's value kept, all three checks green.`;
@@ -1191,9 +1271,32 @@ interface Bucket {
   empty: boolean;
 }
 
+/** `duplicated lines in new code (5.2%, needs 3%)`, one for each failed condition of a scan. */
+function conditionClause(g: GateScan): string {
+  return list(
+    conditionsOf(g).map((c) => (c.value && c.threshold ? `${esc(c.condition)} (${esc(c.value)}, needs ${esc(c.threshold)})` : esc(c.condition))),
+  );
+}
+
+function failedSentence(scans: readonly GateScan[]): string {
+  const last = scans[scans.length - 1]!;
+  const clause = conditionClause(last);
+  if (scans.length === 1) return clause === "" ? "SonarQube failed it." : `SonarQube failed it on ${clause}.`;
+  const failed = `SonarQube failed it ${scans.length} times`;
+  if (clause === "") return `${failed}.`;
+  const [only] = conditionsOf(last);
+  const same = scans.every((g) => conditionsOf(g).length === 1 && conditionsOf(g)[0]!.condition === only!.condition);
+  return same && only!.value && only!.threshold
+    ? `${failed} on ${esc(only!.condition)}, last ${esc(only!.value)}, needs ${esc(only!.threshold)}.`
+    : `${failed}. The last scan failed it on ${clause}.`;
+}
+
 function parkedText(parked: readonly SummaryItem[]): string {
   const failed = (i: SummaryItem): GateScan[] => i.gate.filter((g) => g.status === "failed");
-  const isCoverage = (i: SummaryItem): boolean => /coverage/i.test(failed(i)[0]?.condition ?? "");
+  const isCoverage = (i: SummaryItem): boolean => {
+    const conditions = failed(i).flatMap(conditionsOf);
+    return conditions.length > 0 && conditions.every((c) => /coverage/i.test(c.condition));
+  };
   if (parked.length >= 2 && parked.every(isCoverage)) {
     return `${list(parked.map(copyLabel))}, coverage short on each.`;
   }
@@ -1202,16 +1305,13 @@ function parkedText(parked: readonly SummaryItem[]): string {
       const scans = failed(i);
       const last = scans[scans.length - 1];
       if (scans.length === 0) return i.parkedReason ? `${copyLabel(i)}. ${esc(i.parkedReason)}` : `${copyLabel(i)}.`;
-      if (isCoverage(i)) {
+      if (scans.length > 1 && isCoverage(i)) {
         return (
-          `${copyLabel(i)}. Its new-code coverage went ${scans.map((g) => esc(g.value ?? "")).join(", ")} ` +
-          `on ${scans.length} SonarQube scans. It needs ${esc(last?.threshold ?? "")}.`
+          `${copyLabel(i)}. Its new-code coverage went ${scans.map((g) => esc(conditionsOf(g)[0]?.value ?? "")).join(", ")} ` +
+          `on ${scans.length} SonarQube scans. It needs ${esc(conditionsOf(last!)[0]?.threshold ?? "")}.`
         );
       }
-      return (
-        `${copyLabel(i)}. SonarQube failed it ${scans.length} times on ${esc(last?.condition ?? "a condition")}, ` +
-        `last ${esc(last?.value ?? "")}, needs ${esc(last?.threshold ?? "")}.`
-      );
+      return `${copyLabel(i)}. ${failedSentence(scans)}`;
     })
     .join(" ");
 }
@@ -1464,7 +1564,11 @@ function answeredText(i: SummaryItem): string | undefined {
 function portedRow(i: SummaryItem): string {
   const failedTries = i.gate.filter((g) => g.status === "failed").map((g) => String(g.try));
   const gate =
-    i.gateStatus === "passed" ? `SonarQube passed on try ${i.gateTries}` : failedTries.length ? `SonarQube failed on tries ${list(failedTries)}` : undefined;
+    i.gateStatus === "passed"
+      ? `SonarQube passed on try ${i.gateTries}`
+      : failedTries.length
+        ? `SonarQube failed on ${failedTries.length === 1 ? "try" : "tries"} ${list(failedTries)}`
+        : undefined;
   return joinParts([
     `${i.pr} → #${i.copyPr} ${STATE_WORDS[i.state]}`,
     i.state === "open" && i.mergeStopped !== undefined ? MERGE_STOP_WORDS[i.mergeStopped] : undefined,
@@ -1576,7 +1680,10 @@ function bucketFold(s: LedgerSummary): string[] {
   const parked = s.items.filter((i) => i.state === "parked");
   const over = s.items.filter((i) => i.state === "over_cap");
   const heads = `Parked (${parked.length}) · Over the cap (${over.length}) · Refused (${s.refused.length}) · After the pin (${s.counts.afterPin}) · Not reached (${s.counts.notReached})`;
-  const lastCondition = (i: SummaryItem): string => esc(i.gate.filter((g) => g.status === "failed").pop()?.condition ?? "gate");
+  const lastCondition = (i: SummaryItem): string => {
+    const last = i.gate.filter((g) => g.status === "failed").pop();
+    return esc(list((last ? conditionsOf(last) : []).map((c) => c.condition)) || "gate");
+  };
   // Each parked item names the leg and the step where it stopped, from its park line, and its SonarQube tries when it had any.
   const parkedWhere = (i: SummaryItem): string => {
     const at = i.parkedAt ? `, parked at ${esc(i.parkedAt.leg)}${i.parkedAt.step ? ` (${esc(i.parkedAt.step)})` : ""}` : "";
@@ -1611,9 +1718,12 @@ function bucketFold(s: LedgerSummary): string[] {
     `Over the cap: ${over.length ? list(over.map(copyLabel)) : "none"}`,
     `Refused: ${s.refused.length ? `${list(s.refused.map((r) => String(r.pr)))}${generatedClause}` : "none"}`,
     `After the pin: ${word(s.counts.afterPin)}`,
-    `Not reached: ${s.notReached.length ? s.notReached.map((n) => esc(String(n))).join(" ") : s.counts.notReached > 0 ? `${s.counts.notReached}, not listed` : "none"}`,
+    `Not reached: ${s.notReached.length ? s.notReached.map((n) => esc(String(n))).join(", ") : s.counts.notReached > 0 ? `${s.counts.notReached}, not listed` : "none"}`,
   ]);
 }
+
+/** The new issues one scan's row lists; the rest are counted. */
+const MAX_ISSUES_PER_SCAN = 5;
 
 function sonarFold(s: LedgerSummary): string[] {
   const c = s.counts;
@@ -1622,18 +1732,23 @@ function sonarFold(s: LedgerSummary): string[] {
   const hit = new Set(fails.map((x) => x.i.pr));
   const summary = `SonarQube: ${plural(c.gateScanned, "port", "ports")} scanned, ${c.gateFirstPass} passed first time, ${plural(c.sonarNewIssues, "new issue", "new issues")}`;
   if (fails.length === 0) return fold(summary, ["No scan raised a condition."]);
-  const rows = fails.map(({ i, g }) =>
-    joinParts([
-      `${i.pr} try ${g.try}: ${esc(g.condition ?? "a condition")} ${esc(g.value ?? "")}, needs ${esc(g.threshold ?? "")}`,
-      g.file && `\`${escCode(g.file)}\``,
-      g.rule && `${esc(g.rule)}${g.message ? ` "${esc(g.message)}"` : ""}`,
-    ]),
-  );
+  const rows = fails.map(({ i, g }) => {
+    const conditions = conditionsOf(g).map((x) => (x.value && x.threshold ? `${esc(x.condition)} ${esc(x.value)}, needs ${esc(x.threshold)}` : esc(x.condition)));
+    const issues = issuesOf(g);
+    const more = issues.length - MAX_ISSUES_PER_SCAN;
+    return joinParts([
+      `${i.pr} try ${g.try}: ${conditions.join("; ") || "failed"}`,
+      ...issues.slice(0, MAX_ISSUES_PER_SCAN).flatMap((x) => [x.file && `\`${escCode(x.file)}\``, x.rule && `${esc(x.rule)}${x.message ? ` "${esc(x.message)}"` : ""}`]),
+      more > 0 && `and ${plural(more, "more new issue", "more new issues")}`,
+    ]);
+  });
+  // A hotspot condition is a share reviewed, such as `0%`, not a count, so no number of hotspots is claimed for it.
+  const hotspotFailed = fails.some(({ g }) => conditionsOf(g).some((x) => /hotspot/i.test(x.condition)));
   return fold(summary, [
-    `The gate raised a condition on ${hit.size} of ${c.gateScanned} ports, in ${fails.length} of ${scans.length} scans.`,
+    `The gate raised a condition on ${hit.size} of ${plural(c.gateScanned, "port", "ports")}, in ${fails.length} of ${plural(scans.length, "scan", "scans")}.`,
     "",
     ...rows,
-    `New security hotspots: ${word(c.securityHotspots)}`,
+    `New security hotspots: ${c.securityHotspots === 0 && hotspotFailed ? "waiting for your review" : word(c.securityHotspots)}`,
   ]);
 }
 

@@ -39,7 +39,8 @@ import { readFileSync } from "node:fs";
 import { renderIssue, summarise } from "../src/report.js";
 import type { RunContext } from "../src/report.js";
 import type { MergeTick } from "../src/worker.js";
-import type { Item, PortOutput } from "../src/legs.js";
+import type { GateReading, Item, PortOutput } from "../src/legs.js";
+import { storedItems } from "../src/storeFacts.js";
 
 let root = "";
 let store: CheckpointStore;
@@ -1607,5 +1608,96 @@ describe("every wait has a limit and the night ends at its end", () => {
       expect(second.phases[P6970.id]).toBe("done:parked");
       expect(reviews()).toBe(3);
     });
+  });
+});
+
+describe("the report of a real night", () => {
+  // As the command does, the context lists tonight's queue, so an item no line names still has its row and its box.
+  const CONTEXT: RunContext = { runId: "2026-12-21", queueTotal: 3, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec", items: ITEMS.map(({ pr }) => ({ pr })) };
+  const issue = (): string => renderIssue(summarise(readLedger(ledger.read()), CONTEXT, storedItems(store)), { stripUrl: null }).body;
+  const itemOf = (pr: number): Item => ITEMS.find((item) => item.pr === pr)!;
+  const alone = (pr: number, more: Partial<NightOptions> = {}) =>
+    night({ items: [itemOf(pr)], merges: [], ticks: { prs: [], oneRunBox: false }, endAt: new Date(clock.ms + 8 * 60 * 60_000), ...more });
+  const failing = (metric: string, value: string, threshold: string): GateReading => ({
+    gate: { status: "ERROR", failed: [{ metric, value, threshold, comparator: "GT" }] },
+    issues: [],
+  });
+  const withGates = (pr: number, gates: GateReading[]): void => {
+    crew = new FakeCrew(clock, { [pr]: { verdict: "VALID_TO_PORT", reason: "", base: "fail", gates } });
+  };
+
+  it("says what a gate that failed once failed on", async () => {
+    withGates(6970, [failing("new_duplicated_lines_density", "5.2", "3"), OK_GATE]);
+    await alone(6970);
+    expect(lines("gate.failed")[0]!.data).toMatchObject({ gate_try: 1, condition: "duplicated lines in new code", value: "5.2%", threshold: "3%" });
+    const body = issue();
+    expect(body).toContain("6970: SonarQube failed it on duplicated lines in new code (5.2%, needs 3%).");
+    expect(body).toContain("6970 try 1: duplicated lines in new code 5.2%, needs 3%\n");
+    expect(body).toContain("The gate raised a condition on 1 of 1 port, in 1 of 2 scans.");
+    expect(body).toContain("SonarQube passed on try 2");
+    expect(body).not.toContain("a condition ,");
+  });
+
+  it("counts the third failed try, which parks the port, as a failed scan", async () => {
+    withGates(7311, [NEW_ISSUES_GATE]);
+    await alone(7311);
+    const file = "packages/mermaid/src/diagrams/flowchart/flowDb.ts";
+    expect(lines("gate.parked")[0]!.data).toMatchObject({ gate_try: 3, condition: "new issues", value: "2", threshold: "0", file, rule: "typescript:S1854" });
+    const body = issue();
+    expect(body).toMatch(/Parked: 7311 \(#\d+\)\. SonarQube failed it 3 times on new issues, last 2, needs 0\./);
+    expect(body).toContain(`7311 try 3: new issues 2, needs 0 · \`${file}\` · typescript:S1854 "Remove this useless assignment to a local variable"`);
+    expect(body).toContain("SonarQube: 1 port scanned, 0 passed first time, 2 new issues</summary>");
+    expect(body).toContain("The gate raised a condition on 1 of 1 port, in 3 of 3 scans.");
+    expect(body).toContain("SonarQube failed on tries 1, 2 and 3");
+    expect(body).toContain("parked at gate-3, 3 tries, new issues");
+  });
+
+  it("says what the gate failed on when the first try parks the port", async () => {
+    withGates(6970, [failing("new_security_hotspots_reviewed", "0.0", "100")]);
+    await alone(6970);
+    const body = issue();
+    expect(body).toMatch(/Parked: 6970 \(#\d+\)\. SonarQube failed it on reviewed security hotspots \(0\.0%, needs 100%\)\./);
+    expect(body).toContain("6970 try 1: reviewed security hotspots 0.0%, needs 100%");
+    expect(body).toContain("New security hotspots: waiting for your review");
+  });
+
+  /** The next evening: the same store and world, a new ledger, and a night of `minutes`. */
+  const nextEvening = (minutes: number): Date => {
+    ledger = createMemoryStore();
+    clock.ms = Date.parse(START) + 24 * 60 * 60_000;
+    return new Date(clock.ms + minutes * 60_000);
+  };
+
+  it("names the ticked ports a night ended without starting, and offers their boxes again", async () => {
+    const asked = { verdict: "NEEDS_DECISION" as const, reason: "It changes a default.", base: "fail" as const };
+    crew = new FakeCrew(clock, { 6100: asked, 6970: asked, 7311: asked });
+    const everything = { merges: [], ticks: { prs: [], oneRunBox: false } };
+    await night({ ...everything, endAt: new Date(clock.ms + 8 * 60 * 60_000) });
+
+    const summary = await night({ ...everything, endAt: nextEvening(45), portAnyway: [6100, 6970, 7311] });
+
+    expect(crew.calls).toContain("port 6100");
+    expect(summary.notReached).toEqual([itemOf(6970).id, itemOf(7311).id]);
+    expect(lines("run.end")[0]!.sentence).toMatch(/2 not reached\.$/);
+    const body = issue();
+    expect(body).toContain("2 ticked ports were not reached, so their boxes are offered again.");
+    expect(body).toContain("Not reached: 6970, 7311\n");
+    expect(body).toContain("Not reached (2)");
+    for (const pr of [6970, 7311]) expect(body).toMatch(new RegExp(`- \\[ \\] Port ${pr} .*anyway: It changes a default\\.`));
+  });
+
+  it("names a port tried again that never got time to start", async () => {
+    withGates(6970, [NEW_ISSUES_GATE]);
+    await alone(6970);
+    resetAttempts(store, 6970);
+
+    const summary = await alone(6970, { endAt: nextEvening(20), retries: [6970] });
+
+    expect(summary.legsRun).toEqual([]);
+    expect(summary.notReached).toEqual([itemOf(6970).id]);
+    const body = issue();
+    expect(body).toContain("1 ticked port was not reached, so its box is offered again.");
+    expect(body).toContain("- [ ] Try 6970 again. Not reached, below.");
+    expect(body).toContain("Not reached: 6970\n");
   });
 });

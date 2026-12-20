@@ -704,7 +704,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         ownMergeTick: (item) => ownMergeTick(mergeConfig, { git, sonar, store: checkpoints }, item, back.ownMergesTime ?? ""),
         readCopyPrs: copyPrsNow,
       },
-      { items: saved.items, merges: back.merges, ticks: back.ticks, mergeCap: capOf(back), portAnyway: back.portAnyway ?? [], answers: back.answers ?? [], endAt, stopNewPortsMin: 30 },
+      { items: saved.items, merges: back.merges, ticks: back.ticks, mergeCap: capOf(back), portAnyway: back.portAnyway ?? [], retries: back.retries ?? [], answers: back.answers ?? [], endAt, stopNewPortsMin: 30 },
     );
     const context = readJson<RunContext>(paths.context) ?? contextFor(cmd.date, saved, saved.readBack);
     const notReached = summary.notReached.map((id) => saved.items.find((item) => item.id === id)?.pr).filter((pr): pr is number => pr !== undefined);

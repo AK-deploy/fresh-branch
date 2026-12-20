@@ -62,6 +62,18 @@ export function describeUncovered(file: UncoveredFile): string {
 }
 
 /**
+ * A failed scan as a `gate.failed` or `gate.parked` ledger line carries it: every failed condition and new issue, with the
+ * first of each repeated at the top (`condition`, `value`, `threshold`, `file`, `rule`, `message`), where the report
+ * reads them. A result that is not a failure carries nothing.
+ */
+export function failedScanData(gate: GateResult, issues: readonly NewIssue[]): Record<string, unknown> {
+  if (gate.status !== "ERROR") return {};
+  const conditions = gate.failed.map((c) => ({ condition: metricName(c.metric), value: withUnit(c.metric, c.value), threshold: withUnit(c.metric, c.threshold) }));
+  const found = issues.map(({ file, rule, message }) => ({ file, rule, message }));
+  return { ...conditions[0], ...found[0], conditions, issues: found };
+}
+
+/**
  * What to do with one gate result. `attempt` counts from 1 and is the try that produced this result.
  * A result of NONE is never a pass: with no verdict from SonarQube the item waits for the owner.
  * A failed hotspot condition is not for the Porter: nobody acts on a hotspot during the run.
