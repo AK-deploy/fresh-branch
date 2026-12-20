@@ -5,12 +5,38 @@ import {
   decide,
   describeCondition,
   describeIssue,
+  failedScanData,
   mergeAllowed,
   metricName,
   type MergeCandidate,
   type Ticks,
 } from "../src/gate.js";
 import { sonarClient } from "../src/sonar.js";
+
+describe("failedScanData", () => {
+  it("carries every failed condition and new issue of a failed gate, and nothing for any other result", () => {
+    const failed = [
+      { metric: "new_violations", value: "1", threshold: "0", comparator: "GT" },
+      { metric: "new_coverage", value: "58.0", threshold: "80", comparator: "LT" },
+    ];
+    const issue = { rule: "typescript:S1854", file: "a.ts", line: 3, message: "Remove this." };
+    expect(failedScanData({ status: "ERROR", failed }, [issue])).toEqual({
+      condition: "new issues",
+      value: "1",
+      threshold: "0",
+      file: "a.ts",
+      rule: "typescript:S1854",
+      message: "Remove this.",
+      conditions: [
+        { condition: "new issues", value: "1", threshold: "0" },
+        { condition: "new-code coverage", value: "58.0%", threshold: "80%" },
+      ],
+      issues: [{ file: "a.ts", rule: "typescript:S1854", message: "Remove this." }],
+    });
+    expect(failedScanData({ status: "OK", failed: [] }, [])).toEqual({});
+    expect(failedScanData({ status: "NONE", failed: [] }, [])).toEqual({});
+  });
+});
 
 describe("mergeAllowed with a cap that is not a positive number", () => {
   it("allows no merge, as before", () => {

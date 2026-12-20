@@ -177,6 +177,81 @@ describe("the report from every night's work", () => {
   });
 });
 
+describe("a question the owner answered", () => {
+  const ASKED = { ...VALID, verdict: "NEEDS_DECISION", reason: "Changes a result v12 gives.", toPort: false };
+  const ANSWER = { pr: 0, login: "owner", at: "2026-12-20T07:00:00Z", url: "https://github.com/x/y/issues/2", question: "Changes a result v12 gives." };
+  const id = (pr: number) => `pr:${pr}@1111111`;
+  const given = (pr: number, decision: number) => ({ ...ANSWER, pr, item: id(pr), id: decision });
+  const asked = (pr: number) => record(id(pr), "verdict", "finished", ASKED);
+  const ported = (pr: number, copyPr: number) => record(id(pr), "port", "finished", { ...READY, prNumber: copyPr });
+  const passed = (pr: number) => record(id(pr), "gate-1", "finished", { action: "pass", attempt: 1, sentences: [], headSha: "a".repeat(40) });
+  const NIGHT = [
+    asked(7001), ported(7001, 21), passed(7001),
+    asked(7002), ported(7002, 22), passed(7002),
+    asked(7003), record(id(7003), "port", "parked", null, undefined, { parked: { step: "re_examine", reason: "Still blocked." } }),
+    asked(7004),
+  ];
+  const DECIDED = [given(7001, 955), given(7002, 956), given(7003, 957)];
+  const at = (pr: number, kind: LedgerLine["kind"], data: LedgerLine["data"] = {}): LedgerLine => ({ ...runEnd, t: "2026-12-20T20:00:00+05:30", kind, role: "Gate", item: id(pr), sentence: `${pr}: x`, loud: false, data });
+  const lines: LedgerLine[] = [
+    at(7001, "port.ready", { pr_number: 21, head_sha: "a".repeat(40) }),
+    at(7001, "gate.passed", { gate_tries: 1 }),
+    at(7001, "merged"),
+    at(7002, "port.ready", { pr_number: 22, head_sha: "a".repeat(40) }),
+    at(7002, "gate.passed", { gate_tries: 1 }),
+    runEnd,
+  ];
+  const context: RunContext = { ...plain(), queueTotal: 4, items: [7001, 7002, 7003, 7004].map((pr) => ({ pr, id: id(pr), title: `Item ${pr}` })) };
+  const rowsUnder = (body: string, heading: string): string[] => {
+    const all = body.split("\n");
+    const from = all.findIndex((l) => l.startsWith(`<details><summary>${heading} (`));
+    return all.slice(from, all.indexOf("</details>", from)).filter((l) => l !== "");
+  };
+
+  it("reports the answered items as ports and only the waiting one as a question, and the headline agrees with the folds", () => {
+    const summary = summarise(lines, context, storedItems(listOf(NIGHT), undefined, DECIDED));
+    const body = renderIssue(summary, { stripUrl: null }).body;
+    expect(rowsUnder(body, "VALID_TO_PORT")).toEqual([
+      "<details><summary>VALID_TO_PORT (3): 2 ported, 2 passed SonarQube, 1 merged</summary>",
+      "7001 → #21 merged · Item 7001 · answered D955 · test fails on v13, passes on the port · SonarQube passed on try 1",
+      "7002 → #22 open · Item 7002 · answered D956 · test fails on v13, passes on the port · SonarQube passed on try 1",
+      "7003 not ported · Item 7003 · answered D957 · test fails on v13",
+    ]);
+    expect(rowsUnder(body, "NEEDS_DECISION")).toEqual([
+      "<details><summary>NEEDS_DECISION (1)</summary>",
+      '7004 · Item 7004 · test fails on v13 · "Changes a result v12 gives." (Verdict)',
+    ]);
+    expect(body).toContain("Parked: 7003, parked at port (re_examine)");
+    expect(summary.boxes.map((b) => `${b.kind}:${b.pr}`)).toEqual(["merge:7002", "port-anyway:7004", "retry:7003"]);
+    expect(body.split("\n")[0]).toBe("**3 decisions are yours.** Of the 4 pull requests stranded by v13, 4 have a verdict (0 new tonight), 2 were ported and 1 merged.");
+  });
+
+  it("counts a port leg started from the owner's tick as answered before a decision is stored", () => {
+    const started = record(id(7004), "port", "running", null);
+    started.input = { item: { ...(started.input as { item: object }).item, ownerAnswer: { ...ANSWER, pr: 7004 } } };
+    const summary = summarise([runEnd], context, storedItems(listOf([asked(7004), started])));
+    const body = renderIssue(summary, { stripUrl: null }).body;
+    expect(rowsUnder(body, "VALID_TO_PORT")).toContain("7004 not ported · Item 7004 · answered by your tick · test fails on v13");
+    expect(rowsUnder(body, "NEEDS_DECISION")).toContain("None.");
+    expect(summary.boxes.filter((b) => b.pr === 7004)).toEqual([]);
+  });
+
+  it("asks again when the answered port stopped on a new question", () => {
+    const stopped = record(id(7001), "port", "finished", { ...READY, ready: false, prNumber: null, decision: "The port needs a decision: Which default stays?" });
+    const summary = summarise([runEnd], context, storedItems(listOf([asked(7001), stopped]), undefined, DECIDED));
+    const body = renderIssue(summary, { stripUrl: null }).body;
+    expect(rowsUnder(body, "NEEDS_DECISION").join("\n")).toContain("Which default stays?");
+    expect(summary.boxes.map((b) => `${b.kind}:${b.pr}`)).toContain("port-anyway:7001");
+  });
+
+  it("leaves out an answer ticked after the report's night", () => {
+    const before = Date.parse("2026-12-20T06:00:00Z");
+    const early = [record(id(7001), "verdict", "finished", ASKED, "2026-12-20T05:00:00Z")];
+    expect(storedItems(listOf(early), before, DECIDED)[0]!.answered).toBeUndefined();
+    expect(storedItems(listOf(early), undefined, DECIDED)[0]!.answered).toEqual({ decision: 955 });
+  });
+});
+
 describe("storedAtEnd", () => {
   let root = "";
   beforeEach(() => {
@@ -191,6 +266,14 @@ describe("storedAtEnd", () => {
     mkdirSync(stateDir(root), { recursive: true });
     writeFileSync(join(stateDir(root), "broken.leg.json"), "not json");
     expect(storedAtEnd(runPaths(root, "2026-12-21"), [runEnd])).toEqual([]);
+  });
+
+  it("reads the decisions the owner's answers became from the state folder", () => {
+    mkdirSync(stateDir(root), { recursive: true });
+    const verdict = record("pr:7001@1111111", "verdict", "finished", VALID);
+    writeFileSync(join(stateDir(root), "verdict.leg.json"), JSON.stringify(verdict));
+    writeFileSync(join(stateDir(root), "decisions.json"), JSON.stringify({ given: [{ pr: 7001, item: "pr:7001@1111111", id: 955, at: "2026-12-20T07:00:00Z" }] }));
+    expect(storedAtEnd(runPaths(root, "2026-12-21"), [runEnd])[0]!.answered).toEqual({ decision: 955 });
   });
 });
 

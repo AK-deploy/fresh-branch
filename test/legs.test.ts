@@ -45,6 +45,7 @@ describe("markers on long hostile text", () => {
   });
 });
 import type { DraftPrRequest } from "../src/gitOps.js";
+import { isOurCommit } from "../src/gitOps.js";
 import { NightEnded, ParkItem } from "../src/failures.js";
 import { FakeClock, FakeCrew, NEW_ISSUES_GATE, OK_GATE } from "./fakeCrew.js";
 import type { ItemScript } from "./fakeCrew.js";
@@ -241,6 +242,15 @@ describe("look-before-act helpers", () => {
     expect(second).toEqual({ created: false, sha: first.sha });
     expect(c.count("commit")).toBe(1);
   });
+  it("puts the trailers between the message and the marker, and a second run finds the marker and adds nothing", async () => {
+    const c = crew();
+    const trailers = ["Tirion-Session: sess_a", "Tirion-Session: sess_b"];
+    const first = await commitOnce(c, "port/1", "Fresh-Branch-Leg: x", "Port 1", trailers);
+    expect(c.commits.get("port/1")![0]!.message).toBe("Port 1\n\nTirion-Session: sess_a\nTirion-Session: sess_b\nFresh-Branch-Leg: x");
+    const second = await commitOnce(c, "port/1", "Fresh-Branch-Leg: x", "Port 1", [...trailers, "Tirion-Session: sess_c"]);
+    expect(second).toEqual({ created: false, sha: first.sha });
+    expect(c.commits.get("port/1")).toHaveLength(1);
+  });
   it("edits the issue once per marker", async () => {
     const c = crew();
     expect(await editIssueOnce(c, mergedMarker("x"), "x merged.")).toEqual({ edited: true });
@@ -345,6 +355,25 @@ describe("runLeg", () => {
     ].map((t) => body.indexOf(t));
     expect(order.every((n) => n >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("names the sessions in the port commit and ends the built part of the body with them", async () => {
+    const c = crew({ sessions: ["sess_aaa111", "sess_bbb222"], facts: { upstream: "mermaid-js/mermaid", stat: " ganttDb.ts | 2 +-" }, checks: [{ check: "lint", result: "pass", seconds: 1, sentence: "Lint found no error." }] });
+    await runLeg(deps(c), ITEM, "port", {});
+    const message = c.commits.get("port/6970")![0]!.message;
+    expect(message).toContain("\n\nTirion-Session: sess_aaa111\nTirion-Session: sess_bbb222\nFresh-Branch-Leg: 6970-08e038d-port");
+    expect(isOurCommit(message)).toBe(true);
+    const body = c.prs[0]!.body;
+    expect(body).toContain("Built by Tirion in sessions sess_aaa111, sess_bbb222.");
+    expect(body.indexOf("ganttDb.ts | 2 +-")).toBeLessThan(body.indexOf("Built by Tirion"));
+    expect(body.indexOf("Built by Tirion")).toBeLessThan(body.indexOf("### Checks"));
+  });
+
+  it("commits as before and adds no built sentence when the port has no Tirion session", async () => {
+    const c = crew();
+    await runLeg(deps(c), ITEM, "port", {});
+    expect(c.commits.get("port/6970")![0]!.message).toBe("Port 6970: fix(sankey): prevent link thickness changes\n\nFresh-Branch-Leg: 6970-08e038d-port");
+    expect(c.prs[0]!.body).not.toContain("Built by Tirion");
   });
 
   it("opens a body with no empty headings for a port with no decision, capture or note", async () => {
@@ -757,7 +786,7 @@ describe("runLeg", () => {
     c.kill = { at: "merge", when: "after" };
     await expect(runLeg(deps(c), ITEM, "merge", mergeInput)).rejects.toBeInstanceOf(LegStopped);
     const out = (await runLeg(deps(c), ITEM, "merge", mergeInput)).output as MergeOutput;
-    expect(out).toMatchObject({ merged: true, reason: "already_merged" });
+    expect(out).toMatchObject({ merged: true, reason: "ticked", alreadyMerged: true });
     expect(c.count("merge")).toBe(1);
     expect(c.count("issue_edit")).toBe(1);
     expect(c.issueBody).toContain(mergedMarker(ITEM.id));

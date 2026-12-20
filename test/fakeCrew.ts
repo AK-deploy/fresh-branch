@@ -71,6 +71,8 @@ export interface ItemScript {
   notes?: { decided?: string; body: string[] };
   /** The Reviewer's small points, given with every answer. */
   reviewNotes?: string[];
+  /** What `portSessions` answers: the Tirion session ids of the port's Porter calls. */
+  sessions?: string[];
   /** What `portFacts` answers: the upstream and the diff stat. */
   facts?: { upstream: string; stat: string };
   green?: boolean;
@@ -326,6 +328,9 @@ export class FakeCrew implements Crew {
   }
   async outgoingNotes(item: Item) {
     return this.scripts[item.pr]?.notes ?? { body: [] };
+  }
+  async portSessions(item: Item) {
+    return this.scripts[item.pr]?.sessions ?? [];
   }
   async portFacts(item: Item) {
     return this.scripts[item.pr]?.facts ?? { upstream: "mermaid-js/mermaid", stat: "" };

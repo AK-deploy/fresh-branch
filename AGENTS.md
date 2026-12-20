@@ -4,7 +4,7 @@ Fresh Branch is a small Node.js program. It is an overnight crew built on Omega 
 
 ## Stack
 - TypeScript, ES modules (`"type": "module"`), Node 22.18 or later.
-- Tests: Vitest. Coverage: `@vitest/coverage-v8` writing `coverage/lcov.info`, which SonarQube Cloud reads.
+- Tests: Vitest. Coverage: `@vitest/coverage-v8`, run by hand with `npm run coverage`. SonarQube Cloud analyses the repository itself (`.sonarcloud.properties`) and gates every pull request; it reads no coverage file.
 - No other frameworks. Prefer the Node standard library.
 
 ## Commands

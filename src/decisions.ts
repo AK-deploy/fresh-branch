@@ -17,6 +17,9 @@ export interface OwnerAnswer {
   question: string;
 }
 
+/** The file in the state store that keeps the given decisions, so every night sees them. */
+export const GIVEN_DECISIONS_FILE = "decisions.json";
+
 /** An answer with the decision id this program gave its port. Kept in the state store. */
 export interface GivenDecision extends OwnerAnswer {
   /** The item, `pr:<number>@<pin>`. */

@@ -1437,6 +1437,28 @@ describe("the owner's decision (point 2)", () => {
     expect(prompt).toContain(`then this last line exactly: \`${LINE}\`. Each divergence entry and migration note this port adds cites D954.`);
   });
 
+  it("keeps the id and takes the newer answer when the owner answers the same pull request again", async () => {
+    const w = treeWorld();
+    await crewFor(w).port({ ...item, ownerAnswer: answer }, call("port"), []);
+    const newer = { ...answer, login: "second-owner", at: "2026-12-23T03:00:00Z", url: "https://github.com/fresh-branch/copy/issues/2", question: "The port changes a default." };
+    const line = "(second-owner, 2026-12-23, https://github.com/fresh-branch/copy/issues/2.)";
+    const logs: string[] = [];
+    await crewFor(w, { log: (l) => logs.push(l) }).port({ ...item, ownerAnswer: newer }, call("port"), []);
+    expect(stored(w)).toEqual([{ ...newer, item: item.id, id: 953 }]);
+    const prompt = promptOf(w);
+    expect(prompt).toContain("The question for this pull request: The port changes a default.");
+    expect(prompt).toContain("The owner answered this question on 2026-12-23 in https://github.com/fresh-branch/copy/issues/2: port it.");
+    expect(prompt).toContain(`then this last line exactly: \`${line}\`.`);
+    expect(prompt).not.toContain(answer.question);
+    expect(logs).toContain("7311: the owner's answer becomes v13/docs/decisions/D953.md.");
+    // The Examiner's decision file check reads the stored entry, so it asks for the second answer's last line.
+    const exam = world({ answers: [[/diff --name-only/, "v13/docs/decisions/D953.md\n"]] });
+    exam.written["/wt/decisions.json"] = w.written["/wt/decisions.json"]!;
+    exam.written["/wt/pr-7311/v13/docs/decisions/D953.md"] = `# D953: v13 keeps it\n\nIt is kept.\n\n${LINE}\n`;
+    const checked = await crewFor(exam).examine(item);
+    expect(checked.sentence).toContain(`The last line of v13/docs/decisions/D953.md is not "${line}".`);
+  });
+
   it("does not count the id of a port that merged, and a repair carries the decision the port was given", async () => {
     const w = treeWorld();
     w.written["/wt/decisions.json"] = JSON.stringify({ given: [given(953, 8010)] });
@@ -1770,6 +1792,28 @@ describe("commits", () => {
     const again = await commitOnce(crew, "port/7311", marker, "Port 7311: fixes #12 by @bob");
     expect(again).toEqual({ created: false, sha: "c0ffee1" });
     expect(messages).toHaveLength(1);
+  });
+
+  it("names the sessions of the port's Porter calls on the commit it makes, once, and reads nothing from other legs", async () => {
+    const entry = (leg: string, step: string, attempt: number, startedAt: string): JournalEntry => ({ key: `k-${leg}-${step}-${attempt}`, item: item.id, leg, step, attempt, pid: null, startedAt, worktree: "/wt/pr-7311", logPath: `/logs/${leg}-${step}-${attempt}.jsonl`, model: "m", promptFile: "/p.md" });
+    const journal: JournalStore = {
+      write: () => undefined,
+      list: () => [entry("port", "send_back", 1, "2026-12-21T13:40:00Z"), entry("port", "port", 1, "2026-12-21T13:30:00Z"), entry("verdict", "propose", 1, "2026-12-21T13:00:00Z"), entry("port", "examine", 1, "2026-12-21T13:35:00Z")],
+      logPath: () => "/unused",
+    };
+    const log = (id: string): string => `{"type":"stream_header","data":{"session_id":"${id}"}}\n`;
+    const w = world({ answers: [[/rev-parse HEAD/, "c0ffee1\n"]] });
+    w.written["/logs/port-port-1.jsonl"] = log("sess_first");
+    w.written["/logs/port-send_back-1.jsonl"] = log("sess_second");
+    w.written["/logs/verdict-propose-1.jsonl"] = log("sess_verdict");
+    w.written["/logs/port-examine-1.jsonl"] = log("sess_examine");
+    const crew = crewFor(w, { journal });
+    expect(await crew.portSessions!(item)).toEqual(["sess_first", "sess_second"]);
+    expect(await crewFor(world()).portSessions!(item)).toEqual([]);
+    const marker = commitMarker(`${item.id}/port`);
+    await commitOnce(crew, "port/7311", marker, "Port 7311: Fix flow arrows", ["Tirion-Session: sess_first", "Tirion-Session: sess_second"]);
+    const commit = w.tools.find(([, args]) => (args as string[]).includes("commit"))![1] as string[];
+    expect(commit[commit.indexOf("-m") + 1]).toBe(`Port 7311: Fix flow arrows\n\nTirion-Session: sess_first\nTirion-Session: sess_second\n${marker}`);
   });
 
   it("will not commit on a branch that is not a port branch", async () => {

@@ -10,7 +10,7 @@
 // Product design: section 5 "Legs, resume and the ledger" and section 6 "Order".
 import type { CheckpointStore, LegRecord } from "./checkpoints.js";
 import { NightEnded, NightStopped, ParkItem, ReviewerStopped, TirionStopped, firstSentence, isTransient } from "./failures.js";
-import { MAX_ATTEMPTS } from "./gate.js";
+import { MAX_ATTEMPTS, failedScanData } from "./gate.js";
 import type { MergeCandidate, Ticks } from "./gate.js";
 import { appendLine, loudDefault, readLedger, toIstIso } from "./ledger.js";
 import type { EventKind, LedgerStore, Role } from "./ledger.js";
@@ -18,7 +18,7 @@ import { DISAGREE_SENTENCE, LegStopped, NOT_CHECKED, STEP_INFO, isMergeLeg, legI
 import { LONG_OUTAGE_MS, nextNetworkWait, outageMinutes, waitSentence } from "./network.js";
 import type { ExamCheck } from "./examiner.js";
 import { formatLogLine } from "./runLog.js";
-import type { CompareOutput, Crew, GateOutput, Item, LegName, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
+import type { CompareOutput, Crew, GateLegInput, GateOutput, Item, LegName, MergeLegInput, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
 import type { TimeState } from "./timeStates.js";
 import type { OwnerAnswer } from "./decisions.js";
 import { withoutStop } from "./lineText.js";
@@ -66,6 +66,8 @@ export interface NightOptions {
   mergeCap?: number;
   /** Pull requests to port although the verdict or the sweep said not to, as the owner ticked. */
   portAnyway?: readonly number[];
+  /** Pull requests whose "Try N again" box the owner ticked: one no leg is run for is reported as such. */
+  retries?: readonly number[];
   /** The owner's answers those ticks carry: who ticked, when, where, and the question answered. */
   answers?: readonly OwnerAnswer[];
   endAt: Date;
@@ -101,7 +103,7 @@ export interface NightSummary {
   /** Legs that were continued from a saved checkpoint. */
   resumed: string[];
   merged: number;
-  /** Items whose verdict leg never started. */
+  /** Items with a verdict or a port still to run of which no leg ran this night. */
   notReached: string[];
   phases: Record<string, ItemPhase["kind"] | `done:${string}`>;
   /** Legs this call parked. */
@@ -395,21 +397,26 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
         return;
       }
       if (!merge.merged) return;
-      const by = merge.reason === "one_run_box" ? "the one-run box" : "it";
+      const input = store.load(leg)?.input as MergeLegInput;
+      // What covered it is in the leg's input ticks: a tick naming the pull request comes before the one-run box.
+      const by = input.ticks.prs.includes(item.pr) ? "it" : "the one-run box";
       // A leg an earlier night started keeps that night's tick time in its input.
-      const tickTime = tickTimes.get(item.id) ?? (store.load(leg)?.input as { tickTime?: string } | undefined)?.tickTime ?? "";
+      const tickTime = tickTimes.get(item.id) ?? input.tickTime ?? "";
       write({ ...at, kind: "merged", role: "Gate", sentence: `${item.pr} merged here. You ticked ${by} at ${tickTime}.`, data: { tick_time: tickTime } });
     } else if (step === "push" && leg.includes("/gate-")) {
       const gate = output as GateOutput;
+      // The leg's input holds the reading it decided on: a failed try says what failed, whether it was handed back or parked.
+      const reading = (store.load(leg)?.input as Partial<GateLegInput> | undefined)?.reading;
+      const failed = reading ? failedScanData(reading.gate, reading.issues) : {};
       if (gate.action === "pass") {
         write({ ...at, kind: "gate.passed", role: "Gate", sentence: `${item.pr}: SonarQube passed it on try ${gate.attempt}.`, data: { gate_tries: gate.attempt, head_sha: gate.headSha }, loud: loudDefault("gate.passed", { try: gate.attempt }) });
       } else if (gate.action === "handback") {
-        write({ ...at, kind: "gate.failed", role: "Gate", sentence: `${item.pr}: ${gate.sentences[0] ?? "SonarQube failed it."}`, data: { gate_try: gate.attempt, sentences: gate.sentences, head_sha: gate.headSha } });
+        write({ ...at, kind: "gate.failed", role: "Gate", sentence: `${item.pr}: ${gate.sentences[0] ?? "SonarQube failed it."}`, data: { gate_try: gate.attempt, sentences: gate.sentences, head_sha: gate.headSha, ...failed } });
       } else {
         if (gate.downgraded) {
           write({ ...at, kind: "reviewer.downgraded", role: "Reviewer", sentence: `${item.pr}: downgraded to NEEDS_DECISION. "${gate.reviewerNote ?? ""}"`, data: { reviewer_note: gate.reviewerNote ?? "" } });
         }
-        write({ ...at, kind: "gate.parked", role: "Gate", sentence: gate.attempt >= MAX_ATTEMPTS ? `${item.pr}: parked after ${MAX_ATTEMPTS} tries.` : `${item.pr}: parked. ${gate.sentences.join(" ")}`, data: { gate_try: gate.attempt } });
+        write({ ...at, kind: "gate.parked", role: "Gate", sentence: gate.attempt >= MAX_ATTEMPTS ? `${item.pr}: parked after ${MAX_ATTEMPTS} tries.` : `${item.pr}: parked. ${gate.sentences.join(" ")}`, data: { gate_try: gate.attempt, head_sha: gate.headSha, ...failed } });
       }
     }
   };
@@ -773,6 +780,8 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
           return false;
         }
         if (now + MINUTE > deadline) break;
+        // The trial before this wait left the state at tests; the next trial sets tests again itself.
+        setState("waiting", null);
         await clock.sleep(MINUTE);
       }
     } catch (error) {
@@ -965,7 +974,6 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
       }
     }
   };
-  const started = new Set(items.filter((item) => phases.get(item.id)!.kind !== "verdict").map((item) => item.id));
   /** Gate reads in a row that failed for a reason that is not the network, per item. */
   const pollFailures = new Map<string, number>();
 
@@ -1068,7 +1076,6 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
     });
     if (next) {
       const kind = phases.get(next.id)!.kind as "verdict" | "port";
-      started.add(next.id);
       const outcome = await runGuarded(kind === "port" ? legItem(next, true) : next, kind, kind === "port" ? portInput(next) : {});
       if (outcome.kind === "out_of_time") deferred.add(next.id);
       refresh(next);
@@ -1087,11 +1094,26 @@ export async function runNight(deps: NightDeps, opts: NightOptions): Promise<Nig
   mergedSoFar = mergesNow();
   summary.merged = mergedSoFar;
   if (ownOverCap > 0 && overCap === 0) write({ kind: "cap.reached", role: "Gate", item: null, sentence: `Merge cap ${cap} reached. ${ownOverCap} wait.`, data: { merge_cap: cap, over_cap: ownOverCap } });
-  summary.notReached = items.filter((item) => !started.has(item.id)).map((item) => item.id);
+  // Work is left over for an item when it still has a verdict or a port to run and no leg of it ran this night: a
+  // ticked port is in the port phase from the start, so its phase alone says nothing about having been reached.
+  const ran = tonightLegs();
+  const untouched = items.filter((item) => {
+    const kind = phases.get(item.id)!.kind;
+    return (kind === "verdict" || kind === "port") && ![...ran].some((leg) => leg.startsWith(`${item.id}/`));
+  });
+  summary.notReached = untouched.map((item) => item.id);
+  const triedAgain = new Set(opts.retries ?? []);
   for (const item of items) {
     const phase = phases.get(item.id)!;
     summary.phases[item.id] = phase.kind === "done" ? `done:${phase.why}` : phase.kind;
   }
-  write({ kind: "run.end", role: "Clerk", item: null, sentence: `Ended ${hms(clock.now(), false)}. ${summary.notReached.length} not reached.`, data: { ended_hm: hms(clock.now(), false), not_reached: summary.notReached.length } });
+  const notReachedPrs = untouched.map((item) => item.pr);
+  const unreached = {
+    not_reached: notReachedPrs.length,
+    not_reached_prs: notReachedPrs,
+    not_reached_ticked: notReachedPrs.filter((pr) => forcePort.has(pr) || triedAgain.has(pr)),
+    not_reached_retried: notReachedPrs.filter((pr) => triedAgain.has(pr)),
+  };
+  write({ kind: "run.end", role: "Clerk", item: null, sentence: `Ended ${hms(clock.now(), false)}. ${notReachedPrs.length} not reached.`, data: { ended_hm: hms(clock.now(), false), ...unreached } });
   return summary;
 }

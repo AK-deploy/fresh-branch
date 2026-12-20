@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { fileCheckpointStore, stateDir } from "../src/checkpoints.js";
 import type { CheckpointStore } from "../src/checkpoints.js";
-import { createMemoryStore, readLedger } from "../src/ledger.js";
+import { appendLine, createMemoryStore, readLedger } from "../src/ledger.js";
 import type { LedgerStore } from "../src/ledger.js";
 import { LegStopped, NOT_CHECKED, NOT_JUDGED, NO_FAILING_PROOF, TEST_TIMED_OUT } from "../src/legs.js";
 import { portAgainForAnswers, resetAttempts } from "../src/queue.js";
@@ -39,7 +39,8 @@ import { readFileSync } from "node:fs";
 import { renderIssue, summarise } from "../src/report.js";
 import type { RunContext } from "../src/report.js";
 import type { MergeTick } from "../src/worker.js";
-import type { Item, PortOutput } from "../src/legs.js";
+import type { GateReading, Item, PortOutput } from "../src/legs.js";
+import { storedItems } from "../src/storeFacts.js";
 
 let root = "";
 let store: CheckpointStore;
@@ -698,6 +699,21 @@ describe("the merge path", () => {
     expect(logs.filter((l) => l.includes(`The proof fails on port/${MERGE_ITEM.pr} merged with the current develop.`))).toHaveLength(1);
   });
 
+  it("counts the wait for the base branch's analysis as waiting, not as local tests", async () => {
+    crew.mainDelayMinutes = 6;
+    const trialMerge = crew.trialMerge.bind(crew);
+    crew.trialMerge = async (item, headSha) => {
+      clock.advance(5);
+      return trialMerge(item, headSha);
+    };
+    const summary = await twoMerges([]);
+    expect(summary.merged).toBe(2);
+    const account = accountTime(readLedger(ledger.read()), START, clock.now());
+    // Two trials of 5 minutes: the fake crew's own trial takes no time.
+    expect(account.total.tests).toBeCloseTo(10);
+    expect(account.total.waiting).toBeCloseTo(6);
+  });
+
   it("3. stops merging when main's analysis cannot be read", async () => {
     crew.baseAnalysis = async () => {
       throw new Error("SonarQube is down.");
@@ -916,7 +932,7 @@ describe("the merge path", () => {
       expect(store.load(MERGE_LEG)!.starts["issue_edit"] ?? 0).toBe(0);
 
       await nextNight();
-      expect(store.load(MERGE_LEG)).toMatchObject({ status: "finished", output: { merged: true, reason: "already_merged", mergeCommit: "main001" } });
+      expect(store.load(MERGE_LEG)).toMatchObject({ status: "finished", output: { merged: true, reason: "ticked", alreadyMerged: true, mergeCommit: "main001" } });
       expect(itemMerged(store, MERGE_ITEM.id)).toBe(true);
       // The merge step ran again, found the pull request merged, and merged nothing twice.
       expect(crew.count("merge")).toBe(1);
@@ -1011,6 +1027,25 @@ describe("the one-run box", () => {
     expect(crew.count("merge")).toBe(2);
     expect(mergedLines().map((l) => l.sentence)).toEqual(["6970 merged here. You ticked the one-run box at 07:25.", "7311 merged here. You ticked the one-run box at 07:25."]);
     expect(readLedger(ledger.read()).filter((l) => l.kind === "cap.reached")).toEqual([]);
+  });
+
+  it("says the one-run box merged a port whose merge answer was lost after GitHub merged it", async () => {
+    const mergeSquash = crew.git.mergeSquash;
+    let lost = 0;
+    crew.git.mergeSquash = async (number, headSha) => {
+      await mergeSquash(number, headSha);
+      if (lost++ === 0) throw new Error("read ECONNRESET: connection reset by peer");
+    };
+    appendLine(ledger, { t: START, leg: "run", superstep: 1, kind: "readback", role: "Intake", item: null, sentence: "Read back: 1 of 1 ticked on the 20 Dec report at 07:25.", loud: true, data: { prev: "20 Dec", ticked_read: 1, ticks_offered: 1, tick_time: "07:25", ignored: 0 } });
+    const summary = await withBox({ items: [P6970] });
+    expect(summary.merged).toBe(1);
+    expect(crew.count("merge")).toBe(1);
+    expect(store.load("pr:6970@08e038d/merge")).toMatchObject({ output: { merged: true, reason: "one_run_box", alreadyMerged: true } });
+    expect(mergedLines().map((l) => l.sentence)).toEqual(["6970 merged here. You ticked the one-run box at 07:25."]);
+    const report = summarise(readLedger(ledger.read()), { runId: "2026-12-21", queueTotal: 1, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec" });
+    const body = renderIssue(report, { stripUrl: null }).body;
+    expect(body).toContain("The one-run box merged 6970.");
+    expect(body).not.toContain("Your ticks merged");
   });
 
   it("stops at the cap and says how many wait", async () => {
@@ -1607,5 +1642,96 @@ describe("every wait has a limit and the night ends at its end", () => {
       expect(second.phases[P6970.id]).toBe("done:parked");
       expect(reviews()).toBe(3);
     });
+  });
+});
+
+describe("the report of a real night", () => {
+  // As the command does, the context lists tonight's queue, so an item no line names still has its row and its box.
+  const CONTEXT: RunContext = { runId: "2026-12-21", queueTotal: 3, mergeCap: 5, mergeCapNext: 8, nextStartHm: "19:00", nextDate: "22 Dec", items: ITEMS.map(({ pr }) => ({ pr })) };
+  const issue = (): string => renderIssue(summarise(readLedger(ledger.read()), CONTEXT, storedItems(store)), { stripUrl: null }).body;
+  const itemOf = (pr: number): Item => ITEMS.find((item) => item.pr === pr)!;
+  const alone = (pr: number, more: Partial<NightOptions> = {}) =>
+    night({ items: [itemOf(pr)], merges: [], ticks: { prs: [], oneRunBox: false }, endAt: new Date(clock.ms + 8 * 60 * 60_000), ...more });
+  const failing = (metric: string, value: string, threshold: string): GateReading => ({
+    gate: { status: "ERROR", failed: [{ metric, value, threshold, comparator: "GT" }] },
+    issues: [],
+  });
+  const withGates = (pr: number, gates: GateReading[]): void => {
+    crew = new FakeCrew(clock, { [pr]: { verdict: "VALID_TO_PORT", reason: "", base: "fail", gates } });
+  };
+
+  it("says what a gate that failed once failed on", async () => {
+    withGates(6970, [failing("new_duplicated_lines_density", "5.2", "3"), OK_GATE]);
+    await alone(6970);
+    expect(lines("gate.failed")[0]!.data).toMatchObject({ gate_try: 1, condition: "duplicated lines in new code", value: "5.2%", threshold: "3%" });
+    const body = issue();
+    expect(body).toContain("6970: SonarQube failed it on duplicated lines in new code (5.2%, needs 3%).");
+    expect(body).toContain("6970 try 1: duplicated lines in new code 5.2%, needs 3%\n");
+    expect(body).toContain("The gate raised a condition on 1 of 1 port, in 1 of 2 scans.");
+    expect(body).toContain("SonarQube passed on try 2");
+    expect(body).not.toContain("a condition ,");
+  });
+
+  it("counts the third failed try, which parks the port, as a failed scan", async () => {
+    withGates(7311, [NEW_ISSUES_GATE]);
+    await alone(7311);
+    const file = "packages/mermaid/src/diagrams/flowchart/flowDb.ts";
+    expect(lines("gate.parked")[0]!.data).toMatchObject({ gate_try: 3, condition: "new issues", value: "2", threshold: "0", file, rule: "typescript:S1854" });
+    const body = issue();
+    expect(body).toMatch(/Parked: 7311 \(#\d+\)\. SonarQube failed it 3 times on new issues, last 2, needs 0\./);
+    expect(body).toContain(`7311 try 3: new issues 2, needs 0 · \`${file}\` · typescript:S1854 "Remove this useless assignment to a local variable"`);
+    expect(body).toContain("SonarQube: 1 port scanned, 0 passed first time, 2 new issues</summary>");
+    expect(body).toContain("The gate raised a condition on 1 of 1 port, in 3 of 3 scans.");
+    expect(body).toContain("SonarQube failed on tries 1, 2 and 3");
+    expect(body).toContain("parked at gate-3, 3 tries, new issues");
+  });
+
+  it("says what the gate failed on when the first try parks the port", async () => {
+    withGates(6970, [failing("new_security_hotspots_reviewed", "0.0", "100")]);
+    await alone(6970);
+    const body = issue();
+    expect(body).toMatch(/Parked: 6970 \(#\d+\)\. SonarQube failed it on reviewed security hotspots \(0\.0%, needs 100%\)\./);
+    expect(body).toContain("6970 try 1: reviewed security hotspots 0.0%, needs 100%");
+    expect(body).toContain("New security hotspots: waiting for your review");
+  });
+
+  /** The next evening: the same store and world, a new ledger, and a night of `minutes`. */
+  const nextEvening = (minutes: number): Date => {
+    ledger = createMemoryStore();
+    clock.ms = Date.parse(START) + 24 * 60 * 60_000;
+    return new Date(clock.ms + minutes * 60_000);
+  };
+
+  it("names the ticked ports a night ended without starting, and offers their boxes again", async () => {
+    const asked = { verdict: "NEEDS_DECISION" as const, reason: "It changes a default.", base: "fail" as const };
+    crew = new FakeCrew(clock, { 6100: asked, 6970: asked, 7311: asked });
+    const everything = { merges: [], ticks: { prs: [], oneRunBox: false } };
+    await night({ ...everything, endAt: new Date(clock.ms + 8 * 60 * 60_000) });
+
+    const summary = await night({ ...everything, endAt: nextEvening(45), portAnyway: [6100, 6970, 7311] });
+
+    expect(crew.calls).toContain("port 6100");
+    expect(summary.notReached).toEqual([itemOf(6970).id, itemOf(7311).id]);
+    expect(lines("run.end")[0]!.sentence).toMatch(/2 not reached\.$/);
+    const body = issue();
+    expect(body).toContain("2 ticked ports were not reached, so their boxes are offered again.");
+    expect(body).toContain("Not reached: 6970, 7311\n");
+    expect(body).toContain("Not reached (2)");
+    for (const pr of [6970, 7311]) expect(body).toMatch(new RegExp(`- \\[ \\] Port ${pr} .*anyway: It changes a default\\.`));
+  });
+
+  it("names a port tried again that never got time to start", async () => {
+    withGates(6970, [NEW_ISSUES_GATE]);
+    await alone(6970);
+    resetAttempts(store, 6970);
+
+    const summary = await alone(6970, { endAt: nextEvening(20), retries: [6970] });
+
+    expect(summary.legsRun).toEqual([]);
+    expect(summary.notReached).toEqual([itemOf(6970).id]);
+    const body = issue();
+    expect(body).toContain("1 ticked port was not reached, so its box is offered again.");
+    expect(body).toContain("- [ ] Try 6970 again. Not reached, below.");
+    expect(body).toContain("Not reached: 6970\n");
   });
 });

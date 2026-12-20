@@ -458,7 +458,7 @@ describe("states and empty states", () => {
     expect(out.body).toContain("### Went wrong\n\nUnplanned stops: 1, the first at 21:00 during push.\n");
     expect(out.body).not.toContain("**Unplanned stops:**");
     expect(out.body).not.toContain("Plug pulled");
-    expect(out.body).toContain("Not reached: 1 2 3");
+    expect(out.body).toContain("Not reached: 1, 2, 3");
   });
 
   it("reports a read-back with no ticks, new queue entries and a plug that never came back", () => {
