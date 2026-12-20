@@ -3,6 +3,7 @@
 // ran on an earlier night are read from the leg records the nights share. Reads only.
 // Product design: section 5 "Legs, resume and the ledger" and section 7 "Morning report spec".
 import type { CheckpointStore, LegRecord } from "./checkpoints.js";
+import type { GivenDecision } from "./decisions.js";
 import { MAX_ATTEMPTS } from "./gate.js";
 import { isMergeLeg } from "./legs.js";
 import type { GateOutput, Item, MergeOutput, PortOutput, VerdictOutput } from "./legs.js";
@@ -39,6 +40,11 @@ export interface StoredItem {
    * sentence) or the Reviewer said one is needed (role Reviewer, its note).
    */
   decision?: { text: string; role: "Porter" | "Reviewer" };
+  /**
+   * The owner answered the item's question: a decision is stored for it, or its port leg started from the owner's tick.
+   * `decision` is the number of the decision file, once the port was given one.
+   */
+  answered?: { decision?: number };
   /** The verdict leg's reason, when it gave a verdict: for NEEDS_DECISION, the question the owner is asked. */
   verdictReason?: string;
   /** The verdict leg finished but Tirion's verdict could not be read: what it said instead. */
@@ -118,10 +124,11 @@ function itemOf(records: readonly LegRecord[], id: string): Pick<Item, "pr"> & P
 }
 
 /**
- * Every item the store holds a leg for, as the report needs it. `asOfMs`, when given, leaves out records written after
- * it, so a report rendered again later shows what the store held when its night ended.
+ * Every item the store holds a leg for, as the report needs it. `given` holds the decisions the owner's answers became.
+ * `asOfMs`, when given, leaves out records written and answers ticked after it, so a report rendered again later shows
+ * what the store held when its night ended.
  */
-export function storedItems(store: Pick<CheckpointStore, "list">, asOfMs?: number): StoredItem[] {
+export function storedItems(store: Pick<CheckpointStore, "list">, asOfMs?: number, given: readonly GivenDecision[] = []): StoredItem[] {
   const byItem = new Map<string, LegRecord[]>();
   for (const record of store.list()) {
     const at = Date.parse(record.updatedAt);
@@ -168,6 +175,9 @@ export function storedItems(store: Pick<CheckpointStore, "list">, asOfMs?: numbe
 
     const portLeg = leg("port");
     const port = outputOf<PortOutput>(portLeg);
+    const answer = given.find((g) => g.item === id && !(asOfMs !== undefined && Date.parse(g.at) > asOfMs));
+    if (answer) stored.answered = { decision: answer.id };
+    else if ((portLeg?.input as { item?: Item } | null)?.item?.ownerAnswer) stored.answered = {};
     // A port-anyway with no proof runs the contributor's test on the pin itself: that is the item's base run.
     const portSaid = stored.testSaid === undefined ? portBaseSaid(portLeg) : undefined;
     if (portSaid !== undefined) {

@@ -34,6 +34,7 @@ import type { CheckpointStore } from "./checkpoints.js";
 import type { ToolRunner } from "./gitOps.js";
 import { renderIssue, summarise } from "./report.js";
 import { storedItems } from "./storeFacts.js";
+import { GIVEN_DECISIONS_FILE, readGiven } from "./decisions.js";
 import type { StoredItem } from "./storeFacts.js";
 import type { Issue, ItemFacts, LedgerSummary, RunContext } from "./report.js";
 import { ledgerWithLog, mkdirp, readJson, runPaths, runPathsIn, writeJson, writeWorkerPid } from "./runFolder.js";
@@ -214,7 +215,8 @@ export function storedAtEnd(paths: Pick<RunPaths, "dir">, lines: readonly Ledger
   if (!existsSync(dir)) return [];
   const last = Math.max(...lines.map((line) => Date.parse(line.t)).filter((ms) => !Number.isNaN(ms)));
   try {
-    return storedItems(fileCheckpointStore(dir), Number.isFinite(last) ? last + 60_000 : undefined);
+    const given = readGiven(readText(join(dir, GIVEN_DECISIONS_FILE)));
+    return storedItems(fileCheckpointStore(dir), Number.isFinite(last) ? last + 60_000 : undefined, given);
   } catch {
     // A store that cannot be read leaves the report to tonight's ledger alone; the night's log already says why.
     return [];
@@ -670,7 +672,7 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
         runDir: paths.dir,
         remote,
         // Decision ids given to ports are kept with the other state, so every night sees them.
-        decisionsFile: join(stateDir(root), "decisions.json"),
+        decisionsFile: join(stateDir(root), GIVEN_DECISIONS_FILE),
         testCommand: [...DEFAULT_TEST_COMMAND],
         fileMap,
         model: io.env["FRESH_BRANCH_MODEL"] ?? DEFAULT_MODEL,

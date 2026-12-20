@@ -75,8 +75,10 @@ describe("2 and 3. the 20 Dec report against the real store", () => {
 
   it("says 7035's test failed on v13, from the leg that ran it, whatever night", () => {
     expect(storedItems(realStore()).find((s) => s.pr === 7035)).toMatchObject({ testSaid: "fails", baseRan: true });
-    const row = text.split("\n").find((l) => l.startsWith("7035 · "))!;
-    expect(row).toContain("test fails on v13");
+    // The owner had ticked 7035, and its port parked before a pull request: it is listed with the ports, not as a question.
+    const row = text.split("\n").find((l) => l.startsWith("7035 not ported · "))!;
+    expect(row).toContain("answered by your tick · test fails on v13");
+    expect(text.split("\n").some((l) => l.startsWith("7035 · "))).toBe(false);
     expect(row).not.toContain("reading only");
     expect(text).toMatch(/Port 8183 \(flowchart\) anyway: The proof expects/);
   });

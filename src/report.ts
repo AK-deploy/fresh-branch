@@ -86,6 +86,11 @@ export interface SummaryItem {
   pathsTouched?: number;
   /** True when the verdict came from reading alone because no test could run. */
   readingOnly: boolean;
+  /**
+   * The owner answered the item's question, so it is no longer waiting on them. `decision` is the number of the decision
+   * file the answer became, once the port was given one.
+   */
+  answered?: { decision?: number };
   /** The contributor's test passed on v13 while the code reading said the bug is still there; the reading's reason. */
   disagree?: { reading: string };
   /** No test could run, so the item got no verdict. The sentence says what Tirion read. */
@@ -456,6 +461,7 @@ function applyStored(
     }
     // The test facts are the verdict leg's, whatever night it ran.
     if (item.testSaid === undefined && s.testSaid !== undefined) item.testSaid = s.testSaid;
+    if (item.answered === undefined && s.answered !== undefined) item.answered = s.answered;
     if (item.copyPr === undefined && s.copyPr !== undefined) {
       item.copyPr = s.copyPr;
       w.stored.copyPr = true;
@@ -816,6 +822,8 @@ export function summarise(lines: readonly LedgerLine[], context: RunContext, sto
       item.verdict = w.downgradedTo ?? (misread ? "VALID_TO_PORT" : item.verdictRead);
     }
     if (item.verdictRead === undefined) item.verdictRead = item.verdict;
+    // A port that asked again and has no pull request to show for the answer is a new question, still the owner's.
+    if (w.downgradedTo === "NEEDS_DECISION" && item.copyPr === undefined) delete item.answered;
     item.readingOnly = item.verdict !== undefined && item.testSaid === undefined;
     if (!given.has("gate")) {
       item.gate = [...w.failed];
@@ -949,8 +957,10 @@ function chooseBoxes(items: readonly SummaryItem[], context: RunContext, moreToD
   for (const i of items) if (i.state === "open" && i.copyPr !== undefined && !stopped(i)) add("merge", i.pr);
   // The boxes below act only on an item in tonight's queue: once its upstream pull request closes, they are not offered.
   // A parked item is offered a retry, never a port-anyway: its port already started and stopped at a stage.
-  for (const i of items) if (queued(i.pr) && i.verdict === "NEEDS_DECISION" && i.copyPr === undefined && i.state !== "parked") add("port-anyway", i.pr);
-  for (const i of items) if (queued(i.pr) && i.sweep?.result === "disagree" && i.copyPr === undefined && i.state !== "parked") add("sweep-port", i.pr);
+  // A question the owner already answered is never asked again.
+  const unasked = (i: SummaryItem): boolean => queued(i.pr) && i.answered === undefined && i.copyPr === undefined && i.state !== "parked";
+  for (const i of items) if (unasked(i) && i.verdict === "NEEDS_DECISION") add("port-anyway", i.pr);
+  for (const i of items) if (unasked(i) && i.sweep?.result === "disagree") add("sweep-port", i.pr);
   // A parked item, a port whose merge stopped, and one whose verdict could not be read or that no test could check, is
   // offered "Try again"; the last two never a port-anyway.
   const retry = (i: SummaryItem): boolean =>
@@ -1353,6 +1363,7 @@ function endWord(i: SummaryItem): string {
   if (i.state === "over_cap") return "over the cap";
   if (i.verdict === "ALREADY_FIXED") return "already fixed";
   if (i.verdict === "OBSOLETE_IN_V13") return "obsolete";
+  if (i.answered) return "not ported";
   return i.readingOnly ? "reading only" : "needs a decision";
 }
 
@@ -1444,6 +1455,12 @@ const MERGE_STOP_WORDS: Record<MergeStop, string> = {
   head_changed: "not merged, its port branch has a new head",
 };
 
+/** The decision file an item's question was answered with. */
+function answeredText(i: SummaryItem): string | undefined {
+  if (!i.answered) return undefined;
+  return i.answered.decision === undefined ? "answered by your tick" : `answered D${i.answered.decision}`;
+}
+
 function portedRow(i: SummaryItem): string {
   const failedTries = i.gate.filter((g) => g.status === "failed").map((g) => String(g.try));
   const gate =
@@ -1452,6 +1469,7 @@ function portedRow(i: SummaryItem): string {
     `${i.pr} → #${i.copyPr} ${STATE_WORDS[i.state]}`,
     i.state === "open" && i.mergeStopped !== undefined ? MERGE_STOP_WORDS[i.mergeStopped] : undefined,
     titleOf(i),
+    answeredText(i),
     i.testSaid === "fails" ? "test fails on v13, passes on the port" : undefined,
     readAs(i),
     keptText(i),
@@ -1476,6 +1494,7 @@ function unportedRow(i: SummaryItem): string {
   return joinParts([
     `${i.pr} not ported`,
     titleOf(i),
+    answeredText(i),
     test,
     readAs(i),
     sweepClause(i),
@@ -1527,8 +1546,13 @@ function obsoleteRow(i: SummaryItem): string {
 }
 
 function verdictFold(s: LedgerSummary, verdict: Verdict): string[] {
-  // An item ported on the owner's answer, with no verdict line this night, is listed under the heading it was ported under.
-  const rows = s.items.filter((i) => i.verdict === verdict || (verdict === "VALID_TO_PORT" && i.verdict === undefined && i.copyPr !== undefined));
+  // An item whose question the owner answered is work to port, not a question: it is listed with the ports, as is one
+  // with a copy pull request and no verdict line this night.
+  const heading = (i: SummaryItem): Verdict | undefined => {
+    if (i.verdict === "NEEDS_DECISION" && i.answered) return "VALID_TO_PORT";
+    return i.verdict ?? (i.copyPr === undefined ? undefined : "VALID_TO_PORT");
+  };
+  const rows = s.items.filter((i) => heading(i) === verdict);
   let suffix = "";
   // The counts are of the rows under the heading, and a pass is a gate the ledger read as passed.
   if (verdict === "VALID_TO_PORT") {
