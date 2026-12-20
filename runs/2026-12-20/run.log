@@ -1,0 +1,5 @@
+The kill timer will stop the running worker when the first push step starts before 21:30.
+The file map was read: 33 diagram types.
+19:01:15  Intake                        Read back: 0 of 40 ticked on the 19 Dec report at 00:00.
+19:01:15  Clerk                         Time state: idle.
+19:01:15  Clerk                         Ended 19:01. 0 not reached.
