@@ -1794,6 +1794,28 @@ describe("commits", () => {
     expect(messages).toHaveLength(1);
   });
 
+  it("names the sessions of the port's Porter calls on the commit it makes, once, and reads nothing from other legs", async () => {
+    const entry = (leg: string, step: string, attempt: number, startedAt: string): JournalEntry => ({ key: `k-${leg}-${step}-${attempt}`, item: item.id, leg, step, attempt, pid: null, startedAt, worktree: "/wt/pr-7311", logPath: `/logs/${leg}-${step}-${attempt}.jsonl`, model: "m", promptFile: "/p.md" });
+    const journal: JournalStore = {
+      write: () => undefined,
+      list: () => [entry("port", "send_back", 1, "2026-12-21T13:40:00Z"), entry("port", "port", 1, "2026-12-21T13:30:00Z"), entry("verdict", "propose", 1, "2026-12-21T13:00:00Z"), entry("port", "examine", 1, "2026-12-21T13:35:00Z")],
+      logPath: () => "/unused",
+    };
+    const log = (id: string): string => `{"type":"stream_header","data":{"session_id":"${id}"}}\n`;
+    const w = world({ answers: [[/rev-parse HEAD/, "c0ffee1\n"]] });
+    w.written["/logs/port-port-1.jsonl"] = log("sess_first");
+    w.written["/logs/port-send_back-1.jsonl"] = log("sess_second");
+    w.written["/logs/verdict-propose-1.jsonl"] = log("sess_verdict");
+    w.written["/logs/port-examine-1.jsonl"] = log("sess_examine");
+    const crew = crewFor(w, { journal });
+    expect(await crew.portSessions!(item)).toEqual(["sess_first", "sess_second"]);
+    expect(await crewFor(world()).portSessions!(item)).toEqual([]);
+    const marker = commitMarker(`${item.id}/port`);
+    await commitOnce(crew, "port/7311", marker, "Port 7311: Fix flow arrows", ["Tirion-Session: sess_first", "Tirion-Session: sess_second"]);
+    const commit = w.tools.find(([, args]) => (args as string[]).includes("commit"))![1] as string[];
+    expect(commit[commit.indexOf("-m") + 1]).toBe(`Port 7311: Fix flow arrows\n\nTirion-Session: sess_first\nTirion-Session: sess_second\n${marker}`);
+  });
+
   it("will not commit on a branch that is not a port branch", async () => {
     await expect(crewFor(world()).commit("main", "x")).rejects.toThrow("not a port branch");
   });

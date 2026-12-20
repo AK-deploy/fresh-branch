@@ -48,6 +48,7 @@ import { cleanOutgoing } from "./textLint.js";
 import { scrubLocal } from "./localPaths.js";
 import type { LocalRoots } from "./localPaths.js";
 import { adoptionKey } from "./journal.js";
+import { portSessionIds } from "./sessions.js";
 import type { JournalStore } from "./journal.js";
 import type { Adoption } from "./orphans.js";
 import { cleanTirionStorage, runTirion, shellRules, stoppedByOwnCheck } from "./tirion.js";
@@ -1554,6 +1555,11 @@ export function buildCrew(config: CrewConfig, deps: CrewDeps): Crew {
         ? await tools("git", ["-C", dir, "diff", "--stat", baseOf(item.pr)])
         : await tools("git", ["-C", config.workDir, "diff", "--stat", baseOf(item.pr), `port/${item.pr}`]);
       return { upstream: config.upstream, stat: stat.trim() };
+    },
+
+    async portSessions(item) {
+      if (!deps.journal) return [];
+      return portSessionIds(deps.journal.list(), item.id, (path) => deps.readFile(path));
     },
 
     async findCommit(branch, marker) {

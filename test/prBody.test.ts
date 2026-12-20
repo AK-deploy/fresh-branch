@@ -58,6 +58,15 @@ describe("portBody", () => {
     expect(body).toContain("The verdict: not checked.");
   });
 
+  it("ends the built part with the sessions as plain text, and says nothing without them", () => {
+    const body = portBody({ ...FULL, sessions: ["sess_a", "sess_b"] });
+    expect(body).toContain("\n\nBuilt by Tirion in sessions sess_a, sess_b.\n\n### Checks");
+    expect(body.indexOf("ganttDb.ts | 12")).toBeLessThan(body.indexOf("Built by Tirion"));
+    expect(cleanOutgoing(body)).toContain("Built by Tirion in sessions sess_a, sess_b.");
+    expect(portBody({ ...FULL, sessions: [] })).not.toContain("Built by Tirion");
+    expect(portBody(FULL)).not.toContain("Built by Tirion");
+  });
+
   it("links through the redirect host", () => {
     expect(upstreamPrUrl("mermaid-js/mermaid", 9)).toBe("https://redirect.github.com/mermaid-js/mermaid/pull/9");
   });

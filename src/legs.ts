@@ -34,6 +34,7 @@ import { journalKey } from "./tirion.js";
 import type { OwnerAnswer } from "./decisions.js";
 import type { ReviewAnswer } from "./reviewer.js";
 import { portBody } from "./prBody.js";
+import { sessionTrailers } from "./sessions.js";
 import { trimEndOf, trimOf } from "./lineText.js";
 
 export type Verdict = "ALREADY_FIXED" | "VALID_TO_PORT" | "NEEDS_DECISION" | "OBSOLETE_IN_V13";
@@ -184,6 +185,11 @@ export interface Crew {
   outgoingNotes?(item: Item): Promise<{ decided?: string; body: string[] }>;
   /** What the copy pull request body says about the change: the upstream repository, and `git diff --stat <base>` of the port. */
   portFacts?(item: Item): Promise<{ upstream: string; stat: string }>;
+  /**
+   * The Tirion session ids of the item's port-leg Porter calls (the first call and its send-backs), in the order they started,
+   * read from the journal and the calls' logs. Empty when the journal has no such call or no log names a session.
+   */
+  portSessions?(item: Item): Promise<string[]>;
   /** The commit on the local branch whose message carries `marker`, or null. */
   findCommit(branch: string, marker: string): Promise<string | null>;
   /** Commits the worktree's changes on the branch and returns the new commit. */
@@ -255,16 +261,20 @@ export function mergedMarker(item: string): string {
   return `<!-- merged:${item} -->`;
 }
 
-/** Commit unless the branch already has a commit carrying this marker. */
+/**
+ * Commit unless the branch already has a commit carrying this marker. `trailers` are lines that go between the message and
+ * the marker, so the marker stays the last line.
+ */
 export async function commitOnce(
   crew: Crew,
   branch: string,
   marker: string,
   message: string,
+  trailers: readonly string[] = [],
 ): Promise<{ created: boolean; sha: string }> {
   const existing = await crew.findCommit(branch, marker);
   if (existing) return { created: false, sha: existing };
-  return { created: true, sha: await crew.commit(branch, `${message}\n\n${marker}`) };
+  return { created: true, sha: await crew.commit(branch, `${message}\n\n${[...trailers, marker].join("\n")}`) };
 }
 
 /** The merge commit of a merged pull request, as GitHub reports it. A read that fails leaves it out: it only adds to the record. */
@@ -962,7 +972,8 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
         skip: (a) => ((a.re_review as Review).outcome === "pass" ? undefined : { skipped: true, sha: null }),
         run: async (a) => {
           const it = item(a);
-          return commitOnce(crew, portBranch(it), commitMarker(id), await messageWith(crew, it, `Port ${it.pr}: ${it.title}`));
+          const sessions = (await crew.portSessions?.(it)) ?? [];
+          return commitOnce(crew, portBranch(it), commitMarker(id), await messageWith(crew, it, `Port ${it.pr}: ${it.title}`), sessionTrailers(sessions));
         },
       },
       {
@@ -980,7 +991,9 @@ function toolsFor(leg: LegName, id: string, crew: Crew, call: (step: string) => 
           const base = portOutcome(a);
           const notes = await crew.outgoingNotes?.(it);
           const facts = await crew.portFacts?.(it);
+          const sessions = (await crew.portSessions?.(it)) ?? [];
           const body = portBody({
+            sessions,
             pr: it.pr,
             upstream: facts?.upstream ?? "",
             title: it.title,
