@@ -1,0 +1,3399 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T13:03:10.225Z",
+    "updatedAt": "2026-12-22T13:03:10.225Z",
+    "startedAt": "2026-12-22T12:40:57.023Z",
+    "endedAt": "2026-12-22T13:03:10.202Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:6100@b264dbc",
+        "pr": 6100,
+        "title": "#5858 - fix: Timeline node width made dynamic",
+        "createdAt": "2024-11-30T00:26:51Z",
+        "diagramType": "timeline",
+        "author": "afmireski",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+        },
+        "ownerAnswer": {
+          "pr": 6100,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/6100",
+      "fixturesOutsideType": 0,
+      "checksGreen": false,
+      "blockedCheck": "package tests",
+      "carried": false,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner",
+        "reviewer"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+      "parkStep": "review_examine",
+      "proofWritten": true,
+      "proofCarried": false
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:0:input",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T12:40:57.024Z",
+        "endedAt": "2026-12-22T12:40:57.026Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:6100@b264dbc",
+            "pr": 6100,
+            "title": "#5858 - fix: Timeline node width made dynamic",
+            "createdAt": "2024-11-30T00:26:51Z",
+            "diagramType": "timeline",
+            "author": "afmireski",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+            },
+            "ownerAnswer": {
+              "pr": 6100,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:6100@b264dbc",
+            "pr": 6100,
+            "title": "#5858 - fix: Timeline node width made dynamic",
+            "createdAt": "2024-11-30T00:26:51Z",
+            "diagramType": "timeline",
+            "author": "afmireski",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+            },
+            "ownerAnswer": {
+              "pr": 6100,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_64a501eb-a3cc-4d18-a828-cd80ea89c694"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:1:proof",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T12:40:57.027Z",
+        "endedAt": "2026-12-22T12:41:49.148Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:6100@b264dbc",
+            "pr": 6100,
+            "title": "#5858 - fix: Timeline node width made dynamic",
+            "createdAt": "2024-11-30T00:26:51Z",
+            "diagramType": "timeline",
+            "author": "afmireski",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+            },
+            "ownerAnswer": {
+              "pr": 6100,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_407d430d-d9e0-49cc-8e2f-e969c1608b35",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 1,
+            "values": 10
+          },
+          "metadata": {
+            "durationMs": 52079,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_407d430d-d9e0-49cc-8e2f-e969c1608b35",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 1,
+            "values": 10
+          },
+          "metadata": {
+            "durationMs": 52079,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a4c06250-28a4-4bd2-89ef-a46b12316bfb"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:2:base_run",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T12:41:49.150Z",
+        "endedAt": "2026-12-22T12:41:51.139Z",
+        "input": {
+          "id": "tool_call_407d430d-d9e0-49cc-8e2f-e969c1608b35",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 1,
+            "values": 10
+          },
+          "metadata": {
+            "durationMs": 52079,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bd0613bb-ef3b-40f5-98fa-6939632d17e8",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 1984,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bd0613bb-ef3b-40f5-98fa-6939632d17e8",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 1984,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2d5337c2-d01f-4647-833d-92dff554bc07"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:3:port",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T12:41:51.140Z",
+        "endedAt": "2026-12-22T12:45:19.402Z",
+        "input": {
+          "id": "tool_call_bd0613bb-ef3b-40f5-98fa-6939632d17e8",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 1984,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_766645e0-5245-4a27-aac6-577db4d627d6",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 208257,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_766645e0-5245-4a27-aac6-577db4d627d6",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 208257,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a9524433-4578-4453-96ba-475785fbef48"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:4:proof_again",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T12:45:19.403Z",
+        "endedAt": "2026-12-22T12:45:19.408Z",
+        "input": {
+          "id": "tool_call_766645e0-5245-4a27-aac6-577db4d627d6",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 208257,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_38ce6aa2-d49f-4cfd-8bf2-1b4deacbd1da",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_38ce6aa2-d49f-4cfd-8bf2-1b4deacbd1da",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_50e71ecb-57d4-40c1-b2c0-58f2523086a4"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:5:base_again",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T12:45:19.408Z",
+        "endedAt": "2026-12-22T12:45:19.414Z",
+        "input": {
+          "id": "tool_call_38ce6aa2-d49f-4cfd-8bf2-1b4deacbd1da",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4e4299c3-051f-467b-8644-eb74e535fa31",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4e4299c3-051f-467b-8644-eb74e535fa31",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ca359e19-e23c-43f6-bf2f-c3b486256fc2"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:6:port_again",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T12:45:19.414Z",
+        "endedAt": "2026-12-22T12:45:19.417Z",
+        "input": {
+          "id": "tool_call_4e4299c3-051f-467b-8644-eb74e535fa31",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_27c7b67f-586c-45a5-a9a2-abc6e844c5df",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_27c7b67f-586c-45a5-a9a2-abc6e844c5df",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_16a22f32-feb9-40e2-9ed2-68a04eed7b19"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:7:examine",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T12:45:19.418Z",
+        "endedAt": "2026-12-22T12:52:22.324Z",
+        "input": {
+          "id": "tool_call_27c7b67f-586c-45a5-a9a2-abc6e844c5df",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d3c074ac-cf9d-4dd9-b55c-777fc00390f0",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found 2 failed tests the pin did not have: packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.4,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files at the pin",
+                "result": "pass",
+                "seconds": 5.4,
+                "sentence": "The generated files check was read at the pin."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 16.7,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 19.2,
+                "sentence": "The program rewrote the v12 capture of timeline in 19.2 seconds, as the Porter asked.",
+                "data": {
+                  "type": "timeline",
+                  "seconds": 19.2,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 13.7,
+                "sentence": "The types check of packages/conformance was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 2.9,
+                "sentence": "The types check of packages/core was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.4,
+                "sentence": "The types check of packages/diagram-timeline was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 3.4,
+                "sentence": "The types check of packages/language-service was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 22.1,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 6.1,
+                "sentence": "The package tests of packages/conformance/src/timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 55.2,
+                "sentence": "The package tests of packages/core were read at the pin.",
+                "data": {
+                  "folder": "packages/core"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 2,
+                "sentence": "The package tests of packages/diagram-timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 128.7,
+                "sentence": "The package tests of packages/language-service were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 172.7,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found 2 failed tests the pin did not have: packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings",
+                    "packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.5,
+                "sentence": "Lint found no error in 6 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings\u000aAssertionError: expected 67 to be 65 // Object.is equality\u000a    at <worktrees>/pr-6100/packages/conformance/src/timeline/lexer-parity.spec.ts:88:17\u000a    at async file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme\u000aAssertionError: expected 67 to be 65 // Object.is equality\u000a    at <worktrees>/pr-6100/packages/conformance/src/timeline/render.spec.ts:122:66\u000a    at file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 422899,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d3c074ac-cf9d-4dd9-b55c-777fc00390f0",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found 2 failed tests the pin did not have: packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.4,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files at the pin",
+                "result": "pass",
+                "seconds": 5.4,
+                "sentence": "The generated files check was read at the pin."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 16.7,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 19.2,
+                "sentence": "The program rewrote the v12 capture of timeline in 19.2 seconds, as the Porter asked.",
+                "data": {
+                  "type": "timeline",
+                  "seconds": 19.2,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 13.7,
+                "sentence": "The types check of packages/conformance was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 2.9,
+                "sentence": "The types check of packages/core was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.4,
+                "sentence": "The types check of packages/diagram-timeline was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 3.4,
+                "sentence": "The types check of packages/language-service was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 22.1,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 6.1,
+                "sentence": "The package tests of packages/conformance/src/timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 55.2,
+                "sentence": "The package tests of packages/core were read at the pin.",
+                "data": {
+                  "folder": "packages/core"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 2,
+                "sentence": "The package tests of packages/diagram-timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 128.7,
+                "sentence": "The package tests of packages/language-service were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 172.7,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found 2 failed tests the pin did not have: packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings",
+                    "packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.5,
+                "sentence": "Lint found no error in 6 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings\u000aAssertionError: expected 67 to be 65 // Object.is equality\u000a    at <worktrees>/pr-6100/packages/conformance/src/timeline/lexer-parity.spec.ts:88:17\u000a    at async file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme\u000aAssertionError: expected 67 to be 65 // Object.is equality\u000a    at <worktrees>/pr-6100/packages/conformance/src/timeline/render.spec.ts:122:66\u000a    at file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 422899,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1914d5d1-bf07-4ce6-91af-536504661080"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:8:send_back",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T12:52:22.328Z",
+        "endedAt": "2026-12-22T12:53:23.139Z",
+        "input": {
+          "id": "tool_call_d3c074ac-cf9d-4dd9-b55c-777fc00390f0",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found 2 failed tests the pin did not have: packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.4,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files at the pin",
+                "result": "pass",
+                "seconds": 5.4,
+                "sentence": "The generated files check was read at the pin."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 16.7,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 19.2,
+                "sentence": "The program rewrote the v12 capture of timeline in 19.2 seconds, as the Porter asked.",
+                "data": {
+                  "type": "timeline",
+                  "seconds": 19.2,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 13.7,
+                "sentence": "The types check of packages/conformance was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 2.9,
+                "sentence": "The types check of packages/core was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.4,
+                "sentence": "The types check of packages/diagram-timeline was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 3.4,
+                "sentence": "The types check of packages/language-service was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 22.1,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 6.1,
+                "sentence": "The package tests of packages/conformance/src/timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 55.2,
+                "sentence": "The package tests of packages/core were read at the pin.",
+                "data": {
+                  "folder": "packages/core"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 2,
+                "sentence": "The package tests of packages/diagram-timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 128.7,
+                "sentence": "The package tests of packages/language-service were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 172.7,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found 2 failed tests the pin did not have: packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings",
+                    "packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.5,
+                "sentence": "Lint found no error in 6 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings\u000aAssertionError: expected 67 to be 65 // Object.is equality\u000a    at <worktrees>/pr-6100/packages/conformance/src/timeline/lexer-parity.spec.ts:88:17\u000a    at async file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme\u000aAssertionError: expected 67 to be 65 // Object.is equality\u000a    at <worktrees>/pr-6100/packages/conformance/src/timeline/render.spec.ts:122:66\u000a    at file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 422899,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_eee948fa-d017-405c-baac-199c08a3ed16",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found 2 failed tests the pin did not have: packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 60806,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_eee948fa-d017-405c-baac-199c08a3ed16",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found 2 failed tests the pin did not have: packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 60806,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1480b09b-89cc-490a-ab5b-8f6ca4232ae1"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:9:re_examine",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T12:53:23.141Z",
+        "endedAt": "2026-12-22T12:56:43.307Z",
+        "input": {
+          "id": "tool_call_eee948fa-d017-405c-baac-199c08a3ed16",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found 2 failed tests the pin did not have: packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 60806,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ef5308b0-58aa-4b56-a7cd-f620c1f3e0f5",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 5.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 21.7,
+                "sentence": "The program rewrote the v12 capture of timeline in 21.7 seconds, as the Porter asked.",
+                "data": {
+                  "type": "timeline",
+                  "seconds": 21.7,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 22.1,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 161,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.6,
+                "sentence": "Lint found no error in 8 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 200158,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ef5308b0-58aa-4b56-a7cd-f620c1f3e0f5",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 5.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 21.7,
+                "sentence": "The program rewrote the v12 capture of timeline in 21.7 seconds, as the Porter asked.",
+                "data": {
+                  "type": "timeline",
+                  "seconds": 21.7,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 22.1,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 161,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.6,
+                "sentence": "Lint found no error in 8 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 200158,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_701561ca-2e21-4b71-bdce-c9b58c8b63f9"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:10:review",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T12:56:43.310Z",
+        "endedAt": "2026-12-22T12:57:40.083Z",
+        "input": {
+          "id": "tool_call_ef5308b0-58aa-4b56-a7cd-f620c1f3e0f5",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 5.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 21.7,
+                "sentence": "The program rewrote the v12 capture of timeline in 21.7 seconds, as the Porter asked.",
+                "data": {
+                  "type": "timeline",
+                  "seconds": 21.7,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 22.1,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 161,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.6,
+                "sentence": "Lint found no error in 8 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 200158,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_38acd2ad-8045-405d-87b0-f5167298327a",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "In `packages/mermaid/src/timeline.spec.ts`, move `width` out of the \"ignores %s\" table (its `['width', 999]` case now fails) into honoured and invalid-value `TIMELINE_CONFIG_IGNORED` cases, and add the required `.changeset/*.md` naming `@mermaid-js/diagram-timeline`, `@mermaid-js/core` and `@mermaid-js/language-service`.",
+            "notes": [
+              "The new divergence entry uses kind `model`, but the captured v12 model has no width in it, and the id `e2e/nightly-check/12-…` is not one `parity.spec.ts` produces (`e2e/diagrams/timeline/…`), so the entry is never matched.",
+              "The `timeline.leftMargin` reason in `config.schema.yaml` says the axis ends at `width + 3 × leftMargin`, meaning the content width, which can now be misread as `timeline.width`.",
+              "The comment at `packages/diagram-timeline/src/layout/lr.ts:114` still describes the virtual heights as taken \"at 150 px\", which is now only the default.",
+              "width.spec.ts` uses only a timeline without sections, so section boxes at a custom width are not asserted.",
+              "The width-150 fixture draws the same picture as a timeline with no width set, which `width.spec.ts` already asserts, so it adds a nightly screenshot that shows nothing new."
+            ]
+          },
+          "metadata": {
+            "durationMs": 56756,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_38acd2ad-8045-405d-87b0-f5167298327a",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "In `packages/mermaid/src/timeline.spec.ts`, move `width` out of the \"ignores %s\" table (its `['width', 999]` case now fails) into honoured and invalid-value `TIMELINE_CONFIG_IGNORED` cases, and add the required `.changeset/*.md` naming `@mermaid-js/diagram-timeline`, `@mermaid-js/core` and `@mermaid-js/language-service`.",
+            "notes": [
+              "The new divergence entry uses kind `model`, but the captured v12 model has no width in it, and the id `e2e/nightly-check/12-…` is not one `parity.spec.ts` produces (`e2e/diagrams/timeline/…`), so the entry is never matched.",
+              "The `timeline.leftMargin` reason in `config.schema.yaml` says the axis ends at `width + 3 × leftMargin`, meaning the content width, which can now be misread as `timeline.width`.",
+              "The comment at `packages/diagram-timeline/src/layout/lr.ts:114` still describes the virtual heights as taken \"at 150 px\", which is now only the default.",
+              "width.spec.ts` uses only a timeline without sections, so section boxes at a custom width are not asserted.",
+              "The width-150 fixture draws the same picture as a timeline with no width set, which `width.spec.ts` already asserts, so it adds a nightly screenshot that shows nothing new."
+            ]
+          },
+          "metadata": {
+            "durationMs": 56756,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_85dba25e-84a7-4aaf-82fa-dcab6dd0018a"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:11:review_send_back",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T12:57:40.088Z",
+        "endedAt": "2026-12-22T12:58:22.113Z",
+        "input": {
+          "id": "tool_call_38acd2ad-8045-405d-87b0-f5167298327a",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "In `packages/mermaid/src/timeline.spec.ts`, move `width` out of the \"ignores %s\" table (its `['width', 999]` case now fails) into honoured and invalid-value `TIMELINE_CONFIG_IGNORED` cases, and add the required `.changeset/*.md` naming `@mermaid-js/diagram-timeline`, `@mermaid-js/core` and `@mermaid-js/language-service`.",
+            "notes": [
+              "The new divergence entry uses kind `model`, but the captured v12 model has no width in it, and the id `e2e/nightly-check/12-…` is not one `parity.spec.ts` produces (`e2e/diagrams/timeline/…`), so the entry is never matched.",
+              "The `timeline.leftMargin` reason in `config.schema.yaml` says the axis ends at `width + 3 × leftMargin`, meaning the content width, which can now be misread as `timeline.width`.",
+              "The comment at `packages/diagram-timeline/src/layout/lr.ts:114` still describes the virtual heights as taken \"at 150 px\", which is now only the default.",
+              "width.spec.ts` uses only a timeline without sections, so section boxes at a custom width are not asserted.",
+              "The width-150 fixture draws the same picture as a timeline with no width set, which `width.spec.ts` already asserts, so it adds a nightly screenshot that shows nothing new."
+            ]
+          },
+          "metadata": {
+            "durationMs": 56756,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_355d8762-240a-48b9-860f-97f92a566f3c",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "In `packages/mermaid/src/timeline.spec.ts`, move `width` out of the \"ignores %s\" table (its `['width', 999]` case now fails) into honoured and invalid-value `TIMELINE_CONFIG_IGNORED` cases, and add the required `.changeset/*.md` naming `@mermaid-js/diagram-timeline`, `@mermaid-js/core` and `@mermaid-js/language-service`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 42016,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_355d8762-240a-48b9-860f-97f92a566f3c",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "In `packages/mermaid/src/timeline.spec.ts`, move `width` out of the \"ignores %s\" table (its `['width', 999]` case now fails) into honoured and invalid-value `TIMELINE_CONFIG_IGNORED` cases, and add the required `.changeset/*.md` naming `@mermaid-js/diagram-timeline`, `@mermaid-js/core` and `@mermaid-js/language-service`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 42016,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_35f63fef-535e-4d75-b85f-af3f0b9dbcf4"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:12:review_examine",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T12:58:22.115Z",
+        "endedAt": "2026-12-22T13:03:10.168Z",
+        "input": {
+          "id": "tool_call_355d8762-240a-48b9-860f-97f92a566f3c",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "In `packages/mermaid/src/timeline.spec.ts`, move `width` out of the \"ignores %s\" table (its `['width', 999]` case now fails) into honoured and invalid-value `TIMELINE_CONFIG_IGNORED` cases, and add the required `.changeset/*.md` naming `@mermaid-js/diagram-timeline`, `@mermaid-js/core` and `@mermaid-js/language-service`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 42016,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6a3c635c-2a94-47dd-ae62-c3007edb020a",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 6.2,
+                "sentence": "The types check of packages/mermaid was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 27.2,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service",
+                    "packages/mermaid"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 37.3,
+                "sentence": "The package tests of packages/mermaid were read at the pin.",
+                "data": {
+                  "folder": "packages/mermaid"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 201.4,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service",
+                    "packages/mermaid"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.5,
+                "sentence": "Lint found no error in 9 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener\u000aError: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-6100/packages/mermaid-max/src/index.spec.ts:277:3"
+          },
+          "metadata": {
+            "durationMs": 288046,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6a3c635c-2a94-47dd-ae62-c3007edb020a",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 6.2,
+                "sentence": "The types check of packages/mermaid was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 27.2,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service",
+                    "packages/mermaid"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 37.3,
+                "sentence": "The package tests of packages/mermaid were read at the pin.",
+                "data": {
+                  "folder": "packages/mermaid"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 201.4,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service",
+                    "packages/mermaid"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.5,
+                "sentence": "Lint found no error in 9 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener\u000aError: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-6100/packages/mermaid-max/src/index.spec.ts:277:3"
+          },
+          "metadata": {
+            "durationMs": 288046,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bb4b8b6a-0b8d-451b-9406-49275f66124e"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:13:late_send_back",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T13:03:10.171Z",
+        "endedAt": "2026-12-22T13:03:10.175Z",
+        "input": {
+          "id": "tool_call_6a3c635c-2a94-47dd-ae62-c3007edb020a",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 6.2,
+                "sentence": "The types check of packages/mermaid was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 27.2,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service",
+                    "packages/mermaid"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 37.3,
+                "sentence": "The package tests of packages/mermaid were read at the pin.",
+                "data": {
+                  "folder": "packages/mermaid"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 201.4,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service",
+                    "packages/mermaid"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.5,
+                "sentence": "Lint found no error in 9 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener\u000aError: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-6100/packages/mermaid-max/src/index.spec.ts:277:3"
+          },
+          "metadata": {
+            "durationMs": 288046,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0d2133e7-c821-4de2-b235-80fec0e27497",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0d2133e7-c821-4de2-b235-80fec0e27497",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_129d5531-3dee-4cd1-ae1f-533e9142799a"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:14:late_examine",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T13:03:10.176Z",
+        "endedAt": "2026-12-22T13:03:10.181Z",
+        "input": {
+          "id": "tool_call_0d2133e7-c821-4de2-b235-80fec0e27497",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2dc31690-588e-4948-96e5-a728c9911640",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener\u000aError: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-6100/packages/mermaid-max/src/index.spec.ts:277:3"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2dc31690-588e-4948-96e5-a728c9911640",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener\u000aError: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-6100/packages/mermaid-max/src/index.spec.ts:277:3"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_485fcffa-81ae-47fb-840f-720b084d7d7b"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:15:re_review",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T13:03:10.182Z",
+        "endedAt": "2026-12-22T13:03:10.185Z",
+        "input": {
+          "id": "tool_call_2dc31690-588e-4948-96e5-a728c9911640",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener\u000aError: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-6100/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-6100/packages/mermaid-max/src/index.spec.ts:277:3"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_195881a7-d42c-468b-9fc1-cdb92d1ddbf9",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_195881a7-d42c-468b-9fc1-cdb92d1ddbf9",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b212f5b3-e0e2-478c-9412-3cd54f97fbd6"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:16:commit",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T13:03:10.186Z",
+        "endedAt": "2026-12-22T13:03:10.189Z",
+        "input": {
+          "id": "tool_call_195881a7-d42c-468b-9fc1-cdb92d1ddbf9",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_83039619-e952-4901-9cbf-40b21a26a167",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_83039619-e952-4901-9cbf-40b21a26a167",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bf8a64a9-96c8-435f-9455-26d59eeeaf12"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:17:push",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T13:03:10.190Z",
+        "endedAt": "2026-12-22T13:03:10.194Z",
+        "input": {
+          "id": "tool_call_83039619-e952-4901-9cbf-40b21a26a167",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c6d936c3-cdf4-4af9-898b-218fd32f0dfd",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c6d936c3-cdf4-4af9-898b-218fd32f0dfd",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a5dd232f-d086-4a72-865d-8298bfd55425"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:18:open_pr",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T13:03:10.195Z",
+        "endedAt": "2026-12-22T13:03:10.199Z",
+        "input": {
+          "id": "tool_call_c6d936c3-cdf4-4af9-898b-218fd32f0dfd",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0c1e9f8a-8a5c-475f-be25-f9765ec6ac2d",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/6100",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "package tests",
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+            "parkStep": "review_examine",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0c1e9f8a-8a5c-475f-be25-f9765ec6ac2d",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/6100",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "package tests",
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+            "parkStep": "review_examine",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4f64fed4-5213-40cc-a4e5-dbaa0268e852"
+        ]
+      },
+      {
+        "id": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f:19:final",
+        "runId": "workflow_run_4423f365-1d53-4efe-a81d-d2e9bfd5ce8f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c991637c-4493-4c30-bfc4-82a07332bb9a",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T13:03:10.200Z",
+        "endedAt": "2026-12-22T13:03:10.200Z",
+        "input": {
+          "branch": "port/6100",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "package tests",
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+          "parkStep": "review_examine",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "output": {
+          "branch": "port/6100",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "package tests",
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.",
+          "parkStep": "review_examine",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8413a4d0-9ca1-4bb2-aa17-cfc7a31a068d",
+          "workflow_checkpoint_1f5de731-a3b0-4b54-8cba-45e54aaab729"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_64a501eb-a3cc-4d18-a828-cd80ea89c694",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T12:40:57.026Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a4c06250-28a4-4bd2-89ef-a46b12316bfb",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T12:41:49.149Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2d5337c2-d01f-4647-833d-92dff554bc07",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T12:41:51.139Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a9524433-4578-4453-96ba-475785fbef48",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T12:45:19.402Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_50e71ecb-57d4-40c1-b2c0-58f2523086a4",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T12:45:19.408Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ca359e19-e23c-43f6-bf2f-c3b486256fc2",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T12:45:19.414Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_16a22f32-feb9-40e2-9ed2-68a04eed7b19",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T12:45:19.417Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1914d5d1-bf07-4ce6-91af-536504661080",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T12:52:22.327Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1480b09b-89cc-490a-ab5b-8f6ca4232ae1",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T12:53:23.140Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_701561ca-2e21-4b71-bdce-c9b58c8b63f9",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T12:56:43.308Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_85dba25e-84a7-4aaf-82fa-dcab6dd0018a",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T12:57:40.084Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_35f63fef-535e-4d75-b85f-af3f0b9dbcf4",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T12:58:22.114Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bb4b8b6a-0b8d-451b-9406-49275f66124e",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T13:03:10.170Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_129d5531-3dee-4cd1-ae1f-533e9142799a",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T13:03:10.175Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_485fcffa-81ae-47fb-840f-720b084d7d7b",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T13:03:10.181Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b212f5b3-e0e2-478c-9412-3cd54f97fbd6",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T13:03:10.185Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bf8a64a9-96c8-435f-9455-26d59eeeaf12",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T13:03:10.189Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a5dd232f-d086-4a72-865d-8298bfd55425",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T13:03:10.194Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4f64fed4-5213-40cc-a4e5-dbaa0268e852",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T13:03:10.199Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8413a4d0-9ca1-4bb2-aa17-cfc7a31a068d",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T13:03:10.200Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_1f5de731-a3b0-4b54-8cba-45e54aaab729",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T13:03:10.202Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:6100@b264dbc/port",
+      "runId": "pr:6100@b264dbc/port"
+    }
+  }
+}

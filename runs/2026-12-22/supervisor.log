@@ -1,0 +1,2 @@
+18:56:41  Supervisor  kill  The worker 72925 stopped by SIGKILL.
+18:56:43  Supervisor  resume  The worker 86878 started again after 2 seconds down.

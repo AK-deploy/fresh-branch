@@ -1,0 +1,264 @@
+diff --git a/.changeset/fresh-class-annotations.md b/.changeset/fresh-class-annotations.md
+new file mode 100644
+index 00000000000..0456449dce9
+--- /dev/null
++++ b/.changeset/fresh-class-annotations.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': minor
++---
++
++feat: Support `« »` and their HTML entity forms as class annotation delimiters alongside `<< >>`.
+diff --git a/docs/syntax/classDiagram.md b/docs/syntax/classDiagram.md
+index 546aa64f9f9..f59f6802888 100644
+--- a/docs/syntax/classDiagram.md
++++ b/docs/syntax/classDiagram.md
+@@ -918,6 +918,37 @@ class Color{
+ 
+ ```
+ 
++### Alternative annotation delimiters (v\<MERMAID_RELEASE_VERSION>+)
++
++You can also use `«` and `»` instead of `<<` and `>>` in all three annotation forms:
++
++```mermaid-example
++classDiagram
++  class Shape «interface»
++  class Service
++  «service» Service
++  class Color {
++    «enumeration»
++    RED
++    BLUE
++  }
++```
++
++```mermaid
++classDiagram
++  class Shape «interface»
++  class Service
++  «service» Service
++  class Color {
++    «enumeration»
++    RED
++    BLUE
++  }
++```
++
++The HTML entities `&laquo;` and `&raquo;`, `&#171;` and `&#187;`, or `&#xAB;` and `&#xBB;` work as well.
++These forms produce the same annotations as `<<` and `>>`. Generic types keep their existing syntax.
++
+ ## Comments
+ 
+ Comments can be entered within a class diagram, which will be ignored by the parser. Comments need to be on their own line, and must be prefaced with `%%` (double percent signs). Any text until the next newline will be treated as a comment, including any class diagram syntax.
+diff --git a/e2e/rendering/class/classDiagram-annotation-delimiters.spec.ts b/e2e/rendering/class/classDiagram-annotation-delimiters.spec.ts
+new file mode 100644
+index 00000000000..fbd6da43c05
+--- /dev/null
++++ b/e2e/rendering/class/classDiagram-annotation-delimiters.spec.ts
+@@ -0,0 +1,53 @@
++import { test, expect } from '@playwright/test';
++import { renderGraph } from '../../helpers/util.ts';
++
++for (const layout of ['dagre', 'elk'] as const) {
++  for (const htmlLabels of [false, true]) {
++    test(`class annotations with ${layout} and htmlLabels=${htmlLabels}`, async ({
++      page,
++    }, testInfo) => {
++      await renderGraph(
++        page,
++        testInfo,
++        `classDiagram
++          class UnicodeInline «interface» {
++            +run()
++          }
++          class UnicodeBody {
++            «service»
++            +String name
++          }
++          class EncodedInline &laquo;interface&raquo;
++          class EncodedBody {
++            &#xAB;service&#xBB;
++          }
++          class Legacy &lt;&lt;interface&gt;&gt;
++          class Container~T~ «interface» {
++            +List~List~String~~ values
++          }
++          UnicodeInline --> UnicodeBody
++          EncodedInline --> EncodedBody
++          Legacy --> Container`,
++        { layout, htmlLabels, screenshot: false }
++      );
++
++      for (const [name, annotation] of [
++        ['UnicodeInline', 'interface'],
++        ['UnicodeBody', 'service'],
++        ['EncodedInline', 'interface'],
++        ['EncodedBody', 'service'],
++        ['Legacy', 'interface'],
++        ['Container', 'interface'],
++      ]) {
++        const node = page.locator(`g[id*="-classId-${name}-"]`);
++        await expect(node).toHaveCount(1);
++        await expect(node.locator('.annotation-group')).toHaveText(`«${annotation}»`);
++        await expect(node.locator('.members-group')).not.toContainText(`«${annotation}»`);
++      }
++
++      await expect(page.locator('g[id*="-classId-Container-"] .members-group')).toContainText(
++        '+List<List<String>> values'
++      );
++    });
++  }
++}
+diff --git a/packages/mermaid/src/diagrams/class/classDb.ts b/packages/mermaid/src/diagrams/class/classDb.ts
+index c39a0c76df6..23d2c37e10c 100644
+--- a/packages/mermaid/src/diagrams/class/classDb.ts
++++ b/packages/mermaid/src/diagrams/class/classDb.ts
+@@ -33,6 +33,8 @@ const MERMAID_DOM_ID_PREFIX = 'classId-';
+ let classCounter = 0;
+ 
+ const sanitizeText = (txt: string) => common.sanitizeText(txt, getConfig());
++const annotationPattern =
++  /^(?:<<([\S\s]*)>>|(?:«|&laquo;|&#0*171;|&#[Xx]0*[Aa][Bb];)([\S\s]*)(?:»|&raquo;|&#0*187;|&#[Xx]0*[Bb][Bb];))$/;
+ 
+ export class ClassDB implements DiagramDB {
+   private relations: ClassRelation[] = [];
+@@ -269,7 +271,7 @@ export class ClassDB implements DiagramDB {
+    * Adds a member to the specified class
+    *
+    * @param className - The class name
+-   * @param member - The full name of the member. If the member is enclosed in `<<brackets>>` it is
++   * @param member - The full name of the member. If the member is enclosed in annotation delimiters it is
+    *   treated as an annotation If the member is ending with a closing bracket ) it is treated as a
+    *   method Otherwise the member will be treated as a normal property
+    * @public
+@@ -283,10 +285,11 @@ export class ClassDB implements DiagramDB {
+     if (typeof member === 'string') {
+       // Member can contain white spaces, we trim them out
+       const memberString = member.trim();
++      const annotation = annotationPattern.exec(memberString);
+ 
+-      if (memberString.startsWith('<<') && memberString.endsWith('>>')) {
++      if (annotation) {
+         // its an annotation
+-        theClass.annotations.push(sanitizeText(memberString.substring(2, memberString.length - 2)));
++        theClass.annotations.push(sanitizeText(annotation[1] ?? annotation[2]));
+       } else if (memberString.indexOf(')') > 0) {
+         //its a method
+         theClass.methods.push(new ClassMember(memberString, 'method'));
+diff --git a/packages/mermaid/src/diagrams/class/classDiagram.spec.ts b/packages/mermaid/src/diagrams/class/classDiagram.spec.ts
+index 457771bad42..8d829f92dee 100644
+--- a/packages/mermaid/src/diagrams/class/classDiagram.spec.ts
++++ b/packages/mermaid/src/diagrams/class/classDiagram.spec.ts
+@@ -1090,6 +1090,68 @@ foo()
+       parser.yy = classDb;
+     });
+ 
++    describe.each([
++      ['angle brackets', '<<', '>>'],
++      ['Unicode', '«', '»'],
++      ['named entities', '&laquo;', '&raquo;'],
++      ['decimal entities', '&#171;', '&#187;'],
++      ['hexadecimal entities', '&#xAB;', '&#xBB;'],
++      ['hexadecimal entities with leading zeros', '&#X00ab;', '&#X00bb;'],
++    ])('annotation delimiters: %s', (_name, open, close) => {
++      it.each([
++        ['standalone', `class Service\n${open}interface${close} Service`],
++        ['inline', `class Service ${open}interface${close}`],
++        ['class body', `class Service {\n${open}interface${close}\n+run()\n}`],
++      ])('recognizes a %s annotation', (_placement, definition) => {
++        parser.parse(`classDiagram\n${definition}`);
++
++        const service = classDb.getClass('Service');
++        expect(service.annotations).toEqual(['interface']);
++        expect(service.members).toHaveLength(0);
++      });
++
++      it('recognizes annotations inside a namespace', () => {
++        parser.parse(`classDiagram
++          namespace API {
++            class Service ${open}interface${close} {
++              +run()
++            }
++          }`);
++
++        const service = classDb.getClass('Service');
++        expect(service.annotations).toEqual(['interface']);
++        expect(service.parent).toBe('API');
++        expect(service.methods).toHaveLength(1);
++        expect(service.members).toHaveLength(0);
++      });
++    });
++
++    it('preserves nested generic types alongside Unicode annotations', () => {
++      parser.parse(`classDiagram
++        class Container~T~ «interface» {
++          +List~List~String~~ values
++          +get() List~List~String~~
++        }`);
++
++      const container = classDb.getClass('Container');
++      expect(container.annotations).toEqual(['interface']);
++      expect(container.type).toBe('T');
++      expect(container.members[0].getDisplayDetails().displayText).toBe(
++        '+List<List<String>> values'
++      );
++      expect(container.methods[0].getDisplayDetails().displayText).toBe(
++        '+get() : List<List<String>>'
++      );
++    });
++
++    it('preserves Unicode delimiters in quoted class names and generic parameters', () => {
++      parser.parse('classDiagram\nclass `«Literal»`\nclass Container~«Value»~');
++
++      expect(classDb.getClass('«Literal»').annotations).toEqual([]);
++      expect(classDb.getClass('Container').type).toBe('«Value»');
++      expect(classDb.getClass('Container').annotations).toEqual([]);
++    });
++
+     it('should handle class annotations', function () {
+       const str = 'classDiagram\n' + 'class Class1\n' + '<<interface>> Class1';
+       parser.parse(str);
+diff --git a/packages/mermaid/src/diagrams/class/parser/classDiagram.jison b/packages/mermaid/src/diagrams/class/parser/classDiagram.jison
+index fd46484643e..f06c4904c3f 100644
+--- a/packages/mermaid/src/diagrams/class/parser/classDiagram.jison
++++ b/packages/mermaid/src/diagrams/class/parser/classDiagram.jison
+@@ -94,6 +94,8 @@ Function arguments are optional: 'call <callback_name>()' simply executes 'callb
+ <*>"note"                       return 'NOTE';
+ <*>"<<"                         return 'ANNOTATION_START';
+ <*>">>"                         return 'ANNOTATION_END';
++<INITIAL,class,namespace-body>("«"|"&laquo;"|"&#"0*"171;"|"&#"[xX]0*[aA][bB]";") return 'ANNOTATION_START';
++<INITIAL,class,namespace-body>("»"|"&raquo;"|"&#"0*"187;"|"&#"[xX]0*[bB][bB]";") return 'ANNOTATION_END';
+ 
+ /*
+ ---interactivity command---
+diff --git a/packages/mermaid/src/docs/syntax/classDiagram.md b/packages/mermaid/src/docs/syntax/classDiagram.md
+index d01af517545..73886f6cb2d 100644
+--- a/packages/mermaid/src/docs/syntax/classDiagram.md
++++ b/packages/mermaid/src/docs/syntax/classDiagram.md
+@@ -570,6 +570,25 @@ class Color{
+ 
+ ```
+ 
++### Alternative annotation delimiters (v<MERMAID_RELEASE_VERSION>+)
++
++You can also use `«` and `»` instead of `<<` and `>>` in all three annotation forms:
++
++```mermaid-example
++classDiagram
++  class Shape «interface»
++  class Service
++  «service» Service
++  class Color {
++    «enumeration»
++    RED
++    BLUE
++  }
++```
++
++The HTML entities `&laquo;` and `&raquo;`, `&#171;` and `&#187;`, or `&#xAB;` and `&#xBB;` work as well.
++These forms produce the same annotations as `<<` and `>>`. Generic types keep their existing syntax.
++
+ ## Comments
+ 
+ Comments can be entered within a class diagram, which will be ignored by the parser. Comments need to be on their own line, and must be prefaced with `%%` (double percent signs). Any text until the next newline will be treated as a comment, including any class diagram syntax.

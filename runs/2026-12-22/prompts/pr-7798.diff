@@ -1,0 +1,193 @@
+diff --git a/.changeset/yummy-books-move.md b/.changeset/yummy-books-move.md
+new file mode 100644
+index 00000000000..5bb3dd3507e
+--- /dev/null
++++ b/.changeset/yummy-books-move.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: XY chart - fix chart when x label is written after data
+diff --git a/cypress/integration/rendering/xychart/xyChart.spec.js b/cypress/integration/rendering/xychart/xyChart.spec.js
+index 1aebf064e0b..15d27bf163b 100644
+--- a/cypress/integration/rendering/xychart/xyChart.spec.js
++++ b/cypress/integration/rendering/xychart/xyChart.spec.js
+@@ -1028,4 +1028,17 @@ describe('XY Chart', () => {
+       {}
+     );
+   });
++
++  it('should render correctly when X label is written after data', () => {
++    imgSnapshotTest(
++      `
++      xychart
++        title Price
++        bar [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]
++        line [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]
++        x-axis [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec]
++      `,
++      {}
++    );
++  });
+ });
+diff --git a/packages/mermaid/src/diagrams/xychart/chartBuilder/interfaces.ts b/packages/mermaid/src/diagrams/xychart/chartBuilder/interfaces.ts
+index a25c1f71317..6dd7aa61ffe 100644
+--- a/packages/mermaid/src/diagrams/xychart/chartBuilder/interfaces.ts
++++ b/packages/mermaid/src/diagrams/xychart/chartBuilder/interfaces.ts
+@@ -37,6 +37,7 @@ export interface LinePlotData {
+   title: string;
+   strokeFill: string;
+   strokeWidth: number;
++  values?: number[];
+   data: SimplePlotDataType;
+   pointLabels?: string[];
+ }
+@@ -48,6 +49,7 @@ export interface BarPlotData {
+    */
+   title: string;
+   fill: string;
++  values?: number[];
+   data: SimplePlotDataType;
+ }
+ 
+diff --git a/packages/mermaid/src/diagrams/xychart/xychartDb.spec.ts b/packages/mermaid/src/diagrams/xychart/xychartDb.spec.ts
+index 7187aa2f879..180d13f67ec 100644
+--- a/packages/mermaid/src/diagrams/xychart/xychartDb.spec.ts
++++ b/packages/mermaid/src/diagrams/xychart/xychartDb.spec.ts
+@@ -48,6 +48,7 @@ describe('xychartDb', () => {
+         { text: 'cat3', type: 'text' },
+       ]);
+       db.setBarData({ text: 'testBar', type: 'text' }, pts(10, 20, 30, 40, 50));
++      db.mapPlotData();
+ 
+       const chartData = db.getXYChartData();
+       // Should only have 3 data points matching the 3 categories
+@@ -66,6 +67,7 @@ describe('xychartDb', () => {
+         { text: 'B', type: 'text' },
+       ]);
+       db.setLineData({ text: 'testLine', type: 'text' }, pts(100, 200, 300, 400));
++      db.mapPlotData();
+ 
+       const chartData = db.getXYChartData();
+       expect(chartData.plots).toHaveLength(1);
+@@ -83,6 +85,7 @@ describe('xychartDb', () => {
+         { text: 'Z', type: 'text' },
+       ]);
+       db.setBarData({ text: 'exact', type: 'text' }, pts(5, 10, 15));
++      db.mapPlotData();
+ 
+       const chartData = db.getXYChartData();
+       expect(chartData.plots[0].data).toHaveLength(3);
+@@ -101,6 +104,7 @@ describe('xychartDb', () => {
+         { text: 'D', type: 'text' },
+       ]);
+       db.setBarData({ text: 'short', type: 'text' }, pts(1, 2));
++      db.mapPlotData();
+ 
+       const chartData = db.getXYChartData();
+       // categories.map produces entries for all 4 categories, with undefined for missing data
+@@ -115,6 +119,7 @@ describe('xychartDb', () => {
+       // Provide 4 values but only 2 categories. The value 999 should NOT
+       // affect the y-axis range since it belongs to an orphaned data point.
+       db.setBarData({ text: 'sales', type: 'text' }, pts(10, 50, 999, 800));
++      db.mapPlotData();
+ 
+       const chartData = db.getXYChartData();
+       // y-axis max should be 50, not 999
+diff --git a/packages/mermaid/src/diagrams/xychart/xychartDb.ts b/packages/mermaid/src/diagrams/xychart/xychartDb.ts
+index ef4049c99c4..e12c27d8509 100644
+--- a/packages/mermaid/src/diagrams/xychart/xychartDb.ts
++++ b/packages/mermaid/src/diagrams/xychart/xychartDb.ts
+@@ -46,10 +46,7 @@ function getChartDefaultThemeConfig(): XYChartThemeConfig {
+ }
+ function getChartDefaultConfig(): XYChartConfig {
+   const config = configApi.getConfig();
+-  return cleanAndMerge<XYChartConfig>(
+-    defaultConfig.xyChart as XYChartConfig,
+-    config.xyChart as XYChartConfig
+-  );
++  return cleanAndMerge<XYChartConfig>(defaultConfig.xyChart, config.xyChart as XYChartConfig);
+ }
+ 
+ function getChartDefaultData(): XYChartData {
+@@ -174,14 +171,14 @@ interface ParsedDataPoint {
+ function setLineData(title: NormalTextType, data: ParsedDataPoint[]) {
+   const values = data.map((d) => d.value);
+   const labels = data.map((d) => (d.label ? textSanitizer(d.label) : ''));
+-  const plotData = transformDataWithoutCategory(values);
+   const hasAnyLabel = labels.some((l) => l !== '');
+   xyChartData.plots.push({
+     type: 'line',
+     title: textSanitizer(title.text),
+     strokeFill: getPlotColorFromPalette(plotIndex),
+     strokeWidth: 2,
+-    data: plotData,
++    values: values,
++    data: [],
+     ...(hasAnyLabel ? { pointLabels: labels } : {}),
+   });
+   plotIndex++;
+@@ -189,20 +186,32 @@ function setLineData(title: NormalTextType, data: ParsedDataPoint[]) {
+ 
+ function setBarData(title: NormalTextType, data: ParsedDataPoint[]) {
+   const values = data.map((d) => d.value);
+-  const plotData = transformDataWithoutCategory(values);
+   xyChartData.plots.push({
+     type: 'bar',
+     title: textSanitizer(title.text),
+     fill: getPlotColorFromPalette(plotIndex),
+-    data: plotData,
++    values,
++    data: [],
+   });
+   plotIndex++;
+ }
+ 
++function mapPlotData(): void {
++  for (const plot of xyChartData.plots) {
++    if (plot.values) {
++      const plotData = transformDataWithoutCategory(plot.values);
++      plot.data = plotData;
++    }
++  }
++}
++
+ function getDrawableElem(): DrawableElem[] {
+   if (xyChartData.plots.length === 0) {
+     throw Error('No Plot to render, please provide a plot with some data');
+   }
++
++  mapPlotData();
++
+   xyChartData.title = getDiagramTitle();
+   return XYChartBuilder.build(xyChartConfig, xyChartData, xyChartThemeConfig, tmpSVGGroup);
+ }
+@@ -248,6 +257,7 @@ export default {
+   setLineData,
+   setBarData,
+   setTmpSVGG,
++  mapPlotData,
+   getChartThemeConfig,
+   getChartConfig,
+   getXYChartData,
+diff --git a/packages/mermaid/src/diagrams/xychart/xychartRenderer.ts b/packages/mermaid/src/diagrams/xychart/xychartRenderer.ts
+index 6eec6bc233d..190ef6e1e29 100644
+--- a/packages/mermaid/src/diagrams/xychart/xychartRenderer.ts
++++ b/packages/mermaid/src/diagrams/xychart/xychartRenderer.ts
+@@ -14,7 +14,6 @@ export const draw = (txt: string, id: string, _version: string, diagObj: Diagram
+   const db = diagObj.db as typeof XYChartDB;
+   const themeConfig = db.getChartThemeConfig();
+   const chartConfig = db.getChartConfig();
+-  const labelData = db.getXYChartData().plots[0].data.map((data) => data[1]);
+   function getDominantBaseLine(horizontalPos: TextVerticalPos) {
+     return horizontalPos === 'top' ? 'text-before-edge' : 'middle';
+   }
+@@ -47,6 +46,7 @@ export const draw = (txt: string, id: string, _version: string, diagObj: Diagram
+   db.setTmpSVGG(svg.append('g').attr('class', 'mermaid-tmp-group'));
+ 
+   const shapes: DrawableElem[] = db.getDrawableElem();
++  const labelData = db.getXYChartData().plots[0].data.map((data) => data[1]);
+ 
+   const groups: Record<string, any> = {};
+ 

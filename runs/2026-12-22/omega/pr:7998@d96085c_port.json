@@ -1,0 +1,3198 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T16:10:09.668Z",
+    "updatedAt": "2026-12-22T16:10:09.668Z",
+    "startedAt": "2026-12-22T15:45:55.495Z",
+    "endedAt": "2026-12-22T16:10:09.613Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:7998@d96085c",
+        "pr": 7998,
+        "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+        "createdAt": "2026-07-25T18:47:48Z",
+        "diagramType": "sankey",
+        "author": "Lfan-ke",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+        },
+        "ownerAnswer": {
+          "pr": 7998,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/7998",
+      "fixturesOutsideType": 0,
+      "checksGreen": true,
+      "blockedCheck": null,
+      "carried": true,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner",
+        "reviewer"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The Reviewer still asks for a change: Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+      "parkStep": "re_review",
+      "proofWritten": true,
+      "proofCarried": true
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:0:input",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T15:45:55.495Z",
+        "endedAt": "2026-12-22T15:45:55.496Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7998@d96085c",
+            "pr": 7998,
+            "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+            "createdAt": "2026-07-25T18:47:48Z",
+            "diagramType": "sankey",
+            "author": "Lfan-ke",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+            },
+            "ownerAnswer": {
+              "pr": 7998,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7998@d96085c",
+            "pr": 7998,
+            "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+            "createdAt": "2026-07-25T18:47:48Z",
+            "diagramType": "sankey",
+            "author": "Lfan-ke",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+            },
+            "ownerAnswer": {
+              "pr": 7998,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0d0c8080-43cf-4731-bc41-ec3dbc0f3245"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:1:proof",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T15:45:55.498Z",
+        "endedAt": "2026-12-22T15:46:38.762Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7998@d96085c",
+            "pr": 7998,
+            "title": "fix(sankey): allow non-ASCII characters in unquoted node names",
+            "createdAt": "2026-07-25T18:47:48Z",
+            "diagramType": "sankey",
+            "author": "Lfan-ke",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+            },
+            "ownerAnswer": {
+              "pr": 7998,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v12's runtime rejects unquoted non-ASCII sankey names and v13 deliberately keeps that (\"Names stay printable ASCII\", `290-sankey.md` and `sankey.ebnf`), so accepting them changes v12 syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` (D636), and none names this PR."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_28cd3533-953d-471c-945b-9354325d21c1",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 7,
+            "values": 7
+          },
+          "metadata": {
+            "durationMs": 43258,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_28cd3533-953d-471c-945b-9354325d21c1",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 7,
+            "values": 7
+          },
+          "metadata": {
+            "durationMs": 43258,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2552ca14-fdea-445d-8a9d-686921d5b884"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:2:base_run",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T15:46:38.763Z",
+        "endedAt": "2026-12-22T15:46:40.785Z",
+        "input": {
+          "id": "tool_call_28cd3533-953d-471c-945b-9354325d21c1",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 7,
+            "values": 7
+          },
+          "metadata": {
+            "durationMs": 43258,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_dce0b305-9695-4077-9188-0abc47750e7f",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2018,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_dce0b305-9695-4077-9188-0abc47750e7f",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2018,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b5c0b6c8-03b8-4f27-92d8-a311df828f69"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:3:port",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T15:46:40.786Z",
+        "endedAt": "2026-12-22T15:56:48.242Z",
+        "input": {
+          "id": "tool_call_dce0b305-9695-4077-9188-0abc47750e7f",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2018,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_aca920c3-400c-4b99-8fb1-d6b6c28cbce0",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 607449,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_aca920c3-400c-4b99-8fb1-d6b6c28cbce0",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 607449,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c1c13055-8d2b-4d53-a7b0-14eac7d89282"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:4:proof_again",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T15:56:48.244Z",
+        "endedAt": "2026-12-22T15:56:48.248Z",
+        "input": {
+          "id": "tool_call_aca920c3-400c-4b99-8fb1-d6b6c28cbce0",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 607449,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0f3761ed-5a28-4f67-be62-d2981fab743c",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0f3761ed-5a28-4f67-be62-d2981fab743c",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f1aec180-6fc3-41c5-8fd9-259efdd34a72"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:5:base_again",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T15:56:48.248Z",
+        "endedAt": "2026-12-22T15:56:48.252Z",
+        "input": {
+          "id": "tool_call_0f3761ed-5a28-4f67-be62-d2981fab743c",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ffd7540c-1fee-4118-a278-fbe241d2b233",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ffd7540c-1fee-4118-a278-fbe241d2b233",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f6ee4c08-c114-489c-8117-75490789428c"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:6:port_again",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T15:56:48.252Z",
+        "endedAt": "2026-12-22T15:56:48.255Z",
+        "input": {
+          "id": "tool_call_ffd7540c-1fee-4118-a278-fbe241d2b233",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f57df05a-59b0-4d63-b82b-b0d57a9427ed",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f57df05a-59b0-4d63-b82b-b0d57a9427ed",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c097dc89-cb01-4ad5-9ff5-11b7e8e62215"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:7:examine",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T15:56:48.256Z",
+        "endedAt": "2026-12-22T15:57:27.626Z",
+        "input": {
+          "id": "tool_call_f57df05a-59b0-4d63-b82b-b0d57a9427ed",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_36e98914-6876-4514-912c-e56a66707e65",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "generated files and package tests",
+            "sentence": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 2 failed tests the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.7,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "not_run",
+                "seconds": 15.2,
+                "sentence": "The program regenerated 1 of 4 generated-files steps after the Porter's edit; these did not run: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config"
+                  ],
+                  "failed": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 250.7,
+                "sentence": "The program rewrote the v12 capture of sankey in 250.7 seconds, as the Porter asked.",
+                "data": {
+                  "type": "sankey",
+                  "seconds": 250.7,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "blocked",
+                "seconds": 5,
+                "sentence": "The generated files check found 3 that the pin did not have: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "found": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.3,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 10.2,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 2 failed tests the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config",
+                    "packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.6,
+                "sentence": "Lint found no error in 12 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964.",
+                "data": {
+                  "decision": "D964",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The generated files check printed:\u000aok     packages/language-service-monaco (gen --check) (0.9 s)\u000a(node:33672) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm gen:fonts --check (1.1 s)\u000a(node:33667) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     packages/language-service-codemirror (gen --check) (1.1 s)\u000a(node:33673) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     tsx tools/workspace/sync-cli.ts --check (1.1 s)\u000a(node:33670) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aFAILED pnpm check:grammar (1.3 s)\u000a<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:143\u000a        throw new Error(`${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}`);\u000a              ^\u000a\u000aError: Text: no NON_ESCAPED_TEXT rule /[\\x20-\\x21\\x23-\\x2B\\x2D-\\x7E]*/ in csv\u000a    at <anonymous> (<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:143:15)\u000a    at Array.map (<anonymous>)\u000a    at categoryTable (<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:132:24)\u000a    at categoriesModule (<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:172:30)\u000a    at generateFor (<worktrees>/pr-7998/tools/gen-grammar/src/generate.ts:225:7)\u000a    at generate (<worktrees>/pr-7998/tools/gen-grammar/src/generate.ts:252:26)\u000a    at <anonymous> (<worktrees>/pr-7998/tools/gen-grammar/src/cli.ts:15:15)\u000a    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\u000a    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:646:26)\u000a    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\u000a\u000aNode.js v26.3.1\u000aok     pnpm gen:registry --check (1.6 s)\u000a(node:33668) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm check:config (1.7 s)\u000a(node:33669) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     vitest run packages/language-service/src/goldens.spec.ts -t no-diagram (2.1 s)\u000a\u000a RUN  v4.1.12 <worktrees>/pr-7998\u000a\u000a\u000a Test Files  1 passed (1)\u000a      Tests  1 passed | 1063 skipped (1064)\u000a   Start at  21:26:52\u000a   Duration  1.45s (transform 22.67s, setup 0ms, import 259ms, tests 1.03s, environment 0ms)\u000aok     pnpm gen:theme --check (4.3 s)\u000a(node:33671) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000a(node:33657) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000aGenerated files are stale. Run the step that writes them and commit the result:\u000a  `pnpm gen:grammar`\u000aor run `pnpm regen` for every step.\u000a\u000aThe package tests check printed:\u000apackages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config\u000aAssertionError: expected [ …(5) ] to deeply equal [ Array(4) ]\u000a    at <worktrees>/pr-7998/packages/conformance/src/sankey/layout-d3.spec.ts:145:29\u000a    at file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences\u000aAssertionError: expected [ …(30) ] to deeply equal []\u000a    at checkSentences (<worktrees>/pr-7998/packages/conformance/src/grammar-sentences.ts:78:30)\u000a    at <worktrees>/pr-7998/packages/conformance/src/sankey/grammar/sentences.spec.ts:17:7\u000a    at async file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 39366,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_36e98914-6876-4514-912c-e56a66707e65",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "generated files and package tests",
+            "sentence": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 2 failed tests the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.7,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "not_run",
+                "seconds": 15.2,
+                "sentence": "The program regenerated 1 of 4 generated-files steps after the Porter's edit; these did not run: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config"
+                  ],
+                  "failed": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 250.7,
+                "sentence": "The program rewrote the v12 capture of sankey in 250.7 seconds, as the Porter asked.",
+                "data": {
+                  "type": "sankey",
+                  "seconds": 250.7,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "blocked",
+                "seconds": 5,
+                "sentence": "The generated files check found 3 that the pin did not have: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "found": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.3,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 10.2,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 2 failed tests the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config",
+                    "packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.6,
+                "sentence": "Lint found no error in 12 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964.",
+                "data": {
+                  "decision": "D964",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The generated files check printed:\u000aok     packages/language-service-monaco (gen --check) (0.9 s)\u000a(node:33672) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm gen:fonts --check (1.1 s)\u000a(node:33667) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     packages/language-service-codemirror (gen --check) (1.1 s)\u000a(node:33673) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     tsx tools/workspace/sync-cli.ts --check (1.1 s)\u000a(node:33670) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aFAILED pnpm check:grammar (1.3 s)\u000a<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:143\u000a        throw new Error(`${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}`);\u000a              ^\u000a\u000aError: Text: no NON_ESCAPED_TEXT rule /[\\x20-\\x21\\x23-\\x2B\\x2D-\\x7E]*/ in csv\u000a    at <anonymous> (<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:143:15)\u000a    at Array.map (<anonymous>)\u000a    at categoryTable (<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:132:24)\u000a    at categoriesModule (<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:172:30)\u000a    at generateFor (<worktrees>/pr-7998/tools/gen-grammar/src/generate.ts:225:7)\u000a    at generate (<worktrees>/pr-7998/tools/gen-grammar/src/generate.ts:252:26)\u000a    at <anonymous> (<worktrees>/pr-7998/tools/gen-grammar/src/cli.ts:15:15)\u000a    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\u000a    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:646:26)\u000a    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\u000a\u000aNode.js v26.3.1\u000aok     pnpm gen:registry --check (1.6 s)\u000a(node:33668) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm check:config (1.7 s)\u000a(node:33669) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     vitest run packages/language-service/src/goldens.spec.ts -t no-diagram (2.1 s)\u000a\u000a RUN  v4.1.12 <worktrees>/pr-7998\u000a\u000a\u000a Test Files  1 passed (1)\u000a      Tests  1 passed | 1063 skipped (1064)\u000a   Start at  21:26:52\u000a   Duration  1.45s (transform 22.67s, setup 0ms, import 259ms, tests 1.03s, environment 0ms)\u000aok     pnpm gen:theme --check (4.3 s)\u000a(node:33671) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000a(node:33657) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000aGenerated files are stale. Run the step that writes them and commit the result:\u000a  `pnpm gen:grammar`\u000aor run `pnpm regen` for every step.\u000a\u000aThe package tests check printed:\u000apackages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config\u000aAssertionError: expected [ …(5) ] to deeply equal [ Array(4) ]\u000a    at <worktrees>/pr-7998/packages/conformance/src/sankey/layout-d3.spec.ts:145:29\u000a    at file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences\u000aAssertionError: expected [ …(30) ] to deeply equal []\u000a    at checkSentences (<worktrees>/pr-7998/packages/conformance/src/grammar-sentences.ts:78:30)\u000a    at <worktrees>/pr-7998/packages/conformance/src/sankey/grammar/sentences.spec.ts:17:7\u000a    at async file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 39366,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0760c3f7-4c6f-439e-8e26-33d3c035bbba"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:8:send_back",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T15:57:27.629Z",
+        "endedAt": "2026-12-22T15:59:45.563Z",
+        "input": {
+          "id": "tool_call_36e98914-6876-4514-912c-e56a66707e65",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "generated files and package tests",
+            "sentence": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 2 failed tests the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.7,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "not_run",
+                "seconds": 15.2,
+                "sentence": "The program regenerated 1 of 4 generated-files steps after the Porter's edit; these did not run: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config"
+                  ],
+                  "failed": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 250.7,
+                "sentence": "The program rewrote the v12 capture of sankey in 250.7 seconds, as the Porter asked.",
+                "data": {
+                  "type": "sankey",
+                  "seconds": 250.7,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "blocked",
+                "seconds": 5,
+                "sentence": "The generated files check found 3 that the pin did not have: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "found": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.3,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 10.2,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 2 failed tests the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config",
+                    "packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.6,
+                "sentence": "Lint found no error in 12 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964.",
+                "data": {
+                  "decision": "D964",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The generated files check printed:\u000aok     packages/language-service-monaco (gen --check) (0.9 s)\u000a(node:33672) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm gen:fonts --check (1.1 s)\u000a(node:33667) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     packages/language-service-codemirror (gen --check) (1.1 s)\u000a(node:33673) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     tsx tools/workspace/sync-cli.ts --check (1.1 s)\u000a(node:33670) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aFAILED pnpm check:grammar (1.3 s)\u000a<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:143\u000a        throw new Error(`${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}`);\u000a              ^\u000a\u000aError: Text: no NON_ESCAPED_TEXT rule /[\\x20-\\x21\\x23-\\x2B\\x2D-\\x7E]*/ in csv\u000a    at <anonymous> (<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:143:15)\u000a    at Array.map (<anonymous>)\u000a    at categoryTable (<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:132:24)\u000a    at categoriesModule (<worktrees>/pr-7998/tools/gen-grammar/src/categories.ts:172:30)\u000a    at generateFor (<worktrees>/pr-7998/tools/gen-grammar/src/generate.ts:225:7)\u000a    at generate (<worktrees>/pr-7998/tools/gen-grammar/src/generate.ts:252:26)\u000a    at <anonymous> (<worktrees>/pr-7998/tools/gen-grammar/src/cli.ts:15:15)\u000a    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\u000a    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:646:26)\u000a    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\u000a\u000aNode.js v26.3.1\u000aok     pnpm gen:registry --check (1.6 s)\u000a(node:33668) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm check:config (1.7 s)\u000a(node:33669) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     vitest run packages/language-service/src/goldens.spec.ts -t no-diagram (2.1 s)\u000a\u000a RUN  v4.1.12 <worktrees>/pr-7998\u000a\u000a\u000a Test Files  1 passed (1)\u000a      Tests  1 passed | 1063 skipped (1064)\u000a   Start at  21:26:52\u000a   Duration  1.45s (transform 22.67s, setup 0ms, import 259ms, tests 1.03s, environment 0ms)\u000aok     pnpm gen:theme --check (4.3 s)\u000a(node:33671) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000a(node:33657) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000aGenerated files are stale. Run the step that writes them and commit the result:\u000a  `pnpm gen:grammar`\u000aor run `pnpm regen` for every step.\u000a\u000aThe package tests check printed:\u000apackages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config\u000aAssertionError: expected [ …(5) ] to deeply equal [ Array(4) ]\u000a    at <worktrees>/pr-7998/packages/conformance/src/sankey/layout-d3.spec.ts:145:29\u000a    at file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences\u000aAssertionError: expected [ …(30) ] to deeply equal []\u000a    at checkSentences (<worktrees>/pr-7998/packages/conformance/src/grammar-sentences.ts:78:30)\u000a    at <worktrees>/pr-7998/packages/conformance/src/sankey/grammar/sentences.spec.ts:17:7\u000a    at async file://<worktrees>/pr-7998/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 39366,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c706ae21-157a-4420-8f58-0087b266480c",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 2 failed tests the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 137926,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c706ae21-157a-4420-8f58-0087b266480c",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 2 failed tests the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 137926,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_29e47517-3131-40a9-b24b-85b28b92a30b"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:9:re_examine",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T15:59:45.565Z",
+        "endedAt": "2026-12-22T16:00:36.290Z",
+        "input": {
+          "id": "tool_call_c706ae21-157a-4420-8f58-0087b266480c",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 2 failed tests the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 137926,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bc7d7176-ee78-4437-96b9-a316812ecccd",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 16.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 22,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 12.2,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.6,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964.",
+                "data": {
+                  "decision": "D964",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 50718,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bc7d7176-ee78-4437-96b9-a316812ecccd",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 16.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 22,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 12.2,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.6,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964.",
+                "data": {
+                  "decision": "D964",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 50718,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_cb9f99b8-5bcc-412c-b346-5e335032397a"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:10:review",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T16:00:36.293Z",
+        "endedAt": "2026-12-22T16:01:20.919Z",
+        "input": {
+          "id": "tool_call_bc7d7176-ee78-4437-96b9-a316812ecccd",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 16.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 22,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 12.2,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.6,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964.",
+                "data": {
+                  "decision": "D964",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 50718,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e3308133-c78d-407e-bd51-d978758aecc4",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Update the stale rename golden `packages/language-service/goldens/sankey/rename/refused-ascii.{mmd,out}` (`Café` is now accepted, so keep a refused case with a control character and add an accepted non-ASCII one), run the `packages/language-service` tests, and name D398's \"refuses a name with characters outside printable ASCII\" clause as amended in `v13/docs/decisions/D964.md`.",
+            "notes": [
+              "The comment at `packages/diagram-sankey/src/parser/tokens.ts:21` gives the text pattern as `\\xA0-\\uFFFF`, without the U+FB02 exclusion the lexer applies.",
+              "The header comments at `packages/conformance/src/sankey/lexer-parity.spec.ts:18` and `grammar/sankey-grammar.ts:53` describe the stall as \"outside printable ASCII\", which is still true of v12 but no longer of v13.",
+              "ASCII_HINT` in `packages/diagram-sankey/src/parser/parser.ts:112` now holds a message about control characters, so its name is out of date.",
+              "The U+FB02 exclusion has no direct lexer or parser test with a literal `ﬂ` in a name; only entities exercise it.",
+              "The changeset summary mentions only unquoted names, while quoted names now accept these characters too."
+            ]
+          },
+          "metadata": {
+            "durationMs": 44613,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e3308133-c78d-407e-bd51-d978758aecc4",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Update the stale rename golden `packages/language-service/goldens/sankey/rename/refused-ascii.{mmd,out}` (`Café` is now accepted, so keep a refused case with a control character and add an accepted non-ASCII one), run the `packages/language-service` tests, and name D398's \"refuses a name with characters outside printable ASCII\" clause as amended in `v13/docs/decisions/D964.md`.",
+            "notes": [
+              "The comment at `packages/diagram-sankey/src/parser/tokens.ts:21` gives the text pattern as `\\xA0-\\uFFFF`, without the U+FB02 exclusion the lexer applies.",
+              "The header comments at `packages/conformance/src/sankey/lexer-parity.spec.ts:18` and `grammar/sankey-grammar.ts:53` describe the stall as \"outside printable ASCII\", which is still true of v12 but no longer of v13.",
+              "ASCII_HINT` in `packages/diagram-sankey/src/parser/parser.ts:112` now holds a message about control characters, so its name is out of date.",
+              "The U+FB02 exclusion has no direct lexer or parser test with a literal `ﬂ` in a name; only entities exercise it.",
+              "The changeset summary mentions only unquoted names, while quoted names now accept these characters too."
+            ]
+          },
+          "metadata": {
+            "durationMs": 44613,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a69cbca9-86f1-448f-92c5-370bf9022e34"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:11:review_send_back",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T16:01:20.925Z",
+        "endedAt": "2026-12-22T16:06:16.620Z",
+        "input": {
+          "id": "tool_call_e3308133-c78d-407e-bd51-d978758aecc4",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Update the stale rename golden `packages/language-service/goldens/sankey/rename/refused-ascii.{mmd,out}` (`Café` is now accepted, so keep a refused case with a control character and add an accepted non-ASCII one), run the `packages/language-service` tests, and name D398's \"refuses a name with characters outside printable ASCII\" clause as amended in `v13/docs/decisions/D964.md`.",
+            "notes": [
+              "The comment at `packages/diagram-sankey/src/parser/tokens.ts:21` gives the text pattern as `\\xA0-\\uFFFF`, without the U+FB02 exclusion the lexer applies.",
+              "The header comments at `packages/conformance/src/sankey/lexer-parity.spec.ts:18` and `grammar/sankey-grammar.ts:53` describe the stall as \"outside printable ASCII\", which is still true of v12 but no longer of v13.",
+              "ASCII_HINT` in `packages/diagram-sankey/src/parser/parser.ts:112` now holds a message about control characters, so its name is out of date.",
+              "The U+FB02 exclusion has no direct lexer or parser test with a literal `ﬂ` in a name; only entities exercise it.",
+              "The changeset summary mentions only unquoted names, while quoted names now accept these characters too."
+            ]
+          },
+          "metadata": {
+            "durationMs": 44613,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3d430010-9dd2-43c2-90bf-0af4883c0c84",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Update the stale rename golden `packages/language-service/goldens/sankey/rename/refused-ascii.{mmd,out}` (`Café` is now accepted, so keep a refused case with a control character and add an accepted non-ASCII one), run the `packages/language-service` tests, and name D398's \"refuses a name with characters outside printable ASCII\" clause as amended in `v13/docs/decisions/D964.md`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 295682,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3d430010-9dd2-43c2-90bf-0af4883c0c84",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Update the stale rename golden `packages/language-service/goldens/sankey/rename/refused-ascii.{mmd,out}` (`Café` is now accepted, so keep a refused case with a control character and add an accepted non-ASCII one), run the `packages/language-service` tests, and name D398's \"refuses a name with characters outside printable ASCII\" clause as amended in `v13/docs/decisions/D964.md`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 295682,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4070d8b6-4392-487f-9539-ecf653c82fe9"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:12:review_examine",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T16:06:16.624Z",
+        "endedAt": "2026-12-22T16:09:11.079Z",
+        "input": {
+          "id": "tool_call_3d430010-9dd2-43c2-90bf-0af4883c0c84",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Update the stale rename golden `packages/language-service/goldens/sankey/rename/refused-ascii.{mmd,out}` (`Café` is now accepted, so keep a refused case with a control character and add an accepted non-ASCII one), run the `packages/language-service` tests, and name D398's \"refuses a name with characters outside printable ASCII\" clause as amended in `v13/docs/decisions/D964.md`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 295682,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_be80dfa4-4ae1-4f4e-849f-521b83aec7d7",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 4.5,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 249.2,
+                "sentence": "The program rewrote the v12 capture of sankey in 249.2 seconds, as the Porter asked.",
+                "data": {
+                  "type": "sankey",
+                  "seconds": 249.2,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 25.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 131.3,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.3,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964.",
+                "data": {
+                  "decision": "D964",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 174444,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_be80dfa4-4ae1-4f4e-849f-521b83aec7d7",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 4.5,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 249.2,
+                "sentence": "The program rewrote the v12 capture of sankey in 249.2 seconds, as the Porter asked.",
+                "data": {
+                  "type": "sankey",
+                  "seconds": 249.2,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 25.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 131.3,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.3,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964.",
+                "data": {
+                  "decision": "D964",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 174444,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9595cecc-1831-43e4-a9c1-876943669378"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:13:late_send_back",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T16:09:11.083Z",
+        "endedAt": "2026-12-22T16:09:11.089Z",
+        "input": {
+          "id": "tool_call_be80dfa4-4ae1-4f4e-849f-521b83aec7d7",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 4.5,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 249.2,
+                "sentence": "The program rewrote the v12 capture of sankey in 249.2 seconds, as the Porter asked.",
+                "data": {
+                  "type": "sankey",
+                  "seconds": 249.2,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 25.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 131.3,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.3,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964.",
+                "data": {
+                  "decision": "D964",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 174444,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4b7a6221-5511-4a5e-8403-7da404b93eb1",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4b7a6221-5511-4a5e-8403-7da404b93eb1",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d8093a20-59b1-4e18-a47e-a44e77c963ef"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:14:late_examine",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T16:09:11.090Z",
+        "endedAt": "2026-12-22T16:09:11.094Z",
+        "input": {
+          "id": "tool_call_4b7a6221-5511-4a5e-8403-7da404b93eb1",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_57a820b0-d711-4272-90ed-f9c5f5458a04",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_57a820b0-d711-4272-90ed-f9c5f5458a04",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2b6fda29-dc7e-44a5-be24-b2eb14e57c34"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:15:re_review",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T16:09:11.094Z",
+        "endedAt": "2026-12-22T16:10:09.573Z",
+        "input": {
+          "id": "tool_call_57a820b0-d711-4272-90ed-f9c5f5458a04",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_02760ae1-5870-4cf7-b641-ed03dceca4b7",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+            "notes": [
+              "ASCII_HINT` in `parser.ts:112` is also used for a literal U+FB02, so the error reads \"got `ﬂ`; sankey text takes no control characters\", which gives the wrong reason.",
+              "The pattern in the comment at `tokens.ts:21` is `\\xA0-\\uFFFF` and omits the U+FB02 exclusion that the lexer and grammar apply.",
+              "The header of `lexer-parity.spec.ts` (lines 18-26) still says v13 writes a `Kind.Error` over `é` and line separators, which only the later `D964_CHARS` comment corrects.",
+              "non-ascii-nodes.spec.ts` tests `parseSankey` only, so a `render()` assertion would also cover the public seam."
+            ]
+          },
+          "metadata": {
+            "durationMs": 58466,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_02760ae1-5870-4cf7-b641-ed03dceca4b7",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+            "notes": [
+              "ASCII_HINT` in `parser.ts:112` is also used for a literal U+FB02, so the error reads \"got `ﬂ`; sankey text takes no control characters\", which gives the wrong reason.",
+              "The pattern in the comment at `tokens.ts:21` is `\\xA0-\\uFFFF` and omits the U+FB02 exclusion that the lexer and grammar apply.",
+              "The header of `lexer-parity.spec.ts` (lines 18-26) still says v13 writes a `Kind.Error` over `é` and line separators, which only the later `D964_CHARS` comment corrects.",
+              "non-ascii-nodes.spec.ts` tests `parseSankey` only, so a `render()` assertion would also cover the public seam."
+            ]
+          },
+          "metadata": {
+            "durationMs": 58466,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_77e6c55f-2053-4201-b477-66614611fdc9"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:16:commit",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T16:10:09.580Z",
+        "endedAt": "2026-12-22T16:10:09.588Z",
+        "input": {
+          "id": "tool_call_02760ae1-5870-4cf7-b641-ed03dceca4b7",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+            "notes": [
+              "ASCII_HINT` in `parser.ts:112` is also used for a literal U+FB02, so the error reads \"got `ﬂ`; sankey text takes no control characters\", which gives the wrong reason.",
+              "The pattern in the comment at `tokens.ts:21` is `\\xA0-\\uFFFF` and omits the U+FB02 exclusion that the lexer and grammar apply.",
+              "The header of `lexer-parity.spec.ts` (lines 18-26) still says v13 writes a `Kind.Error` over `é` and line separators, which only the later `D964_CHARS` comment corrects.",
+              "non-ascii-nodes.spec.ts` tests `parseSankey` only, so a `render()` assertion would also cover the public seam."
+            ]
+          },
+          "metadata": {
+            "durationMs": 58466,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0341ad22-1e98-4364-bf5c-e25c1eb11c21",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0341ad22-1e98-4364-bf5c-e25c1eb11c21",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a6f32f46-4ffd-4e06-9218-44fc98f0d059"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:17:push",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T16:10:09.591Z",
+        "endedAt": "2026-12-22T16:10:09.599Z",
+        "input": {
+          "id": "tool_call_0341ad22-1e98-4364-bf5c-e25c1eb11c21",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ddedd3d2-9f0c-4218-8d1e-03ec6dad5d6c",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ddedd3d2-9f0c-4218-8d1e-03ec6dad5d6c",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_64692a16-55c7-4b06-a42c-87c8f0707e98"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:18:open_pr",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T16:10:09.601Z",
+        "endedAt": "2026-12-22T16:10:09.609Z",
+        "input": {
+          "id": "tool_call_ddedd3d2-9f0c-4218-8d1e-03ec6dad5d6c",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a6464995-2487-4d29-8427-10723294fecf",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7998",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Reviewer still asks for a change: Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+            "parkStep": "re_review",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a6464995-2487-4d29-8427-10723294fecf",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7998",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Reviewer still asks for a change: Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+            "parkStep": "re_review",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1ab03d5d-79d9-44d3-b9a2-66c0e345c5d0"
+        ]
+      },
+      {
+        "id": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb:19:final",
+        "runId": "workflow_run_7bd1209e-148a-42a1-baed-049f9d438dbb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_a26a0067-21b9-4df3-995e-2366469efa70",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T16:10:09.611Z",
+        "endedAt": "2026-12-22T16:10:09.612Z",
+        "input": {
+          "branch": "port/7998",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Reviewer still asks for a change: Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+          "parkStep": "re_review",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "output": {
+          "branch": "port/7998",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Reviewer still asks for a change: Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.",
+          "parkStep": "re_review",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d771d0ae-d929-4814-9576-f5ead99649ef",
+          "workflow_checkpoint_44e921e7-840d-4e1f-9d06-1d83d31dec1d"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_0d0c8080-43cf-4731-bc41-ec3dbc0f3245",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T15:45:55.497Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2552ca14-fdea-445d-8a9d-686921d5b884",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T15:46:38.763Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b5c0b6c8-03b8-4f27-92d8-a311df828f69",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T15:46:40.786Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c1c13055-8d2b-4d53-a7b0-14eac7d89282",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T15:56:48.242Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f1aec180-6fc3-41c5-8fd9-259efdd34a72",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T15:56:48.248Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f6ee4c08-c114-489c-8117-75490789428c",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T15:56:48.252Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c097dc89-cb01-4ad5-9ff5-11b7e8e62215",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T15:56:48.255Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0760c3f7-4c6f-439e-8e26-33d3c035bbba",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T15:57:27.628Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_29e47517-3131-40a9-b24b-85b28b92a30b",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T15:59:45.563Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_cb9f99b8-5bcc-412c-b346-5e335032397a",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T16:00:36.292Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a69cbca9-86f1-448f-92c5-370bf9022e34",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T16:01:20.921Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4070d8b6-4392-487f-9539-ecf653c82fe9",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T16:06:16.621Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9595cecc-1831-43e4-a9c1-876943669378",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T16:09:11.081Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d8093a20-59b1-4e18-a47e-a44e77c963ef",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T16:09:11.089Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2b6fda29-dc7e-44a5-be24-b2eb14e57c34",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T16:09:11.094Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_77e6c55f-2053-4201-b477-66614611fdc9",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T16:10:09.575Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a6f32f46-4ffd-4e06-9218-44fc98f0d059",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T16:10:09.588Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_64692a16-55c7-4b06-a42c-87c8f0707e98",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T16:10:09.599Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1ab03d5d-79d9-44d3-b9a2-66c0e345c5d0",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T16:10:09.609Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d771d0ae-d929-4814-9576-f5ead99649ef",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T16:10:09.612Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_44e921e7-840d-4e1f-9d06-1d83d31dec1d",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T16:10:09.613Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7998@d96085c/port",
+      "runId": "pr:7998@d96085c/port"
+    }
+  }
+}

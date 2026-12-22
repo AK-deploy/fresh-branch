@@ -1,0 +1,3183 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T17:18:05.322Z",
+    "updatedAt": "2026-12-22T17:18:05.322Z",
+    "startedAt": "2026-12-22T16:53:15.368Z",
+    "endedAt": "2026-12-22T17:18:05.201Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:8295@9a3df83",
+        "pr": 8295,
+        "title": "fix(sankey): allow non-ASCII characters in labels",
+        "createdAt": "2026-09-23T08:01:49Z",
+        "diagramType": "sankey",
+        "author": "zlllw",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 deliberately matches v12's runtime, which rejects non-ASCII sankey text (`TEXTDATA` is printable ASCII only; v13's lexer and `parse.spec.ts` ~L275 report \"sankey text takes printable ASCII characters only\"). So the PR's fix would make v13 accept input v12 rejects, and no D-id or divergence entry (`packages/conformance/divergences/sankey.json`) approves that. D398 also has sankey rename refuse names outside printable ASCII, and D561 states that sankey rejects an entity code, as v12 does. A maintainer must answer with a new `v13/docs/decisions/D<n>.md` before anyone ports it."
+        },
+        "ownerAnswer": {
+          "pr": 8295,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "v13 deliberately matches v12's runtime, which rejects non-ASCII sankey text (`TEXTDATA` is printable ASCII only; v13's lexer and `parse.spec.ts` ~L275 report \"sankey text takes printable ASCII characters only\"). So the PR's fix would make v13 accept input v12 rejects, and no D-id or divergence entry (`packages/conformance/divergences/sankey.json`) approves that. D398 also has sankey rename refuse names outside printable ASCII, and D561 states that sankey rejects an entity code, as v12 does. A maintainer must answer with a new `v13/docs/decisions/D<n>.md` before anyone ports it."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/8295",
+      "fixturesOutsideType": 0,
+      "checksGreen": false,
+      "blockedCheck": "proof run and package tests",
+      "carried": true,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner",
+        "reviewer"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+      "parkStep": "review_examine",
+      "proofWritten": true,
+      "proofCarried": true
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:0:input",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T16:53:15.369Z",
+        "endedAt": "2026-12-22T16:53:15.369Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8295@9a3df83",
+            "pr": 8295,
+            "title": "fix(sankey): allow non-ASCII characters in labels",
+            "createdAt": "2026-09-23T08:01:49Z",
+            "diagramType": "sankey",
+            "author": "zlllw",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 deliberately matches v12's runtime, which rejects non-ASCII sankey text (`TEXTDATA` is printable ASCII only; v13's lexer and `parse.spec.ts` ~L275 report \"sankey text takes printable ASCII characters only\"). So the PR's fix would make v13 accept input v12 rejects, and no D-id or divergence entry (`packages/conformance/divergences/sankey.json`) approves that. D398 also has sankey rename refuse names outside printable ASCII, and D561 states that sankey rejects an entity code, as v12 does. A maintainer must answer with a new `v13/docs/decisions/D<n>.md` before anyone ports it."
+            },
+            "ownerAnswer": {
+              "pr": 8295,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13 deliberately matches v12's runtime, which rejects non-ASCII sankey text (`TEXTDATA` is printable ASCII only; v13's lexer and `parse.spec.ts` ~L275 report \"sankey text takes printable ASCII characters only\"). So the PR's fix would make v13 accept input v12 rejects, and no D-id or divergence entry (`packages/conformance/divergences/sankey.json`) approves that. D398 also has sankey rename refuse names outside printable ASCII, and D561 states that sankey rejects an entity code, as v12 does. A maintainer must answer with a new `v13/docs/decisions/D<n>.md` before anyone ports it."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8295@9a3df83",
+            "pr": 8295,
+            "title": "fix(sankey): allow non-ASCII characters in labels",
+            "createdAt": "2026-09-23T08:01:49Z",
+            "diagramType": "sankey",
+            "author": "zlllw",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 deliberately matches v12's runtime, which rejects non-ASCII sankey text (`TEXTDATA` is printable ASCII only; v13's lexer and `parse.spec.ts` ~L275 report \"sankey text takes printable ASCII characters only\"). So the PR's fix would make v13 accept input v12 rejects, and no D-id or divergence entry (`packages/conformance/divergences/sankey.json`) approves that. D398 also has sankey rename refuse names outside printable ASCII, and D561 states that sankey rejects an entity code, as v12 does. A maintainer must answer with a new `v13/docs/decisions/D<n>.md` before anyone ports it."
+            },
+            "ownerAnswer": {
+              "pr": 8295,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13 deliberately matches v12's runtime, which rejects non-ASCII sankey text (`TEXTDATA` is printable ASCII only; v13's lexer and `parse.spec.ts` ~L275 report \"sankey text takes printable ASCII characters only\"). So the PR's fix would make v13 accept input v12 rejects, and no D-id or divergence entry (`packages/conformance/divergences/sankey.json`) approves that. D398 also has sankey rename refuse names outside printable ASCII, and D561 states that sankey rejects an entity code, as v12 does. A maintainer must answer with a new `v13/docs/decisions/D<n>.md` before anyone ports it."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c572fb84-6100-4dd1-b0d5-473cdf77f450"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:1:proof",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T16:53:15.369Z",
+        "endedAt": "2026-12-22T16:54:36.943Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8295@9a3df83",
+            "pr": 8295,
+            "title": "fix(sankey): allow non-ASCII characters in labels",
+            "createdAt": "2026-09-23T08:01:49Z",
+            "diagramType": "sankey",
+            "author": "zlllw",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 deliberately matches v12's runtime, which rejects non-ASCII sankey text (`TEXTDATA` is printable ASCII only; v13's lexer and `parse.spec.ts` ~L275 report \"sankey text takes printable ASCII characters only\"). So the PR's fix would make v13 accept input v12 rejects, and no D-id or divergence entry (`packages/conformance/divergences/sankey.json`) approves that. D398 also has sankey rename refuse names outside printable ASCII, and D561 states that sankey rejects an entity code, as v12 does. A maintainer must answer with a new `v13/docs/decisions/D<n>.md` before anyone ports it."
+            },
+            "ownerAnswer": {
+              "pr": 8295,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13 deliberately matches v12's runtime, which rejects non-ASCII sankey text (`TEXTDATA` is printable ASCII only; v13's lexer and `parse.spec.ts` ~L275 report \"sankey text takes printable ASCII characters only\"). So the PR's fix would make v13 accept input v12 rejects, and no D-id or divergence entry (`packages/conformance/divergences/sankey.json`) approves that. D398 also has sankey rename refuse names outside printable ASCII, and D561 states that sankey rejects an entity code, as v12 does. A maintainer must answer with a new `v13/docs/decisions/D<n>.md` before anyone ports it."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4b202593-8b9b-4717-af25-97df5ef69dc7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 21,
+            "values": 21
+          },
+          "metadata": {
+            "durationMs": 81549,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4b202593-8b9b-4717-af25-97df5ef69dc7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 21,
+            "values": 21
+          },
+          "metadata": {
+            "durationMs": 81549,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8fc0231a-0428-485b-8813-21804384f7aa"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:2:base_run",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T16:54:36.956Z",
+        "endedAt": "2026-12-22T16:54:40.974Z",
+        "input": {
+          "id": "tool_call_4b202593-8b9b-4717-af25-97df5ef69dc7",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 21,
+            "values": 21
+          },
+          "metadata": {
+            "durationMs": 81549,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c458a632-f666-4657-9cf5-2626093b2282",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 4004,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c458a632-f666-4657-9cf5-2626093b2282",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 4004,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_357df0d7-a14d-4065-9660-b3b127aa64e8"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:3:port",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T16:54:40.977Z",
+        "endedAt": "2026-12-22T17:08:30.161Z",
+        "input": {
+          "id": "tool_call_c458a632-f666-4657-9cf5-2626093b2282",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 4004,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_be2710cb-9745-4ba5-b52c-0bb3a86bb68f",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 829153,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_be2710cb-9745-4ba5-b52c-0bb3a86bb68f",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 829153,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5f6cf8b4-2a45-4d5c-9122-aaf6962ac381"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:4:proof_again",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T17:08:30.170Z",
+        "endedAt": "2026-12-22T17:08:30.183Z",
+        "input": {
+          "id": "tool_call_be2710cb-9745-4ba5-b52c-0bb3a86bb68f",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 829153,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e9fe6d9c-966d-4835-944f-c264f6a301ee",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e9fe6d9c-966d-4835-944f-c264f6a301ee",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1c68e31f-9485-419e-9487-8020fa6d94b8"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:5:base_again",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T17:08:30.183Z",
+        "endedAt": "2026-12-22T17:08:30.187Z",
+        "input": {
+          "id": "tool_call_e9fe6d9c-966d-4835-944f-c264f6a301ee",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e1f5f26e-cc15-46ab-9ddd-fc7993e91dc2",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e1f5f26e-cc15-46ab-9ddd-fc7993e91dc2",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bca218d9-9e49-4c5a-9401-3007b020c29a"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:6:port_again",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T17:08:30.187Z",
+        "endedAt": "2026-12-22T17:08:30.196Z",
+        "input": {
+          "id": "tool_call_e1f5f26e-cc15-46ab-9ddd-fc7993e91dc2",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_81373271-24e2-4c39-a2fe-85da56496762",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_81373271-24e2-4c39-a2fe-85da56496762",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_aa6d8d3b-1ac9-4343-b488-8a80891adbac"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:7:examine",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T17:08:30.197Z",
+        "endedAt": "2026-12-22T17:09:50.498Z",
+        "input": {
+          "id": "tool_call_81373271-24e2-4c39-a2fe-85da56496762",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_85be08c6-6639-4767-9860-4086bcc127c1",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "generated files and package tests",
+            "sentence": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 1 failed test the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "not_run",
+                "seconds": 32,
+                "sentence": "The program regenerated 1 of 4 generated-files steps after the Porter's edit; these did not run: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config"
+                  ],
+                  "failed": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 369.5,
+                "sentence": "The program rewrote the v12 capture of sankey in 369.5 seconds, as the Porter asked.",
+                "data": {
+                  "type": "sankey",
+                  "seconds": 369.5,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "blocked",
+                "seconds": 9.6,
+                "sentence": "The generated files check found 3 that the pin did not have: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "found": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 25.8,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 26,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 1 failed test the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 15.5,
+                "sentence": "Lint found no error in 13 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967.",
+                "data": {
+                  "decision": "D967",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The generated files check printed:\u000aok     packages/language-service-codemirror (gen --check) (3.0 s)\u000a(node:53878) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm gen:fonts --check (3.3 s)\u000a(node:53874) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     packages/language-service-monaco (gen --check) (3.3 s)\u000a(node:53877) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     tsx tools/workspace/sync-cli.ts --check (3.4 s)\u000a(node:53875) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aFAILED pnpm check:grammar (3.5 s)\u000a<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:143\u000a        throw new Error(`${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}`);\u000a              ^\u000a\u000aError: Text: no NON_ESCAPED_TEXT rule /[\\x20-\\x21\\x23-\\x2B\\x2D-\\x7E]*/ in csv\u000a    at <anonymous> (<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:143:15)\u000a    at Array.map (<anonymous>)\u000a    at categoryTable (<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:132:24)\u000a    at categoriesModule (<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:172:30)\u000a    at generateFor (<worktrees>/pr-8295/tools/gen-grammar/src/generate.ts:225:7)\u000a    at generate (<worktrees>/pr-8295/tools/gen-grammar/src/generate.ts:252:26)\u000a    at <anonymous> (<worktrees>/pr-8295/tools/gen-grammar/src/cli.ts:15:15)\u000a    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\u000a    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:646:26)\u000a    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\u000a\u000aNode.js v26.3.1\u000aok     pnpm check:config (4.1 s)\u000a(node:53876) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm gen:registry --check (4.2 s)\u000a(node:53880) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     vitest run packages/language-service/src/goldens.spec.ts -t no-diagram (4.1 s)\u000a\u000a RUN  v4.1.12 <worktrees>/pr-8295\u000a\u000a\u000a Test Files  1 passed (1)\u000a      Tests  1 passed | 1063 skipped (1064)\u000a   Start at  22:38:38\u000a   Duration  2.76s (transform 44.28s, setup 0ms, import 458ms, tests 1.98s, environment 0ms)\u000aok     pnpm gen:theme --check (8.7 s)\u000a(node:53879) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000a(node:53862) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000aGenerated files are stale. Run the step that writes them and commit the result:\u000a  `pnpm gen:grammar`\u000aor run `pnpm regen` for every step.\u000a\u000aThe package tests check printed:\u000apackages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config\u000aAssertionError: expected [ …(5) ] to deeply equal [ Array(4) ]\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/layout-d3.spec.ts:145:29\u000a    at file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 80267,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_85be08c6-6639-4767-9860-4086bcc127c1",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "generated files and package tests",
+            "sentence": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 1 failed test the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "not_run",
+                "seconds": 32,
+                "sentence": "The program regenerated 1 of 4 generated-files steps after the Porter's edit; these did not run: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config"
+                  ],
+                  "failed": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 369.5,
+                "sentence": "The program rewrote the v12 capture of sankey in 369.5 seconds, as the Porter asked.",
+                "data": {
+                  "type": "sankey",
+                  "seconds": 369.5,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "blocked",
+                "seconds": 9.6,
+                "sentence": "The generated files check found 3 that the pin did not have: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "found": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 25.8,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 26,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 1 failed test the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 15.5,
+                "sentence": "Lint found no error in 13 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967.",
+                "data": {
+                  "decision": "D967",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The generated files check printed:\u000aok     packages/language-service-codemirror (gen --check) (3.0 s)\u000a(node:53878) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm gen:fonts --check (3.3 s)\u000a(node:53874) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     packages/language-service-monaco (gen --check) (3.3 s)\u000a(node:53877) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     tsx tools/workspace/sync-cli.ts --check (3.4 s)\u000a(node:53875) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aFAILED pnpm check:grammar (3.5 s)\u000a<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:143\u000a        throw new Error(`${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}`);\u000a              ^\u000a\u000aError: Text: no NON_ESCAPED_TEXT rule /[\\x20-\\x21\\x23-\\x2B\\x2D-\\x7E]*/ in csv\u000a    at <anonymous> (<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:143:15)\u000a    at Array.map (<anonymous>)\u000a    at categoryTable (<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:132:24)\u000a    at categoriesModule (<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:172:30)\u000a    at generateFor (<worktrees>/pr-8295/tools/gen-grammar/src/generate.ts:225:7)\u000a    at generate (<worktrees>/pr-8295/tools/gen-grammar/src/generate.ts:252:26)\u000a    at <anonymous> (<worktrees>/pr-8295/tools/gen-grammar/src/cli.ts:15:15)\u000a    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\u000a    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:646:26)\u000a    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\u000a\u000aNode.js v26.3.1\u000aok     pnpm check:config (4.1 s)\u000a(node:53876) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm gen:registry --check (4.2 s)\u000a(node:53880) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     vitest run packages/language-service/src/goldens.spec.ts -t no-diagram (4.1 s)\u000a\u000a RUN  v4.1.12 <worktrees>/pr-8295\u000a\u000a\u000a Test Files  1 passed (1)\u000a      Tests  1 passed | 1063 skipped (1064)\u000a   Start at  22:38:38\u000a   Duration  2.76s (transform 44.28s, setup 0ms, import 458ms, tests 1.98s, environment 0ms)\u000aok     pnpm gen:theme --check (8.7 s)\u000a(node:53879) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000a(node:53862) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000aGenerated files are stale. Run the step that writes them and commit the result:\u000a  `pnpm gen:grammar`\u000aor run `pnpm regen` for every step.\u000a\u000aThe package tests check printed:\u000apackages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config\u000aAssertionError: expected [ …(5) ] to deeply equal [ Array(4) ]\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/layout-d3.spec.ts:145:29\u000a    at file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 80267,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d0024936-ce9b-4c6b-8271-99f33dcab785"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:8:send_back",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T17:09:50.505Z",
+        "endedAt": "2026-12-22T17:12:46.043Z",
+        "input": {
+          "id": "tool_call_85be08c6-6639-4767-9860-4086bcc127c1",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "generated files and package tests",
+            "sentence": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 1 failed test the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "not_run",
+                "seconds": 32,
+                "sentence": "The program regenerated 1 of 4 generated-files steps after the Porter's edit; these did not run: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config"
+                  ],
+                  "failed": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 369.5,
+                "sentence": "The program rewrote the v12 capture of sankey in 369.5 seconds, as the Porter asked.",
+                "data": {
+                  "type": "sankey",
+                  "seconds": 369.5,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "blocked",
+                "seconds": 9.6,
+                "sentence": "The generated files check found 3 that the pin did not have: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "found": [
+                    "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}",
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ]
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 25.8,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 26,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 1 failed test the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 15.5,
+                "sentence": "Lint found no error in 13 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967.",
+                "data": {
+                  "decision": "D967",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The generated files check printed:\u000aok     packages/language-service-codemirror (gen --check) (3.0 s)\u000a(node:53878) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm gen:fonts --check (3.3 s)\u000a(node:53874) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     packages/language-service-monaco (gen --check) (3.3 s)\u000a(node:53877) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     tsx tools/workspace/sync-cli.ts --check (3.4 s)\u000a(node:53875) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aFAILED pnpm check:grammar (3.5 s)\u000a<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:143\u000a        throw new Error(`${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}`);\u000a              ^\u000a\u000aError: Text: no NON_ESCAPED_TEXT rule /[\\x20-\\x21\\x23-\\x2B\\x2D-\\x7E]*/ in csv\u000a    at <anonymous> (<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:143:15)\u000a    at Array.map (<anonymous>)\u000a    at categoryTable (<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:132:24)\u000a    at categoriesModule (<worktrees>/pr-8295/tools/gen-grammar/src/categories.ts:172:30)\u000a    at generateFor (<worktrees>/pr-8295/tools/gen-grammar/src/generate.ts:225:7)\u000a    at generate (<worktrees>/pr-8295/tools/gen-grammar/src/generate.ts:252:26)\u000a    at <anonymous> (<worktrees>/pr-8295/tools/gen-grammar/src/cli.ts:15:15)\u000a    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\u000a    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:646:26)\u000a    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\u000a\u000aNode.js v26.3.1\u000aok     pnpm check:config (4.1 s)\u000a(node:53876) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     pnpm gen:registry --check (4.2 s)\u000a(node:53880) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000aok     vitest run packages/language-service/src/goldens.spec.ts -t no-diagram (4.1 s)\u000a\u000a RUN  v4.1.12 <worktrees>/pr-8295\u000a\u000a\u000a Test Files  1 passed (1)\u000a      Tests  1 passed | 1063 skipped (1064)\u000a   Start at  22:38:38\u000a   Duration  2.76s (transform 44.28s, setup 0ms, import 458ms, tests 1.98s, environment 0ms)\u000aok     pnpm gen:theme --check (8.7 s)\u000a(node:53879) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000a(node:53862) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\u000a(Use `node --trace-deprecation ...` to show where the warning was created)\u000a\u000aGenerated files are stale. Run the step that writes them and commit the result:\u000a  `pnpm gen:grammar`\u000aor run `pnpm regen` for every step.\u000a\u000aThe package tests check printed:\u000apackages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config\u000aAssertionError: expected [ …(5) ] to deeply equal [ Array(4) ]\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/layout-d3.spec.ts:145:29\u000a    at file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 80267,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f993944f-4bb1-4e86-b03b-789d77daf24d",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 1 failed test the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 175523,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f993944f-4bb1-4e86-b03b-789d77daf24d",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 1 failed test the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 175523,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5331b102-7e0b-4b22-8b94-d58a1e31cb0c"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:9:re_examine",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T17:12:46.047Z",
+        "endedAt": "2026-12-22T17:14:26.548Z",
+        "input": {
+          "id": "tool_call_f993944f-4bb1-4e86-b03b-789d77daf24d",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 1 failed test the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 175523,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4ee7646c-7ab1-41ce-8fc5-add940a6d1cd",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 5.7,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 21.3,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 7.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 45.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 29.8,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 11,
+                "sentence": "Lint found no error in 15 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967.",
+                "data": {
+                  "decision": "D967",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 100483,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4ee7646c-7ab1-41ce-8fc5-add940a6d1cd",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 5.7,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 21.3,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 7.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 45.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 29.8,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 11,
+                "sentence": "Lint found no error in 15 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967.",
+                "data": {
+                  "decision": "D967",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 100483,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_68da20aa-7b8b-4f4c-b4b8-45d2eb7ff666"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:10:review",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T17:14:26.558Z",
+        "endedAt": "2026-12-22T17:14:59.938Z",
+        "input": {
+          "id": "tool_call_4ee7646c-7ab1-41ce-8fc5-add940a6d1cd",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 5.7,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 21.3,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 7.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 45.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 29.8,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 11,
+                "sentence": "Lint found no error in 15 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967.",
+                "data": {
+                  "decision": "D967",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 100483,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d10be3bb-6425-4b21-ac25-82b4096556d2",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Correct the `Kind.Error` comment at `packages/diagram-sankey/src/parser/tokens.ts:39-41`, which still lists a non-ASCII character as an error, and add a sankey `.mmd` fixture with non-ASCII labels (such as CJK, accented Latin, Cyrillic and emoji) under `e2e/diagrams/sankey/nightly-check/`, as AGENTS.md requires for a change to rendered output.",
+            "notes": [
+              "The header of `packages/diagram-sankey/src/facet/names.ts:2` still says \"which names v12 reads back\", but the check now also allows names v12 rejects.",
+              "The case in `packages/diagram-sankey/src/parser/recovery.spec.ts:72` is named \"a tab or a non-ASCII character in names and values\", though only the tab is an error now, and its `keeps` list doesn't assert the newly accepted `Zürich`, `é` and `1é` rows.",
+              "ASCII_HINT` in `packages/diagram-sankey/src/parser/parser.ts:112` no longer describes its message, so a name such as `PRINTABLE_HINT` would fit better."
+            ]
+          },
+          "metadata": {
+            "durationMs": 33351,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d10be3bb-6425-4b21-ac25-82b4096556d2",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Correct the `Kind.Error` comment at `packages/diagram-sankey/src/parser/tokens.ts:39-41`, which still lists a non-ASCII character as an error, and add a sankey `.mmd` fixture with non-ASCII labels (such as CJK, accented Latin, Cyrillic and emoji) under `e2e/diagrams/sankey/nightly-check/`, as AGENTS.md requires for a change to rendered output.",
+            "notes": [
+              "The header of `packages/diagram-sankey/src/facet/names.ts:2` still says \"which names v12 reads back\", but the check now also allows names v12 rejects.",
+              "The case in `packages/diagram-sankey/src/parser/recovery.spec.ts:72` is named \"a tab or a non-ASCII character in names and values\", though only the tab is an error now, and its `keeps` list doesn't assert the newly accepted `Zürich`, `é` and `1é` rows.",
+              "ASCII_HINT` in `packages/diagram-sankey/src/parser/parser.ts:112` no longer describes its message, so a name such as `PRINTABLE_HINT` would fit better."
+            ]
+          },
+          "metadata": {
+            "durationMs": 33351,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ec1a9807-f014-4f07-8e0a-8bbd191b282d"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:11:review_send_back",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T17:14:59.945Z",
+        "endedAt": "2026-12-22T17:16:05.293Z",
+        "input": {
+          "id": "tool_call_d10be3bb-6425-4b21-ac25-82b4096556d2",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Correct the `Kind.Error` comment at `packages/diagram-sankey/src/parser/tokens.ts:39-41`, which still lists a non-ASCII character as an error, and add a sankey `.mmd` fixture with non-ASCII labels (such as CJK, accented Latin, Cyrillic and emoji) under `e2e/diagrams/sankey/nightly-check/`, as AGENTS.md requires for a change to rendered output.",
+            "notes": [
+              "The header of `packages/diagram-sankey/src/facet/names.ts:2` still says \"which names v12 reads back\", but the check now also allows names v12 rejects.",
+              "The case in `packages/diagram-sankey/src/parser/recovery.spec.ts:72` is named \"a tab or a non-ASCII character in names and values\", though only the tab is an error now, and its `keeps` list doesn't assert the newly accepted `Zürich`, `é` and `1é` rows.",
+              "ASCII_HINT` in `packages/diagram-sankey/src/parser/parser.ts:112` no longer describes its message, so a name such as `PRINTABLE_HINT` would fit better."
+            ]
+          },
+          "metadata": {
+            "durationMs": 33351,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_46c84d27-9a58-4f04-b58e-6d3bcbddd999",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Correct the `Kind.Error` comment at `packages/diagram-sankey/src/parser/tokens.ts:39-41`, which still lists a non-ASCII character as an error, and add a sankey `.mmd` fixture with non-ASCII labels (such as CJK, accented Latin, Cyrillic and emoji) under `e2e/diagrams/sankey/nightly-check/`, as AGENTS.md requires for a change to rendered output.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 65316,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_46c84d27-9a58-4f04-b58e-6d3bcbddd999",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Correct the `Kind.Error` comment at `packages/diagram-sankey/src/parser/tokens.ts:39-41`, which still lists a non-ASCII character as an error, and add a sankey `.mmd` fixture with non-ASCII labels (such as CJK, accented Latin, Cyrillic and emoji) under `e2e/diagrams/sankey/nightly-check/`, as AGENTS.md requires for a change to rendered output.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 65316,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d6e5d19e-3bb8-47bb-83de-d04941e0cc3e"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:12:review_examine",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T17:16:05.310Z",
+        "endedAt": "2026-12-22T17:18:03.813Z",
+        "input": {
+          "id": "tool_call_46c84d27-9a58-4f04-b58e-6d3bcbddd999",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Correct the `Kind.Error` comment at `packages/diagram-sankey/src/parser/tokens.ts:39-41`, which still lists a non-ASCII character as an error, and add a sankey `.mmd` fixture with non-ASCII labels (such as CJK, accented Latin, Cyrillic and emoji) under `e2e/diagrams/sankey/nightly-check/`, as AGENTS.md requires for a change to rendered output.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 65316,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_be43aea5-6eed-46cd-a4b5-0f0dad33c565",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof run and package tests",
+            "sentence": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "blocked",
+                "seconds": 12.6,
+                "sentence": "The proof still fails on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 15.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 47.1,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 28.4,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 10,
+                  "failed": [
+                    "packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii",
+                    "packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode",
+                    "packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config",
+                    "packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants",
+                    "packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles",
+                    "packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus",
+                    "packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus",
+                    "packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed",
+                    "packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream",
+                    "packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 13.7,
+                "sentence": "Lint found no error in 15 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.3,
+                "sentence": "The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967.",
+                "data": {
+                  "decision": "D967",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000a<worktrees>/pr-8295/packages/conformance/src/symbols-capture.ts:163:31)\u000a    at source (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:156:28)\u000a    at checkSankeySymbols (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:143:21)\u000a\u000apackages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aStaleCaptureError: sankey.jsonl has no line for \"e2e/nightly-check/non-ascii-labels.mmd\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at Object.parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/differential.spec.ts:31:28\u000a    at async file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.lexedText (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:160:52)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:22:32\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:162:29)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:40:35\u000a\u000apackages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences\u000aStaleCaptureError: sankey.jsonl has no line for \"sentence/965d36b415ce7453\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at sentence (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:170:25)\u000a    at Object.v12 (<worktrees>/pr-8295/packages/conformance/src/grammar-sentences.ts:39:14)"
+          },
+          "metadata": {
+            "durationMs": 118432,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_be43aea5-6eed-46cd-a4b5-0f0dad33c565",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof run and package tests",
+            "sentence": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "blocked",
+                "seconds": 12.6,
+                "sentence": "The proof still fails on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 15.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 47.1,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 28.4,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 10,
+                  "failed": [
+                    "packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii",
+                    "packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode",
+                    "packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config",
+                    "packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants",
+                    "packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles",
+                    "packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus",
+                    "packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus",
+                    "packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed",
+                    "packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream",
+                    "packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 13.7,
+                "sentence": "Lint found no error in 15 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.3,
+                "sentence": "The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967.",
+                "data": {
+                  "decision": "D967",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000a<worktrees>/pr-8295/packages/conformance/src/symbols-capture.ts:163:31)\u000a    at source (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:156:28)\u000a    at checkSankeySymbols (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:143:21)\u000a\u000apackages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aStaleCaptureError: sankey.jsonl has no line for \"e2e/nightly-check/non-ascii-labels.mmd\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at Object.parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/differential.spec.ts:31:28\u000a    at async file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.lexedText (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:160:52)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:22:32\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:162:29)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:40:35\u000a\u000apackages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences\u000aStaleCaptureError: sankey.jsonl has no line for \"sentence/965d36b415ce7453\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at sentence (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:170:25)\u000a    at Object.v12 (<worktrees>/pr-8295/packages/conformance/src/grammar-sentences.ts:39:14)"
+          },
+          "metadata": {
+            "durationMs": 118432,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_82465a44-cfcf-497b-b476-3d1016c7baaa"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:13:late_send_back",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T17:18:03.941Z",
+        "endedAt": "2026-12-22T17:18:03.963Z",
+        "input": {
+          "id": "tool_call_be43aea5-6eed-46cd-a4b5-0f0dad33c565",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof run and package tests",
+            "sentence": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "blocked",
+                "seconds": 12.6,
+                "sentence": "The proof still fails on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 15.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 47.1,
+                "sentence": "The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 28.4,
+                "sentence": "The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/sankey",
+                    "packages/diagram-sankey",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 10,
+                  "failed": [
+                    "packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii",
+                    "packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode",
+                    "packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config",
+                    "packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants",
+                    "packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles",
+                    "packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus",
+                    "packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus",
+                    "packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed",
+                    "packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream",
+                    "packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 13.7,
+                "sentence": "Lint found no error in 15 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside sankey.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.3,
+                "sentence": "The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967.",
+                "data": {
+                  "decision": "D967",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000a<worktrees>/pr-8295/packages/conformance/src/symbols-capture.ts:163:31)\u000a    at source (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:156:28)\u000a    at checkSankeySymbols (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:143:21)\u000a\u000apackages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aStaleCaptureError: sankey.jsonl has no line for \"e2e/nightly-check/non-ascii-labels.mmd\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at Object.parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/differential.spec.ts:31:28\u000a    at async file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.lexedText (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:160:52)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:22:32\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:162:29)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:40:35\u000a\u000apackages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences\u000aStaleCaptureError: sankey.jsonl has no line for \"sentence/965d36b415ce7453\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at sentence (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:170:25)\u000a    at Object.v12 (<worktrees>/pr-8295/packages/conformance/src/grammar-sentences.ts:39:14)"
+          },
+          "metadata": {
+            "durationMs": 118432,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_21be1ae3-706d-4e4f-8129-bd3443131103",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_21be1ae3-706d-4e4f-8129-bd3443131103",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6ebbf001-700b-41a6-8510-3bebef94694c"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:14:late_examine",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T17:18:03.978Z",
+        "endedAt": "2026-12-22T17:18:04.013Z",
+        "input": {
+          "id": "tool_call_21be1ae3-706d-4e4f-8129-bd3443131103",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e1c4b418-72f0-4d85-a3da-aed90b8d7635",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof run and package tests",
+            "sentence": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [],
+            "output": "The package tests check printed:\u000a<worktrees>/pr-8295/packages/conformance/src/symbols-capture.ts:163:31)\u000a    at source (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:156:28)\u000a    at checkSankeySymbols (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:143:21)\u000a\u000apackages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aStaleCaptureError: sankey.jsonl has no line for \"e2e/nightly-check/non-ascii-labels.mmd\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at Object.parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/differential.spec.ts:31:28\u000a    at async file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.lexedText (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:160:52)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:22:32\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:162:29)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:40:35\u000a\u000apackages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences\u000aStaleCaptureError: sankey.jsonl has no line for \"sentence/965d36b415ce7453\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at sentence (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:170:25)\u000a    at Object.v12 (<worktrees>/pr-8295/packages/conformance/src/grammar-sentences.ts:39:14)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e1c4b418-72f0-4d85-a3da-aed90b8d7635",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof run and package tests",
+            "sentence": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [],
+            "output": "The package tests check printed:\u000a<worktrees>/pr-8295/packages/conformance/src/symbols-capture.ts:163:31)\u000a    at source (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:156:28)\u000a    at checkSankeySymbols (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:143:21)\u000a\u000apackages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aStaleCaptureError: sankey.jsonl has no line for \"e2e/nightly-check/non-ascii-labels.mmd\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at Object.parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/differential.spec.ts:31:28\u000a    at async file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.lexedText (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:160:52)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:22:32\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:162:29)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:40:35\u000a\u000apackages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences\u000aStaleCaptureError: sankey.jsonl has no line for \"sentence/965d36b415ce7453\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at sentence (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:170:25)\u000a    at Object.v12 (<worktrees>/pr-8295/packages/conformance/src/grammar-sentences.ts:39:14)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f418a2fa-f92a-440d-9c14-4798152b8fd0"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:15:re_review",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T17:18:04.021Z",
+        "endedAt": "2026-12-22T17:18:04.031Z",
+        "input": {
+          "id": "tool_call_e1c4b418-72f0-4d85-a3da-aed90b8d7635",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof run and package tests",
+            "sentence": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [],
+            "output": "The package tests check printed:\u000a<worktrees>/pr-8295/packages/conformance/src/symbols-capture.ts:163:31)\u000a    at source (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:156:28)\u000a    at checkSankeySymbols (<worktrees>/pr-8295/packages/conformance/src/sankey/symbols-capture.ts:143:21)\u000a\u000apackages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aStaleCaptureError: sankey.jsonl has no line for \"e2e/nightly-check/non-ascii-labels.mmd\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at Object.parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/differential.spec.ts:31:28\u000a    at async file://<worktrees>/pr-8295/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.lexedText (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:160:52)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:22:32\u000a\u000apackages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream\u000aStaleCaptureError: sankey.jsonl has no line for the source sha256:04d4ff7cabd787fa: run `pnpm capture:v12 sankey` in packages/conformance\u000a    at line (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:66:13)\u000a    at stored (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:81:19)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:95:21)\u000a    at Object.tokens (<worktrees>/pr-8295/packages/conformance/src/capture/lexers.ts:162:29)\u000a    at <worktrees>/pr-8295/packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts:40:35\u000a\u000apackages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences\u000aStaleCaptureError: sankey.jsonl has no line for \"sentence/965d36b415ce7453\": run `pnpm capture:v12 sankey` in packages/conformance\u000a    at field (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:60:22)\u000a    at Object.get (<worktrees>/pr-8295/packages/conformance/src/capture/reader.ts:74:26)\u000a    at parse (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:167:62)\u000a    at sentence (<worktrees>/pr-8295/packages/conformance/src/grammar-capture.ts:170:25)\u000a    at Object.v12 (<worktrees>/pr-8295/packages/conformance/src/grammar-sentences.ts:39:14)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3b52e775-d168-43c1-a2c3-e6fc2cb1d5c2",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences."
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3b52e775-d168-43c1-a2c3-e6fc2cb1d5c2",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences."
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_756c7481-d6f6-49e1-b639-91ed70669e03"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:16:commit",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T17:18:04.044Z",
+        "endedAt": "2026-12-22T17:18:04.069Z",
+        "input": {
+          "id": "tool_call_3b52e775-d168-43c1-a2c3-e6fc2cb1d5c2",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences."
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ddd0f1e0-96b6-460f-9a97-84fd8e8770ab",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 3,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ddd0f1e0-96b6-460f-9a97-84fd8e8770ab",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 3,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_18adfb22-9389-44a4-bdf1-155eb6a364a6"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:17:push",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T17:18:04.073Z",
+        "endedAt": "2026-12-22T17:18:05.150Z",
+        "input": {
+          "id": "tool_call_ddd0f1e0-96b6-460f-9a97-84fd8e8770ab",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 3,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a6fd13ba-aecf-44e7-9190-dedc9ee2bea8",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a6fd13ba-aecf-44e7-9190-dedc9ee2bea8",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4016a5fc-8a51-41e4-860e-cb2958a621f2"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:18:open_pr",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T17:18:05.164Z",
+        "endedAt": "2026-12-22T17:18:05.195Z",
+        "input": {
+          "id": "tool_call_a6fd13ba-aecf-44e7-9190-dedc9ee2bea8",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d39c6e5f-c43e-48b9-9e2d-ab8278a361af",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8295",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "proof run and package tests",
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "parkStep": "review_examine",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 3,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d39c6e5f-c43e-48b9-9e2d-ab8278a361af",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8295",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "proof run and package tests",
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+            "parkStep": "review_examine",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 3,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bf309e9b-a2d0-4537-be69-f6b9929da818"
+        ]
+      },
+      {
+        "id": "workflow_run_968402af-048f-4b50-8c97-f061b5884836:19:final",
+        "runId": "workflow_run_968402af-048f-4b50-8c97-f061b5884836",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_80cd1306-5e3f-4d24-a672-20a9f7344e9f",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T17:18:05.197Z",
+        "endedAt": "2026-12-22T17:18:05.198Z",
+        "input": {
+          "branch": "port/8295",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "proof run and package tests",
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+          "parkStep": "review_examine",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "output": {
+          "branch": "port/8295",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "proof run and package tests",
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.",
+          "parkStep": "review_examine",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fae2389a-e659-4775-921a-5b1141c5c890",
+          "workflow_checkpoint_23bafb04-e9ce-4733-970d-3945828d5460"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_c572fb84-6100-4dd1-b0d5-473cdf77f450",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T16:53:15.369Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8fc0231a-0428-485b-8813-21804384f7aa",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T16:54:36.950Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_357df0d7-a14d-4065-9660-b3b127aa64e8",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T16:54:40.976Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5f6cf8b4-2a45-4d5c-9122-aaf6962ac381",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T17:08:30.167Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1c68e31f-9485-419e-9487-8020fa6d94b8",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T17:08:30.183Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bca218d9-9e49-4c5a-9401-3007b020c29a",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T17:08:30.187Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_aa6d8d3b-1ac9-4343-b488-8a80891adbac",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T17:08:30.196Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d0024936-ce9b-4c6b-8271-99f33dcab785",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T17:09:50.502Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5331b102-7e0b-4b22-8b94-d58a1e31cb0c",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T17:12:46.044Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_68da20aa-7b8b-4f4c-b4b8-45d2eb7ff666",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T17:14:26.553Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ec1a9807-f014-4f07-8e0a-8bbd191b282d",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T17:14:59.940Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d6e5d19e-3bb8-47bb-83de-d04941e0cc3e",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T17:16:05.301Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_82465a44-cfcf-497b-b476-3d1016c7baaa",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T17:18:03.832Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6ebbf001-700b-41a6-8510-3bebef94694c",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T17:18:03.963Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f418a2fa-f92a-440d-9c14-4798152b8fd0",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T17:18:04.013Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_756c7481-d6f6-49e1-b639-91ed70669e03",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T17:18:04.033Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_18adfb22-9389-44a4-bdf1-155eb6a364a6",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T17:18:04.069Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4016a5fc-8a51-41e4-860e-cb2958a621f2",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T17:18:05.150Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bf309e9b-a2d0-4537-be69-f6b9929da818",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T17:18:05.195Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fae2389a-e659-4775-921a-5b1141c5c890",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T17:18:05.198Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_23bafb04-e9ce-4733-970d-3945828d5460",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T17:18:05.201Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8295@9a3df83/port",
+      "runId": "pr:8295@9a3df83/port"
+    }
+  }
+}

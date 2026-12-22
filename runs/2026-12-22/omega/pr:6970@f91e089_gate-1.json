@@ -1,0 +1,1570 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+    "workflowId": "fresh-branch-gate",
+    "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T13:37:39.297Z",
+    "updatedAt": "2026-12-22T13:37:39.297Z",
+    "startedAt": "2026-12-22T13:37:39.202Z",
+    "endedAt": "2026-12-22T13:37:39.279Z",
+    "input": {
+      "attempt": 1,
+      "branch": "port/6970",
+      "headSha": "7390021d5754bccb25d204ee2bf559b9f08a2aa7",
+      "prNumber": 5,
+      "round": 1,
+      "reading": {
+        "gate": {
+          "status": "OK",
+          "failed": []
+        },
+        "issues": []
+      },
+      "item": {
+        "id": "pr:6970@f91e089",
+        "pr": 6970,
+        "title": "fix(sankey): prevent link thickness changes with showValues",
+        "createdAt": "2025-09-21T22:50:07Z",
+        "diagramType": "sankey",
+        "author": "faeezshaikh",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+        }
+      }
+    },
+    "output": {
+      "action": "pass",
+      "attempt": 1,
+      "sentences": [],
+      "headSha": "7390021d5754bccb25d204ee2bf559b9f08a2aa7"
+    },
+    "supersteps": 15,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:0:input",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T13:37:39.203Z",
+        "endedAt": "2026-12-22T13:37:39.204Z",
+        "input": {
+          "attempt": 1,
+          "branch": "port/6970",
+          "headSha": "7390021d5754bccb25d204ee2bf559b9f08a2aa7",
+          "prNumber": 5,
+          "round": 1,
+          "reading": {
+            "gate": {
+              "status": "OK",
+              "failed": []
+            },
+            "issues": []
+          },
+          "item": {
+            "id": "pr:6970@f91e089",
+            "pr": 6970,
+            "title": "fix(sankey): prevent link thickness changes with showValues",
+            "createdAt": "2025-09-21T22:50:07Z",
+            "diagramType": "sankey",
+            "author": "faeezshaikh",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+            }
+          }
+        },
+        "output": {
+          "attempt": 1,
+          "branch": "port/6970",
+          "headSha": "7390021d5754bccb25d204ee2bf559b9f08a2aa7",
+          "prNumber": 5,
+          "round": 1,
+          "reading": {
+            "gate": {
+              "status": "OK",
+              "failed": []
+            },
+            "issues": []
+          },
+          "item": {
+            "id": "pr:6970@f91e089",
+            "pr": 6970,
+            "title": "fix(sankey): prevent link thickness changes with showValues",
+            "createdAt": "2025-09-21T22:50:07Z",
+            "diagramType": "sankey",
+            "author": "faeezshaikh",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_54d58102-6fc6-4035-8736-a1d96475f8d4"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:1:gate_decide",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "gate_decide",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T13:37:39.205Z",
+        "endedAt": "2026-12-22T13:37:39.214Z",
+        "input": {
+          "attempt": 1,
+          "branch": "port/6970",
+          "headSha": "7390021d5754bccb25d204ee2bf559b9f08a2aa7",
+          "prNumber": 5,
+          "round": 1,
+          "reading": {
+            "gate": {
+              "status": "OK",
+              "failed": []
+            },
+            "issues": []
+          },
+          "item": {
+            "id": "pr:6970@f91e089",
+            "pr": 6970,
+            "title": "fix(sankey): prevent link thickness changes with showValues",
+            "createdAt": "2025-09-21T22:50:07Z",
+            "diagramType": "sankey",
+            "author": "faeezshaikh",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still reproduces on v13 because `layout.ts:128` keeps v12's `+15` `showValues` padding, which `layout.spec.ts:58` and `invariants.ts:84` check, and the fix would change v12's default layout and SVG output (\"changes v12 semantics\" in AGENTS.md), so a maintainer decision file is needed; no D-id covers it yet."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e038ed25-5c2f-4737-9a0d-660565423765",
+          "name": "gate_decide",
+          "ok": true,
+          "content": {
+            "action": "pass",
+            "attempt": 1
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e038ed25-5c2f-4737-9a0d-660565423765",
+          "name": "gate_decide",
+          "ok": true,
+          "content": {
+            "action": "pass",
+            "attempt": 1
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_64dd1228-308b-47a2-99c1-285cf1215c56"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:2:repair",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "repair",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T13:37:39.215Z",
+        "endedAt": "2026-12-22T13:37:39.218Z",
+        "input": {
+          "id": "tool_call_e038ed25-5c2f-4737-9a0d-660565423765",
+          "name": "gate_decide",
+          "ok": true,
+          "content": {
+            "action": "pass",
+            "attempt": 1
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_36cb6a6f-9dc0-4527-9d64-120a96d788ec",
+          "name": "repair",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_36cb6a6f-9dc0-4527-9d64-120a96d788ec",
+          "name": "repair",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_12913bf6-aa0c-4001-af2b-f388a76bad0d"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:3:examine",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T13:37:39.219Z",
+        "endedAt": "2026-12-22T13:37:39.222Z",
+        "input": {
+          "id": "tool_call_36cb6a6f-9dc0-4527-9d64-120a96d788ec",
+          "name": "repair",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6ab47812-2ae2-4231-a098-9572e5a9a358",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6ab47812-2ae2-4231-a098-9572e5a9a358",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_217389e5-69f7-4f59-8602-c3b7977f88ad"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:4:send_back",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T13:37:39.222Z",
+        "endedAt": "2026-12-22T13:37:39.225Z",
+        "input": {
+          "id": "tool_call_6ab47812-2ae2-4231-a098-9572e5a9a358",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_43e101d6-67b6-4b9a-8bf1-9c150f783087",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_43e101d6-67b6-4b9a-8bf1-9c150f783087",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4a06aa0e-4a48-48f3-9cf7-94b2217c50fa"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:5:re_examine",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T13:37:39.226Z",
+        "endedAt": "2026-12-22T13:37:39.228Z",
+        "input": {
+          "id": "tool_call_43e101d6-67b6-4b9a-8bf1-9c150f783087",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6eea81fc-a2bb-453e-b457-5c40da00dd13",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6eea81fc-a2bb-453e-b457-5c40da00dd13",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b5e51d7c-6e34-4a29-95ac-3a44a6b35e06"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:6:review",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T13:37:39.229Z",
+        "endedAt": "2026-12-22T13:37:39.232Z",
+        "input": {
+          "id": "tool_call_6eea81fc-a2bb-453e-b457-5c40da00dd13",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_54b1e1c5-5d49-471f-9ed3-0f542db5bbb2",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_54b1e1c5-5d49-471f-9ed3-0f542db5bbb2",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c80f9a2d-3071-4dbc-8970-43a4d204b439"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:7:review_send_back",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T13:37:39.232Z",
+        "endedAt": "2026-12-22T13:37:39.235Z",
+        "input": {
+          "id": "tool_call_54b1e1c5-5d49-471f-9ed3-0f542db5bbb2",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_61c550f3-d528-4242-8637-a6c0dfe8794f",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_61c550f3-d528-4242-8637-a6c0dfe8794f",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_565ea2cb-4db8-41da-8c63-38f17f469b4b"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:8:review_examine",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T13:37:39.236Z",
+        "endedAt": "2026-12-22T13:37:39.238Z",
+        "input": {
+          "id": "tool_call_61c550f3-d528-4242-8637-a6c0dfe8794f",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_487d27dc-cd5a-4877-96b8-4bff94bd423d",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_487d27dc-cd5a-4877-96b8-4bff94bd423d",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f3f1cc79-1482-42e5-9da0-64f71b8eab37"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:9:late_send_back",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T13:37:39.239Z",
+        "endedAt": "2026-12-22T13:37:39.263Z",
+        "input": {
+          "id": "tool_call_487d27dc-cd5a-4877-96b8-4bff94bd423d",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e6a51c5d-2b44-4ae1-b67b-7ad60c70da78",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e6a51c5d-2b44-4ae1-b67b-7ad60c70da78",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fafe2244-be44-4cdd-923e-5e06748312c0"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:10:late_examine",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T13:37:39.264Z",
+        "endedAt": "2026-12-22T13:37:39.267Z",
+        "input": {
+          "id": "tool_call_e6a51c5d-2b44-4ae1-b67b-7ad60c70da78",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4a420317-39b0-403e-84a5-83de2afbbbaf",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4a420317-39b0-403e-84a5-83de2afbbbaf",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d01ee1ad-47e2-4254-858d-b702314d3310"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:11:re_review",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T13:37:39.267Z",
+        "endedAt": "2026-12-22T13:37:39.270Z",
+        "input": {
+          "id": "tool_call_4a420317-39b0-403e-84a5-83de2afbbbaf",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_862acc5f-6e28-499c-843f-17f598d3ea4b",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_862acc5f-6e28-499c-843f-17f598d3ea4b",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_dffd261b-201a-43c2-8bee-c6a4cf0b6ae4"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:12:commit",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T13:37:39.271Z",
+        "endedAt": "2026-12-22T13:37:39.274Z",
+        "input": {
+          "id": "tool_call_862acc5f-6e28-499c-843f-17f598d3ea4b",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_596061ba-9ccf-4e21-9954-108b4f0d44a9",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_596061ba-9ccf-4e21-9954-108b4f0d44a9",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c4161790-3da0-450f-b5fb-ee9a0f59238c"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:13:push",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T13:37:39.274Z",
+        "endedAt": "2026-12-22T13:37:39.277Z",
+        "input": {
+          "id": "tool_call_596061ba-9ccf-4e21-9954-108b4f0d44a9",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b0476303-3050-40eb-bf8e-9c98e72c15f6",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "action": "pass",
+            "attempt": 1,
+            "sentences": [],
+            "headSha": "7390021d5754bccb25d204ee2bf559b9f08a2aa7"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b0476303-3050-40eb-bf8e-9c98e72c15f6",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "action": "pass",
+            "attempt": 1,
+            "sentences": [],
+            "headSha": "7390021d5754bccb25d204ee2bf559b9f08a2aa7"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8300e636-0cce-47e1-afdf-4cfea3116b6d"
+        ]
+      },
+      {
+        "id": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6:14:final",
+        "runId": "workflow_run_a0510989-47a8-4237-8fc9-f5395d1519d6",
+        "workflowId": "fresh-branch-gate",
+        "traceId": "trace_2fb150a0-6923-4eb8-8b05-213f5f335e2b",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T13:37:39.278Z",
+        "endedAt": "2026-12-22T13:37:39.278Z",
+        "input": {
+          "action": "pass",
+          "attempt": 1,
+          "sentences": [],
+          "headSha": "7390021d5754bccb25d204ee2bf559b9f08a2aa7"
+        },
+        "output": {
+          "action": "pass",
+          "attempt": 1,
+          "sentences": [],
+          "headSha": "7390021d5754bccb25d204ee2bf559b9f08a2aa7"
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_eb2cf8d6-4c84-4228-a3ec-0aca3aef708d",
+          "workflow_checkpoint_66956f3a-de1f-49b5-9b31-8029e1ea1a2e"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_54d58102-6fc6-4035-8736-a1d96475f8d4",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T13:37:39.204Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide"
+        ],
+        "nextNodeIds": [
+          "gate_decide"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_64dd1228-308b-47a2-99c1-285cf1215c56",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T13:37:39.214Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair"
+        ],
+        "nextNodeIds": [
+          "repair"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_12913bf6-aa0c-4001-af2b-f388a76bad0d",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T13:37:39.218Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_217389e5-69f7-4f59-8602-c3b7977f88ad",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T13:37:39.222Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4a06aa0e-4a48-48f3-9cf7-94b2217c50fa",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T13:37:39.225Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b5e51d7c-6e34-4a29-95ac-3a44a6b35e06",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T13:37:39.228Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c80f9a2d-3071-4dbc-8970-43a4d204b439",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T13:37:39.232Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_565ea2cb-4db8-41da-8c63-38f17f469b4b",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T13:37:39.235Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f3f1cc79-1482-42e5-9da0-64f71b8eab37",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T13:37:39.238Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fafe2244-be44-4cdd-923e-5e06748312c0",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T13:37:39.263Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d01ee1ad-47e2-4254-858d-b702314d3310",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T13:37:39.267Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_dffd261b-201a-43c2-8bee-c6a4cf0b6ae4",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T13:37:39.270Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c4161790-3da0-450f-b5fb-ee9a0f59238c",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T13:37:39.274Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8300e636-0cce-47e1-afdf-4cfea3116b6d",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T13:37:39.278Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_eb2cf8d6-4c84-4228-a3ec-0aca3aef708d",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T13:37:39.278Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_66956f3a-de1f-49b5-9b31-8029e1ea1a2e",
+        "phase": "finished",
+        "superstep": 14,
+        "createdAt": "2026-12-22T13:37:39.279Z",
+        "completedNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "gate_decide",
+          "repair",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-gate-decide",
+          "gate-decide-repair",
+          "repair-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:6970@f91e089/gate-1",
+      "runId": "pr:6970@f91e089/gate-1"
+    }
+  }
+}

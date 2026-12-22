@@ -1,0 +1,61 @@
+diff --git a/.changeset/tidy-charts-listen.md b/.changeset/tidy-charts-listen.md
+new file mode 100644
+index 00000000000..5b3dc0bdae8
+--- /dev/null
++++ b/.changeset/tidy-charts-listen.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: support unquoted accented Latin characters in XY chart axis labels and titles
+diff --git a/e2e/diagrams/xychart/should-render-accented-latin-axis-labels.mmd b/e2e/diagrams/xychart/should-render-accented-latin-axis-labels.mmd
+new file mode 100644
+index 00000000000..4883b474a18
+--- /dev/null
++++ b/e2e/diagrams/xychart/should-render-accented-latin-axis-labels.mmd
+@@ -0,0 +1,4 @@
++xychart
++  x-axis [jan, fév, août]
++  y-axis Température -20 --> 50
++  bar [22, 23, 24]
+diff --git a/packages/mermaid/src/diagrams/xychart/parser/xychart.jison b/packages/mermaid/src/diagrams/xychart/parser/xychart.jison
+index 36349a40cbd..3ce1e45d0f5 100644
+--- a/packages/mermaid/src/diagrams/xychart/parser/xychart.jison
++++ b/packages/mermaid/src/diagrams/xychart/parser/xychart.jison
+@@ -58,7 +58,7 @@
+ 
+ "["                                       return 'SQUARE_BRACES_START'
+ "]"                                       return 'SQUARE_BRACES_END'
+-[A-Za-z]+                                 return 'ALPHA';
++[A-Za-zÀ-ÖØ-öø-ÿ]+                         return 'ALPHA';
+ ":"                                       return 'COLON';
+ \+                                        return 'PLUS';
+ ","                                       return 'COMMA';
+diff --git a/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts b/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts
+index 9081f1b702b..6199817e386 100644
+--- a/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts
++++ b/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts
+@@ -50,6 +50,22 @@ describe('Testing xychart jison file', () => {
+     expect(parserFnConstructor(str)).not.toThrow();
+   });
+ 
++  it('parses unquoted accented Latin axis labels and titles', () => {
++    parser.parse(`xychart
++      x-axis [jan, fév, août]
++      y-axis Température -20 --> 50
++      bar [22, 23, 24]
++    `);
++
++    expect(mockDB.setXAxisBand).toHaveBeenCalledWith([
++      { text: 'jan', type: 'text' },
++      { text: 'fév', type: 'text' },
++      { text: 'août', type: 'text' },
++    ]);
++    expect(mockDB.setYAxisTitle).toHaveBeenCalledWith({ text: 'Température', type: 'text' });
++    expect(mockDB.setYAxisRangeData).toHaveBeenCalledWith(-20, 50);
++  });
++
+   it('parse title of the chart within "', () => {
+     const str = 'xychart \n title "This is a title"';
+     expect(parserFnConstructor(str)).not.toThrow();

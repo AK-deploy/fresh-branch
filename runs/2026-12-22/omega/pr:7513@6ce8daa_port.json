@@ -1,0 +1,3366 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T14:24:02.295Z",
+    "updatedAt": "2026-12-22T14:24:02.295Z",
+    "startedAt": "2026-12-22T14:08:49.435Z",
+    "endedAt": "2026-12-22T14:24:02.260Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:7513@6ce8daa",
+        "pr": 7513,
+        "title": "fix: allow spaces between cardinality and connector in ER relationships",
+        "createdAt": "2026-03-22T00:45:32Z",
+        "diagramType": "er",
+        "author": "nabila401",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+        },
+        "ownerAnswer": {
+          "pr": 7513,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/7513",
+      "fixturesOutsideType": 0,
+      "checksGreen": true,
+      "blockedCheck": null,
+      "carried": true,
+      "sentBack": true,
+      "sentBackBy": [
+        "reviewer",
+        "examiner"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The Reviewer still asks for a change: Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+      "parkStep": "re_review",
+      "proofWritten": true,
+      "proofCarried": true
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:0:input",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T14:08:49.435Z",
+        "endedAt": "2026-12-22T14:08:49.435Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7513@6ce8daa",
+            "pr": 7513,
+            "title": "fix: allow spaces between cardinality and connector in ER relationships",
+            "createdAt": "2026-03-22T00:45:32Z",
+            "diagramType": "er",
+            "author": "nabila401",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+            },
+            "ownerAnswer": {
+              "pr": 7513,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7513@6ce8daa",
+            "pr": 7513,
+            "title": "fix: allow spaces between cardinality and connector in ER relationships",
+            "createdAt": "2026-03-22T00:45:32Z",
+            "diagramType": "er",
+            "author": "nabila401",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+            },
+            "ownerAnswer": {
+              "pr": 7513,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3a0801c8-1fa7-4898-8cbd-196406587aa0"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:1:proof",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T14:08:49.435Z",
+        "endedAt": "2026-12-22T14:09:50.330Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7513@6ce8daa",
+            "pr": 7513,
+            "title": "fix: allow spaces between cardinality and connector in ER relationships",
+            "createdAt": "2026-03-22T00:45:32Z",
+            "diagramType": "er",
+            "author": "nabila401",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+            },
+            "ownerAnswer": {
+              "pr": 7513,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_862085bd-1e20-4232-a19c-87a269b39df0",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 0,
+            "values": 0
+          },
+          "metadata": {
+            "durationMs": 60889,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_862085bd-1e20-4232-a19c-87a269b39df0",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 0,
+            "values": 0
+          },
+          "metadata": {
+            "durationMs": 60889,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_72bb3dea-859e-4fd5-8f2e-a2013b505bb4"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:2:base_run",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T14:09:50.332Z",
+        "endedAt": "2026-12-22T14:09:52.452Z",
+        "input": {
+          "id": "tool_call_862085bd-1e20-4232-a19c-87a269b39df0",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 0,
+            "values": 0
+          },
+          "metadata": {
+            "durationMs": 60889,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d42c1253-ccef-45c7-9377-8c44b6a16daf",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2116,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d42c1253-ccef-45c7-9377-8c44b6a16daf",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2116,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6bb293dc-ebe1-4d5b-b4ac-b0ba515be849"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:3:port",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T14:09:52.453Z",
+        "endedAt": "2026-12-22T14:13:42.648Z",
+        "input": {
+          "id": "tool_call_d42c1253-ccef-45c7-9377-8c44b6a16daf",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2116,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a3b82048-09c0-4365-9e9c-35e5ea87af45",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 230189,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a3b82048-09c0-4365-9e9c-35e5ea87af45",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 230189,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2a30b5c6-07f6-4ca1-b9c0-ecb3067a53c9"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:4:proof_again",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T14:13:42.650Z",
+        "endedAt": "2026-12-22T14:13:42.655Z",
+        "input": {
+          "id": "tool_call_a3b82048-09c0-4365-9e9c-35e5ea87af45",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 230189,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_aedf3a8d-c616-406b-9110-864e78668c00",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_aedf3a8d-c616-406b-9110-864e78668c00",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f176a590-793b-4e52-9ea2-4cbee8863bd9"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:5:base_again",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T14:13:42.655Z",
+        "endedAt": "2026-12-22T14:13:42.658Z",
+        "input": {
+          "id": "tool_call_aedf3a8d-c616-406b-9110-864e78668c00",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c3ec993b-1163-47a6-94b5-2f70dc3342d0",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c3ec993b-1163-47a6-94b5-2f70dc3342d0",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6875e175-bceb-4afa-b686-9a24a5cfadd3"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:6:port_again",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T14:13:42.658Z",
+        "endedAt": "2026-12-22T14:13:42.660Z",
+        "input": {
+          "id": "tool_call_c3ec993b-1163-47a6-94b5-2f70dc3342d0",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3667378d-4107-4622-95f7-91fb9f59b2c6",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3667378d-4107-4622-95f7-91fb9f59b2c6",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_46f0686c-0773-416c-b164-cb1dcd1938de"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:7:examine",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T14:13:42.661Z",
+        "endedAt": "2026-12-22T14:15:24.784Z",
+        "input": {
+          "id": "tool_call_3667378d-4107-4622-95f7-91fb9f59b2c6",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_88ebd58d-1383-4b2c-a9ac-20422812425f",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 17.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 54,
+                "sentence": "The program rewrote the v12 capture of er in 54 seconds, as the Porter asked.",
+                "data": {
+                  "type": "er",
+                  "seconds": 54,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 6.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.8,
+                "sentence": "The types check of packages/diagram-er was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 17.6,
+                "sentence": "The types check of packages/diagram-er, packages/conformance found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/diagram-er",
+                    "packages/conformance"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 1.7,
+                "sentence": "The package tests of packages/diagram-er were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-er"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 32.4,
+                "sentence": "The package tests of packages/conformance/src/er were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/er"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 33.1,
+                "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-er",
+                    "packages/conformance/src/er"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.2,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and the port added no divergence entry.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 102114,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_88ebd58d-1383-4b2c-a9ac-20422812425f",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 17.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 54,
+                "sentence": "The program rewrote the v12 capture of er in 54 seconds, as the Porter asked.",
+                "data": {
+                  "type": "er",
+                  "seconds": 54,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 6.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.8,
+                "sentence": "The types check of packages/diagram-er was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 17.6,
+                "sentence": "The types check of packages/diagram-er, packages/conformance found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/diagram-er",
+                    "packages/conformance"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 1.7,
+                "sentence": "The package tests of packages/diagram-er were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-er"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 32.4,
+                "sentence": "The package tests of packages/conformance/src/er were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/er"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 33.1,
+                "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-er",
+                    "packages/conformance/src/er"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.2,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and the port added no divergence entry.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 102114,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_38b6549b-2ef0-47cc-a98d-651e155e7b5c"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:8:send_back",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T14:15:24.786Z",
+        "endedAt": "2026-12-22T14:15:24.791Z",
+        "input": {
+          "id": "tool_call_88ebd58d-1383-4b2c-a9ac-20422812425f",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 17.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 54,
+                "sentence": "The program rewrote the v12 capture of er in 54 seconds, as the Porter asked.",
+                "data": {
+                  "type": "er",
+                  "seconds": 54,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 6.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.8,
+                "sentence": "The types check of packages/diagram-er was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 17.6,
+                "sentence": "The types check of packages/diagram-er, packages/conformance found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/diagram-er",
+                    "packages/conformance"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 1.7,
+                "sentence": "The package tests of packages/diagram-er were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-er"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 32.4,
+                "sentence": "The package tests of packages/conformance/src/er were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/er"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 33.1,
+                "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-er",
+                    "packages/conformance/src/er"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.2,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and the port added no divergence entry.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 102114,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_866b5bfb-0ae6-4bac-8fad-1bfeed2be5a7",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_866b5bfb-0ae6-4bac-8fad-1bfeed2be5a7",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d02387d0-04b7-4cdb-a22c-0b36f034835b"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:9:re_examine",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T14:15:24.792Z",
+        "endedAt": "2026-12-22T14:15:24.795Z",
+        "input": {
+          "id": "tool_call_866b5bfb-0ae6-4bac-8fad-1bfeed2be5a7",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_859b79ac-3f3b-4eeb-a497-48514786018f",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_859b79ac-3f3b-4eeb-a497-48514786018f",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0ac64e25-7fea-4fb4-b867-9215ad2edbc3"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:10:review",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T14:15:24.795Z",
+        "endedAt": "2026-12-22T14:16:26.895Z",
+        "input": {
+          "id": "tool_call_859b79ac-3f3b-4eeb-a497-48514786018f",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_63c0095b-c8f7-4ec1-b05e-5d9e4975a76a",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Add `\\s*` to the link lookahead of the `ONLY_ONE` rule in `packages/diagram-er/grammar/er.ebnf` (citing D958) and run `pnpm regen`, and add a `nightly-check` ER fixture using `1 --`, `1 ..`, `1 .-` and `1 -.` with its v12 capture and a D958 `accept` entry in `packages/conformance/divergences/er.json`.",
+            "notes": [
+              "\\s*` also crosses line breaks, so an entity `1` on its own line followed by a line such as `-- direction LR`, which the ported v12 rules accept, now fails, a contrived exception to D958's \"Input that v12 accepts keeps its result\".",
+              "The header comment of `packages/diagram-er/src/parser/parser.ts` says the parser \"accepts and rejects what jison does\", which could now mention D958."
+            ]
+          },
+          "metadata": {
+            "durationMs": 62090,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_63c0095b-c8f7-4ec1-b05e-5d9e4975a76a",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Add `\\s*` to the link lookahead of the `ONLY_ONE` rule in `packages/diagram-er/grammar/er.ebnf` (citing D958) and run `pnpm regen`, and add a `nightly-check` ER fixture using `1 --`, `1 ..`, `1 .-` and `1 -.` with its v12 capture and a D958 `accept` entry in `packages/conformance/divergences/er.json`.",
+            "notes": [
+              "\\s*` also crosses line breaks, so an entity `1` on its own line followed by a line such as `-- direction LR`, which the ported v12 rules accept, now fails, a contrived exception to D958's \"Input that v12 accepts keeps its result\".",
+              "The header comment of `packages/diagram-er/src/parser/parser.ts` says the parser \"accepts and rejects what jison does\", which could now mention D958."
+            ]
+          },
+          "metadata": {
+            "durationMs": 62090,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d8eddd92-0212-42d9-81db-ae396430012b"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:11:review_send_back",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T14:16:26.899Z",
+        "endedAt": "2026-12-22T14:18:28.251Z",
+        "input": {
+          "id": "tool_call_63c0095b-c8f7-4ec1-b05e-5d9e4975a76a",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Add `\\s*` to the link lookahead of the `ONLY_ONE` rule in `packages/diagram-er/grammar/er.ebnf` (citing D958) and run `pnpm regen`, and add a `nightly-check` ER fixture using `1 --`, `1 ..`, `1 .-` and `1 -.` with its v12 capture and a D958 `accept` entry in `packages/conformance/divergences/er.json`.",
+            "notes": [
+              "\\s*` also crosses line breaks, so an entity `1` on its own line followed by a line such as `-- direction LR`, which the ported v12 rules accept, now fails, a contrived exception to D958's \"Input that v12 accepts keeps its result\".",
+              "The header comment of `packages/diagram-er/src/parser/parser.ts` says the parser \"accepts and rejects what jison does\", which could now mention D958."
+            ]
+          },
+          "metadata": {
+            "durationMs": 62090,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_5ed6d061-8965-4a6e-912b-721d837449f7",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Add `\\s*` to the link lookahead of the `ONLY_ONE` rule in `packages/diagram-er/grammar/er.ebnf` (citing D958) and run `pnpm regen`, and add a `nightly-check` ER fixture using `1 --`, `1 ..`, `1 .-` and `1 -.` with its v12 capture and a D958 `accept` entry in `packages/conformance/divergences/er.json`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 121342,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_5ed6d061-8965-4a6e-912b-721d837449f7",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Add `\\s*` to the link lookahead of the `ONLY_ONE` rule in `packages/diagram-er/grammar/er.ebnf` (citing D958) and run `pnpm regen`, and add a `nightly-check` ER fixture using `1 --`, `1 ..`, `1 .-` and `1 -.` with its v12 capture and a D958 `accept` entry in `packages/conformance/divergences/er.json`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 121342,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_aac7be48-7a28-445d-8af6-f8a42e87699b"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:12:review_examine",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T14:18:28.254Z",
+        "endedAt": "2026-12-22T14:19:45.970Z",
+        "input": {
+          "id": "tool_call_5ed6d061-8965-4a6e-912b-721d837449f7",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Add `\\s*` to the link lookahead of the `ONLY_ONE` rule in `packages/diagram-er/grammar/er.ebnf` (citing D958) and run `pnpm regen`, and add a `nightly-check` ER fixture using `1 --`, `1 ..`, `1 .-` and `1 -.` with its v12 capture and a D958 `accept` entry in `packages/conformance/divergences/er.json`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 121342,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_772a1270-befd-4f5c-83e8-406e4321b239",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found 5 failed tests the pin did not have: packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile; packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile; packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 14.4,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 50.4,
+                "sentence": "The program rewrote the v12 capture of er in 50.4 seconds, as the Porter asked.",
+                "data": {
+                  "type": "er",
+                  "seconds": 50.4,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 3.4,
+                "sentence": "The types check of packages/language-service-codemirror was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 3.5,
+                "sentence": "The types check of packages/language-service-monaco was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.6,
+                "sentence": "The types check of packages/conformance, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 2.1,
+                "sentence": "The package tests of packages/language-service-codemirror were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-codemirror"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 5.3,
+                "sentence": "The package tests of packages/language-service-monaco were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-monaco"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 30.7,
+                "sentence": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found 5 failed tests the pin did not have: packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile; packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile; packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/er",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 5,
+                  "failed": [
+                    "packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile",
+                    "packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile",
+                    "packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings",
+                    "packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus",
+                    "packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.5,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000ar parser-produced ER graphs lays out every corpus graph validly with the px profile\u000aError: Snapshot `layered over parser-produced ER graphs > lays out every corpus graph validly with the px profile 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-7513/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-7513/packages/conformance/src/er-layout.spec.ts:90:25\u000a\u000apackages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile\u000aError: Snapshot `layered over parser-produced ER graphs > lays out every corpus graph validly with the cell profile 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-7513/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-7513/packages/conformance/src/er-layout.spec.ts:90:25\u000a\u000apackages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings\u000aAssertionError: expected [ …(3) ] to deeply equal []\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/lexer-parity.spec.ts:86:7\u000a    at async file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aAssertionError: expected [ Array(1) ] to deeply equal []\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/grammar/differential.spec.ts:40:32\u000a    at async file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream\u000aAssertionError: expected [ Array(1) ] to deeply equal []\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/grammar/grammar-lexer.spec.ts:48:32\u000a    at async file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 77707,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_772a1270-befd-4f5c-83e8-406e4321b239",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found 5 failed tests the pin did not have: packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile; packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile; packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 14.4,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 50.4,
+                "sentence": "The program rewrote the v12 capture of er in 50.4 seconds, as the Porter asked.",
+                "data": {
+                  "type": "er",
+                  "seconds": 50.4,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 3.4,
+                "sentence": "The types check of packages/language-service-codemirror was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 3.5,
+                "sentence": "The types check of packages/language-service-monaco was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.6,
+                "sentence": "The types check of packages/conformance, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 2.1,
+                "sentence": "The package tests of packages/language-service-codemirror were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-codemirror"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 5.3,
+                "sentence": "The package tests of packages/language-service-monaco were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-monaco"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 30.7,
+                "sentence": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found 5 failed tests the pin did not have: packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile; packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile; packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/er",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 5,
+                  "failed": [
+                    "packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile",
+                    "packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile",
+                    "packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings",
+                    "packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus",
+                    "packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.5,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000ar parser-produced ER graphs lays out every corpus graph validly with the px profile\u000aError: Snapshot `layered over parser-produced ER graphs > lays out every corpus graph validly with the px profile 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-7513/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-7513/packages/conformance/src/er-layout.spec.ts:90:25\u000a\u000apackages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile\u000aError: Snapshot `layered over parser-produced ER graphs > lays out every corpus graph validly with the cell profile 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-7513/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-7513/packages/conformance/src/er-layout.spec.ts:90:25\u000a\u000apackages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings\u000aAssertionError: expected [ …(3) ] to deeply equal []\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/lexer-parity.spec.ts:86:7\u000a    at async file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aAssertionError: expected [ Array(1) ] to deeply equal []\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/grammar/differential.spec.ts:40:32\u000a    at async file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream\u000aAssertionError: expected [ Array(1) ] to deeply equal []\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/grammar/grammar-lexer.spec.ts:48:32\u000a    at async file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 77707,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9f4e39ff-7b4c-48d7-a86d-43ff5f38dfce"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:13:late_send_back",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T14:19:45.973Z",
+        "endedAt": "2026-12-22T14:22:00.383Z",
+        "input": {
+          "id": "tool_call_772a1270-befd-4f5c-83e8-406e4321b239",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found 5 failed tests the pin did not have: packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile; packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile; packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 14.4,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 50.4,
+                "sentence": "The program rewrote the v12 capture of er in 50.4 seconds, as the Porter asked.",
+                "data": {
+                  "type": "er",
+                  "seconds": 50.4,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 3.4,
+                "sentence": "The types check of packages/language-service-codemirror was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 3.5,
+                "sentence": "The types check of packages/language-service-monaco was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.6,
+                "sentence": "The types check of packages/conformance, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 2.1,
+                "sentence": "The package tests of packages/language-service-codemirror were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-codemirror"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 5.3,
+                "sentence": "The package tests of packages/language-service-monaco were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-monaco"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 30.7,
+                "sentence": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found 5 failed tests the pin did not have: packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile; packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile; packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/er",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 5,
+                  "failed": [
+                    "packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile",
+                    "packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile",
+                    "packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings",
+                    "packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus",
+                    "packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.5,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000ar parser-produced ER graphs lays out every corpus graph validly with the px profile\u000aError: Snapshot `layered over parser-produced ER graphs > lays out every corpus graph validly with the px profile 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-7513/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-7513/packages/conformance/src/er-layout.spec.ts:90:25\u000a\u000apackages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile\u000aError: Snapshot `layered over parser-produced ER graphs > lays out every corpus graph validly with the cell profile 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-7513/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-7513/packages/conformance/src/er-layout.spec.ts:90:25\u000a\u000apackages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings\u000aAssertionError: expected [ …(3) ] to deeply equal []\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/lexer-parity.spec.ts:86:7\u000a    at async file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aAssertionError: expected [ Array(1) ] to deeply equal []\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/grammar/differential.spec.ts:40:32\u000a    at async file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream\u000aAssertionError: expected [ Array(1) ] to deeply equal []\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/grammar/grammar-lexer.spec.ts:48:32\u000a    at async file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 77707,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_362826dd-f479-4ab4-8976-06f71135d390",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found 5 failed tests the pin did not have: packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile; packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile; packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 134404,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_362826dd-f479-4ab4-8976-06f71135d390",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found 5 failed tests the pin did not have: packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile; packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile; packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 134404,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f44d6d52-8652-4191-9035-5d57e4bbcd48"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:14:late_examine",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T14:22:00.386Z",
+        "endedAt": "2026-12-22T14:23:06.953Z",
+        "input": {
+          "id": "tool_call_362826dd-f479-4ab4-8976-06f71135d390",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found 5 failed tests the pin did not have: packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile; packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile; packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 134404,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_87ee084b-3ff8-4e01-ada8-5876185337cf",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 50.8,
+                "sentence": "The program rewrote the v12 capture of er in 50.8 seconds, as the Porter asked.",
+                "data": {
+                  "type": "er",
+                  "seconds": 50.8,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.2,
+                "sentence": "The types check of packages/conformance, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 33.7,
+                "sentence": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/er",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.5,
+                "sentence": "Lint found no error in 6 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 66558,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_87ee084b-3ff8-4e01-ada8-5876185337cf",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 50.8,
+                "sentence": "The program rewrote the v12 capture of er in 50.8 seconds, as the Porter asked.",
+                "data": {
+                  "type": "er",
+                  "seconds": 50.8,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.2,
+                "sentence": "The types check of packages/conformance, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 33.7,
+                "sentence": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/er",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.5,
+                "sentence": "Lint found no error in 6 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 66558,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_dea45f5f-6524-45c1-9f55-f63634f88712"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:15:re_review",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T14:23:06.956Z",
+        "endedAt": "2026-12-22T14:24:02.221Z",
+        "input": {
+          "id": "tool_call_87ee084b-3ff8-4e01-ada8-5876185337cf",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 50.8,
+                "sentence": "The program rewrote the v12 capture of er in 50.8 seconds, as the Porter asked.",
+                "data": {
+                  "type": "er",
+                  "seconds": 50.8,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.2,
+                "sentence": "The types check of packages/conformance, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 33.7,
+                "sentence": "The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/er",
+                    "packages/diagram-er",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.5,
+                "sentence": "Lint found no error in 6 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 66558,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_501184f1-b439-42e6-996f-85b8889f52d1",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+            "notes": [
+              "The header of `one-before-link.spec.ts` cites \"PR 7513\" but not D958, which is the id the repository asks to cite.",
+              "The note in `er.ebnf` says \"a line\" for the connector, which is easy to misread now that the rule is about blanks and line breaks."
+            ]
+          },
+          "metadata": {
+            "durationMs": 55252,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_501184f1-b439-42e6-996f-85b8889f52d1",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+            "notes": [
+              "The header of `one-before-link.spec.ts` cites \"PR 7513\" but not D958, which is the id the repository asks to cite.",
+              "The note in `er.ebnf` says \"a line\" for the connector, which is easy to misread now that the rule is about blanks and line breaks."
+            ]
+          },
+          "metadata": {
+            "durationMs": 55252,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_acb2c684-a0ae-461b-b7cd-1cd929e71b30"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:16:commit",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T14:24:02.227Z",
+        "endedAt": "2026-12-22T14:24:02.236Z",
+        "input": {
+          "id": "tool_call_501184f1-b439-42e6-996f-85b8889f52d1",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+            "notes": [
+              "The header of `one-before-link.spec.ts` cites \"PR 7513\" but not D958, which is the id the repository asks to cite.",
+              "The note in `er.ebnf` says \"a line\" for the connector, which is easy to misread now that the rule is about blanks and line breaks."
+            ]
+          },
+          "metadata": {
+            "durationMs": 55252,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1b8b5260-fb5f-437e-a8af-c4686a6b6b2c",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1b8b5260-fb5f-437e-a8af-c4686a6b6b2c",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_712c89f6-c33a-4a3e-bdb5-863833d73bb6"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:17:push",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T14:24:02.239Z",
+        "endedAt": "2026-12-22T14:24:02.248Z",
+        "input": {
+          "id": "tool_call_1b8b5260-fb5f-437e-a8af-c4686a6b6b2c",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a9f6c7cd-ed20-47b2-af85-9bf7015e80f4",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a9f6c7cd-ed20-47b2-af85-9bf7015e80f4",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c56a6caa-696b-4676-a367-e047bbf6e2b2"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:18:open_pr",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T14:24:02.249Z",
+        "endedAt": "2026-12-22T14:24:02.256Z",
+        "input": {
+          "id": "tool_call_a9f6c7cd-ed20-47b2-af85-9bf7015e80f4",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_91363100-5d13-429f-997d-bb8d1189c09b",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7513",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "reviewer",
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Reviewer still asks for a change: Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+            "parkStep": "re_review",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_91363100-5d13-429f-997d-bb8d1189c09b",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7513",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "reviewer",
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Reviewer still asks for a change: Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+            "parkStep": "re_review",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_cbb73098-c21c-4e40-8675-3b59e798cfe2"
+        ]
+      },
+      {
+        "id": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7:19:final",
+        "runId": "workflow_run_de1c4f30-4260-47bf-bb3e-d7bc6ddf4fd7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_f58b0eef-54b5-4c05-a652-636f4d9ba64c",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T14:24:02.258Z",
+        "endedAt": "2026-12-22T14:24:02.259Z",
+        "input": {
+          "branch": "port/7513",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "reviewer",
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Reviewer still asks for a change: Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+          "parkStep": "re_review",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "output": {
+          "branch": "port/7513",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "reviewer",
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Reviewer still asks for a change: Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\\S\\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.",
+          "parkStep": "re_review",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c9b9d655-0226-494b-8bbd-5b56866e8b68",
+          "workflow_checkpoint_457a780e-1c6d-4a85-a0ee-a49d6f4bad69"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_3a0801c8-1fa7-4898-8cbd-196406587aa0",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T14:08:49.435Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_72bb3dea-859e-4fd5-8f2e-a2013b505bb4",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T14:09:50.331Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6bb293dc-ebe1-4d5b-b4ac-b0ba515be849",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T14:09:52.453Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2a30b5c6-07f6-4ca1-b9c0-ecb3067a53c9",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T14:13:42.649Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f176a590-793b-4e52-9ea2-4cbee8863bd9",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T14:13:42.655Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6875e175-bceb-4afa-b686-9a24a5cfadd3",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T14:13:42.658Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_46f0686c-0773-416c-b164-cb1dcd1938de",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T14:13:42.661Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_38b6549b-2ef0-47cc-a98d-651e155e7b5c",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T14:15:24.785Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d02387d0-04b7-4cdb-a22c-0b36f034835b",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T14:15:24.791Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0ac64e25-7fea-4fb4-b867-9215ad2edbc3",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T14:15:24.795Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d8eddd92-0212-42d9-81db-ae396430012b",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T14:16:26.896Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_aac7be48-7a28-445d-8af6-f8a42e87699b",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T14:18:28.252Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9f4e39ff-7b4c-48d7-a86d-43ff5f38dfce",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T14:19:45.972Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f44d6d52-8652-4191-9035-5d57e4bbcd48",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T14:22:00.384Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_dea45f5f-6524-45c1-9f55-f63634f88712",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T14:23:06.954Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_acb2c684-a0ae-461b-b7cd-1cd929e71b30",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T14:24:02.223Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_712c89f6-c33a-4a3e-bdb5-863833d73bb6",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T14:24:02.236Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c56a6caa-696b-4676-a367-e047bbf6e2b2",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T14:24:02.248Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_cbb73098-c21c-4e40-8675-3b59e798cfe2",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T14:24:02.256Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c9b9d655-0226-494b-8bbd-5b56866e8b68",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T14:24:02.259Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_457a780e-1c6d-4a85-a0ee-a49d6f4bad69",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T14:24:02.260Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7513@6ce8daa/port",
+      "runId": "pr:7513@6ce8daa/port"
+    }
+  }
+}

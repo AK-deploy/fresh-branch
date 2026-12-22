@@ -1,0 +1,3171 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T17:40:06.828Z",
+    "updatedAt": "2026-12-22T17:40:06.828Z",
+    "startedAt": "2026-12-22T17:18:34.569Z",
+    "endedAt": "2026-12-22T17:40:06.670Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:8362@9bf23ec",
+        "pr": 8362,
+        "title": "fix(class): render generics with more than two type arguments",
+        "createdAt": "2026-10-02T14:34:49Z",
+        "diagramType": "class",
+        "author": "jayzhou2309",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+        },
+        "ownerAnswer": {
+          "pr": 8362,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/8362",
+      "fixturesOutsideType": 0,
+      "checksGreen": true,
+      "blockedCheck": null,
+      "carried": false,
+      "sentBack": true,
+      "sentBackBy": [
+        "reviewer",
+        "examiner"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The Reviewer still asks for a change: Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+      "parkStep": "re_review",
+      "proofWritten": true,
+      "proofCarried": false
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:0:input",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T17:18:34.572Z",
+        "endedAt": "2026-12-22T17:18:34.577Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8362@9bf23ec",
+            "pr": 8362,
+            "title": "fix(class): render generics with more than two type arguments",
+            "createdAt": "2026-10-02T14:34:49Z",
+            "diagramType": "class",
+            "author": "jayzhou2309",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+            },
+            "ownerAnswer": {
+              "pr": 8362,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8362@9bf23ec",
+            "pr": 8362,
+            "title": "fix(class): render generics with more than two type arguments",
+            "createdAt": "2026-10-02T14:34:49Z",
+            "diagramType": "class",
+            "author": "jayzhou2309",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+            },
+            "ownerAnswer": {
+              "pr": 8362,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c970b04d-92ef-4390-94e5-484c821e655b"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:1:proof",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T17:18:34.581Z",
+        "endedAt": "2026-12-22T17:20:06.022Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8362@9bf23ec",
+            "pr": 8362,
+            "title": "fix(class): render generics with more than two type arguments",
+            "createdAt": "2026-10-02T14:34:49Z",
+            "diagramType": "class",
+            "author": "jayzhou2309",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+            },
+            "ownerAnswer": {
+              "pr": 8362,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The bug reproduces on v13 because `packages/shared/src/parser/generic-types.ts` copies v12's `parseGenericTypes` faithfully, but the fix changes the output for already-accepted input (`list~T1, T2, T3~` and the two-generics method) from what v12's runtime gives, and no D-id in `v13/docs/decisions` or `v13/docs/DECISIONS.md` covers that, so a maintainer must answer first."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_5686d4f7-1310-43ba-9359-751d581e0351",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 14,
+            "values": 16
+          },
+          "metadata": {
+            "durationMs": 91398,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_5686d4f7-1310-43ba-9359-751d581e0351",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 14,
+            "values": 16
+          },
+          "metadata": {
+            "durationMs": 91398,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0df1b972-2699-40ec-bc21-db611de31777"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:2:base_run",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T17:20:06.027Z",
+        "endedAt": "2026-12-22T17:20:10.352Z",
+        "input": {
+          "id": "tool_call_5686d4f7-1310-43ba-9359-751d581e0351",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 14,
+            "values": 16
+          },
+          "metadata": {
+            "durationMs": 91398,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f23b0c77-9653-4000-a3be-14d5ebf53e9c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 4299,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f23b0c77-9653-4000-a3be-14d5ebf53e9c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 4299,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a9b378e6-14d4-4ad3-a936-aa3414fabc6e"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:3:port",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T17:20:10.357Z",
+        "endedAt": "2026-12-22T17:23:40.211Z",
+        "input": {
+          "id": "tool_call_f23b0c77-9653-4000-a3be-14d5ebf53e9c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 4299,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_299e351d-8447-48ad-bca3-773904ed9c44",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 209808,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_299e351d-8447-48ad-bca3-773904ed9c44",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 209808,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b3ab8741-cd99-4d65-9aa6-b186cc09eb02"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:4:proof_again",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T17:23:40.225Z",
+        "endedAt": "2026-12-22T17:23:40.265Z",
+        "input": {
+          "id": "tool_call_299e351d-8447-48ad-bca3-773904ed9c44",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 209808,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c64e6a5c-0faa-42d8-92ba-6f04a20c6cd0",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c64e6a5c-0faa-42d8-92ba-6f04a20c6cd0",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9427de34-ed40-46cf-8ba2-ce51d7c572bf"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:5:base_again",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T17:23:40.267Z",
+        "endedAt": "2026-12-22T17:23:40.290Z",
+        "input": {
+          "id": "tool_call_c64e6a5c-0faa-42d8-92ba-6f04a20c6cd0",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2fdbe39b-8ac1-4ab3-82d7-b2a5a27514f5",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2fdbe39b-8ac1-4ab3-82d7-b2a5a27514f5",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5e45d53d-fc5f-4368-ba97-0c81f620ae3d"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:6:port_again",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T17:23:40.291Z",
+        "endedAt": "2026-12-22T17:23:40.311Z",
+        "input": {
+          "id": "tool_call_2fdbe39b-8ac1-4ab3-82d7-b2a5a27514f5",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_94dce7e9-eeb3-465d-8128-8ecab4dd065b",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_94dce7e9-eeb3-465d-8128-8ecab4dd065b",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2dcf2724-67fa-4c4d-a184-440a423b0813"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:7:examine",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T17:23:40.313Z",
+        "endedAt": "2026-12-22T17:25:33.011Z",
+        "input": {
+          "id": "tool_call_94dce7e9-eeb3-465d-8128-8ecab4dd065b",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_73e6208c-8721-44ba-8dc0-014d56f6ee31",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 59,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 16.5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 4.9,
+                "sentence": "The types check of packages/shared was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 45.5,
+                "sentence": "The types check of packages/conformance, packages/shared, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/shared",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 5.7,
+                "sentence": "The package tests of packages/shared were read at the pin.",
+                "data": {
+                  "folder": "packages/shared"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 29.7,
+                "sentence": "The package tests of packages/shared, packages/diagram-class, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/shared",
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.8,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968.",
+                "data": {
+                  "decision": "D968",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 112666,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_73e6208c-8721-44ba-8dc0-014d56f6ee31",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 59,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 16.5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 4.9,
+                "sentence": "The types check of packages/shared was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 45.5,
+                "sentence": "The types check of packages/conformance, packages/shared, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/shared",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 5.7,
+                "sentence": "The package tests of packages/shared were read at the pin.",
+                "data": {
+                  "folder": "packages/shared"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 29.7,
+                "sentence": "The package tests of packages/shared, packages/diagram-class, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/shared",
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.8,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968.",
+                "data": {
+                  "decision": "D968",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 112666,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_63acf8a9-7050-4f8b-b398-2b49244d6800"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:8:send_back",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T17:25:33.017Z",
+        "endedAt": "2026-12-22T17:25:33.027Z",
+        "input": {
+          "id": "tool_call_73e6208c-8721-44ba-8dc0-014d56f6ee31",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 59,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 16.5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 4.9,
+                "sentence": "The types check of packages/shared was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 45.5,
+                "sentence": "The types check of packages/conformance, packages/shared, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/shared",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 5.7,
+                "sentence": "The package tests of packages/shared were read at the pin.",
+                "data": {
+                  "folder": "packages/shared"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 29.7,
+                "sentence": "The package tests of packages/shared, packages/diagram-class, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/shared",
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.8,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968.",
+                "data": {
+                  "decision": "D968",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 112666,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4c71953e-f7ce-42c9-a984-470dda50ad6e",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4c71953e-f7ce-42c9-a984-470dda50ad6e",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ebf27326-2fc9-496d-b67e-d8e87feae52f"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:9:re_examine",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T17:25:33.029Z",
+        "endedAt": "2026-12-22T17:25:33.040Z",
+        "input": {
+          "id": "tool_call_4c71953e-f7ce-42c9-a984-470dda50ad6e",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e696ba39-16b1-4d24-86d5-ea97de96a1cc",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e696ba39-16b1-4d24-86d5-ea97de96a1cc",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d0a57320-f342-41bc-a453-5ad81740dcd8"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:10:review",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T17:25:33.041Z",
+        "endedAt": "2026-12-22T17:26:27.635Z",
+        "input": {
+          "id": "tool_call_e696ba39-16b1-4d24-86d5-ea97de96a1cc",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_65b10601-c8a0-4ea4-8327-6c81d8ed3f8f",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Add a `patch` changeset for `@mermaid-js/shared`, add a class `.mmd` fixture (in `nightly-check/`, with its v12 capture) showing both generic forms and point the orphaned `class.json` divergence entry at its id and hash, and correct the migration row (then `pnpm regen`) to say v12 drew `fn( Map<A, B> n)`.",
+            "notes": [
+              "The ER lexer also accepts types such as `map~K, V, W~`, so ER output changes too, but only the class migration fragment says so.",
+              "packages/docs/syntax/classDiagram.md:150` still says generics that include a comma are not supported; it could now limit that to nested ones.",
+              "The header of `generic-types.ts` and the `packages/shared/README.md` row still describe the function as v12's `parseGenericTypes`, without mentioning D968."
+            ]
+          },
+          "metadata": {
+            "durationMs": 54571,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_65b10601-c8a0-4ea4-8327-6c81d8ed3f8f",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Add a `patch` changeset for `@mermaid-js/shared`, add a class `.mmd` fixture (in `nightly-check/`, with its v12 capture) showing both generic forms and point the orphaned `class.json` divergence entry at its id and hash, and correct the migration row (then `pnpm regen`) to say v12 drew `fn( Map<A, B> n)`.",
+            "notes": [
+              "The ER lexer also accepts types such as `map~K, V, W~`, so ER output changes too, but only the class migration fragment says so.",
+              "packages/docs/syntax/classDiagram.md:150` still says generics that include a comma are not supported; it could now limit that to nested ones.",
+              "The header of `generic-types.ts` and the `packages/shared/README.md` row still describe the function as v12's `parseGenericTypes`, without mentioning D968."
+            ]
+          },
+          "metadata": {
+            "durationMs": 54571,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f2790f5f-caa8-4f5a-b94f-1a0326e6b363"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:11:review_send_back",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T17:26:27.639Z",
+        "endedAt": "2026-12-22T17:35:22.010Z",
+        "input": {
+          "id": "tool_call_65b10601-c8a0-4ea4-8327-6c81d8ed3f8f",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Add a `patch` changeset for `@mermaid-js/shared`, add a class `.mmd` fixture (in `nightly-check/`, with its v12 capture) showing both generic forms and point the orphaned `class.json` divergence entry at its id and hash, and correct the migration row (then `pnpm regen`) to say v12 drew `fn( Map<A, B> n)`.",
+            "notes": [
+              "The ER lexer also accepts types such as `map~K, V, W~`, so ER output changes too, but only the class migration fragment says so.",
+              "packages/docs/syntax/classDiagram.md:150` still says generics that include a comma are not supported; it could now limit that to nested ones.",
+              "The header of `generic-types.ts` and the `packages/shared/README.md` row still describe the function as v12's `parseGenericTypes`, without mentioning D968."
+            ]
+          },
+          "metadata": {
+            "durationMs": 54571,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_60856447-b646-4558-bf18-fd25919d1955",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Add a `patch` changeset for `@mermaid-js/shared`, add a class `.mmd` fixture (in `nightly-check/`, with its v12 capture) showing both generic forms and point the orphaned `class.json` divergence entry at its id and hash, and correct the migration row (then `pnpm regen`) to say v12 drew `fn( Map<A, B> n)`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 534340,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_60856447-b646-4558-bf18-fd25919d1955",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Add a `patch` changeset for `@mermaid-js/shared`, add a class `.mmd` fixture (in `nightly-check/`, with its v12 capture) showing both generic forms and point the orphaned `class.json` divergence entry at its id and hash, and correct the migration row (then `pnpm regen`) to say v12 drew `fn( Map<A, B> n)`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 534340,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5839c931-2fa8-4b3e-8fd1-89079bbd27b1"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:12:review_examine",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T17:35:22.026Z",
+        "endedAt": "2026-12-22T17:36:36.792Z",
+        "input": {
+          "id": "tool_call_60856447-b646-4558-bf18-fd25919d1955",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Add a `patch` changeset for `@mermaid-js/shared`, add a class `.mmd` fixture (in `nightly-check/`, with its v12 capture) showing both generic forms and point the orphaned `class.json` divergence entry at its id and hash, and correct the migration row (then `pnpm regen`) to say v12 drew `fn( Map<A, B> n)`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 534340,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_823f6116-aff2-4bfb-979c-172e90e74c62",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 0.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 44.7,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 389.5,
+                "sentence": "The program rewrote the v12 capture of class in 389.5 seconds, as the Porter asked.",
+                "data": {
+                  "type": "class",
+                  "seconds": 389.5,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 8.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 35.4,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/shared found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/shared"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 24.6,
+                "sentence": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/shared",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 5.1,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968.",
+                "data": {
+                  "decision": "D968",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings\u000aError: Snapshot `layered over parser-produced class graphs > lays out every corpus graph validly, nested and flat, and records crossings 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-8362/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-8362/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-8362/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-8362/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-8362/packages/conformance/src/class-layout.spec.ts:223:23"
+          },
+          "metadata": {
+            "durationMs": 74747,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_823f6116-aff2-4bfb-979c-172e90e74c62",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 0.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 44.7,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 389.5,
+                "sentence": "The program rewrote the v12 capture of class in 389.5 seconds, as the Porter asked.",
+                "data": {
+                  "type": "class",
+                  "seconds": 389.5,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 8.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 35.4,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/shared found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/shared"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 24.6,
+                "sentence": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/shared",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 5.1,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968.",
+                "data": {
+                  "decision": "D968",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings\u000aError: Snapshot `layered over parser-produced class graphs > lays out every corpus graph validly, nested and flat, and records crossings 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-8362/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-8362/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-8362/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-8362/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-8362/packages/conformance/src/class-layout.spec.ts:223:23"
+          },
+          "metadata": {
+            "durationMs": 74747,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_54dac241-a564-44d2-b56b-26a6e190c925"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:13:late_send_back",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T17:36:36.802Z",
+        "endedAt": "2026-12-22T17:37:41.270Z",
+        "input": {
+          "id": "tool_call_823f6116-aff2-4bfb-979c-172e90e74c62",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 0.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 44.7,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 389.5,
+                "sentence": "The program rewrote the v12 capture of class in 389.5 seconds, as the Porter asked.",
+                "data": {
+                  "type": "class",
+                  "seconds": 389.5,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 8.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 35.4,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/shared found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/shared"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 24.6,
+                "sentence": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/shared",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 5.1,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968.",
+                "data": {
+                  "decision": "D968",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings\u000aError: Snapshot `layered over parser-produced class graphs > lays out every corpus graph validly, nested and flat, and records crossings 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-8362/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-8362/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-8362/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-8362/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-8362/packages/conformance/src/class-layout.spec.ts:223:23"
+          },
+          "metadata": {
+            "durationMs": 74747,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6406fd08-8ecf-4cd9-9e5c-5da1c90e828c",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 64445,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6406fd08-8ecf-4cd9-9e5c-5da1c90e828c",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 64445,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f396f8a9-4702-4448-883c-30191e6c566e"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:14:late_examine",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T17:37:41.278Z",
+        "endedAt": "2026-12-22T17:39:23.352Z",
+        "input": {
+          "id": "tool_call_6406fd08-8ecf-4cd9-9e5c-5da1c90e828c",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 64445,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_334219a0-ae75-44de-9ab8-7b8245abf828",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 17.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 48.9,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/shared found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/shared"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 29.6,
+                "sentence": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/shared",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 5,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968.",
+                "data": {
+                  "decision": "D968",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 102058,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_334219a0-ae75-44de-9ab8-7b8245abf828",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 17.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 48.9,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/shared found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/shared"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 29.6,
+                "sentence": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/shared",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 5,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968.",
+                "data": {
+                  "decision": "D968",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 102058,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7151bed1-3ac7-47ba-9d5a-607df9016602"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:15:re_review",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T17:39:23.359Z",
+        "endedAt": "2026-12-22T17:40:06.638Z",
+        "input": {
+          "id": "tool_call_334219a0-ae75-44de-9ab8-7b8245abf828",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 17.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 48.9,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/shared found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/shared"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 29.6,
+                "sentence": "The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/shared",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 5,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968.",
+                "data": {
+                  "decision": "D968",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 102058,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b08d4caa-9be7-4bbd-b73c-75459f401521",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+            "notes": [
+              "No ER spec or fixture covers a type with more than two arguments; a small `typeLabel` assertion in `packages/diagram-er` would pin the behaviour D968 claims for ER.",
+              "The file header of `generic-types.ts`, the `/parser/generic-types` row in `packages/shared/README.md` and the comment at `prepare.ts:114` still call the function v12's `parseGenericTypes`, and could mention the D968 difference.",
+              "The doc comment on `memberText` in `packages/diagram-class/src/parser/member.ts` says it gives v12's exact string, which no longer holds for the generics D968 covers."
+            ]
+          },
+          "metadata": {
+            "durationMs": 43257,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b08d4caa-9be7-4bbd-b73c-75459f401521",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+            "notes": [
+              "No ER spec or fixture covers a type with more than two arguments; a small `typeLabel` assertion in `packages/diagram-er` would pin the behaviour D968 claims for ER.",
+              "The file header of `generic-types.ts`, the `/parser/generic-types` row in `packages/shared/README.md` and the comment at `prepare.ts:114` still call the function v12's `parseGenericTypes`, and could mention the D968 difference.",
+              "The doc comment on `memberText` in `packages/diagram-class/src/parser/member.ts` says it gives v12's exact string, which no longer holds for the generics D968 covers."
+            ]
+          },
+          "metadata": {
+            "durationMs": 43257,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4a0b8c3d-3042-4cf8-a315-ed71a9e3e63e"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:16:commit",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T17:40:06.642Z",
+        "endedAt": "2026-12-22T17:40:06.649Z",
+        "input": {
+          "id": "tool_call_b08d4caa-9be7-4bbd-b73c-75459f401521",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+            "notes": [
+              "No ER spec or fixture covers a type with more than two arguments; a small `typeLabel` assertion in `packages/diagram-er` would pin the behaviour D968 claims for ER.",
+              "The file header of `generic-types.ts`, the `/parser/generic-types` row in `packages/shared/README.md` and the comment at `prepare.ts:114` still call the function v12's `parseGenericTypes`, and could mention the D968 difference.",
+              "The doc comment on `memberText` in `packages/diagram-class/src/parser/member.ts` says it gives v12's exact string, which no longer holds for the generics D968 covers."
+            ]
+          },
+          "metadata": {
+            "durationMs": 43257,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_259b3eae-241a-45b8-9e76-e7f7bff4d942",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_259b3eae-241a-45b8-9e76-e7f7bff4d942",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_886510d7-8506-4073-bb6c-e2ad84d23ee9"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:17:push",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T17:40:06.653Z",
+        "endedAt": "2026-12-22T17:40:06.658Z",
+        "input": {
+          "id": "tool_call_259b3eae-241a-45b8-9e76-e7f7bff4d942",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2d52630f-ce86-4019-a7c2-1bd1f1a431f3",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2d52630f-ce86-4019-a7c2-1bd1f1a431f3",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6d4c3694-1930-45d5-9978-886ea5ff5f4e"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:18:open_pr",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T17:40:06.659Z",
+        "endedAt": "2026-12-22T17:40:06.666Z",
+        "input": {
+          "id": "tool_call_2d52630f-ce86-4019-a7c2-1bd1f1a431f3",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a3f57a90-989f-4064-b5d4-6df0e02c2476",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8362",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "reviewer",
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Reviewer still asks for a change: Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+            "parkStep": "re_review",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a3f57a90-989f-4064-b5d4-6df0e02c2476",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8362",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "reviewer",
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Reviewer still asks for a change: Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+            "parkStep": "re_review",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d282ce46-af4e-47f4-8a4a-a25090bcc624"
+        ]
+      },
+      {
+        "id": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc:19:final",
+        "runId": "workflow_run_35c7d3ce-2b80-48e7-a4c2-f7b9844553cc",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_7dc62ba4-9f77-4b5c-8843-ad759f9318b8",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T17:40:06.667Z",
+        "endedAt": "2026-12-22T17:40:06.669Z",
+        "input": {
+          "branch": "port/8362",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "reviewer",
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Reviewer still asks for a change: Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+          "parkStep": "re_review",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "output": {
+          "branch": "port/8362",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "reviewer",
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Reviewer still asks for a change: Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.",
+          "parkStep": "re_review",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bcdc67d5-d6c1-4728-92a9-6b9b22bd361c",
+          "workflow_checkpoint_9bfab9e0-71ed-42fd-a7ee-56832238cf14"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_c970b04d-92ef-4390-94e5-484c821e655b",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T17:18:34.578Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0df1b972-2699-40ec-bc21-db611de31777",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T17:20:06.025Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a9b378e6-14d4-4ad3-a936-aa3414fabc6e",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T17:20:10.355Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b3ab8741-cd99-4d65-9aa6-b186cc09eb02",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T17:23:40.218Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9427de34-ed40-46cf-8ba2-ce51d7c572bf",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T17:23:40.266Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5e45d53d-fc5f-4368-ba97-0c81f620ae3d",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T17:23:40.290Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2dcf2724-67fa-4c4d-a184-440a423b0813",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T17:23:40.312Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_63acf8a9-7050-4f8b-b398-2b49244d6800",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T17:25:33.016Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ebf27326-2fc9-496d-b67e-d8e87feae52f",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T17:25:33.028Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d0a57320-f342-41bc-a453-5ad81740dcd8",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T17:25:33.040Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f2790f5f-caa8-4f5a-b94f-1a0326e6b363",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T17:26:27.636Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5839c931-2fa8-4b3e-8fd1-89079bbd27b1",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T17:35:22.016Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_54dac241-a564-44d2-b56b-26a6e190c925",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T17:36:36.797Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f396f8a9-4702-4448-883c-30191e6c566e",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T17:37:41.273Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_7151bed1-3ac7-47ba-9d5a-607df9016602",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T17:39:23.355Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4a0b8c3d-3042-4cf8-a315-ed71a9e3e63e",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T17:40:06.640Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_886510d7-8506-4073-bb6c-e2ad84d23ee9",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T17:40:06.649Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6d4c3694-1930-45d5-9978-886ea5ff5f4e",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T17:40:06.658Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d282ce46-af4e-47f4-8a4a-a25090bcc624",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T17:40:06.666Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bcdc67d5-d6c1-4728-92a9-6b9b22bd361c",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T17:40:06.669Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_9bfab9e0-71ed-42fd-a7ee-56832238cf14",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T17:40:06.670Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8362@9bf23ec/port",
+      "runId": "pr:8362@9bf23ec/port"
+    }
+  }
+}

@@ -1,0 +1,3064 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T14:55:55.844Z",
+    "updatedAt": "2026-12-22T14:55:55.844Z",
+    "startedAt": "2026-12-22T14:42:48.090Z",
+    "endedAt": "2026-12-22T14:55:55.806Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:7610@0b97250",
+        "pr": 7610,
+        "title": "fix: support nested generic types in class diagram definitions",
+        "createdAt": "2026-04-12T02:15:18Z",
+        "diagramType": "class",
+        "author": "M-a-c",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+        },
+        "ownerAnswer": {
+          "pr": 7610,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/7610",
+      "fixturesOutsideType": 0,
+      "checksGreen": false,
+      "blockedCheck": "proof changed",
+      "carried": true,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner",
+        "reviewer"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "The Porter changed the proof.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The Porter changed the proof.",
+      "parkStep": "review_examine",
+      "proofWritten": true,
+      "proofCarried": true
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:0:input",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T14:36:35.428Z",
+        "endedAt": "2026-12-22T14:36:35.428Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7610@0b97250",
+            "pr": 7610,
+            "title": "fix: support nested generic types in class diagram definitions",
+            "createdAt": "2026-04-12T02:15:18Z",
+            "diagramType": "class",
+            "author": "M-a-c",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+            },
+            "ownerAnswer": {
+              "pr": 7610,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7610@0b97250",
+            "pr": 7610,
+            "title": "fix: support nested generic types in class diagram definitions",
+            "createdAt": "2026-04-12T02:15:18Z",
+            "diagramType": "class",
+            "author": "M-a-c",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+            },
+            "ownerAnswer": {
+              "pr": 7610,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:1:proof",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T14:36:35.429Z",
+        "endedAt": "2026-12-22T14:37:39.492Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7610@0b97250",
+            "pr": 7610,
+            "title": "fix: support nested generic types in class diagram definitions",
+            "createdAt": "2026-04-12T02:15:18Z",
+            "diagramType": "class",
+            "author": "M-a-c",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+            },
+            "ownerAnswer": {
+              "pr": 7610,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13's class lexer (`class.ebnf` `<generic>` pops at every `~`) and `splitClassName` (`split('~')[1]`) deliberately mirror v12's runtime, so making nested generics like `List~List~Person~~` parse changes v12's syntax result, which AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" send to a maintainer; no D-id covers it."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0f5806ac-e403-4be5-a58b-0fdbdb618f8a",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 23,
+            "values": 23
+          },
+          "metadata": {
+            "durationMs": 64057,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:2:base_run",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T14:37:39.494Z",
+        "endedAt": "2026-12-22T14:37:41.936Z",
+        "input": {
+          "id": "tool_call_0f5806ac-e403-4be5-a58b-0fdbdb618f8a",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 23,
+            "values": 23
+          },
+          "metadata": {
+            "durationMs": 64057,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_37339feb-52b6-4b12-b35f-b2402959d328",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2436,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9b36ac99-1f6b-48b8-b2bd-78173ecec689"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:3:port",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T14:42:48.091Z",
+        "endedAt": "2026-12-22T14:49:38.948Z",
+        "input": {
+          "id": "tool_call_37339feb-52b6-4b12-b35f-b2402959d328",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2436,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_635b53bb-d107-462e-b2dd-793292672eca",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 410856,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_635b53bb-d107-462e-b2dd-793292672eca",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 410856,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_48a23a0e-0f8a-4eab-ae88-b9bbce2e9dd8"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:4:proof_again",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T14:49:38.950Z",
+        "endedAt": "2026-12-22T14:49:38.956Z",
+        "input": {
+          "id": "tool_call_635b53bb-d107-462e-b2dd-793292672eca",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 410856,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_baf87c31-8f6a-455d-aaa7-57248a567ce1",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_baf87c31-8f6a-455d-aaa7-57248a567ce1",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_222480e1-3072-4d2c-8ee8-13c856092dda"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:5:base_again",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T14:49:38.957Z",
+        "endedAt": "2026-12-22T14:49:38.959Z",
+        "input": {
+          "id": "tool_call_baf87c31-8f6a-455d-aaa7-57248a567ce1",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e55416b0-722a-4c36-9d4f-c4bc608aeff6",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e55416b0-722a-4c36-9d4f-c4bc608aeff6",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_95f0ccfd-29e0-4e2d-bb42-8f0b9961825f"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:6:port_again",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T14:49:38.960Z",
+        "endedAt": "2026-12-22T14:49:38.963Z",
+        "input": {
+          "id": "tool_call_e55416b0-722a-4c36-9d4f-c4bc608aeff6",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_73aa5afd-cc95-479f-9461-bb876ac7b840",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_73aa5afd-cc95-479f-9461-bb876ac7b840",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_116440a8-50a8-48f4-b2ad-7dce37f874ca"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:7:examine",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T14:49:38.963Z",
+        "endedAt": "2026-12-22T14:50:23.657Z",
+        "input": {
+          "id": "tool_call_73aa5afd-cc95-479f-9461-bb876ac7b840",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_36826275-64f8-4873-b3bc-3aa3bd0165da",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found 3 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 17.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 204.4,
+                "sentence": "The program rewrote the v12 capture of class in 204.4 seconds, as the Porter asked.",
+                "data": {
+                  "type": "class",
+                  "seconds": 204.4,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The types check of packages/diagram-class was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.9,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The package tests of packages/diagram-class were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-class"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 8,
+                "sentence": "The package tests of packages/conformance/src/class were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/class"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 8.9,
+                "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found 3 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 3,
+                  "failed": [
+                    "packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings",
+                    "packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings",
+                    "packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 3.7,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960.",
+                "data": {
+                  "decision": "D960",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings\u000aError: Snapshot `layered over parser-produced class graphs > lays out every corpus graph validly, nested and flat, and records crossings 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-7610/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7610/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7610/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-7610/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-7610/packages/conformance/src/class-layout.spec.ts:223:23\u000a\u000apackages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings\u000aAssertionError: expected [ …(2) ] to deeply equal []\u000a    at <worktrees>/pr-7610/packages/conformance/src/class/lexer-parity.spec.ts:81:7\u000a    at async file://<worktrees>/pr-7610/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus\u000aAssertionError: expected [ Array(1) ] to deeply equal []\u000a    at <worktrees>/pr-7610/packages/conformance/src/class/grammar/differential.spec.ts:40:19\u000a    at async file://<worktrees>/pr-7610/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 44687,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_36826275-64f8-4873-b3bc-3aa3bd0165da",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found 3 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 17.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 204.4,
+                "sentence": "The program rewrote the v12 capture of class in 204.4 seconds, as the Porter asked.",
+                "data": {
+                  "type": "class",
+                  "seconds": 204.4,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The types check of packages/diagram-class was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.9,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The package tests of packages/diagram-class were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-class"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 8,
+                "sentence": "The package tests of packages/conformance/src/class were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/class"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 8.9,
+                "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found 3 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 3,
+                  "failed": [
+                    "packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings",
+                    "packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings",
+                    "packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 3.7,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960.",
+                "data": {
+                  "decision": "D960",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings\u000aError: Snapshot `layered over parser-produced class graphs > lays out every corpus graph validly, nested and flat, and records crossings 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-7610/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7610/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7610/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-7610/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-7610/packages/conformance/src/class-layout.spec.ts:223:23\u000a\u000apackages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings\u000aAssertionError: expected [ …(2) ] to deeply equal []\u000a    at <worktrees>/pr-7610/packages/conformance/src/class/lexer-parity.spec.ts:81:7\u000a    at async file://<worktrees>/pr-7610/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus\u000aAssertionError: expected [ Array(1) ] to deeply equal []\u000a    at <worktrees>/pr-7610/packages/conformance/src/class/grammar/differential.spec.ts:40:19\u000a    at async file://<worktrees>/pr-7610/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 44687,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_68ad323c-367a-491b-a783-ac659819cefc"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:8:send_back",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T14:50:23.659Z",
+        "endedAt": "2026-12-22T14:52:22.142Z",
+        "input": {
+          "id": "tool_call_36826275-64f8-4873-b3bc-3aa3bd0165da",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found 3 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 17.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 204.4,
+                "sentence": "The program rewrote the v12 capture of class in 204.4 seconds, as the Porter asked.",
+                "data": {
+                  "type": "class",
+                  "seconds": 204.4,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The types check of packages/diagram-class was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.9,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The package tests of packages/diagram-class were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-class"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 8,
+                "sentence": "The package tests of packages/conformance/src/class were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/class"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 8.9,
+                "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found 3 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 3,
+                  "failed": [
+                    "packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings",
+                    "packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings",
+                    "packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 3.7,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960.",
+                "data": {
+                  "decision": "D960",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings\u000aError: Snapshot `layered over parser-produced class graphs > lays out every corpus graph validly, nested and flat, and records crossings 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-7610/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7610/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-7610/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-7610/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-7610/packages/conformance/src/class-layout.spec.ts:223:23\u000a\u000apackages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings\u000aAssertionError: expected [ …(2) ] to deeply equal []\u000a    at <worktrees>/pr-7610/packages/conformance/src/class/lexer-parity.spec.ts:81:7\u000a    at async file://<worktrees>/pr-7610/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus\u000aAssertionError: expected [ Array(1) ] to deeply equal []\u000a    at <worktrees>/pr-7610/packages/conformance/src/class/grammar/differential.spec.ts:40:19\u000a    at async file://<worktrees>/pr-7610/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 44687,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_81713313-0d39-47d9-9347-b208fe832dd3",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/diagram-class, packages/conformance/src/class found 3 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 118476,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_81713313-0d39-47d9-9347-b208fe832dd3",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/diagram-class, packages/conformance/src/class found 3 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 118476,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_630fd45e-e8e5-428b-b693-04389130def1"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:9:re_examine",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T14:52:22.143Z",
+        "endedAt": "2026-12-22T14:52:56.344Z",
+        "input": {
+          "id": "tool_call_81713313-0d39-47d9-9347-b208fe832dd3",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/diagram-class, packages/conformance/src/class found 3 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 118476,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0751a15a-f91e-489b-8e07-50040a02ef6b",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 13.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 8.2,
+                "sentence": "The package tests of packages/conformance/src/class, packages/diagram-class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/class",
+                    "packages/diagram-class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.5,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960.",
+                "data": {
+                  "decision": "D960",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 34195,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0751a15a-f91e-489b-8e07-50040a02ef6b",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 13.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 8.2,
+                "sentence": "The package tests of packages/conformance/src/class, packages/diagram-class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/class",
+                    "packages/diagram-class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.5,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960.",
+                "data": {
+                  "decision": "D960",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 34195,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a73a7d0c-e9b7-45ff-9424-d14d5daf3565"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:10:review",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T14:52:56.347Z",
+        "endedAt": "2026-12-22T14:53:48.282Z",
+        "input": {
+          "id": "tool_call_0751a15a-f91e-489b-8e07-50040a02ef6b",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 13.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 8.2,
+                "sentence": "The package tests of packages/conformance/src/class, packages/diagram-class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/class",
+                    "packages/diagram-class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.5,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960.",
+                "data": {
+                  "decision": "D960",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 34195,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c3207263-ef2d-4c1a-a6a3-c12cca8acb3d",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make `genericType` still close the generic where v12 accepted a word character right after the closing `~` (`A~T~o--B`, `click A~T~href \"url\"`, `click A~T~call fn()`), with tests for those inputs, and record D960's nested-generic rule in `packages/diagram-class/grammar/class.ebnf` with `v13/docs/syntax/class.md` regenerated from it.",
+            "notes": [
+              "D960_SOURCES` in `differential.spec.ts` sits between the file's doc comment and the `describe` it documents, so the comment now attaches to the constant.",
+              "The header comments of `rules.ts` and `lexer-parity.spec.ts` still claim exact jison parity and could mention the D960 exception.",
+              "The divergence entry's example, `List~List~Person~~`, is not in the fixture it describes, which uses `People~List~Person~~`."
+            ]
+          },
+          "metadata": {
+            "durationMs": 51923,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c3207263-ef2d-4c1a-a6a3-c12cca8acb3d",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make `genericType` still close the generic where v12 accepted a word character right after the closing `~` (`A~T~o--B`, `click A~T~href \"url\"`, `click A~T~call fn()`), with tests for those inputs, and record D960's nested-generic rule in `packages/diagram-class/grammar/class.ebnf` with `v13/docs/syntax/class.md` regenerated from it.",
+            "notes": [
+              "D960_SOURCES` in `differential.spec.ts` sits between the file's doc comment and the `describe` it documents, so the comment now attaches to the constant.",
+              "The header comments of `rules.ts` and `lexer-parity.spec.ts` still claim exact jison parity and could mention the D960 exception.",
+              "The divergence entry's example, `List~List~Person~~`, is not in the fixture it describes, which uses `People~List~Person~~`."
+            ]
+          },
+          "metadata": {
+            "durationMs": 51923,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9f4d99c2-429c-4eac-a81c-950e70fef85f"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:11:review_send_back",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T14:53:48.290Z",
+        "endedAt": "2026-12-22T14:55:19.935Z",
+        "input": {
+          "id": "tool_call_c3207263-ef2d-4c1a-a6a3-c12cca8acb3d",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make `genericType` still close the generic where v12 accepted a word character right after the closing `~` (`A~T~o--B`, `click A~T~href \"url\"`, `click A~T~call fn()`), with tests for those inputs, and record D960's nested-generic rule in `packages/diagram-class/grammar/class.ebnf` with `v13/docs/syntax/class.md` regenerated from it.",
+            "notes": [
+              "D960_SOURCES` in `differential.spec.ts` sits between the file's doc comment and the `describe` it documents, so the comment now attaches to the constant.",
+              "The header comments of `rules.ts` and `lexer-parity.spec.ts` still claim exact jison parity and could mention the D960 exception.",
+              "The divergence entry's example, `List~List~Person~~`, is not in the fixture it describes, which uses `People~List~Person~~`."
+            ]
+          },
+          "metadata": {
+            "durationMs": 51923,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_89d232c4-eb49-4166-8733-842a26416a37",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Make `genericType` still close the generic where v12 accepted a word character right after the closing `~` (`A~T~o--B`, `click A~T~href \"url\"`, `click A~T~call fn()`), with tests for those inputs, and record D960's nested-generic rule in `packages/diagram-class/grammar/class.ebnf` with `v13/docs/syntax/class.md` regenerated from it.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 91634,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_89d232c4-eb49-4166-8733-842a26416a37",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Make `genericType` still close the generic where v12 accepted a word character right after the closing `~` (`A~T~o--B`, `click A~T~href \"url\"`, `click A~T~call fn()`), with tests for those inputs, and record D960's nested-generic rule in `packages/diagram-class/grammar/class.ebnf` with `v13/docs/syntax/class.md` regenerated from it.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 91634,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1309571c-a817-4723-a509-3392f0664db9"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:12:review_examine",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T14:55:19.938Z",
+        "endedAt": "2026-12-22T14:55:55.772Z",
+        "input": {
+          "id": "tool_call_89d232c4-eb49-4166-8733-842a26416a37",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Make `genericType` still close the generic where v12 accepted a word character right after the closing `~` (`A~T~o--B`, `click A~T~href \"url\"`, `click A~T~call fn()`), with tests for those inputs, and record D960's nested-generic rule in `packages/diagram-class/grammar/class.ebnf` with `v13/docs/syntax/class.md` regenerated from it.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 91634,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6b4dc11e-c3d2-4be6-bbf9-d5142744e8fb",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed",
+            "sentence": "The Porter changed the proof.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.3,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 8.8,
+                "sentence": "The package tests of packages/conformance/src/class, packages/diagram-class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/class",
+                    "packages/diagram-class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.8,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960.",
+                "data": {
+                  "decision": "D960",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 35827,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6b4dc11e-c3d2-4be6-bbf9-d5142744e8fb",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed",
+            "sentence": "The Porter changed the proof.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.3,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 8.8,
+                "sentence": "The package tests of packages/conformance/src/class, packages/diagram-class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/class",
+                    "packages/diagram-class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.8,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960.",
+                "data": {
+                  "decision": "D960",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 35827,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d6d6b0e7-18ac-49b6-94d9-c6cc9db3542e"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:13:late_send_back",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T14:55:55.777Z",
+        "endedAt": "2026-12-22T14:55:55.782Z",
+        "input": {
+          "id": "tool_call_6b4dc11e-c3d2-4be6-bbf9-d5142744e8fb",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed",
+            "sentence": "The Porter changed the proof.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.3,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 8.8,
+                "sentence": "The package tests of packages/conformance/src/class, packages/diagram-class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/class",
+                    "packages/diagram-class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.8,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960.",
+                "data": {
+                  "decision": "D960",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 35827,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0e55079c-e419-4b03-af4e-d0c554a4e4b0",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0e55079c-e419-4b03-af4e-d0c554a4e4b0",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e0415b72-5533-4d8f-b534-af87d4ca44ee"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:14:late_examine",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T14:55:55.783Z",
+        "endedAt": "2026-12-22T14:55:55.786Z",
+        "input": {
+          "id": "tool_call_0e55079c-e419-4b03-af4e-d0c554a4e4b0",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0d4f699a-6073-46ec-bfc5-5713bf05d658",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed",
+            "sentence": "The Porter changed the proof.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0d4f699a-6073-46ec-bfc5-5713bf05d658",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed",
+            "sentence": "The Porter changed the proof.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_13d54473-d961-40e5-8488-4b3a845f81c2"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:15:re_review",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T14:55:55.787Z",
+        "endedAt": "2026-12-22T14:55:55.790Z",
+        "input": {
+          "id": "tool_call_0d4f699a-6073-46ec-bfc5-5713bf05d658",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed",
+            "sentence": "The Porter changed the proof.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_24d35993-c607-4575-abf6-10adfb3ac500",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_24d35993-c607-4575-abf6-10adfb3ac500",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_362bf02d-a2e0-4d1a-81b9-1ce3ea52c02c"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:16:commit",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T14:55:55.791Z",
+        "endedAt": "2026-12-22T14:55:55.794Z",
+        "input": {
+          "id": "tool_call_24d35993-c607-4575-abf6-10adfb3ac500",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a1298e10-8295-48b0-90a6-e6e4ec421845",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a1298e10-8295-48b0-90a6-e6e4ec421845",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a1db0590-7c20-4535-9ea6-c6ec8ed24430"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:17:push",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T14:55:55.795Z",
+        "endedAt": "2026-12-22T14:55:55.798Z",
+        "input": {
+          "id": "tool_call_a1298e10-8295-48b0-90a6-e6e4ec421845",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_574b0f68-d8ed-46f1-a699-5b47f34938b4",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_574b0f68-d8ed-46f1-a699-5b47f34938b4",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f9674d34-54a1-4738-8686-3d4e3d3e67fd"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:18:open_pr",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T14:55:55.799Z",
+        "endedAt": "2026-12-22T14:55:55.803Z",
+        "input": {
+          "id": "tool_call_574b0f68-d8ed-46f1-a699-5b47f34938b4",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2237f256-05f8-4316-9ad0-c0a5426709c0",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7610",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "proof changed",
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The Porter changed the proof.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Porter changed the proof.",
+            "parkStep": "review_examine",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2237f256-05f8-4316-9ad0-c0a5426709c0",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7610",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "proof changed",
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The Porter changed the proof.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Porter changed the proof.",
+            "parkStep": "review_examine",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_19ae5ac2-9a90-4e85-be86-3d4527260cdd"
+        ]
+      },
+      {
+        "id": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6:19:final",
+        "runId": "workflow_run_e85b83ff-1ea6-4713-a67a-e397c60db8a6",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71f23257-e094-47fc-8b44-24fd60ff0fe1",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T14:55:55.804Z",
+        "endedAt": "2026-12-22T14:55:55.805Z",
+        "input": {
+          "branch": "port/7610",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "proof changed",
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The Porter changed the proof.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Porter changed the proof.",
+          "parkStep": "review_examine",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "output": {
+          "branch": "port/7610",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "proof changed",
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The Porter changed the proof.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Porter changed the proof.",
+          "parkStep": "review_examine",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_83f0038a-972c-4727-87be-a939fe296025",
+          "workflow_checkpoint_bb30fae2-5bd9-440d-a823-11d254dace88"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_9b36ac99-1f6b-48b8-b2bd-78173ecec689",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T14:37:41.937Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_48a23a0e-0f8a-4eab-ae88-b9bbce2e9dd8",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T14:49:38.949Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_222480e1-3072-4d2c-8ee8-13c856092dda",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T14:49:38.956Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_95f0ccfd-29e0-4e2d-bb42-8f0b9961825f",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T14:49:38.959Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_116440a8-50a8-48f4-b2ad-7dce37f874ca",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T14:49:38.963Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_68ad323c-367a-491b-a783-ac659819cefc",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T14:50:23.658Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_630fd45e-e8e5-428b-b693-04389130def1",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T14:52:22.142Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a73a7d0c-e9b7-45ff-9424-d14d5daf3565",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T14:52:56.345Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9f4d99c2-429c-4eac-a81c-950e70fef85f",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T14:53:48.284Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1309571c-a817-4723-a509-3392f0664db9",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T14:55:19.936Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d6d6b0e7-18ac-49b6-94d9-c6cc9db3542e",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T14:55:55.774Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e0415b72-5533-4d8f-b534-af87d4ca44ee",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T14:55:55.782Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_13d54473-d961-40e5-8488-4b3a845f81c2",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T14:55:55.786Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_362bf02d-a2e0-4d1a-81b9-1ce3ea52c02c",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T14:55:55.790Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a1db0590-7c20-4535-9ea6-c6ec8ed24430",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T14:55:55.795Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f9674d34-54a1-4738-8686-3d4e3d3e67fd",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T14:55:55.798Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_19ae5ac2-9a90-4e85-be86-3d4527260cdd",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T14:55:55.803Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_83f0038a-972c-4727-87be-a939fe296025",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T14:55:55.805Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_bb30fae2-5bd9-440d-a823-11d254dace88",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T14:55:55.806Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7610@0b97250/port",
+      "runId": "pr:7610@0b97250/port"
+    }
+  }
+}
