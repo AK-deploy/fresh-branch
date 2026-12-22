@@ -141,6 +141,41 @@ export async function buildQueue(reader: GitHubReader, upstream: string, pin: st
   return { items: accepted.map((pull) => toItem(pull, pin)), refused, total: accepted.length };
 }
 
+/** The kinds of box that ask for an item to be worked tonight. A pull request one of them names stays in the queue. */
+const CARRY_KINDS: ReadonlySet<string> = new Set((["port-anyway", "sweep-port", "retry"] satisfies BoxKind[]));
+
+/**
+ * Keeps the pull requests the last report offered. A pull request named by a "Port anyway", sweep-port or "Try again"
+ * box stays in the queue until it closes or changes, whatever its issue's labels do: it is added when it is still open,
+ * not a draft, not by a maintainer or a bot, still conflicting (or not yet known), and not refused. The label, size,
+ * test-file and linked-issue parts of the queue rule do not apply. The added items follow the live ones, oldest first.
+ * One that is closed, merged or no longer conflicting is dropped without a word. Errors from `getPull` are not caught.
+ */
+export async function carryOffered(reader: GitHubReader, upstream: string, pin: string, rule: QueueOptions, last: LastReport | null, queue: SavedQueue): Promise<SavedQueue> {
+  if (!last) return queue;
+  const have = new Set(queue.items.map((item) => item.pr));
+  const wanted: number[] = [];
+  for (const box of last.offered) {
+    if (box.pr === null || !CARRY_KINDS.has(box.kind) || have.has(box.pr) || wanted.includes(box.pr)) continue;
+    wanted.push(box.pr);
+  }
+  if (wanted.length === 0) return queue;
+  const refused = [...queue.refused];
+  const carried: PullRecord[] = [];
+  for (const number of wanted) {
+    const pull = await reader.getPull(upstream, number);
+    if (pull.state !== undefined && pull.state !== "OPEN") continue;
+    if (pull.isDraft || pull.isMaintainer || pull.authorType === "Bot" || pull.mergeable === "MERGEABLE") continue;
+    const code = refusal(pull, rule);
+    if (code) {
+      if (!refused.some((r) => r.pr === pull.number)) refused.push({ pr: pull.number, reason: code });
+    } else carried.push(pull);
+  }
+  if (carried.length === 0 && refused.length === queue.refused.length) return queue;
+  const items = [...queue.items, ...orderQueue(carried).map((pull) => toItem(pull, pin))];
+  return { ...queue, items, refused, total: queue.total + carried.length };
+}
+
 /** The merge cap a run starts with, and what the cap box adds. */
 export const BASE_MERGE_CAP = 5;
 export const CAP_STEP = 3;
