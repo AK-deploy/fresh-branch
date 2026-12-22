@@ -1,0 +1,675 @@
+{
+  "runId": "2026-12-20",
+  "runDate": "2026-12-20",
+  "owner": "AkashKumar7902",
+  "offered": [
+    {
+      "marker": "2026-12-20:port-anyway:6100@b264dbc",
+      "kind": "port-anyway",
+      "pr": 6100,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:6882@ee0d320",
+      "kind": "port-anyway",
+      "pr": 6882,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:6970@f91e089",
+      "kind": "port-anyway",
+      "pr": 6970,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7035@6f071ef",
+      "kind": "port-anyway",
+      "pr": 7035,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7106@5e74f76",
+      "kind": "port-anyway",
+      "pr": 7106,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7155@256e81b",
+      "kind": "port-anyway",
+      "pr": 7155,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7513@6ce8daa",
+      "kind": "port-anyway",
+      "pr": 7513,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7537@5cfc1bd",
+      "kind": "port-anyway",
+      "pr": 7537,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7610@0b97250",
+      "kind": "port-anyway",
+      "pr": 7610,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7611@69ed79a",
+      "kind": "port-anyway",
+      "pr": 7611,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7733@2a35140",
+      "kind": "port-anyway",
+      "pr": 7733,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7798@fc6704a",
+      "kind": "port-anyway",
+      "pr": 7798,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7998@d96085c",
+      "kind": "port-anyway",
+      "pr": 7998,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8010@144f112",
+      "kind": "port-anyway",
+      "pr": 8010,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8256@b1e8a26",
+      "kind": "port-anyway",
+      "pr": 8256,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8295@9a3df83",
+      "kind": "port-anyway",
+      "pr": 8295,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8362@9bf23ec",
+      "kind": "port-anyway",
+      "pr": 8362,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8378@17c4c80",
+      "kind": "port-anyway",
+      "pr": 8378,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8430@5805188",
+      "kind": "port-anyway",
+      "pr": 8430,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8437@0e125e7",
+      "kind": "port-anyway",
+      "pr": 8437,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8447@8f49fa1",
+      "kind": "port-anyway",
+      "pr": 8447,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8514@acb4058",
+      "kind": "port-anyway",
+      "pr": 8514,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8524@154c8c9",
+      "kind": "port-anyway",
+      "pr": 8524,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8538@6a31f99",
+      "kind": "port-anyway",
+      "pr": 8538,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8547@968bfaf",
+      "kind": "port-anyway",
+      "pr": 8547,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8548@e9d1755",
+      "kind": "port-anyway",
+      "pr": 8548,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8561@f0264b6",
+      "kind": "port-anyway",
+      "pr": 8561,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8563@9d5ed99",
+      "kind": "port-anyway",
+      "pr": 8563,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8578@195eb04",
+      "kind": "port-anyway",
+      "pr": 8578,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8797@9005c03",
+      "kind": "port-anyway",
+      "pr": 8797,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8811@9e73f46",
+      "kind": "port-anyway",
+      "pr": 8811,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8831@995f909",
+      "kind": "port-anyway",
+      "pr": 8831,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8892@9f020ce",
+      "kind": "port-anyway",
+      "pr": 8892,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8893@5958839",
+      "kind": "port-anyway",
+      "pr": 8893,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8899@d6117d1",
+      "kind": "port-anyway",
+      "pr": 8899,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8923@2f964b2",
+      "kind": "port-anyway",
+      "pr": 8923,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8927@bae5143",
+      "kind": "port-anyway",
+      "pr": 8927,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:retry:8183@6c8d62a",
+      "kind": "retry",
+      "pr": 8183,
+      "headSha": null
+    },
+    {
+      "marker": "2026-12-20:own-merges",
+      "kind": "own-merges",
+      "pr": null,
+      "headSha": null
+    }
+  ],
+  "ticked": [
+    {
+      "marker": "2026-12-20:port-anyway:6100@b264dbc",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:6882@ee0d320",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:6970@f91e089",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7035@6f071ef",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7106@5e74f76",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:retry:8183@6c8d62a",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:own-merges",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7155@256e81b",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7513@6ce8daa",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7537@5cfc1bd",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7610@0b97250",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7611@69ed79a",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7733@2a35140",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7798@fc6704a",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:7998@d96085c",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8010@144f112",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8256@b1e8a26",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8295@9a3df83",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8362@9bf23ec",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8378@17c4c80",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8430@5805188",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8437@0e125e7",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8447@8f49fa1",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8514@acb4058",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8524@154c8c9",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8538@6a31f99",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8547@968bfaf",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8548@e9d1755",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8561@f0264b6",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8563@9d5ed99",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8578@195eb04",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8797@9005c03",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8811@9e73f46",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8831@995f909",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8892@9f020ce",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8893@5958839",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8899@d6117d1",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8923@2f964b2",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    },
+    {
+      "marker": "2026-12-20:port-anyway:8927@bae5143",
+      "login": "AkashKumar7902",
+      "time": "2026-12-22T12:26:03Z"
+    }
+  ],
+  "ignored": [],
+  "actions": [
+    {
+      "action": "port-anyway",
+      "pr": 6100,
+      "taken": false,
+      "sentence": "6100: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 6882,
+      "taken": false,
+      "sentence": "6882: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 6970,
+      "taken": false,
+      "sentence": "6970: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 7035,
+      "taken": false,
+      "sentence": "7035: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 7106,
+      "taken": false,
+      "sentence": "7106: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "retry",
+      "pr": 8183,
+      "taken": false,
+      "sentence": "8183: it is not in tonight's queue, so nothing was reset."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 7155,
+      "taken": false,
+      "sentence": "7155: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 7513,
+      "taken": false,
+      "sentence": "7513: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 7537,
+      "taken": false,
+      "sentence": "7537: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 7610,
+      "taken": false,
+      "sentence": "7610: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 7611,
+      "taken": false,
+      "sentence": "7611: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 7733,
+      "taken": false,
+      "sentence": "7733: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 7798,
+      "taken": false,
+      "sentence": "7798: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 7998,
+      "taken": false,
+      "sentence": "7998: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8010,
+      "taken": false,
+      "sentence": "8010: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8256,
+      "taken": false,
+      "sentence": "8256: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8295,
+      "taken": false,
+      "sentence": "8295: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8362,
+      "taken": false,
+      "sentence": "8362: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8378,
+      "taken": false,
+      "sentence": "8378: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8430,
+      "taken": false,
+      "sentence": "8430: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8437,
+      "taken": false,
+      "sentence": "8437: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8447,
+      "taken": false,
+      "sentence": "8447: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8514,
+      "taken": false,
+      "sentence": "8514: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8524,
+      "taken": false,
+      "sentence": "8524: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8538,
+      "taken": false,
+      "sentence": "8538: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8547,
+      "taken": false,
+      "sentence": "8547: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8548,
+      "taken": false,
+      "sentence": "8548: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8561,
+      "taken": false,
+      "sentence": "8561: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8563,
+      "taken": false,
+      "sentence": "8563: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8578,
+      "taken": false,
+      "sentence": "8578: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8797,
+      "taken": false,
+      "sentence": "8797: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8811,
+      "taken": false,
+      "sentence": "8811: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8831,
+      "taken": false,
+      "sentence": "8831: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8892,
+      "taken": false,
+      "sentence": "8892: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8893,
+      "taken": false,
+      "sentence": "8893: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8899,
+      "taken": false,
+      "sentence": "8899: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8923,
+      "taken": false,
+      "sentence": "8923: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "port-anyway",
+      "pr": 8927,
+      "taken": false,
+      "sentence": "8927: it is not in tonight's queue, so nothing was queued."
+    },
+    {
+      "action": "own-merges",
+      "pr": null,
+      "taken": true,
+      "sentence": "This run may merge up to 5 of its own ports whose proof is carried, with no fixture changed outside the diagram type and all three checks green. It ends with this run."
+    }
+  ]
+}

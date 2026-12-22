@@ -1,0 +1,3 @@
+{"t":"2026-12-22T17:57:52.964+05:30","leg":"run","superstep":1,"kind":"readback","role":"Intake","item":null,"sentence":"Read back: 39 of 39 ticked on the 20 Dec report at 17:56.","loud":true,"data":{"prev":"20 Dec","ticked_read":39,"ticks_offered":39,"tick_time":"17:56","ignored":0}}
+{"t":"2026-12-22T17:57:53.033+05:30","leg":"run","superstep":2,"kind":"state","role":"Clerk","item":null,"sentence":"Time state: idle.","loud":false,"data":{"state":"idle"}}
+{"t":"2026-12-22T17:57:53.036+05:30","leg":"run","superstep":3,"kind":"run.end","role":"Clerk","item":null,"sentence":"Ended 17:57. 0 not reached.","loud":true,"data":{"ended_hm":"17:57","not_reached":0,"not_reached_prs":[],"not_reached_ticked":[],"not_reached_retried":[]}}
