@@ -1,0 +1,1292 @@
+The kill timer will stop the running worker when the first push step starts before 21:00.
+The file map was read: 33 diagram types.
+Kept 38 pull requests the 2026-12-20 report offered: 6100, 6882, 6970, 7035, 7106, 7155, 7513, 7537, 7610, 7611, 7733, 7798, 7998, 8010, 8183, 8256, 8295, 8362, 8378, 8430, 8437, 8447, 8514, 8524, 8538, 8547, 8548, 8561, 8563, 8578, 8797, 8811, 8831, 8892, 8893, 8899, 8923, 8927.
+18:10:56  Intake                        Read back: 39 of 39 ticked on the 20 Dec report at 18:09.
+18:10:57  Clerk       pr:6100@b264dbc   Time state: tirion.
+18:10:57  Proof       pr:6100@b264dbc   Proof started proof.
+18:11:49  Proof       pr:6100@b264dbc   Proof finished proof.
+18:11:49  Clerk       pr:6100@b264dbc   Time state: tests.
+18:11:49  Examiner    pr:6100@b264dbc   Examiner started base_run.
+18:11:51  Examiner    pr:6100@b264dbc   Examiner finished base_run.
+18:11:51  Examiner    pr:6100@b264dbc   6100: the contributor's test fails on v13 untouched.
+18:11:51  Clerk       pr:6100@b264dbc   Time state: tirion.
+18:11:51  Porter      pr:6100@b264dbc   Porter started port.
+6100: the owner's answer becomes v13/docs/decisions/D953.md.
+6100: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+6100: The program rewrote the v12 capture of timeline in 19.2 seconds, as the Porter asked.
+18:15:19  Porter      pr:6100@b264dbc   Porter finished port.
+18:15:19  Clerk       pr:6100@b264dbc   Time state: tests.
+18:15:19  Examiner    pr:6100@b264dbc   Examiner started examine.
+6100: the conformance package is read in the part the port changed: packages/conformance/src/timeline.
+18:22:22  Examiner    pr:6100@b264dbc   Examiner finished examine.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The proof passes on the port. It took 2.4 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The generated files check was read at the pin. It took 5.4 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 16.7 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The program rewrote the v12 capture of timeline in 19.2 seconds, as the Porter asked. It took 19.2 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The generated files check found nothing the pin did not have. It took 4.3 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The types check of packages/conformance was read at the pin. It took 13.7 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The types check of packages/core was read at the pin. It took 2.9 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The types check of packages/diagram-timeline was read at the pin. It took 1.4 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The types check of packages/language-service was read at the pin. It took 3.4 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have. It took 22.1 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The package tests of packages/conformance/src/timeline were read at the pin. It took 6.1 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The package tests of packages/core were read at the pin. It took 55.2 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The package tests of packages/diagram-timeline were read at the pin. It took 2 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The package tests of packages/language-service were read at the pin. It took 128.7 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found 2 failed tests the pin did not have: packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme. It took 172.7 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: Lint found no error in 6 changed files. It took 7.5 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: No fixture changed outside timeline. It took 0 seconds.
+18:22:22  Examiner    pr:6100@b264dbc   6100: The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953. It took 0 seconds.
+18:22:22  Clerk       pr:6100@b264dbc   Time state: tirion.
+18:22:22  Porter      pr:6100@b264dbc   Porter started send_back.
+6100: The program rewrote the v12 capture of timeline in 21.7 seconds, as the Porter asked.
+18:23:23  Porter      pr:6100@b264dbc   Porter finished send_back.
+18:23:23  Examiner    pr:6100@b264dbc   6100: sent back to the Porter once. The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found 2 failed tests the pin did not have: packages/conformance/src/timeline/lexer-parity.spec.ts > timeline lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/timeline/render.spec.ts > timeline render properties over the parsed corpus renders the corpus in every theme.
+18:23:23  Clerk       pr:6100@b264dbc   Time state: tests.
+18:23:23  Examiner    pr:6100@b264dbc   Examiner started re_examine.
+6100: the conformance package is read in the part the port changed: packages/conformance/src/timeline.
+18:26:43  Examiner    pr:6100@b264dbc   Examiner finished re_examine.
+18:26:43  Examiner    pr:6100@b264dbc   6100: The proof passes on the port. It took 5.1 seconds.
+18:26:43  Examiner    pr:6100@b264dbc   6100: The program rewrote the v12 capture of timeline in 21.7 seconds, as the Porter asked. It took 21.7 seconds.
+18:26:43  Examiner    pr:6100@b264dbc   6100: The generated files check found nothing the pin did not have. It took 5.1 seconds.
+18:26:43  Examiner    pr:6100@b264dbc   6100: The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have. It took 22.1 seconds.
+18:26:43  Examiner    pr:6100@b264dbc   6100: The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service found no failed test the pin did not have. It took 161 seconds.
+18:26:43  Examiner    pr:6100@b264dbc   6100: Lint found no error in 8 changed files. It took 6.6 seconds.
+18:26:43  Examiner    pr:6100@b264dbc   6100: No fixture changed outside timeline. It took 0 seconds.
+18:26:43  Examiner    pr:6100@b264dbc   6100: The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953. It took 0 seconds.
+18:26:43  Clerk       pr:6100@b264dbc   Time state: review.
+18:26:43  Reviewer    pr:6100@b264dbc   Reviewer started review.
+18:27:40  Reviewer    pr:6100@b264dbc   Reviewer finished review.
+18:27:40  Clerk       pr:6100@b264dbc   Time state: tirion.
+18:27:40  Porter      pr:6100@b264dbc   Porter started review_send_back.
+18:28:22  Porter      pr:6100@b264dbc   Porter finished review_send_back.
+18:28:22  Reviewer    pr:6100@b264dbc   6100: sent back once. "In `packages/mermaid/src/timeline.spec.ts`, move `width` out of the "ignores %s" table (its `['width', 999]` case now fails) into honoured and invalid-value `TIMELINE_CONFIG_IGNORED` cases, and add the required `.changeset/*.md` naming `@mermaid-js/diagram-timeline`, `@mermaid-js/core` and `@mermaid-js/language-service`."
+18:28:22  Clerk       pr:6100@b264dbc   Time state: tests.
+18:28:22  Examiner    pr:6100@b264dbc   Examiner started review_examine.
+6100: the conformance package is read in the part the port changed: packages/conformance/src/timeline.
+18:33:10  Examiner    pr:6100@b264dbc   Examiner finished review_examine.
+18:33:10  Examiner    pr:6100@b264dbc   6100: The proof passes on the port. It took 4.2 seconds.
+18:33:10  Examiner    pr:6100@b264dbc   6100: The generated files check found nothing the pin did not have. It took 4 seconds.
+18:33:10  Examiner    pr:6100@b264dbc   6100: The types check of packages/mermaid was read at the pin. It took 6.2 seconds.
+18:33:10  Examiner    pr:6100@b264dbc   6100: The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found nothing the pin did not have. It took 27.2 seconds.
+18:33:10  Examiner    pr:6100@b264dbc   6100: The package tests of packages/mermaid were read at the pin. It took 37.3 seconds.
+18:33:10  Examiner    pr:6100@b264dbc   6100: The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener. It took 201.4 seconds.
+18:33:10  Examiner    pr:6100@b264dbc   6100: Lint found no error in 9 changed files. It took 7.5 seconds.
+18:33:10  Examiner    pr:6100@b264dbc   6100: No fixture changed outside timeline. It took 0 seconds.
+18:33:10  Examiner    pr:6100@b264dbc   6100: The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953. It took 0 seconds.
+18:33:10  Examiner    pr:6100@b264dbc   6100: blocked by the Examiner's package tests check. The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.
+18:33:10  Gate        pr:6100@b264dbc   6100: parked at port (review_examine). The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service, packages/mermaid found 1 failed test the pin did not have: packages/mermaid-max/src/index.spec.ts > @mermaid-js/mermaid-max pre-registered plugins and layouts (D910, D911) loads none of the eight packages beyond loader entries on import and plain flowchart render, and registers no load listener.
+Removed the verdict worktree of pull request 6100 to free disk.
+Removed the port worktree of pull request 6100 to free disk.
+18:33:23  Clerk       pr:6882@ee0d320   Time state: tirion.
+18:33:23  Proof       pr:6882@ee0d320   Proof started proof.
+18:34:10  Proof       pr:6882@ee0d320   Proof finished proof.
+18:34:10  Clerk       pr:6882@ee0d320   Time state: tests.
+18:34:10  Examiner    pr:6882@ee0d320   Examiner started base_run.
+18:34:10  Gate        pr:6882@ee0d320   6882: parked at port (base_run). The Proof step could not write a test that fails on the pin and passes after the port.
+Removed the verdict worktree of pull request 6882 to free disk.
+18:34:35  Clerk       pr:6970@f91e089   Time state: tirion.
+18:34:35  Proof       pr:6970@f91e089   Proof started proof.
+18:35:32  Proof       pr:6970@f91e089   Proof finished proof.
+18:35:32  Clerk       pr:6970@f91e089   Time state: tests.
+18:35:32  Examiner    pr:6970@f91e089   Examiner started base_run.
+18:35:34  Examiner    pr:6970@f91e089   Examiner finished base_run.
+18:35:34  Examiner    pr:6970@f91e089   6970: the contributor's test fails on v13 untouched.
+18:35:34  Clerk       pr:6970@f91e089   Time state: tirion.
+18:35:34  Porter      pr:6970@f91e089   Porter started port.
+6970: the owner's answer becomes v13/docs/decisions/D954.md.
+18:39:25  Porter      pr:6970@f91e089   Porter finished port.
+18:39:25  Porter      pr:6970@f91e089   6970: the Porter found the proof wrong. the proof test "pads the nodes by a fixed 10 under showValues" asserts the PR's obsolete hardcoded padding of 10, which contradicts v12's honoured `nodePadding` default of 12, rather than the thickness bug.
+18:39:25  Proof       pr:6970@f91e089   Proof started proof_again.
+18:40:19  Proof       pr:6970@f91e089   Proof finished proof_again.
+18:40:19  Clerk       pr:6970@f91e089   Time state: tests.
+18:40:19  Examiner    pr:6970@f91e089   Examiner started base_again.
+18:40:20  Examiner    pr:6970@f91e089   Examiner finished base_again.
+18:40:20  Clerk       pr:6970@f91e089   Time state: tirion.
+18:40:20  Porter      pr:6970@f91e089   Porter started port_again.
+6970: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+6970: The program rewrote the v12 capture of sankey in 249.4 seconds, as the Porter asked.
+18:48:34  Porter      pr:6970@f91e089   Porter finished port_again.
+18:48:34  Clerk       pr:6970@f91e089   Time state: tests.
+18:48:34  Examiner    pr:6970@f91e089   Examiner started examine.
+6970: the conformance package is read in the part the port changed: packages/conformance/src/sankey.
+18:50:20  Examiner    pr:6970@f91e089   Examiner finished examine.
+18:50:20  Examiner    pr:6970@f91e089   6970: The proof passes on the port. It took 4.7 seconds.
+18:50:20  Examiner    pr:6970@f91e089   6970: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 16.1 seconds.
+18:50:20  Examiner    pr:6970@f91e089   6970: The program rewrote the v12 capture of sankey in 249.4 seconds, as the Porter asked. It took 249.4 seconds.
+18:50:20  Examiner    pr:6970@f91e089   6970: The generated files check found nothing the pin did not have. It took 4.2 seconds.
+18:50:20  Examiner    pr:6970@f91e089   6970: The types check of packages/diagram-sankey was read at the pin. It took 1.4 seconds.
+18:50:20  Examiner    pr:6970@f91e089   6970: The types check of packages/conformance, packages/core, packages/diagram-sankey found nothing the pin did not have. It took 17.3 seconds.
+18:50:20  Examiner    pr:6970@f91e089   6970: The package tests of packages/conformance/src/sankey were read at the pin. It took 9.8 seconds.
+18:50:20  Examiner    pr:6970@f91e089   6970: The package tests of packages/diagram-sankey were read at the pin. It took 1.3 seconds.
+18:50:20  Examiner    pr:6970@f91e089   6970: The package tests of packages/conformance/src/sankey, packages/core, packages/diagram-sankey found no failed test the pin did not have. It took 58.4 seconds.
+18:50:20  Examiner    pr:6970@f91e089   6970: Lint found no error in 14 changed files. It took 8.1 seconds.
+18:50:20  Examiner    pr:6970@f91e089   6970: No fixture changed outside sankey. It took 0 seconds.
+18:50:20  Examiner    pr:6970@f91e089   6970: The decision file v13/docs/decisions/D954.md is there, in the decisions format, and every divergence entry the port added cites D954. It took 0 seconds.
+18:50:20  Clerk       pr:6970@f91e089   Time state: review.
+18:50:20  Reviewer    pr:6970@f91e089   Reviewer started review.
+18:50:59  Reviewer    pr:6970@f91e089   Reviewer finished review.
+18:50:59  Clerk       pr:6970@f91e089   Time state: tirion.
+18:50:59  Porter      pr:6970@f91e089   Porter started review_send_back.
+18:51:32  Porter      pr:6970@f91e089   Porter finished review_send_back.
+18:51:32  Reviewer    pr:6970@f91e089   6970: sent back once. "Make `link-thickness.spec.ts` really render with `showValues` off (the fixture's front matter `showValues: true` overrides the config it passes, so both renders are identical), and add the required `.changeset/*.md` with `patch` bumps for `@mermaid-js/diagram-sankey` and `@mermaid-js/core`."
+18:51:32  Clerk       pr:6970@f91e089   Time state: tests.
+18:51:32  Examiner    pr:6970@f91e089   Examiner started review_examine.
+6970: the conformance package is read in the part the port changed: packages/conformance/src/sankey.
+18:53:04  Examiner    pr:6970@f91e089   Examiner finished review_examine.
+18:53:04  Examiner    pr:6970@f91e089   6970: The proof passes on the port. It took 5.3 seconds.
+18:53:04  Examiner    pr:6970@f91e089   6970: The generated files check found nothing the pin did not have. It took 4.3 seconds.
+18:53:04  Examiner    pr:6970@f91e089   6970: The types check of packages/conformance, packages/core, packages/diagram-sankey found nothing the pin did not have. It took 17.2 seconds.
+18:53:04  Examiner    pr:6970@f91e089   6970: The package tests of packages/conformance/src/sankey, packages/core, packages/diagram-sankey found no failed test the pin did not have. It took 57.3 seconds.
+18:53:04  Examiner    pr:6970@f91e089   6970: Lint found no error in 14 changed files. It took 7.2 seconds.
+18:53:04  Examiner    pr:6970@f91e089   6970: No fixture changed outside sankey. It took 0 seconds.
+18:53:04  Examiner    pr:6970@f91e089   6970: The decision file v13/docs/decisions/D954.md is there, in the decisions format, and every divergence entry the port added cites D954. It took 0 seconds.
+18:53:04  Clerk       pr:6970@f91e089   Time state: tirion.
+18:53:04  Porter      pr:6970@f91e089   Porter started late_send_back.
+18:54:03  Porter      pr:6970@f91e089   Porter finished late_send_back.
+18:54:03  Examiner    pr:6970@f91e089   6970: sent back to the Porter once. The Porter changed the proof.
+18:54:03  Clerk       pr:6970@f91e089   Time state: tests.
+18:54:03  Examiner    pr:6970@f91e089   Examiner started late_examine.
+6970: the conformance package is read in the part the port changed: packages/conformance/src/sankey.
+18:55:35  Examiner    pr:6970@f91e089   Examiner finished late_examine.
+18:55:35  Examiner    pr:6970@f91e089   6970: The proof passes on the port. It took 4.5 seconds.
+18:55:35  Examiner    pr:6970@f91e089   6970: The generated files check found nothing the pin did not have. It took 3.8 seconds.
+18:55:35  Examiner    pr:6970@f91e089   6970: The types check of packages/conformance, packages/core, packages/diagram-sankey found nothing the pin did not have. It took 15.6 seconds.
+18:55:35  Examiner    pr:6970@f91e089   6970: The package tests of packages/conformance/src/sankey, packages/core, packages/diagram-sankey found no failed test the pin did not have. It took 60.4 seconds.
+18:55:35  Examiner    pr:6970@f91e089   6970: Lint found no error in 15 changed files. It took 7.4 seconds.
+18:55:35  Examiner    pr:6970@f91e089   6970: No fixture changed outside sankey. It took 0 seconds.
+18:55:35  Examiner    pr:6970@f91e089   6970: The decision file v13/docs/decisions/D954.md is there, in the decisions format, and every divergence entry the port added cites D954. It took 0 seconds.
+18:55:35  Clerk       pr:6970@f91e089   Time state: review.
+18:55:35  Reviewer    pr:6970@f91e089   Reviewer started re_review.
+18:56:40  Reviewer    pr:6970@f91e089   Reviewer finished re_review.
+18:56:40  Reviewer    pr:6970@f91e089   6970: the Reviewer made 5 notes: packages/diagram-sankey/src/render/link-thickness.spec.ts` never renders with `showValues` off, because the fixture's front matter overrides the config it passes, so its "regardless of showValues" and "under both settings" tests compare like with like; `link-thickness-show-values.spec.ts` does cover the real comparison. layout-corpus.spec.ts` changes one config from `nodePadding: 0` to `15` without a comment; this keeps the effective padding it had before, but the invariants are no longer run with a configured `nodePadding` of 0 (`layout-d3.spec.ts` still covers 0). The migration text could say that, with a non-scaling stroke, links keep their pixel width while nodes shrink when the SVG is scaled down to a narrow container. The divergence entry's reason ties `vector-effect` to `showValues` being on, but the renderer writes it on every link whichever way `showValues` is set. The header comments of `layout.ts` and `layout-d3.spec.ts` still describe the layout as d3-sankey "as v12 configures it", and could mention the D954 exception.
+18:56:40  Gate        pr:6970@f91e089   Gate started commit.
+18:56:40  Gate        pr:6970@f91e089   Gate finished commit.
+18:56:40  Gate        pr:6970@f91e089   Gate started push.
+18:56:41  Supervisor  pr:6970@f91e089   Killed 18:56:41 during push. Back 18:56:44.
+18:56:41  Clerk                         Time state: down.
+18:56:44  Clerk                         Time state: idle.
+The file map was read: 33 diagram types.
+18:56:47  Supervisor  pr:6970@f91e089   Resumed 6970 at push, attempt 2.
+18:56:47  Gate        pr:6970@f91e089   Gate started push.
+18:56:51  Gate        pr:6970@f91e089   Gate finished push.
+18:56:51  Gate        pr:6970@f91e089   Gate started open_pr.
+18:56:55  Gate        pr:6970@f91e089   Gate finished open_pr.
+18:56:55  Gate        pr:6970@f91e089   6970: pushed port/6970, opened #5 as a draft.
+Removed the verdict worktree of pull request 6970 to free disk.
+18:57:04  Clerk       pr:7035@6f071ef   Time state: tirion.
+18:57:04  Proof       pr:7035@6f071ef   Proof started proof.
+18:57:53  Proof       pr:7035@6f071ef   Proof finished proof.
+18:57:53  Clerk       pr:7035@6f071ef   Time state: tests.
+18:57:53  Examiner    pr:7035@6f071ef   Examiner started base_run.
+18:57:55  Examiner    pr:7035@6f071ef   Examiner finished base_run.
+18:57:55  Examiner    pr:7035@6f071ef   7035: the contributor's test fails on v13 untouched.
+18:57:55  Clerk       pr:7035@6f071ef   Time state: tirion.
+18:57:55  Porter      pr:7035@6f071ef   Porter started port.
+7035: the owner's answer becomes v13/docs/decisions/D955.md.
+7035: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+19:01:28  Porter      pr:7035@6f071ef   Porter finished port.
+19:01:28  Clerk       pr:7035@6f071ef   Time state: tests.
+19:01:28  Examiner    pr:7035@6f071ef   Examiner started examine.
+7035: the conformance package is read in the part the port changed: packages/conformance/src/gantt.
+19:02:42  Examiner    pr:7035@6f071ef   Examiner finished examine.
+19:02:42  Examiner    pr:7035@6f071ef   7035: The proof passes on the port. It took 2.1 seconds.
+19:02:42  Examiner    pr:7035@6f071ef   7035: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 19.5 seconds.
+19:02:42  Examiner    pr:7035@6f071ef   7035: The generated files check found nothing the pin did not have. It took 4.3 seconds.
+19:02:42  Examiner    pr:7035@6f071ef   7035: The types check of packages/diagram-gantt was read at the pin. It took 1.4 seconds.
+19:02:42  Examiner    pr:7035@6f071ef   7035: The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have. It took 14.7 seconds.
+19:02:42  Examiner    pr:7035@6f071ef   7035: The package tests of packages/conformance/src/gantt were read at the pin. It took 18.9 seconds.
+19:02:42  Examiner    pr:7035@6f071ef   7035: The package tests of packages/diagram-gantt were read at the pin. It took 2.7 seconds.
+19:02:42  Examiner    pr:7035@6f071ef   7035: The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774). It took 18.9 seconds.
+19:02:42  Examiner    pr:7035@6f071ef   7035: Lint found no error in 4 changed files. It took 8.2 seconds.
+19:02:42  Examiner    pr:7035@6f071ef   7035: No fixture changed outside gantt. It took 0 seconds.
+19:02:42  Examiner    pr:7035@6f071ef   7035: The decision file v13/docs/decisions/D955.md is there, in the decisions format, and every divergence entry the port added cites D955. It took 0.2 seconds.
+19:02:42  Clerk       pr:7035@6f071ef   Time state: tirion.
+19:02:42  Porter      pr:7035@6f071ef   Porter started send_back.
+19:03:20  Porter      pr:7035@6f071ef   Porter finished send_back.
+19:03:20  Examiner    pr:7035@6f071ef   7035: sent back to the Porter once. The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774).
+19:03:20  Clerk       pr:7035@6f071ef   Time state: tests.
+19:03:20  Examiner    pr:7035@6f071ef   Examiner started re_examine.
+7035: the conformance package is read in the part the port changed: packages/conformance/src/gantt.
+19:04:19  Examiner    pr:7035@6f071ef   Examiner finished re_examine.
+19:04:19  Examiner    pr:7035@6f071ef   7035: The proof passes on the port. It took 3.6 seconds.
+19:04:19  Examiner    pr:7035@6f071ef   7035: The generated files check found nothing the pin did not have. It took 5.6 seconds.
+19:04:19  Examiner    pr:7035@6f071ef   7035: The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have. It took 20.5 seconds.
+19:04:19  Examiner    pr:7035@6f071ef   7035: The package tests of packages/conformance/src/gantt, packages/diagram-gantt found no failed test the pin did not have. It took 20.7 seconds.
+19:04:19  Examiner    pr:7035@6f071ef   7035: Lint found no error in 5 changed files. It took 7.6 seconds.
+19:04:19  Examiner    pr:7035@6f071ef   7035: No fixture changed outside gantt. It took 0 seconds.
+19:04:19  Examiner    pr:7035@6f071ef   7035: The decision file v13/docs/decisions/D955.md is there, in the decisions format, and every divergence entry the port added cites D955. It took 0 seconds.
+19:04:19  Clerk       pr:7035@6f071ef   Time state: review.
+19:04:19  Reviewer    pr:7035@6f071ef   Reviewer started review.
+19:05:06  Reviewer    pr:7035@6f071ef   Reviewer finished review.
+19:05:06  Clerk       pr:7035@6f071ef   Time state: tirion.
+19:05:06  Porter      pr:7035@6f071ef   Porter started review_send_back.
+19:05:48  Porter      pr:7035@6f071ef   Porter finished review_send_back.
+19:05:48  Reviewer    pr:7035@6f071ef   7035: sent back once. "Correct the comments at `packages/diagram-gantt/src/schedule/schedule.ts:8` and `packages/diagram-gantt/src/schedule/types.ts:32`, which still say a `YYYY-MM-DD` end is manual whatever the format, and remove the `gantt-cases/manual-end-in-date-format` entry from `packages/conformance/divergences/gantt.json`, which names a corpus case that does not exist."
+19:05:48  Clerk       pr:7035@6f071ef   Time state: tests.
+19:05:48  Examiner    pr:7035@6f071ef   Examiner started review_examine.
+7035: the conformance package is read in the part the port changed: packages/conformance/src/gantt.
+19:06:33  Examiner    pr:7035@6f071ef   Examiner finished review_examine.
+19:06:33  Examiner    pr:7035@6f071ef   7035: The proof passes on the port. It took 2.3 seconds.
+19:06:33  Examiner    pr:7035@6f071ef   7035: The generated files check found nothing the pin did not have. It took 4.1 seconds.
+19:06:33  Examiner    pr:7035@6f071ef   7035: The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have. It took 15.3 seconds.
+19:06:33  Examiner    pr:7035@6f071ef   7035: The package tests of packages/conformance/src/gantt, packages/diagram-gantt found no failed test the pin did not have. It took 17.1 seconds.
+19:06:33  Examiner    pr:7035@6f071ef   7035: Lint found no error in 6 changed files. It took 6.8 seconds.
+19:06:33  Examiner    pr:7035@6f071ef   7035: No fixture changed outside gantt. It took 0 seconds.
+19:06:33  Examiner    pr:7035@6f071ef   7035: The decision file v13/docs/decisions/D955.md is there, in the decisions format, and the port added no divergence entry. It took 0 seconds.
+19:06:33  Clerk       pr:7035@6f071ef   Time state: review.
+19:06:33  Reviewer    pr:7035@6f071ef   Reviewer started re_review.
+19:07:22  Reviewer    pr:7035@6f071ef   Reviewer finished re_review.
+19:07:22  Reviewer    pr:7035@6f071ef   7035: the Reviewer made 5 notes: packages/diagram-gantt/src/schedule/schedule.ts:203` is 103 characters against Prettier's `printWidth` of 100, so run Prettier on it before pushing. The `this.format !== ''` guard at `packages/diagram-gantt/src/schedule/schedule.ts:203` is redundant, because `parseStrict` already returns `undefined` for an empty format. MANUAL_END_FORMAT` at `packages/diagram-gantt/src/schedule/schedule.ts:38` is now used only by `isExcluded`, so a name such as `DATE_ONLY_FORMAT` would fit better. The new `listed()` case in `schedule-parity.spec.ts` skips a whole chart when any `manualEnd` differs, so comparing the unaffected tasks, as the #4424 case does, would keep more parity coverage. The migration note sits under "Syntax", though it describes scheduling rather than syntax.
+19:07:22  Gate        pr:7035@6f071ef   Gate started commit.
+19:07:22  Gate        pr:7035@6f071ef   Gate finished commit.
+19:07:22  Gate        pr:7035@6f071ef   Gate started push.
+19:07:25  Gate        pr:7035@6f071ef   Gate finished push.
+19:07:25  Gate        pr:7035@6f071ef   Gate started open_pr.
+19:07:29  Gate        pr:7035@6f071ef   Gate finished open_pr.
+19:07:29  Gate        pr:7035@6f071ef   7035: pushed port/7035, opened #6 as a draft.
+Removed the verdict worktree of pull request 7035 to free disk.
+19:07:39  Gate        pr:6970@f91e089   Gate started gate_decide.
+19:07:39  Gate        pr:6970@f91e089   Gate finished gate_decide.
+19:07:39  Gate        pr:6970@f91e089   6970: SonarQube passed it on try 1.
+Removed the port worktree of pull request 6970 to free disk.
+19:07:47  Gate        pr:6970@f91e089   Gate started check.
+19:07:48  Gate        pr:6970@f91e089   Gate finished check.
+19:07:48  Clerk       pr:7106@5e74f76   Time state: tirion.
+19:07:48  Proof       pr:7106@5e74f76   Proof started proof.
+19:08:35  Proof       pr:7106@5e74f76   Proof finished proof.
+19:08:35  Clerk       pr:7106@5e74f76   Time state: tests.
+19:08:35  Examiner    pr:7106@5e74f76   Examiner started base_run.
+19:08:37  Examiner    pr:7106@5e74f76   Examiner finished base_run.
+19:08:37  Examiner    pr:7106@5e74f76   7106: the contributor's test fails on v13 untouched.
+19:08:37  Clerk       pr:7106@5e74f76   Time state: tirion.
+19:08:37  Porter      pr:7106@5e74f76   Porter started port.
+7106: the owner's answer becomes v13/docs/decisions/D956.md.
+7106: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+19:14:29  Porter      pr:7106@5e74f76   Porter finished port.
+19:14:29  Clerk       pr:7106@5e74f76   Time state: tests.
+19:14:29  Examiner    pr:7106@5e74f76   Examiner started examine.
+7106: the conformance package is read in the part the port changed: packages/conformance/src/architecture.
+19:15:38  Examiner    pr:7106@5e74f76   Examiner finished examine.
+19:15:38  Examiner    pr:7106@5e74f76   7106: The proof passes on the port. It took 3 seconds.
+19:15:38  Examiner    pr:7106@5e74f76   7106: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 16.8 seconds.
+19:15:38  Examiner    pr:7106@5e74f76   7106: The generated files check found nothing the pin did not have. It took 3.8 seconds.
+19:15:38  Examiner    pr:7106@5e74f76   7106: The types check of packages/diagram-architecture was read at the pin. It took 1.6 seconds.
+19:15:38  Examiner    pr:7106@5e74f76   7106: The types check of packages/conformance, packages/diagram-architecture found nothing the pin did not have. It took 16.2 seconds.
+19:15:38  Examiner    pr:7106@5e74f76   7106: The package tests of packages/conformance/src/architecture were read at the pin. It took 17.4 seconds.
+19:15:38  Examiner    pr:7106@5e74f76   7106: The package tests of packages/diagram-architecture were read at the pin. It took 1.5 seconds.
+19:15:38  Examiner    pr:7106@5e74f76   7106: The package tests of packages/conformance/src/architecture, packages/diagram-architecture found no failed test the pin did not have. It took 18.5 seconds.
+19:15:38  Examiner    pr:7106@5e74f76   7106: Lint found no error in 10 changed files. It took 7.4 seconds.
+19:15:38  Examiner    pr:7106@5e74f76   7106: No fixture changed outside architecture. It took 0 seconds.
+19:15:38  Examiner    pr:7106@5e74f76   7106: The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956. It took 0 seconds.
+19:15:38  Clerk       pr:7106@5e74f76   Time state: tirion.
+19:15:38  Porter      pr:7106@5e74f76   Porter started send_back.
+19:16:42  Porter      pr:7106@5e74f76   Porter finished send_back.
+19:16:42  Examiner    pr:7106@5e74f76   7106: sent back to the Porter once. An existing spec was weakened (tests-dropped, expects-dropped).
+19:16:42  Clerk       pr:7106@5e74f76   Time state: tests.
+19:16:42  Examiner    pr:7106@5e74f76   Examiner started re_examine.
+7106: the conformance package is read in the part the port changed: packages/conformance/src/architecture.
+19:17:31  Examiner    pr:7106@5e74f76   Examiner finished re_examine.
+19:17:31  Examiner    pr:7106@5e74f76   7106: The proof passes on the port. It took 3 seconds.
+19:17:31  Examiner    pr:7106@5e74f76   7106: The generated files check found nothing the pin did not have. It took 4 seconds.
+19:17:31  Examiner    pr:7106@5e74f76   7106: The types check of packages/conformance, packages/diagram-architecture found nothing the pin did not have. It took 14.5 seconds.
+19:17:31  Examiner    pr:7106@5e74f76   7106: The package tests of packages/conformance/src/architecture, packages/diagram-architecture found no failed test the pin did not have. It took 19.5 seconds.
+19:17:31  Examiner    pr:7106@5e74f76   7106: Lint found no error in 10 changed files. It took 6.9 seconds.
+19:17:31  Examiner    pr:7106@5e74f76   7106: No fixture changed outside architecture. It took 0 seconds.
+19:17:31  Examiner    pr:7106@5e74f76   7106: The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956. It took 0 seconds.
+19:17:31  Clerk       pr:7106@5e74f76   Time state: review.
+19:17:31  Reviewer    pr:7106@5e74f76   Reviewer started review.
+19:18:15  Reviewer    pr:7106@5e74f76   Reviewer finished review.
+19:18:15  Clerk       pr:7106@5e74f76   Time state: tirion.
+19:18:15  Porter      pr:7106@5e74f76   Porter started review_send_back.
+19:19:34  Porter      pr:7106@5e74f76   Porter finished review_send_back.
+19:19:34  Reviewer    pr:7106@5e74f76   7106: sent back once. "Update the stale language-service goldens (`goldens/architecture/diagnostics/errors.out`, and `rename/refused.out` with a name that is still refused), and correct the text that still says ids cannot start with L, R, T or B in `architecture.ebnf` (then regenerate `v13/docs/syntax/architecture.md`) and `parser.ts`."
+19:19:34  Clerk       pr:7106@5e74f76   Time state: tests.
+19:19:34  Examiner    pr:7106@5e74f76   Examiner started review_examine.
+7106: the conformance package is read in the part the port changed: packages/conformance/src/architecture.
+19:22:13  Examiner    pr:7106@5e74f76   Examiner finished review_examine.
+19:22:13  Examiner    pr:7106@5e74f76   7106: The proof passes on the port. It took 3 seconds.
+19:22:13  Examiner    pr:7106@5e74f76   7106: The generated files check found nothing the pin did not have. It took 4 seconds.
+19:22:13  Examiner    pr:7106@5e74f76   7106: The types check of packages/conformance, packages/diagram-architecture, packages/language-service found nothing the pin did not have. It took 17.7 seconds.
+19:22:13  Examiner    pr:7106@5e74f76   7106: The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service found no failed test the pin did not have. It took 127.4 seconds.
+19:22:13  Examiner    pr:7106@5e74f76   7106: Lint found no error in 11 changed files. It took 7 seconds.
+19:22:13  Examiner    pr:7106@5e74f76   7106: No fixture changed outside architecture. It took 0 seconds.
+19:22:13  Examiner    pr:7106@5e74f76   7106: The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956. It took 0 seconds.
+19:22:13  Clerk       pr:7106@5e74f76   Time state: review.
+19:22:13  Reviewer    pr:7106@5e74f76   Reviewer started re_review.
+19:23:16  Reviewer    pr:7106@5e74f76   Reviewer finished re_review.
+19:23:16  Reviewer    pr:7106@5e74f76   7106: the Reviewer made 4 notes: The `T.Direction` branch of `notAnId()` (`parser.ts:410-415`) looks unreachable now that `lex` gives a side only where a side goes, so its reworded message, and the one saying a side cannot be an id, could be removed. packages/diagram-architecture/src/language.ts:11` still says `isValidId` refuses a name v12 cannot lex as an id, which no longer holds for `Backend`. No `.mmd` fixture under `e2e/diagrams/architecture` has an id starting with a capital `L`, `R`, `T` or `B`, so the PR body should say why none is needed, or one should be added in `nightly-check`. parse.spec.ts` covers these ids only in declarations, so a parser-level case with them on both edge ends, after `in` and in `align` would test the rest of what D956 promises.
+19:23:16  Gate        pr:7106@5e74f76   7106: parked at port (re_review). The Reviewer still asks for a change: Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.
+Removed the verdict worktree of pull request 7106 to free disk.
+Removed the port worktree of pull request 7106 to free disk.
+19:23:32  Gate        pr:7035@6f071ef   Gate started gate_decide.
+19:23:32  Gate        pr:7035@6f071ef   Gate finished gate_decide.
+19:23:32  Gate        pr:7035@6f071ef   7035: SonarQube passed it on try 1.
+Removed the port worktree of pull request 7035 to free disk.
+19:23:40  Gate        pr:7035@6f071ef   Gate started check.
+19:23:42  Gate        pr:7035@6f071ef   Gate finished check.
+19:23:42  Clerk       pr:7035@6f071ef   Time state: tests.
+19:23:42  Examiner    pr:7035@6f071ef   Examiner started trial.
+19:23:58  Examiner    pr:7035@6f071ef   Examiner finished trial.
+19:23:58  Gate        pr:7035@6f071ef   Gate started ready.
+19:24:01  Gate        pr:7035@6f071ef   Gate finished ready.
+19:24:01  Gate        pr:7035@6f071ef   Gate started merge.
+19:24:06  Gate        pr:7035@6f071ef   Gate finished merge.
+19:24:06  Clerk       pr:7035@6f071ef   Clerk started issue_edit.
+19:24:09  Clerk       pr:7035@6f071ef   Clerk finished issue_edit.
+19:24:09  Gate        pr:7035@6f071ef   7035 merged here. You ticked the one-run box at 18:09.
+19:24:09  Clerk       pr:7155@256e81b   Time state: tirion.
+19:24:09  Proof       pr:7155@256e81b   Proof started proof.
+19:25:04  Proof       pr:7155@256e81b   Proof finished proof.
+19:25:04  Clerk       pr:7155@256e81b   Time state: tests.
+19:25:04  Examiner    pr:7155@256e81b   Examiner started base_run.
+19:25:05  Examiner    pr:7155@256e81b   Examiner finished base_run.
+19:25:05  Examiner    pr:7155@256e81b   7155: the contributor's test fails on v13 untouched.
+19:25:05  Clerk       pr:7155@256e81b   Time state: tirion.
+19:25:05  Porter      pr:7155@256e81b   Porter started port.
+7155: the owner's answer becomes v13/docs/decisions/D957.md.
+7155: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+7155: The v12 capture of gitGraph failed with exit code 1 after 4.5 seconds.
+19:29:53  Porter      pr:7155@256e81b   Porter finished port.
+19:29:53  Clerk       pr:7155@256e81b   Time state: tests.
+19:29:53  Examiner    pr:7155@256e81b   Examiner started examine.
+7155: the conformance package is read in the part the port changed: packages/conformance/src/gitgraph.
+19:33:05  Examiner    pr:7155@256e81b   Examiner finished examine.
+19:33:05  Examiner    pr:7155@256e81b   7155: The proof passes on the port. It took 0.8 seconds.
+19:33:05  Examiner    pr:7155@256e81b   7155: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 16.8 seconds.
+19:33:05  Examiner    pr:7155@256e81b   7155: The v12 capture of gitGraph failed with exit code 1 after 4.5 seconds. It took 4.5 seconds.
+19:33:05  Examiner    pr:7155@256e81b   7155: The generated files check found nothing the pin did not have. It took 4.1 seconds.
+19:33:05  Examiner    pr:7155@256e81b   7155: The types check of packages/diagram-gitgraph was read at the pin. It took 1.4 seconds.
+19:33:05  Examiner    pr:7155@256e81b   7155: The types check of packages/conformance, packages/diagram-gitgraph, packages/language-service found 19 that the pin did not have: packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.. It took 17 seconds.
+19:33:05  Examiner    pr:7155@256e81b   7155: The package tests of packages/diagram-gitgraph were read at the pin. It took 1.3 seconds.
+19:33:05  Examiner    pr:7155@256e81b   7155: The package tests of packages/conformance/src/gitgraph were read at the pin. It took 22.4 seconds.
+19:33:05  Examiner    pr:7155@256e81b   7155: The package tests of packages/diagram-gitgraph, packages/language-service, packages/conformance/src/gitgraph found 9 failed tests the pin did not have: packages/conformance/src/gitgraph/layout-corpus.spec.ts > gitGraph layout invariants on parser-produced fixtures hold over the corpus, every direction, parallel on and off, both geometries and option sets; packages/conformance/src/gitgraph/lexer-parity.spec.ts > gitGraph lexer parity with @mermaid-js/parser@2.0.1 (Chevrotain) emits the same tokens over the e2e fixtures, the v12 spec strings and the quirks; packages/conformance/src/gitgraph/parity.spec.ts > gitGraph oracle parity with mermaid@12 matches accept/reject and the model over the gate corpus; packages/conformance/src/gitgraph/render.spec.ts > gitGraph render properties over the gate corpus renders the corpus in every theme; packages/conformance/src/gitgraph/service-symbols.spec.ts > gitGraph definition, references and folding through the service match v12 over the gate corpus; packages/conformance/src/gitgraph/grammar/differential.spec.ts > gitGraph grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/gitgraph/grammar/grammar-lexer.spec.ts > gitGraph grammar lexer builds the lexer input v12 lexed; packages/conformance/src/gitgraph/grammar/grammar-lexer.spec.ts > gitGraph grammar lexer emits the Chevrotain token stream; packages/conformance/src/gitgraph/grammar/sentences.spec.ts > gitGraph grammar differential (generated sentences) agrees on generated sentences. It took 132.3 seconds.
+19:33:05  Examiner    pr:7155@256e81b   7155: Lint found no error in 6 changed files. It took 12.2 seconds.
+19:33:05  Examiner    pr:7155@256e81b   7155: No fixture changed outside git. It took 0 seconds.
+19:33:05  Examiner    pr:7155@256e81b   7155: The decision file v13/docs/decisions/D957.md is there, in the decisions format, and every divergence entry the port added cites D957. It took 0 seconds.
+19:33:05  Clerk       pr:7155@256e81b   Time state: tirion.
+19:33:05  Porter      pr:7155@256e81b   Porter started send_back.
+7155: The program rewrote the v12 capture of gitgraph in 65.7 seconds, as the Porter asked.
+19:35:52  Porter      pr:7155@256e81b   Porter finished send_back.
+19:35:52  Examiner    pr:7155@256e81b   7155: sent back to the Porter once. An existing spec was weakened (skip-added). The port has 19 type errors the pin did not have: packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-gitgraph/src/v12-specs/merge-same-head.spec.ts: error TS2532: Object is possibly 'undefined'.; and more. The package tests of packages/diagram-gitgraph, packages/language-service, packages/conformance/src/gitgraph found 9 failed tests the pin did not have: packages/conformance/src/gitgraph/layout-corpus.spec.ts > gitGraph layout invariants on parser-produced fixtures hold over the corpus, every direction, parallel on and off, both geometries and option sets; packages/conformance/src/gitgraph/lexer-parity.spec.ts > gitGraph lexer parity with @mermaid-js/parser@2.0.1 (Chevrotain) emits the same tokens over the e2e fixtures, the v12 spec strings and the quirks; packages/conformance/src/gitgraph/parity.spec.ts > gitGraph oracle parity with mermaid@12 matches accept/reject and the model over the gate corpus; packages/conformance/src/gitgraph/render.spec.ts > gitGraph render properties over the gate corpus renders the corpus in every theme; packages/conformance/src/gitgraph/service-symbols.spec.ts > gitGraph definition, references and folding through the service match v12 over the gate corpus; packages/conformance/src/gitgraph/grammar/differential.spec.ts > gitGraph grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/gitgraph/grammar/grammar-lexer.spec.ts > gitGraph grammar lexer builds the lexer input v12 lexed; packages/conformance/src/gitgraph/grammar/grammar-lexer.spec.ts > gitGraph grammar lexer emits the Chevrotain token stream; packages/conformance/src/gitgraph/grammar/sentences.spec.ts > gitGraph grammar differential (generated sentences) agrees on generated sentences. The v12 capture of gitGraph failed with exit code 1 after 4.5 seconds.
+19:35:52  Clerk       pr:7155@256e81b   Time state: tests.
+19:35:52  Examiner    pr:7155@256e81b   Examiner started re_examine.
+7155: the conformance package is read in the part the port changed: packages/conformance/src/gitgraph.
+19:38:36  Examiner    pr:7155@256e81b   Examiner finished re_examine.
+19:38:36  Examiner    pr:7155@256e81b   7155: The proof passes on the port. It took 0.8 seconds.
+19:38:36  Examiner    pr:7155@256e81b   7155: The program rewrote the v12 capture of gitgraph in 65.7 seconds, as the Porter asked. It took 65.7 seconds.
+19:38:36  Examiner    pr:7155@256e81b   7155: The generated files check found nothing the pin did not have. It took 4.2 seconds.
+19:38:36  Examiner    pr:7155@256e81b   7155: The types check of packages/conformance, packages/diagram-gitgraph, packages/language-service found nothing the pin did not have. It took 17.6 seconds.
+19:38:36  Examiner    pr:7155@256e81b   7155: The package tests of packages/diagram-gitgraph, packages/language-service, packages/conformance/src/gitgraph found 4 failed tests the pin did not have: packages/conformance/src/gitgraph/layout-corpus.spec.ts > gitGraph layout invariants on parser-produced fixtures hold over the corpus, every direction, parallel on and off, both geometries and option sets; packages/conformance/src/gitgraph/lexer-parity.spec.ts > gitGraph lexer parity with @mermaid-js/parser@2.0.1 (Chevrotain) emits the same tokens over the e2e fixtures, the v12 spec strings and the quirks; packages/conformance/src/gitgraph/parity.spec.ts > gitGraph oracle parity with mermaid@12 matches accept/reject and the model over the gate corpus; packages/conformance/src/gitgraph/render.spec.ts > gitGraph render properties over the gate corpus renders the corpus in every theme. It took 129.3 seconds.
+19:38:36  Examiner    pr:7155@256e81b   7155: Lint found no error in 6 changed files. It took 11.6 seconds.
+19:38:36  Examiner    pr:7155@256e81b   7155: No fixture changed outside git. It took 0 seconds.
+19:38:36  Examiner    pr:7155@256e81b   7155: The decision file v13/docs/decisions/D957.md is there, in the decisions format, and every divergence entry the port added cites D957. It took 0 seconds.
+19:38:36  Examiner    pr:7155@256e81b   7155: blocked by the Examiner's proof changed and package tests and capture check. The Porter changed the proof. The package tests of packages/diagram-gitgraph, packages/language-service, packages/conformance/src/gitgraph found 4 failed tests the pin did not have: packages/conformance/src/gitgraph/layout-corpus.spec.ts > gitGraph layout invariants on parser-produced fixtures hold over the corpus, every direction, parallel on and off, both geometries and option sets; packages/conformance/src/gitgraph/lexer-parity.spec.ts > gitGraph lexer parity with @mermaid-js/parser@2.0.1 (Chevrotain) emits the same tokens over the e2e fixtures, the v12 spec strings and the quirks; packages/conformance/src/gitgraph/parity.spec.ts > gitGraph oracle parity with mermaid@12 matches accept/reject and the model over the gate corpus; packages/conformance/src/gitgraph/render.spec.ts > gitGraph render properties over the gate corpus renders the corpus in every theme. The v12 capture of gitGraph failed with exit code 1 after 4.5 seconds.
+19:38:36  Gate        pr:7155@256e81b   7155: parked at port (re_examine). The Porter changed the proof. The package tests of packages/diagram-gitgraph, packages/language-service, packages/conformance/src/gitgraph found 4 failed tests the pin did not have: packages/conformance/src/gitgraph/layout-corpus.spec.ts > gitGraph layout invariants on parser-produced fixtures hold over the corpus, every direction, parallel on and off, both geometries and option sets; packages/conformance/src/gitgraph/lexer-parity.spec.ts > gitGraph lexer parity with @mermaid-js/parser@2.0.1 (Chevrotain) emits the same tokens over the e2e fixtures, the v12 spec strings and the quirks; packages/conformance/src/gitgraph/parity.spec.ts > gitGraph oracle parity with mermaid@12 matches accept/reject and the model over the gate corpus; packages/conformance/src/gitgraph/render.spec.ts > gitGraph render properties over the gate corpus renders the corpus in every theme. The v12 capture of gitGraph failed with exit code 1 after 4.5 seconds.
+Removed the verdict worktree of pull request 7155 to free disk.
+Removed the port worktree of pull request 7155 to free disk.
+19:38:49  Clerk       pr:7513@6ce8daa   Time state: tirion.
+19:38:49  Proof       pr:7513@6ce8daa   Proof started proof.
+19:39:50  Proof       pr:7513@6ce8daa   Proof finished proof.
+19:39:50  Clerk       pr:7513@6ce8daa   Time state: tests.
+19:39:50  Examiner    pr:7513@6ce8daa   Examiner started base_run.
+19:39:52  Examiner    pr:7513@6ce8daa   Examiner finished base_run.
+19:39:52  Examiner    pr:7513@6ce8daa   7513: the contributor's test fails on v13 untouched.
+19:39:52  Clerk       pr:7513@6ce8daa   Time state: tirion.
+19:39:52  Porter      pr:7513@6ce8daa   Porter started port.
+7513: the owner's answer becomes v13/docs/decisions/D958.md.
+7513: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+7513: The program rewrote the v12 capture of er in 54 seconds, as the Porter asked.
+19:43:42  Porter      pr:7513@6ce8daa   Porter finished port.
+19:43:42  Clerk       pr:7513@6ce8daa   Time state: tests.
+19:43:42  Examiner    pr:7513@6ce8daa   Examiner started examine.
+7513: the conformance package is read in the part the port changed: packages/conformance/src/er.
+19:45:24  Examiner    pr:7513@6ce8daa   Examiner finished examine.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: The proof passes on the port. It took 1.1 seconds.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 17.5 seconds.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: The program rewrote the v12 capture of er in 54 seconds, as the Porter asked. It took 54 seconds.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: The generated files check found nothing the pin did not have. It took 6.7 seconds.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: The types check of packages/diagram-er was read at the pin. It took 1.8 seconds.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: The types check of packages/diagram-er, packages/conformance found nothing the pin did not have. It took 17.6 seconds.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: The package tests of packages/diagram-er were read at the pin. It took 1.7 seconds.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: The package tests of packages/conformance/src/er were read at the pin. It took 32.4 seconds.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: The package tests of packages/diagram-er, packages/conformance/src/er found no failed test the pin did not have. It took 33.1 seconds.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: Lint found no error in 2 changed files. It took 7.2 seconds.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: No fixture changed outside er. It took 0 seconds.
+19:45:24  Examiner    pr:7513@6ce8daa   7513: The decision file v13/docs/decisions/D958.md is there, in the decisions format, and the port added no divergence entry. It took 0 seconds.
+19:45:24  Clerk       pr:7513@6ce8daa   Time state: review.
+19:45:24  Reviewer    pr:7513@6ce8daa   Reviewer started review.
+19:46:26  Reviewer    pr:7513@6ce8daa   Reviewer finished review.
+19:46:26  Clerk       pr:7513@6ce8daa   Time state: tirion.
+19:46:26  Porter      pr:7513@6ce8daa   Porter started review_send_back.
+7513: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.
+7513: The program rewrote the v12 capture of er in 50.4 seconds, as the Porter asked.
+19:48:28  Porter      pr:7513@6ce8daa   Porter finished review_send_back.
+19:48:28  Reviewer    pr:7513@6ce8daa   7513: sent back once. "Add `\s*` to the link lookahead of the `ONLY_ONE` rule in `packages/diagram-er/grammar/er.ebnf` (citing D958) and run `pnpm regen`, and add a `nightly-check` ER fixture using `1 --`, `1 ..`, `1 .-` and `1 -.` with its v12 capture and a D958 `accept` entry in `packages/conformance/divergences/er.json`."
+19:48:28  Clerk       pr:7513@6ce8daa   Time state: tests.
+19:48:28  Examiner    pr:7513@6ce8daa   Examiner started review_examine.
+7513: the conformance package is read in the part the port changed: packages/conformance/src/er.
+19:49:45  Examiner    pr:7513@6ce8daa   Examiner finished review_examine.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: The proof passes on the port. It took 1 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen. It took 14.4 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: The program rewrote the v12 capture of er in 50.4 seconds, as the Porter asked. It took 50.4 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: The generated files check found nothing the pin did not have. It took 4.4 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: The types check of packages/language-service-codemirror was read at the pin. It took 3.4 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: The types check of packages/language-service-monaco was read at the pin. It took 3.5 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: The types check of packages/conformance, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have. It took 20.6 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: The package tests of packages/language-service-codemirror were read at the pin. It took 2.1 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: The package tests of packages/language-service-monaco were read at the pin. It took 5.3 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found 5 failed tests the pin did not have: packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile; packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile; packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream. It took 30.7 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: Lint found no error in 2 changed files. It took 6.5 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: No fixture changed outside er. It took 0 seconds.
+19:49:45  Examiner    pr:7513@6ce8daa   7513: The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958. It took 0 seconds.
+19:49:45  Clerk       pr:7513@6ce8daa   Time state: tirion.
+19:49:45  Porter      pr:7513@6ce8daa   Porter started late_send_back.
+7513: The program rewrote the v12 capture of er in 50.8 seconds, as the Porter asked.
+19:52:00  Porter      pr:7513@6ce8daa   Porter finished late_send_back.
+19:52:00  Examiner    pr:7513@6ce8daa   7513: sent back to the Porter once. The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found 5 failed tests the pin did not have: packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the px profile; packages/conformance/src/er-layout.spec.ts > layered over parser-produced ER graphs lays out every corpus graph validly with the cell profile; packages/conformance/src/er/lexer-parity.spec.ts > ER lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/er/grammar/differential.spec.ts > ER grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/er/grammar/grammar-lexer.spec.ts > ER grammar lexer emits the jison token stream.
+19:52:00  Clerk       pr:7513@6ce8daa   Time state: tests.
+19:52:00  Examiner    pr:7513@6ce8daa   Examiner started late_examine.
+7513: the conformance package is read in the part the port changed: packages/conformance/src/er.
+19:53:06  Examiner    pr:7513@6ce8daa   Examiner finished late_examine.
+19:53:06  Examiner    pr:7513@6ce8daa   7513: The proof passes on the port. It took 1.6 seconds.
+19:53:06  Examiner    pr:7513@6ce8daa   7513: The program rewrote the v12 capture of er in 50.8 seconds, as the Porter asked. It took 50.8 seconds.
+19:53:06  Examiner    pr:7513@6ce8daa   7513: The generated files check found nothing the pin did not have. It took 4.3 seconds.
+19:53:06  Examiner    pr:7513@6ce8daa   7513: The types check of packages/conformance, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have. It took 20.2 seconds.
+19:53:06  Examiner    pr:7513@6ce8daa   7513: The package tests of packages/conformance/src/er, packages/diagram-er, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have. It took 33.7 seconds.
+19:53:06  Examiner    pr:7513@6ce8daa   7513: Lint found no error in 6 changed files. It took 6.5 seconds.
+19:53:06  Examiner    pr:7513@6ce8daa   7513: No fixture changed outside er. It took 0 seconds.
+19:53:06  Examiner    pr:7513@6ce8daa   7513: The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958. It took 0 seconds.
+19:53:06  Clerk       pr:7513@6ce8daa   Time state: review.
+19:53:06  Reviewer    pr:7513@6ce8daa   Reviewer started re_review.
+19:54:02  Reviewer    pr:7513@6ce8daa   Reviewer finished re_review.
+19:54:02  Reviewer    pr:7513@6ce8daa   7513: the Reviewer made 2 notes: The header of `one-before-link.spec.ts` cites "PR 7513" but not D958, which is the id the repository asks to cite. The note in `er.ebnf` says "a line" for the connector, which is easy to misread now that the rule is about blanks and line breaks.
+19:54:02  Gate        pr:7513@6ce8daa   7513: parked at port (re_review). The Reviewer still asks for a change: Make the `1`-before-link lookahead skip blanks but not line breaks (`[^\S\n]*` in `er.ebnf`, the same in `oneBeforeLink` and its rule comment, then regenerate), and add a test that `1` on its own line followed by a line such as `-- direction LR` is still accepted as in v12.
+Removed the verdict worktree of pull request 7513 to free disk.
+Removed the port worktree of pull request 7513 to free disk.
+19:54:15  Clerk       pr:7537@5cfc1bd   Time state: tirion.
+19:54:15  Proof       pr:7537@5cfc1bd   Proof started proof.
+19:55:09  Proof       pr:7537@5cfc1bd   Proof finished proof.
+19:55:09  Clerk       pr:7537@5cfc1bd   Time state: tests.
+19:55:09  Examiner    pr:7537@5cfc1bd   Examiner started base_run.
+19:55:11  Examiner    pr:7537@5cfc1bd   Examiner finished base_run.
+19:55:11  Examiner    pr:7537@5cfc1bd   7537: the contributor's test fails on v13 untouched.
+19:55:11  Clerk       pr:7537@5cfc1bd   Time state: tirion.
+19:55:11  Porter      pr:7537@5cfc1bd   Porter started port.
+7537: the owner's answer becomes v13/docs/decisions/D959.md.
+19:58:50  Porter      pr:7537@5cfc1bd   Porter finished port.
+19:58:50  Porter      pr:7537@5cfc1bd   7537: the Porter found the proof wrong. the proof selects the task label by `text[id$="-text"]`, an element id v13's gantt renderer deliberately never emits (R-PARSE-8), although the bar height, row height and label font size it asserts all hold.
+19:58:50  Proof       pr:7537@5cfc1bd   Proof started proof_again.
+19:59:27  Proof       pr:7537@5cfc1bd   Proof finished proof_again.
+19:59:27  Clerk       pr:7537@5cfc1bd   Time state: tests.
+19:59:27  Examiner    pr:7537@5cfc1bd   Examiner started base_again.
+19:59:29  Examiner    pr:7537@5cfc1bd   Examiner finished base_again.
+19:59:29  Clerk       pr:7537@5cfc1bd   Time state: tirion.
+19:59:29  Porter      pr:7537@5cfc1bd   Porter started port_again.
+7537: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+20:02:26  Porter      pr:7537@5cfc1bd   Porter finished port_again.
+20:02:26  Clerk       pr:7537@5cfc1bd   Time state: tests.
+20:02:26  Examiner    pr:7537@5cfc1bd   Examiner started examine.
+7537: the conformance package is read in the part the port changed: packages/conformance/src/gantt.
+20:03:11  Examiner    pr:7537@5cfc1bd   Examiner finished examine.
+20:03:11  Examiner    pr:7537@5cfc1bd   7537: The proof passes on the port. It took 1.4 seconds.
+20:03:11  Examiner    pr:7537@5cfc1bd   7537: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 17.7 seconds.
+20:03:11  Examiner    pr:7537@5cfc1bd   7537: The generated files check found nothing the pin did not have. It took 4.1 seconds.
+20:03:11  Examiner    pr:7537@5cfc1bd   7537: The types check of packages/docs was read at the pin. It took 0.5 seconds.
+20:03:11  Examiner    pr:7537@5cfc1bd   7537: The types check of packages/conformance, packages/diagram-gantt, packages/docs found nothing the pin did not have. It took 14.2 seconds.
+20:03:11  Examiner    pr:7537@5cfc1bd   7537: The package tests of packages/docs could not be read at the pin. The tests did not run: /usr/bin/sandbox-exec ended with code 1. It took 0.4 seconds.
+20:03:11  Examiner    pr:7537@5cfc1bd   7537: The package tests of packages/conformance/src/gantt, packages/diagram-gantt, packages/docs found no failed test the pin did not have. It took 16.4 seconds.
+20:03:11  Examiner    pr:7537@5cfc1bd   7537: Lint found no error in 7 changed files. It took 7.6 seconds.
+20:03:11  Examiner    pr:7537@5cfc1bd   7537: No fixture changed outside gantt. It took 0 seconds.
+20:03:11  Examiner    pr:7537@5cfc1bd   7537: The decision file v13/docs/decisions/D959.md is there, in the decisions format, and every divergence entry the port added cites D959. It took 0 seconds.
+20:03:11  Clerk       pr:7537@5cfc1bd   Time state: review.
+20:03:11  Reviewer    pr:7537@5cfc1bd   Reviewer started review.
+20:03:55  Reviewer    pr:7537@5cfc1bd   Reviewer finished review.
+20:03:55  Clerk       pr:7537@5cfc1bd   Time state: tirion.
+20:03:55  Porter      pr:7537@5cfc1bd   Porter started review_send_back.
+20:04:58  Porter      pr:7537@5cfc1bd   Porter finished review_send_back.
+20:04:58  Reviewer    pr:7537@5cfc1bd   7537: sent back once. "In `env.ts`, scale the defaults only when `themeVariables.fontSize` is what sets the gantt font size, and detect author-set `gantt.*` values by the key being present rather than by equality with the default (so `gantt.fontSize` alone draws as v12 and an explicit `barHeight: 20` or `fontSize: 11` is kept, as D959 says), then correct the "effective font size" scaling text in `packages/docs/syntax/gantt.md` and add spec cases for both."
+20:04:58  Clerk       pr:7537@5cfc1bd   Time state: tests.
+20:04:58  Examiner    pr:7537@5cfc1bd   Examiner started review_examine.
+7537: the conformance package is read in the part the port changed: packages/conformance/src/gantt.
+20:05:49  Examiner    pr:7537@5cfc1bd   Examiner finished review_examine.
+20:05:49  Examiner    pr:7537@5cfc1bd   7537: The proof passes on the port. It took 1.5 seconds.
+20:05:49  Examiner    pr:7537@5cfc1bd   7537: The generated files check found nothing the pin did not have. It took 4.6 seconds.
+20:05:49  Examiner    pr:7537@5cfc1bd   7537: The types check of packages/conformance, packages/diagram-gantt, packages/docs found nothing the pin did not have. It took 18.4 seconds.
+20:05:49  Examiner    pr:7537@5cfc1bd   7537: The package tests of packages/conformance/src/gantt, packages/diagram-gantt, packages/docs found no failed test the pin did not have. It took 18.6 seconds.
+20:05:49  Examiner    pr:7537@5cfc1bd   7537: Lint found no error in 8 changed files. It took 7.5 seconds.
+20:05:49  Examiner    pr:7537@5cfc1bd   7537: No fixture changed outside gantt. It took 0 seconds.
+20:05:49  Examiner    pr:7537@5cfc1bd   7537: The decision file v13/docs/decisions/D959.md is there, in the decisions format, and every divergence entry the port added cites D959. It took 0 seconds.
+20:05:49  Clerk       pr:7537@5cfc1bd   Time state: review.
+20:05:49  Reviewer    pr:7537@5cfc1bd   Reviewer started re_review.
+20:06:21  Reviewer    pr:7537@5cfc1bd   Reviewer finished re_review.
+20:06:21  Reviewer    pr:7537@5cfc1bd   7537: the Reviewer made 4 notes: D959 does not name the bottom axis gap (`axisBottomGap`), which `packages/diagram-gantt/src/layout/parts.ts:208` also scales. The comments on `fontSize` in `layout/env.ts:38` and `layout/types.ts:123` still describe it as `gantt.fontSize` only, though it can now come from `themeVariables.fontSize`. The spec title "keeps an explicit gantt.barHeight or gantt.fontSize that equals the default" tests `barHeight` and `barGap`, not `gantt.fontSize`. No spec asserts the scaled title, tick and `vert` font sizes or the scaled `vert` label offset.
+20:06:21  Gate        pr:7537@5cfc1bd   7537: parked at port (re_review). The Reviewer still asks for a change: Add a `.mmd` fixture under `e2e/diagrams/gantt/nightly-check/` that sets `themeVariables.fontSize` (with a title and a `vert` marker), and correct the migration row in `210-gantt-svg-structure.md` and `MIGRATION.md` to say the theme size applies while `gantt.fontSize` is not set, rather than "is its default".
+Removed the verdict worktree of pull request 7537 to free disk.
+Removed the port worktree of pull request 7537 to free disk.
+20:06:35  Clerk       pr:7610@0b97250   Time state: tirion.
+20:06:35  Proof       pr:7610@0b97250   Proof started proof.
+20:07:39  Proof       pr:7610@0b97250   Proof finished proof.
+20:07:39  Clerk       pr:7610@0b97250   Time state: tests.
+20:07:39  Examiner    pr:7610@0b97250   Examiner started base_run.
+20:07:41  Examiner    pr:7610@0b97250   Examiner finished base_run.
+20:07:41  Examiner    pr:7610@0b97250   7610: the contributor's test fails on v13 untouched.
+20:07:41  Clerk       pr:7610@0b97250   Time state: tirion.
+20:07:41  Porter      pr:7610@0b97250   Porter started port.
+7610: the owner's answer becomes v13/docs/decisions/D960.md.
+20:12:48  Porter      pr:7610@0b97250   7610: pr:7610@0b97250/port failed at port on try 1, so it runs again. Tirion did not finish the port step of pr:7610@0b97250 (failed).
+20:12:48  Porter      pr:7610@0b97250   Porter started port.
+7610: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+7610: The program rewrote the v12 capture of class in 204.4 seconds, as the Porter asked.
+20:19:38  Porter      pr:7610@0b97250   Porter finished port.
+20:19:38  Clerk       pr:7610@0b97250   Time state: tests.
+20:19:38  Examiner    pr:7610@0b97250   Examiner started examine.
+7610: the conformance package is read in the part the port changed: packages/conformance/src/class.
+20:20:23  Examiner    pr:7610@0b97250   Examiner finished examine.
+20:20:23  Examiner    pr:7610@0b97250   7610: The proof passes on the port. It took 1.1 seconds.
+20:20:23  Examiner    pr:7610@0b97250   7610: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 17.5 seconds.
+20:20:23  Examiner    pr:7610@0b97250   7610: The program rewrote the v12 capture of class in 204.4 seconds, as the Porter asked. It took 204.4 seconds.
+20:20:23  Examiner    pr:7610@0b97250   7610: The generated files check found nothing the pin did not have. It took 4.7 seconds.
+20:20:23  Examiner    pr:7610@0b97250   7610: The types check of packages/diagram-class was read at the pin. It took 1.5 seconds.
+20:20:23  Examiner    pr:7610@0b97250   7610: The types check of packages/conformance, packages/diagram-class found nothing the pin did not have. It took 14.9 seconds.
+20:20:23  Examiner    pr:7610@0b97250   7610: The package tests of packages/diagram-class were read at the pin. It took 1.5 seconds.
+20:20:23  Examiner    pr:7610@0b97250   7610: The package tests of packages/conformance/src/class were read at the pin. It took 8 seconds.
+20:20:23  Examiner    pr:7610@0b97250   7610: The package tests of packages/diagram-class, packages/conformance/src/class found 3 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus. It took 8.9 seconds.
+20:20:23  Examiner    pr:7610@0b97250   7610: Lint found no error in 3 changed files. It took 3.7 seconds.
+20:20:23  Examiner    pr:7610@0b97250   7610: No fixture changed outside class. It took 0 seconds.
+20:20:23  Examiner    pr:7610@0b97250   7610: The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960. It took 0 seconds.
+20:20:23  Clerk       pr:7610@0b97250   Time state: tirion.
+20:20:23  Porter      pr:7610@0b97250   Porter started send_back.
+20:22:22  Porter      pr:7610@0b97250   Porter finished send_back.
+20:22:22  Examiner    pr:7610@0b97250   7610: sent back to the Porter once. The package tests of packages/diagram-class, packages/conformance/src/class found 3 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/lexer-parity.spec.ts > class lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus.
+20:22:22  Clerk       pr:7610@0b97250   Time state: tests.
+20:22:22  Examiner    pr:7610@0b97250   Examiner started re_examine.
+7610: the conformance package is read in the part the port changed: packages/conformance/src/class.
+20:22:56  Examiner    pr:7610@0b97250   Examiner finished re_examine.
+20:22:56  Examiner    pr:7610@0b97250   7610: The proof passes on the port. It took 1.5 seconds.
+20:22:56  Examiner    pr:7610@0b97250   7610: The generated files check found nothing the pin did not have. It took 4.2 seconds.
+20:22:56  Examiner    pr:7610@0b97250   7610: The types check of packages/conformance, packages/diagram-class found nothing the pin did not have. It took 13.7 seconds.
+20:22:56  Examiner    pr:7610@0b97250   7610: The package tests of packages/conformance/src/class, packages/diagram-class found no failed test the pin did not have. It took 8.2 seconds.
+20:22:56  Examiner    pr:7610@0b97250   7610: Lint found no error in 5 changed files. It took 6.5 seconds.
+20:22:56  Examiner    pr:7610@0b97250   7610: No fixture changed outside class. It took 0 seconds.
+20:22:56  Examiner    pr:7610@0b97250   7610: The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960. It took 0 seconds.
+20:22:56  Clerk       pr:7610@0b97250   Time state: review.
+20:22:56  Reviewer    pr:7610@0b97250   Reviewer started review.
+20:23:48  Reviewer    pr:7610@0b97250   Reviewer finished review.
+20:23:48  Clerk       pr:7610@0b97250   Time state: tirion.
+20:23:48  Porter      pr:7610@0b97250   Porter started review_send_back.
+20:25:19  Porter      pr:7610@0b97250   Porter finished review_send_back.
+20:25:19  Reviewer    pr:7610@0b97250   7610: sent back once. "Make `genericType` still close the generic where v12 accepted a word character right after the closing `~` (`A~T~o--B`, `click A~T~href "url"`, `click A~T~call fn()`), with tests for those inputs, and record D960's nested-generic rule in `packages/diagram-class/grammar/class.ebnf` with `v13/docs/syntax/class.md` regenerated from it."
+20:25:19  Clerk       pr:7610@0b97250   Time state: tests.
+20:25:19  Examiner    pr:7610@0b97250   Examiner started review_examine.
+7610: the conformance package is read in the part the port changed: packages/conformance/src/class.
+20:25:55  Examiner    pr:7610@0b97250   Examiner finished review_examine.
+20:25:55  Examiner    pr:7610@0b97250   7610: The proof passes on the port. It took 1.6 seconds.
+20:25:55  Examiner    pr:7610@0b97250   7610: The generated files check found nothing the pin did not have. It took 4.2 seconds.
+20:25:55  Examiner    pr:7610@0b97250   7610: The types check of packages/conformance, packages/diagram-class found nothing the pin did not have. It took 14.3 seconds.
+20:25:55  Examiner    pr:7610@0b97250   7610: The package tests of packages/conformance/src/class, packages/diagram-class found no failed test the pin did not have. It took 8.8 seconds.
+20:25:55  Examiner    pr:7610@0b97250   7610: Lint found no error in 5 changed files. It took 6.8 seconds.
+20:25:55  Examiner    pr:7610@0b97250   7610: No fixture changed outside class. It took 0 seconds.
+20:25:55  Examiner    pr:7610@0b97250   7610: The decision file v13/docs/decisions/D960.md is there, in the decisions format, and every divergence entry the port added cites D960. It took 0 seconds.
+20:25:55  Examiner    pr:7610@0b97250   7610: blocked by the Examiner's proof changed check. The Porter changed the proof.
+20:25:55  Gate        pr:7610@0b97250   7610: parked at port (review_examine). The Porter changed the proof.
+Removed the verdict worktree of pull request 7610 to free disk.
+Removed the port worktree of pull request 7610 to free disk.
+20:26:10  Clerk       pr:7611@69ed79a   Time state: tirion.
+20:26:10  Proof       pr:7611@69ed79a   Proof started proof.
+20:27:19  Proof       pr:7611@69ed79a   Proof finished proof.
+20:27:19  Clerk       pr:7611@69ed79a   Time state: tests.
+20:27:19  Examiner    pr:7611@69ed79a   Examiner started base_run.
+20:27:21  Examiner    pr:7611@69ed79a   Examiner finished base_run.
+20:27:21  Examiner    pr:7611@69ed79a   7611: the contributor's test fails on v13 untouched.
+20:27:21  Clerk       pr:7611@69ed79a   Time state: tirion.
+20:27:21  Porter      pr:7611@69ed79a   Porter started port.
+7611: the owner's answer becomes v13/docs/decisions/D961.md.
+7611: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.
+7611: The program rewrote the v12 capture of class in 207.5 seconds, as the Porter asked.
+20:33:50  Porter      pr:7611@69ed79a   Porter finished port.
+20:33:50  Clerk       pr:7611@69ed79a   Time state: tests.
+20:33:50  Examiner    pr:7611@69ed79a   Examiner started examine.
+7611: the conformance package is read in the part the port changed: packages/conformance/src/class.
+20:34:24  Examiner    pr:7611@69ed79a   Examiner finished examine.
+20:34:24  Examiner    pr:7611@69ed79a   7611: The proof passes on the port. It took 1.1 seconds.
+20:34:24  Examiner    pr:7611@69ed79a   7611: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen. It took 19.4 seconds.
+20:34:24  Examiner    pr:7611@69ed79a   7611: The program rewrote the v12 capture of class in 207.5 seconds, as the Porter asked. It took 207.5 seconds.
+20:34:24  Examiner    pr:7611@69ed79a   7611: The generated files check found nothing the pin did not have. It took 4.7 seconds.
+20:34:24  Examiner    pr:7611@69ed79a   7611: The types check of packages/conformance, packages/diagram-class found nothing the pin did not have. It took 15.3 seconds.
+20:34:24  Examiner    pr:7611@69ed79a   7611: The package tests of packages/diagram-class, packages/conformance/src/class found 2 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus. It took 8.7 seconds.
+20:34:24  Examiner    pr:7611@69ed79a   7611: Lint found no error in 2 changed files. It took 3.5 seconds.
+20:34:24  Examiner    pr:7611@69ed79a   7611: No fixture changed outside class. It took 0 seconds.
+20:34:24  Examiner    pr:7611@69ed79a   7611: The decision file v13/docs/decisions/D961.md is there, in the decisions format, and every divergence entry the port added cites D961. It took 0 seconds.
+20:34:24  Clerk       pr:7611@69ed79a   Time state: tirion.
+20:34:24  Porter      pr:7611@69ed79a   Porter started send_back.
+7611: The program rewrote the v12 capture of class in 202.4 seconds, as the Porter asked.
+20:39:25  Porter      pr:7611@69ed79a   Porter finished send_back.
+20:39:25  Examiner    pr:7611@69ed79a   7611: sent back to the Porter once. The package tests of packages/diagram-class, packages/conformance/src/class found 2 failed tests the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings; packages/conformance/src/class/grammar/differential.spec.ts > class grammar differential agrees with the hand-written parser and mermaid 12 over the corpus.
+20:39:25  Clerk       pr:7611@69ed79a   Time state: tests.
+20:39:25  Examiner    pr:7611@69ed79a   Examiner started re_examine.
+7611: the conformance package is read in the part the port changed: packages/conformance/src/class.
+20:40:03  Examiner    pr:7611@69ed79a   Examiner finished re_examine.
+20:40:03  Examiner    pr:7611@69ed79a   7611: The proof passes on the port. It took 3 seconds.
+20:40:03  Examiner    pr:7611@69ed79a   7611: The program rewrote the v12 capture of class in 202.4 seconds, as the Porter asked. It took 202.4 seconds.
+20:40:03  Examiner    pr:7611@69ed79a   7611: The generated files check found nothing the pin did not have. It took 4.5 seconds.
+20:40:03  Examiner    pr:7611@69ed79a   7611: The types check of packages/conformance, packages/diagram-class found nothing the pin did not have. It took 14 seconds.
+20:40:03  Examiner    pr:7611@69ed79a   7611: The package tests of packages/conformance/src/class, packages/diagram-class found no failed test the pin did not have. It took 9.8 seconds.
+20:40:03  Examiner    pr:7611@69ed79a   7611: Lint found no error in 3 changed files. It took 6.6 seconds.
+20:40:03  Examiner    pr:7611@69ed79a   7611: No fixture changed outside class. It took 0 seconds.
+20:40:03  Examiner    pr:7611@69ed79a   7611: The decision file v13/docs/decisions/D961.md is there, in the decisions format, and every divergence entry the port added cites D961. It took 0 seconds.
+20:40:03  Clerk       pr:7611@69ed79a   Time state: review.
+20:40:03  Reviewer    pr:7611@69ed79a   Reviewer started review.
+20:40:35  Reviewer    pr:7611@69ed79a   Reviewer finished review.
+20:40:35  Clerk       pr:7611@69ed79a   Time state: tirion.
+20:40:35  Porter      pr:7611@69ed79a   Porter started review_send_back.
+20:40:56  Porter      pr:7611@69ed79a   Porter finished review_send_back.
+20:40:56  Reviewer    pr:7611@69ed79a   7611: sent back once. "Add a `.changeset/<name>.md` with a `patch` bump for `@mermaid-js/diagram-class` and a one-line user-facing summary, such as "Accept a dashed CSS property first in a class diagram `style` or `classDef` statement"."
+20:40:56  Clerk       pr:7611@69ed79a   Time state: tests.
+20:40:56  Examiner    pr:7611@69ed79a   Examiner started review_examine.
+7611: the conformance package is read in the part the port changed: packages/conformance/src/class.
+20:41:33  Examiner    pr:7611@69ed79a   Examiner finished review_examine.
+20:41:33  Examiner    pr:7611@69ed79a   7611: The proof passes on the port. It took 3.8 seconds.
+20:41:33  Examiner    pr:7611@69ed79a   7611: The generated files check found nothing the pin did not have. It took 4.2 seconds.
+20:41:33  Examiner    pr:7611@69ed79a   7611: The types check of packages/conformance, packages/diagram-class found nothing the pin did not have. It took 13.7 seconds.
+20:41:33  Examiner    pr:7611@69ed79a   7611: The package tests of packages/conformance/src/class, packages/diagram-class found no failed test the pin did not have. It took 8.7 seconds.
+20:41:33  Examiner    pr:7611@69ed79a   7611: Lint found no error in 3 changed files. It took 6.2 seconds.
+20:41:33  Examiner    pr:7611@69ed79a   7611: No fixture changed outside class. It took 0 seconds.
+20:41:33  Examiner    pr:7611@69ed79a   7611: The decision file v13/docs/decisions/D961.md is there, in the decisions format, and every divergence entry the port added cites D961. It took 0 seconds.
+20:41:33  Clerk       pr:7611@69ed79a   Time state: review.
+20:41:33  Reviewer    pr:7611@69ed79a   Reviewer started re_review.
+20:42:27  Reviewer    pr:7611@69ed79a   Reviewer finished re_review.
+20:42:27  Reviewer    pr:7611@69ed79a   7611: the Reviewer made 4 notes: A hyphenated name now loses its parse error: `style my-class fill:#f00` reads as class `my` with the style `-classfill:#f00`, and is silently ignored when no class `my` exists (`classDef my-class …` likewise defines `my`), which D961 and the migration note could mention. classDef` with a dashed first property is announced in D961, the changeset and the migration note, but no test covers it; it goes through the same `stylesOpt()` as `style`, so one short case in `style-statement.spec.ts` would do. The new `DOT`, `PLUS` and `PUNCTUATION` kinds are not exercised by the new spec, because `opacity:0.5` and `#f9f!important` are read whole inside a `LABEL` token. The migration text is a new `class.md` section, while the existing class `style`/`classDef` row is in `030-class-diagram-svg-structure.md`, so readers find the two in different places.
+20:42:27  Gate        pr:7611@69ed79a   Gate started commit.
+20:42:28  Gate        pr:7611@69ed79a   Gate finished commit.
+20:42:28  Gate        pr:7611@69ed79a   Gate started push.
+20:42:45  Gate        pr:7611@69ed79a   Gate finished push.
+20:42:45  Gate        pr:7611@69ed79a   Gate started open_pr.
+20:42:49  Gate        pr:7611@69ed79a   Gate finished open_pr.
+20:42:49  Gate        pr:7611@69ed79a   7611: pushed port/7611, opened #7 as a draft.
+Removed the verdict worktree of pull request 7611 to free disk.
+20:42:56  Clerk       pr:7733@2a35140   Time state: tirion.
+20:42:56  Proof       pr:7733@2a35140   Proof started proof.
+20:44:00  Proof       pr:7733@2a35140   Proof finished proof.
+20:44:00  Clerk       pr:7733@2a35140   Time state: tests.
+20:44:00  Examiner    pr:7733@2a35140   Examiner started base_run.
+20:44:03  Examiner    pr:7733@2a35140   Examiner finished base_run.
+20:44:03  Examiner    pr:7733@2a35140   7733: the contributor's test fails on v13 untouched.
+20:44:03  Clerk       pr:7733@2a35140   Time state: tirion.
+20:44:03  Porter      pr:7733@2a35140   Porter started port.
+7733: the owner's answer becomes v13/docs/decisions/D962.md.
+7733: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.
+7733: The program rewrote the v12 capture of gantt in 105.7 seconds, as the Porter asked.
+20:49:52  Porter      pr:7733@2a35140   Porter finished port.
+20:49:52  Clerk       pr:7733@2a35140   Time state: tests.
+20:49:52  Examiner    pr:7733@2a35140   Examiner started examine.
+7733: the conformance package is read in the part the port changed: packages/conformance/src/gantt.
+20:53:11  Examiner    pr:7733@2a35140   Examiner finished examine.
+20:53:11  Examiner    pr:7733@2a35140   7733: The proof passes on the port. It took 1.6 seconds.
+20:53:11  Examiner    pr:7733@2a35140   7733: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen. It took 18.9 seconds.
+20:53:11  Examiner    pr:7733@2a35140   7733: The program rewrote the v12 capture of gantt in 105.7 seconds, as the Porter asked. It took 105.7 seconds.
+20:53:11  Examiner    pr:7733@2a35140   7733: The generated files check found nothing the pin did not have. It took 4.7 seconds.
+20:53:11  Examiner    pr:7733@2a35140   7733: The types check of packages/conformance, packages/core, packages/diagram-gantt, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/language-service found nothing the pin did not have. It took 27.5 seconds.
+20:53:11  Examiner    pr:7733@2a35140   7733: The package tests of packages/conformance/src/gantt, packages/core, packages/diagram-gantt, packages/docs, packages/language-service found 12 failed tests the pin did not have: packages/conformance/src/gantt/lexer-parity.spec.ts > gantt lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/gantt/schedule-parity.spec.ts > schedule parity with v12 getTasks() schedules every source as v12 did, at two instants, in this zone; packages/conformance/src/gantt/grammar/differential.spec.ts > gantt grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/gantt/grammar/grammar-lexer.spec.ts > gantt grammar lexer emits the jison token stream; packages/conformance/src/gantt/lexer-parity.spec.ts > gantt lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/gantt/schedule-parity.spec.ts > schedule parity with v12 getTasks() schedules every source as v12 did, at two instants, in this zone; packages/conformance/src/gantt/grammar/differential.spec.ts > gantt grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/gantt/grammar/grammar-lexer.spec.ts > gantt grammar lexer emits the jison token stream; packages/conformance/src/gantt-layout-literals.spec.ts > gantt layout env.ts holds no length literal outside the metrics table; packages/language-service/src/goldens.spec.ts > gantt 'completions': 'after-error'; and 2 more. It took 156.9 seconds.
+20:53:11  Examiner    pr:7733@2a35140   7733: Lint found no error in 18 changed files. It took 8 seconds.
+20:53:11  Examiner    pr:7733@2a35140   7733: No fixture changed outside gantt. It took 0 seconds.
+20:53:11  Examiner    pr:7733@2a35140   7733: The decision file v13/docs/decisions/D962.md is there, in the decisions format, and every divergence entry the port added cites D962. It took 0 seconds.
+20:53:11  Clerk       pr:7733@2a35140   Time state: tirion.
+20:53:11  Porter      pr:7733@2a35140   Porter started send_back.
+7733: The program rewrote the v12 capture of gantt in 111.3 seconds, as the Porter asked.
+20:57:05  Porter      pr:7733@2a35140   Porter finished send_back.
+20:57:05  Examiner    pr:7733@2a35140   7733: sent back to the Porter once. The package tests of packages/conformance/src/gantt, packages/core, packages/diagram-gantt, packages/docs, packages/language-service found 12 failed tests the pin did not have: packages/conformance/src/gantt/lexer-parity.spec.ts > gantt lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/gantt/schedule-parity.spec.ts > schedule parity with v12 getTasks() schedules every source as v12 did, at two instants, in this zone; packages/conformance/src/gantt/grammar/differential.spec.ts > gantt grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/gantt/grammar/grammar-lexer.spec.ts > gantt grammar lexer emits the jison token stream; packages/conformance/src/gantt/lexer-parity.spec.ts > gantt lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/gantt/schedule-parity.spec.ts > schedule parity with v12 getTasks() schedules every source as v12 did, at two instants, in this zone; packages/conformance/src/gantt/grammar/differential.spec.ts > gantt grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/gantt/grammar/grammar-lexer.spec.ts > gantt grammar lexer emits the jison token stream; packages/conformance/src/gantt-layout-literals.spec.ts > gantt layout env.ts holds no length literal outside the metrics table; packages/language-service/src/goldens.spec.ts > gantt 'completions': 'after-error'; and 2 more.
+20:57:05  Clerk       pr:7733@2a35140   Time state: tests.
+20:57:05  Examiner    pr:7733@2a35140   Examiner started re_examine.
+7733: the conformance package is read in the part the port changed: packages/conformance/src/gantt.
+21:00:54  Examiner    pr:7733@2a35140   Examiner finished re_examine.
+21:00:54  Examiner    pr:7733@2a35140   7733: The proof passes on the port. It took 1.6 seconds.
+21:00:54  Examiner    pr:7733@2a35140   7733: The program rewrote the v12 capture of gantt in 111.3 seconds, as the Porter asked. It took 111.3 seconds.
+21:00:54  Examiner    pr:7733@2a35140   7733: The generated files check found nothing the pin did not have. It took 5.1 seconds.
+21:00:54  Examiner    pr:7733@2a35140   7733: The types check of packages/conformance, packages/core, packages/diagram-gantt, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/language-service found nothing the pin did not have. It took 28.6 seconds.
+21:00:54  Examiner    pr:7733@2a35140   7733: The package tests of packages/conformance/src/gantt, packages/core, packages/diagram-gantt, packages/docs, packages/language-service found no failed test the pin did not have. It took 185.1 seconds.
+21:00:54  Examiner    pr:7733@2a35140   7733: Lint found no error in 19 changed files. It took 8.5 seconds.
+21:00:54  Examiner    pr:7733@2a35140   7733: No fixture changed outside gantt. It took 0 seconds.
+21:00:54  Examiner    pr:7733@2a35140   7733: The decision file v13/docs/decisions/D962.md is there, in the decisions format, and every divergence entry the port added cites D962. It took 0 seconds.
+21:00:54  Clerk       pr:7733@2a35140   Time state: review.
+21:00:54  Reviewer    pr:7733@2a35140   Reviewer started review.
+21:01:39  Reviewer    pr:7733@2a35140   Reviewer finished review.
+21:01:39  Clerk       pr:7733@2a35140   Time state: tirion.
+21:01:39  Porter      pr:7733@2a35140   Porter started review_send_back.
+7733: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.
+21:03:39  Porter      pr:7733@2a35140   Porter finished review_send_back.
+21:03:39  Reviewer    pr:7733@2a35140   7733: sent back once. "Make the `workdayhours` token (`lexer.ts` and `gantt.ebnf`) match only when no task data follows on its line, so that v12-accepted tasks such as `workdayhours 8 review :a1, 2024-01-01, 20h` keep v12's result, with a test for it, add a `workdayhours` `.mmd` fixture under `e2e/diagrams/gantt/`, and correct the docs and migration note to say that non-numeric or negative statement values are syntax errors rather than ignored."
+21:03:39  Clerk       pr:7733@2a35140   Time state: tests.
+21:03:39  Examiner    pr:7733@2a35140   Examiner started review_examine.
+7733: the conformance package is read in the part the port changed: packages/conformance/src/gantt.
+21:07:24  Examiner    pr:7733@2a35140   Examiner finished review_examine.
+21:07:24  Examiner    pr:7733@2a35140   7733: The proof passes on the port. It took 1.4 seconds.
+21:07:24  Examiner    pr:7733@2a35140   7733: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen. It took 19.2 seconds.
+21:07:24  Examiner    pr:7733@2a35140   7733: The generated files check found nothing the pin did not have. It took 4.4 seconds.
+21:07:24  Examiner    pr:7733@2a35140   7733: The types check of packages/conformance, packages/core, packages/diagram-gantt, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/language-service found nothing the pin did not have. It took 28.3 seconds.
+21:07:24  Examiner    pr:7733@2a35140   7733: The package tests of packages/conformance/src/gantt, packages/core, packages/diagram-gantt, packages/docs, packages/language-service found 18 failed tests the pin did not have: packages/conformance/src/gantt/layout-corpus.spec.ts > gantt layout invariants on parser-produced models hold over the corpus, both theme families, both option sets; packages/conformance/src/gantt/lexer-parity.spec.ts > gantt lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/gantt/render.spec.ts > gantt render properties over the parsed corpus renders the corpus in every theme; packages/conformance/src/gantt/schedule-parity.spec.ts > schedule parity with v12 getTasks() schedules every source as v12 did, at two instants, in this zone; packages/conformance/src/gantt/service-symbols.spec.ts > gantt symbols and folding through the service match v12 over the gate corpus; packages/conformance/src/gantt/grammar/differential.spec.ts > gantt grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/gantt/grammar/grammar-lexer.spec.ts > gantt grammar lexer builds the lexer input v12 lexed; packages/conformance/src/gantt/grammar/grammar-lexer.spec.ts > gantt grammar lexer emits the jison token stream; packages/conformance/src/gantt/grammar/sentences.spec.ts > gantt grammar differential (generated sentences) agrees on generated sentences; packages/conformance/src/gantt/layout-corpus.spec.ts > gantt layout invariants on parser-produced models hold over the corpus, both theme families, both option sets; and 8 more. It took 181.5 seconds.
+21:07:24  Examiner    pr:7733@2a35140   7733: Lint found no error in 19 changed files. It took 8.9 seconds.
+21:07:24  Examiner    pr:7733@2a35140   7733: No fixture changed outside gantt. It took 0 seconds.
+21:07:24  Examiner    pr:7733@2a35140   7733: The decision file v13/docs/decisions/D962.md is there, in the decisions format, and every divergence entry the port added cites D962. It took 0 seconds.
+21:07:24  Examiner    pr:7733@2a35140   7733: blocked by the Examiner's proof changed and package tests check. The Porter changed the proof. The package tests of packages/conformance/src/gantt, packages/core, packages/diagram-gantt, packages/docs, packages/language-service found 18 failed tests the pin did not have: packages/conformance/src/gantt/layout-corpus.spec.ts > gantt layout invariants on parser-produced models hold over the corpus, both theme families, both option sets; packages/conformance/src/gantt/lexer-parity.spec.ts > gantt lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/gantt/render.spec.ts > gantt render properties over the parsed corpus renders the corpus in every theme; packages/conformance/src/gantt/schedule-parity.spec.ts > schedule parity with v12 getTasks() schedules every source as v12 did, at two instants, in this zone; packages/conformance/src/gantt/service-symbols.spec.ts > gantt symbols and folding through the service match v12 over the gate corpus; packages/conformance/src/gantt/grammar/differential.spec.ts > gantt grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/gantt/grammar/grammar-lexer.spec.ts > gantt grammar lexer builds the lexer input v12 lexed; packages/conformance/src/gantt/grammar/grammar-lexer.spec.ts > gantt grammar lexer emits the jison token stream; packages/conformance/src/gantt/grammar/sentences.spec.ts > gantt grammar differential (generated sentences) agrees on generated sentences; packages/conformance/src/gantt/layout-corpus.spec.ts > gantt layout invariants on parser-produced models hold over the corpus, both theme families, both option sets; and 8 more.
+21:07:24  Gate        pr:7733@2a35140   7733: parked at port (review_examine). The Porter changed the proof. The package tests of packages/conformance/src/gantt, packages/core, packages/diagram-gantt, packages/docs, packages/language-service found 18 failed tests the pin did not have: packages/conformance/src/gantt/layout-corpus.spec.ts > gantt layout invariants on parser-produced models hold over the corpus, both theme families, both option sets; packages/conformance/src/gantt/lexer-parity.spec.ts > gantt lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/gantt/render.spec.ts > gantt render properties over the parsed corpus renders the corpus in every theme; packages/conformance/src/gantt/schedule-parity.spec.ts > schedule parity with v12 getTasks() schedules every source as v12 did, at two instants, in this zone; packages/conformance/src/gantt/service-symbols.spec.ts > gantt symbols and folding through the service match v12 over the gate corpus; packages/conformance/src/gantt/grammar/differential.spec.ts > gantt grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/gantt/grammar/grammar-lexer.spec.ts > gantt grammar lexer builds the lexer input v12 lexed; packages/conformance/src/gantt/grammar/grammar-lexer.spec.ts > gantt grammar lexer emits the jison token stream; packages/conformance/src/gantt/grammar/sentences.spec.ts > gantt grammar differential (generated sentences) agrees on generated sentences; packages/conformance/src/gantt/layout-corpus.spec.ts > gantt layout invariants on parser-produced models hold over the corpus, both theme families, both option sets; and 8 more.
+Removed the verdict worktree of pull request 7733 to free disk.
+Removed the port worktree of pull request 7733 to free disk.
+21:07:45  Gate        pr:7611@69ed79a   Gate started gate_decide.
+21:07:45  Gate        pr:7611@69ed79a   Gate finished gate_decide.
+21:07:45  Gate        pr:7611@69ed79a   7611: SonarQube passed it on try 1.
+Removed the port worktree of pull request 7611 to free disk.
+21:07:55  Gate        pr:7611@69ed79a   Gate started check.
+21:07:56  Gate        pr:7611@69ed79a   Gate finished check.
+21:07:56  Clerk       pr:7798@fc6704a   Time state: tirion.
+21:07:56  Proof       pr:7798@fc6704a   Proof started proof.
+21:09:01  Proof       pr:7798@fc6704a   Proof finished proof.
+21:09:01  Clerk       pr:7798@fc6704a   Time state: tests.
+21:09:01  Examiner    pr:7798@fc6704a   Examiner started base_run.
+21:09:05  Examiner    pr:7798@fc6704a   Examiner finished base_run.
+21:09:05  Examiner    pr:7798@fc6704a   7798: the contributor's test fails on v13 untouched.
+21:09:05  Clerk       pr:7798@fc6704a   Time state: tirion.
+21:09:05  Porter      pr:7798@fc6704a   Porter started port.
+7798: the owner's answer becomes v13/docs/decisions/D963.md.
+21:14:54  Porter      pr:7798@fc6704a   Porter finished port.
+21:14:54  Porter      pr:7798@fc6704a   7798: the Porter found the proof wrong. The proof's first test asserts `texts` contains 'Price', but `textOf` returns `undefined` for `<text>` elements, so it fails for every chart.
+21:14:54  Proof       pr:7798@fc6704a   Proof started proof_again.
+21:15:40  Proof       pr:7798@fc6704a   Proof finished proof_again.
+21:15:40  Clerk       pr:7798@fc6704a   Time state: tests.
+21:15:40  Examiner    pr:7798@fc6704a   Examiner started base_again.
+21:15:41  Examiner    pr:7798@fc6704a   Examiner finished base_again.
+21:15:41  Examiner    pr:7798@fc6704a   7798: ALREADY_FIXED. The rewritten proof passes on v13 untouched.
+Removed the verdict worktree of pull request 7798 to free disk.
+Removed the port worktree of pull request 7798 to free disk.
+21:15:55  Clerk       pr:7998@d96085c   Time state: tirion.
+21:15:55  Proof       pr:7998@d96085c   Proof started proof.
+21:16:38  Proof       pr:7998@d96085c   Proof finished proof.
+21:16:38  Clerk       pr:7998@d96085c   Time state: tests.
+21:16:38  Examiner    pr:7998@d96085c   Examiner started base_run.
+21:16:40  Examiner    pr:7998@d96085c   Examiner finished base_run.
+21:16:40  Examiner    pr:7998@d96085c   7998: the contributor's test fails on v13 untouched.
+21:16:40  Clerk       pr:7998@d96085c   Time state: tirion.
+21:16:40  Porter      pr:7998@d96085c   Porter started port.
+7998: the owner's answer becomes v13/docs/decisions/D964.md.
+7998: the generated-files step "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}" is not one pnpm script, so the program did not run it.
+7998: the generated-files step "pnpm gen:grammar" failed with exit code 1.
+7998: the generated-files step "pnpm regen" failed with exit code 1.
+7998: The program regenerated 1 of 4 generated-files steps after the Porter's edit; these did not run: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.
+7998: The program rewrote the v12 capture of sankey in 250.7 seconds, as the Porter asked.
+21:26:48  Porter      pr:7998@d96085c   Porter finished port.
+21:26:48  Clerk       pr:7998@d96085c   Time state: tests.
+21:26:48  Examiner    pr:7998@d96085c   Examiner started examine.
+7998: the conformance package is read in the part the port changed: packages/conformance/src/sankey.
+21:27:27  Examiner    pr:7998@d96085c   Examiner finished examine.
+21:27:27  Examiner    pr:7998@d96085c   7998: The proof passes on the port. It took 1.7 seconds.
+21:27:27  Examiner    pr:7998@d96085c   7998: The program regenerated 1 of 4 generated-files steps after the Porter's edit; these did not run: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen. It took 15.2 seconds.
+21:27:27  Examiner    pr:7998@d96085c   7998: The program rewrote the v12 capture of sankey in 250.7 seconds, as the Porter asked. It took 250.7 seconds.
+21:27:27  Examiner    pr:7998@d96085c   7998: The generated files check found 3 that the pin did not have: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen. It took 5 seconds.
+21:27:27  Examiner    pr:7998@d96085c   7998: The types check of packages/conformance, packages/diagram-sankey found nothing the pin did not have. It took 14.3 seconds.
+21:27:27  Examiner    pr:7998@d96085c   7998: The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 2 failed tests the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences. It took 10.2 seconds.
+21:27:27  Examiner    pr:7998@d96085c   7998: Lint found no error in 12 changed files. It took 7.6 seconds.
+21:27:27  Examiner    pr:7998@d96085c   7998: No fixture changed outside sankey. It took 0 seconds.
+21:27:27  Examiner    pr:7998@d96085c   7998: The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964. It took 0 seconds.
+21:27:27  Clerk       pr:7998@d96085c   Time state: tirion.
+21:27:27  Porter      pr:7998@d96085c   Porter started send_back.
+7998: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.
+21:29:45  Porter      pr:7998@d96085c   Porter finished send_back.
+21:29:45  Examiner    pr:7998@d96085c   7998: sent back to the Porter once. Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 2 failed tests the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.
+21:29:45  Clerk       pr:7998@d96085c   Time state: tests.
+21:29:45  Examiner    pr:7998@d96085c   Examiner started re_examine.
+7998: the conformance package is read in the part the port changed: packages/conformance/src/sankey.
+21:30:36  Examiner    pr:7998@d96085c   Examiner finished re_examine.
+21:30:36  Examiner    pr:7998@d96085c   7998: The proof passes on the port. It took 4.2 seconds.
+21:30:36  Examiner    pr:7998@d96085c   7998: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen. It took 16.5 seconds.
+21:30:36  Examiner    pr:7998@d96085c   7998: The generated files check found nothing the pin did not have. It took 4.5 seconds.
+21:30:36  Examiner    pr:7998@d96085c   7998: The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have. It took 22 seconds.
+21:30:36  Examiner    pr:7998@d96085c   7998: The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have. It took 12.2 seconds.
+21:30:36  Examiner    pr:7998@d96085c   7998: Lint found no error in 14 changed files. It took 7.6 seconds.
+21:30:36  Examiner    pr:7998@d96085c   7998: No fixture changed outside sankey. It took 0 seconds.
+21:30:36  Examiner    pr:7998@d96085c   7998: The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964. It took 0 seconds.
+21:30:36  Clerk       pr:7998@d96085c   Time state: review.
+21:30:36  Reviewer    pr:7998@d96085c   Reviewer started review.
+21:31:20  Reviewer    pr:7998@d96085c   Reviewer finished review.
+21:31:20  Clerk       pr:7998@d96085c   Time state: tirion.
+21:31:20  Porter      pr:7998@d96085c   Porter started review_send_back.
+7998: The program rewrote the v12 capture of sankey in 249.2 seconds, as the Porter asked.
+21:36:16  Porter      pr:7998@d96085c   Porter finished review_send_back.
+21:36:16  Reviewer    pr:7998@d96085c   7998: sent back once. "Update the stale rename golden `packages/language-service/goldens/sankey/rename/refused-ascii.{mmd,out}` (`Café` is now accepted, so keep a refused case with a control character and add an accepted non-ASCII one), run the `packages/language-service` tests, and name D398's "refuses a name with characters outside printable ASCII" clause as amended in `v13/docs/decisions/D964.md`."
+21:36:16  Clerk       pr:7998@d96085c   Time state: tests.
+21:36:16  Examiner    pr:7998@d96085c   Examiner started review_examine.
+7998: the conformance package is read in the part the port changed: packages/conformance/src/sankey.
+21:39:11  Examiner    pr:7998@d96085c   Examiner finished review_examine.
+21:39:11  Examiner    pr:7998@d96085c   7998: The proof passes on the port. It took 4.5 seconds.
+21:39:11  Examiner    pr:7998@d96085c   7998: The program rewrote the v12 capture of sankey in 249.2 seconds, as the Porter asked. It took 249.2 seconds.
+21:39:11  Examiner    pr:7998@d96085c   7998: The generated files check found nothing the pin did not have. It took 5 seconds.
+21:39:11  Examiner    pr:7998@d96085c   7998: The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco, packages/language-service found nothing the pin did not have. It took 25.7 seconds.
+21:39:11  Examiner    pr:7998@d96085c   7998: The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service found no failed test the pin did not have. It took 131.3 seconds.
+21:39:11  Examiner    pr:7998@d96085c   7998: Lint found no error in 14 changed files. It took 7.3 seconds.
+21:39:11  Examiner    pr:7998@d96085c   7998: No fixture changed outside sankey. It took 0 seconds.
+21:39:11  Examiner    pr:7998@d96085c   7998: The decision file v13/docs/decisions/D964.md is there, in the decisions format, and every divergence entry the port added cites D964. It took 0 seconds.
+21:39:11  Clerk       pr:7998@d96085c   Time state: review.
+21:39:11  Reviewer    pr:7998@d96085c   Reviewer started re_review.
+21:40:09  Reviewer    pr:7998@d96085c   Reviewer finished re_review.
+21:40:09  Reviewer    pr:7998@d96085c   7998: the Reviewer made 4 notes: ASCII_HINT` in `parser.ts:112` is also used for a literal U+FB02, so the error reads "got `ﬂ`; sankey text takes no control characters", which gives the wrong reason. The pattern in the comment at `tokens.ts:21` is `\xA0-\uFFFF` and omits the U+FB02 exclusion that the lexer and grammar apply. The header of `lexer-parity.spec.ts` (lines 18-26) still says v13 writes a `Kind.Error` over `é` and line separators, which only the later `D964_CHARS` comment corrects. non-ascii-nodes.spec.ts` tests `parseSankey` only, so a `render()` assertion would also cover the public seam.
+21:40:09  Gate        pr:7998@d96085c   7998: parked at port (re_review). The Reviewer still asks for a change: Make `isFieldBlank` in `packages/diagram-sankey/src/facet/names.ts` (and its now-untrue comment) cover the non-ASCII blanks D964 lets a field hold (NBSP, U+3000, U+2028), with a rename and a completion test, and add a sankey `.mmd` fixture with non-ASCII node names.
+Removed the verdict worktree of pull request 7998 to free disk.
+Removed the port worktree of pull request 7998 to free disk.
+21:40:23  Clerk       pr:8010@144f112   Time state: tirion.
+21:40:23  Proof       pr:8010@144f112   Proof started proof.
+21:41:21  Proof       pr:8010@144f112   Proof finished proof.
+21:41:21  Clerk       pr:8010@144f112   Time state: tests.
+21:41:21  Examiner    pr:8010@144f112   Examiner started base_run.
+21:41:23  Examiner    pr:8010@144f112   Examiner finished base_run.
+21:41:23  Examiner    pr:8010@144f112   8010: the contributor's test fails on v13 untouched.
+21:41:23  Clerk       pr:8010@144f112   Time state: tirion.
+21:41:23  Porter      pr:8010@144f112   Porter started port.
+8010: the owner's answer becomes v13/docs/decisions/D965.md.
+8010: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+8010: The program rewrote the v12 capture of class in 209.9 seconds, as the Porter asked.
+21:46:54  Porter      pr:8010@144f112   Porter finished port.
+21:46:54  Clerk       pr:8010@144f112   Time state: tests.
+21:46:54  Examiner    pr:8010@144f112   Examiner started examine.
+8010: the conformance package is read in the part the port changed: packages/conformance/src/class.
+21:47:29  Examiner    pr:8010@144f112   Examiner finished examine.
+21:47:29  Examiner    pr:8010@144f112   8010: The proof passes on the port. It took 1.1 seconds.
+21:47:29  Examiner    pr:8010@144f112   8010: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 19.3 seconds.
+21:47:29  Examiner    pr:8010@144f112   8010: The program rewrote the v12 capture of class in 209.9 seconds, as the Porter asked. It took 209.9 seconds.
+21:47:29  Examiner    pr:8010@144f112   8010: The generated files check found nothing the pin did not have. It took 5.2 seconds.
+21:47:29  Examiner    pr:8010@144f112   8010: The types check of packages/conformance, packages/diagram-class found nothing the pin did not have. It took 15.3 seconds.
+21:47:29  Examiner    pr:8010@144f112   8010: The package tests of packages/diagram-class, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings. It took 9.2 seconds.
+21:47:29  Examiner    pr:8010@144f112   8010: Lint found no error in 2 changed files. It took 4.2 seconds.
+21:47:29  Examiner    pr:8010@144f112   8010: No fixture changed outside class. It took 0 seconds.
+21:47:29  Examiner    pr:8010@144f112   8010: The decision file v13/docs/decisions/D965.md is there, in the decisions format, and every divergence entry the port added cites D965. It took 0 seconds.
+21:47:29  Clerk       pr:8010@144f112   Time state: tirion.
+21:47:29  Porter      pr:8010@144f112   Porter started send_back.
+8010: The program rewrote the v12 capture of class in 206.4 seconds, as the Porter asked.
+21:51:35  Porter      pr:8010@144f112   Porter finished send_back.
+21:51:35  Examiner    pr:8010@144f112   8010: sent back to the Porter once. The package tests of packages/diagram-class, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.
+21:51:35  Clerk       pr:8010@144f112   Time state: tests.
+21:51:35  Examiner    pr:8010@144f112   Examiner started re_examine.
+8010: the conformance package is read in the part the port changed: packages/conformance/src/class.
+21:52:09  Examiner    pr:8010@144f112   Examiner finished re_examine.
+21:52:09  Examiner    pr:8010@144f112   8010: The proof passes on the port. It took 1.1 seconds.
+21:52:09  Examiner    pr:8010@144f112   8010: The program rewrote the v12 capture of class in 206.4 seconds, as the Porter asked. It took 206.4 seconds.
+21:52:09  Examiner    pr:8010@144f112   8010: The generated files check found nothing the pin did not have. It took 5.2 seconds.
+21:52:09  Examiner    pr:8010@144f112   8010: The types check of packages/conformance, packages/diagram-class found nothing the pin did not have. It took 15 seconds.
+21:52:09  Examiner    pr:8010@144f112   8010: The package tests of packages/diagram-class, packages/conformance/src/class found no failed test the pin did not have. It took 9.3 seconds.
+21:52:09  Examiner    pr:8010@144f112   8010: Lint found no error in 2 changed files. It took 3 seconds.
+21:52:09  Examiner    pr:8010@144f112   8010: No fixture changed outside class. It took 0 seconds.
+21:52:09  Examiner    pr:8010@144f112   8010: The decision file v13/docs/decisions/D965.md is there, in the decisions format, and every divergence entry the port added cites D965. It took 0 seconds.
+21:52:09  Clerk       pr:8010@144f112   Time state: review.
+21:52:09  Reviewer    pr:8010@144f112   Reviewer started review.
+21:52:44  Reviewer    pr:8010@144f112   Reviewer finished review.
+21:52:44  Clerk       pr:8010@144f112   Time state: tirion.
+21:52:44  Porter      pr:8010@144f112   Porter started review_send_back.
+21:53:59  Porter      pr:8010@144f112   8010: pr:8010@144f112/port failed at review_send_back on try 1, so it runs again. Tirion did not finish the review_send_back step of pr:8010@144f112 (failed).
+21:53:59  Porter      pr:8010@144f112   Porter started review_send_back.
+21:54:33  Porter      pr:8010@144f112   Porter finished review_send_back.
+21:54:33  Reviewer    pr:8010@144f112   8010: sent back once. "In `packages/diagram-class/src/parser/parser.ts`, make a lollipop end that reuses a declared class a `ClassRef` with a `class` reference symbol instead of an `InterfaceRef` with a non-existent `interfaceId`, update the comments there and in `ast.ts`, and add a parser spec for its AST and symbols."
+21:54:33  Clerk       pr:8010@144f112   Time state: tests.
+21:54:33  Examiner    pr:8010@144f112   Examiner started review_examine.
+8010: the conformance package is read in the part the port changed: packages/conformance/src/class.
+21:55:07  Examiner    pr:8010@144f112   Examiner finished review_examine.
+21:55:07  Examiner    pr:8010@144f112   8010: The proof passes on the port. It took 0.9 seconds.
+21:55:07  Examiner    pr:8010@144f112   8010: The generated files check found nothing the pin did not have. It took 4.4 seconds.
+21:55:07  Examiner    pr:8010@144f112   8010: The types check of packages/conformance, packages/diagram-class found nothing the pin did not have. It took 16.1 seconds.
+21:55:07  Examiner    pr:8010@144f112   8010: The package tests of packages/diagram-class, packages/conformance/src/class found no failed test the pin did not have. It took 9.1 seconds.
+21:55:07  Examiner    pr:8010@144f112   8010: Lint found no error in 5 changed files. It took 2.9 seconds.
+21:55:07  Examiner    pr:8010@144f112   8010: No fixture changed outside class. It took 0 seconds.
+21:55:07  Examiner    pr:8010@144f112   8010: The decision file v13/docs/decisions/D965.md is there, in the decisions format, and every divergence entry the port added cites D965. It took 0 seconds.
+21:55:07  Clerk       pr:8010@144f112   Time state: review.
+21:55:07  Reviewer    pr:8010@144f112   Reviewer started re_review.
+21:55:45  Reviewer    pr:8010@144f112   Reviewer finished re_review.
+21:55:45  Reviewer    pr:8010@144f112   8010: the Reviewer made 4 notes: The arrow hover (`packages/diagram-class/src/facet/hover.ts:136-137`) has the same id lookup, and its comment "A lollipop end is an interface node" is no longer always true. packages/docs/syntax/classDiagram.md` still says each lollipop interface is unique and not meant to be shared; one sentence on reusing a declared class would help users. The `ClassEdgeKind` comment at `packages/diagram-class/src/layout/prepare.ts:109` still describes `lollipop` as a relationship with an interface at one end. No test covers the `A~T~` name reading or the self-relation `A ()-- A`, though D965 states the first and the `interfaceEnds` comment states the second.
+21:55:45  Gate        pr:8010@144f112   8010: parked at port (re_review). The Reviewer still asks for a change: Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.
+Removed the verdict worktree of pull request 8010 to free disk.
+Removed the port worktree of pull request 8010 to free disk.
+21:56:00  Clerk       pr:8183@6c8d62a   Time state: tirion.
+21:56:00  Porter      pr:8183@6c8d62a   Porter started port.
+21:57:50  Porter      pr:8183@6c8d62a   Porter finished port.
+21:57:50  Clerk       pr:8183@6c8d62a   Time state: tests.
+21:57:50  Examiner    pr:8183@6c8d62a   Examiner started examine.
+8183: the conformance package is read in the part the port changed: packages/conformance/src/flowchart.
+21:59:10  Examiner    pr:8183@6c8d62a   Examiner finished examine.
+21:59:10  Examiner    pr:8183@6c8d62a   8183: The proof passes on the port. It took 1.2 seconds.
+21:59:10  Examiner    pr:8183@6c8d62a   8183: The generated files check found nothing the pin did not have. It took 4.8 seconds.
+21:59:10  Examiner    pr:8183@6c8d62a   8183: The types check of packages/plugin-interactions was read at the pin. It took 5.5 seconds.
+21:59:10  Examiner    pr:8183@6c8d62a   8183: The types check of packages/plugin-interactions, packages/conformance found nothing the pin did not have. It took 20.4 seconds.
+21:59:10  Examiner    pr:8183@6c8d62a   8183: The package tests of packages/plugin-interactions were read at the pin. It took 3.3 seconds.
+21:59:10  Examiner    pr:8183@6c8d62a   8183: The package tests of packages/conformance/src/flowchart were read at the pin. It took 13.1 seconds.
+21:59:10  Examiner    pr:8183@6c8d62a   8183: The package tests of packages/plugin-interactions, packages/conformance/src/flowchart found no failed test the pin did not have. It took 20.5 seconds.
+21:59:10  Examiner    pr:8183@6c8d62a   8183: Lint found no error in 3 changed files. It took 11.1 seconds.
+21:59:10  Examiner    pr:8183@6c8d62a   8183: No fixture changed outside flowchart. It took 0 seconds.
+21:59:10  Clerk       pr:8183@6c8d62a   Time state: review.
+21:59:10  Reviewer    pr:8183@6c8d62a   Reviewer started review.
+21:59:32  Reviewer    pr:8183@6c8d62a   Reviewer finished review.
+21:59:32  Reviewer    pr:8183@6c8d62a   8183: the Reviewer made 4 notes: The gate also serves class diagrams and gantt, so the message says "node" for a gantt task or a class. The level shown is the resolved one, so a user who set `sandbox` or `antiscript` reads "strict" here, and the separate `SECURITY_LEVEL` warning explains why. Only the first ignored node is named, which follows the one-warning-per-render rule, but "are ignored for node "A"" could read as if only that node is affected. The new assertions could sit in `packages/plugin-interactions/src/security-level.spec.ts`, which already covers this gate for flowchart, class and gantt.
+21:59:32  Gate        pr:8183@6c8d62a   Gate started commit.
+21:59:32  Gate        pr:8183@6c8d62a   Gate finished commit.
+21:59:32  Gate        pr:8183@6c8d62a   Gate started push.
+21:59:36  Gate        pr:8183@6c8d62a   Gate finished push.
+21:59:36  Gate        pr:8183@6c8d62a   Gate started open_pr.
+21:59:41  Gate        pr:8183@6c8d62a   Gate finished open_pr.
+21:59:41  Gate        pr:8183@6c8d62a   8183: pushed port/8183, opened #8 as a draft.
+21:59:41  Clerk       pr:8256@b1e8a26   Time state: tirion.
+21:59:41  Proof       pr:8256@b1e8a26   Proof started proof.
+22:00:48  Proof       pr:8256@b1e8a26   Proof finished proof.
+22:00:48  Clerk       pr:8256@b1e8a26   Time state: tests.
+22:00:48  Examiner    pr:8256@b1e8a26   Examiner started base_run.
+22:00:50  Examiner    pr:8256@b1e8a26   Examiner finished base_run.
+22:00:50  Examiner    pr:8256@b1e8a26   8256: the contributor's test fails on v13 untouched.
+22:00:50  Clerk       pr:8256@b1e8a26   Time state: tirion.
+22:00:50  Porter      pr:8256@b1e8a26   Porter started port.
+8256: the owner's answer becomes v13/docs/decisions/D966.md.
+22:03:31  Porter      pr:8256@b1e8a26   8256: Claude Code stopped before it answered at port after 2.7 min, so it runs again in a new session.
+22:03:31  Porter      pr:8256@b1e8a26   Porter started port.
+22:07:17  Porter      pr:8256@b1e8a26   8256: pr:8256@b1e8a26/port failed at port on try 1, so it runs again. Tirion did not finish the port step of pr:8256@b1e8a26 (failed).
+22:07:17  Porter      pr:8256@b1e8a26   Porter started port.
+8256: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.
+8256: The program rewrote the v12 capture of xychart in 254.2 seconds, as the Porter asked.
+22:13:41  Porter      pr:8256@b1e8a26   Porter finished port.
+22:13:41  Clerk       pr:8256@b1e8a26   Time state: tests.
+22:13:41  Examiner    pr:8256@b1e8a26   Examiner started examine.
+8256: the conformance package is read in the part the port changed: packages/conformance/src/xychart.
+22:14:48  Examiner    pr:8256@b1e8a26   Examiner finished examine.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: The proof passes on the port. It took 1.3 seconds.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen. It took 22 seconds.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: The program rewrote the v12 capture of xychart in 254.2 seconds, as the Porter asked. It took 254.2 seconds.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: The generated files check found nothing the pin did not have. It took 5.7 seconds.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: The types check of packages/diagram-xychart was read at the pin. It took 1.5 seconds.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: The types check of packages/conformance, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have. It took 23.6 seconds.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: The package tests of packages/conformance/src/xychart were read at the pin. It took 10.2 seconds.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: The package tests of packages/diagram-xychart were read at the pin. It took 1.8 seconds.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 8 failed tests the pin did not have: packages/conformance/src/xychart/layout-corpus.spec.ts > xychart layout invariants on parser-produced fixtures hold over the corpus and every config; packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px; packages/conformance/src/xychart/lexer-parity.spec.ts > xychart lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants; packages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'; packages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels; packages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream; packages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences. It took 13.6 seconds.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: Lint found no error in 3 changed files. It took 8.5 seconds.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: No fixture changed outside xychart. It took 0 seconds.
+22:14:48  Examiner    pr:8256@b1e8a26   8256: The decision file v13/docs/decisions/D966.md is there, in the decisions format, and every divergence entry the port added cites D966. It took 0 seconds.
+22:14:48  Clerk       pr:8256@b1e8a26   Time state: tirion.
+22:14:48  Porter      pr:8256@b1e8a26   Porter started send_back.
+22:16:22  Porter      pr:8256@b1e8a26   8256: pr:8256@b1e8a26/port failed at send_back on try 2, so it runs again. Tirion did not finish the send_back step of pr:8256@b1e8a26 (failed).
+22:16:22  Porter      pr:8256@b1e8a26   Porter started send_back.
+8256: The program rewrote the v12 capture of xychart in 249.4 seconds, as the Porter asked.
+22:21:43  Porter      pr:8256@b1e8a26   Porter finished send_back.
+22:21:43  Examiner    pr:8256@b1e8a26   8256: sent back to the Porter once. The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 8 failed tests the pin did not have: packages/conformance/src/xychart/layout-corpus.spec.ts > xychart layout invariants on parser-produced fixtures hold over the corpus and every config; packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px; packages/conformance/src/xychart/lexer-parity.spec.ts > xychart lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants; packages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'; packages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels; packages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream; packages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences.
+22:21:43  Clerk       pr:8256@b1e8a26   Time state: tests.
+22:21:43  Examiner    pr:8256@b1e8a26   Examiner started re_examine.
+8256: the conformance package is read in the part the port changed: packages/conformance/src/xychart.
+22:22:42  Examiner    pr:8256@b1e8a26   Examiner finished re_examine.
+22:22:42  Examiner    pr:8256@b1e8a26   8256: The proof passes on the port. It took 1.4 seconds.
+22:22:42  Examiner    pr:8256@b1e8a26   8256: The program rewrote the v12 capture of xychart in 249.4 seconds, as the Porter asked. It took 249.4 seconds.
+22:22:42  Examiner    pr:8256@b1e8a26   8256: The generated files check found nothing the pin did not have. It took 8.5 seconds.
+22:22:42  Examiner    pr:8256@b1e8a26   8256: The types check of packages/conformance, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have. It took 23.9 seconds.
+22:22:42  Examiner    pr:8256@b1e8a26   8256: The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px. It took 15.7 seconds.
+22:22:42  Examiner    pr:8256@b1e8a26   8256: Lint found no error in 4 changed files. It took 8.7 seconds.
+22:22:42  Examiner    pr:8256@b1e8a26   8256: No fixture changed outside xychart. It took 0 seconds.
+22:22:42  Examiner    pr:8256@b1e8a26   8256: The decision file v13/docs/decisions/D966.md is there, in the decisions format, and every divergence entry the port added cites D966. It took 0 seconds.
+22:22:42  Examiner    pr:8256@b1e8a26   8256: blocked by the Examiner's package tests check. The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.
+22:22:42  Gate        pr:8256@b1e8a26   8256: parked at port (re_examine). The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.
+Removed the verdict worktree of pull request 8256 to free disk.
+Removed the port worktree of pull request 8256 to free disk.
+22:23:02  Gate        pr:8183@6c8d62a   Gate started gate_decide.
+22:23:02  Gate        pr:8183@6c8d62a   Gate finished gate_decide.
+22:23:02  Gate        pr:8183@6c8d62a   8183: SonarQube passed it on try 1.
+Removed the port worktree of pull request 8183 to free disk.
+22:23:13  Gate        pr:8183@6c8d62a   Gate started check.
+22:23:15  Gate        pr:8183@6c8d62a   Gate finished check.
+22:23:15  Clerk       pr:8295@9a3df83   Time state: tirion.
+22:23:15  Proof       pr:8295@9a3df83   Proof started proof.
+22:24:36  Proof       pr:8295@9a3df83   Proof finished proof.
+22:24:36  Clerk       pr:8295@9a3df83   Time state: tests.
+22:24:36  Examiner    pr:8295@9a3df83   Examiner started base_run.
+22:24:40  Examiner    pr:8295@9a3df83   Examiner finished base_run.
+22:24:40  Examiner    pr:8295@9a3df83   8295: the contributor's test fails on v13 untouched.
+22:24:40  Clerk       pr:8295@9a3df83   Time state: tirion.
+22:24:40  Porter      pr:8295@9a3df83   Porter started port.
+8295: the owner's answer becomes v13/docs/decisions/D967.md.
+8295: the generated-files step "${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}" is not one pnpm script, so the program did not run it.
+8295: the generated-files step "pnpm gen:grammar" failed with exit code 1.
+8295: the generated-files step "pnpm regen" failed with exit code 1.
+8295: The program regenerated 1 of 4 generated-files steps after the Porter's edit; these did not run: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen.
+8295: The program rewrote the v12 capture of sankey in 369.5 seconds, as the Porter asked.
+22:38:30  Porter      pr:8295@9a3df83   Porter finished port.
+22:38:30  Clerk       pr:8295@9a3df83   Time state: tests.
+22:38:30  Examiner    pr:8295@9a3df83   Examiner started examine.
+8295: the conformance package is read in the part the port changed: packages/conformance/src/sankey.
+22:39:50  Examiner    pr:8295@9a3df83   Examiner finished examine.
+22:39:50  Examiner    pr:8295@9a3df83   8295: The proof passes on the port. It took 2.6 seconds.
+22:39:50  Examiner    pr:8295@9a3df83   8295: The program regenerated 1 of 4 generated-files steps after the Porter's edit; these did not run: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen. It took 32 seconds.
+22:39:50  Examiner    pr:8295@9a3df83   8295: The program rewrote the v12 capture of sankey in 369.5 seconds, as the Porter asked. It took 369.5 seconds.
+22:39:50  Examiner    pr:8295@9a3df83   8295: The generated files check found 3 that the pin did not have: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}; pnpm gen:grammar; pnpm regen. It took 9.6 seconds.
+22:39:50  Examiner    pr:8295@9a3df83   8295: The types check of packages/conformance, packages/diagram-sankey found nothing the pin did not have. It took 25.8 seconds.
+22:39:50  Examiner    pr:8295@9a3df83   8295: The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 1 failed test the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config. It took 26 seconds.
+22:39:50  Examiner    pr:8295@9a3df83   8295: Lint found no error in 13 changed files. It took 15.5 seconds.
+22:39:50  Examiner    pr:8295@9a3df83   8295: No fixture changed outside sankey. It took 0 seconds.
+22:39:50  Examiner    pr:8295@9a3df83   8295: The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967. It took 0.1 seconds.
+22:39:50  Clerk       pr:8295@9a3df83   Time state: tirion.
+22:39:50  Porter      pr:8295@9a3df83   Porter started send_back.
+8295: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen.
+22:42:46  Porter      pr:8295@9a3df83   Porter finished send_back.
+22:42:46  Examiner    pr:8295@9a3df83   8295: sent back to the Porter once. Generated files are out of date: ${key}: no ${what} rule /${unnamed.pattern}/ in ${unnamed.mode}, pnpm gen:grammar, pnpm regen. The package tests of packages/conformance/src/sankey, packages/diagram-sankey found 1 failed test the pin did not have: packages/conformance/src/sankey/layout-d3.spec.ts > sankey boxes equal d3-sankey 0.12.3 on the gate corpus, every align and config.
+22:42:46  Clerk       pr:8295@9a3df83   Time state: tests.
+22:42:46  Examiner    pr:8295@9a3df83   Examiner started re_examine.
+8295: the conformance package is read in the part the port changed: packages/conformance/src/sankey.
+22:44:26  Examiner    pr:8295@9a3df83   Examiner finished re_examine.
+22:44:26  Examiner    pr:8295@9a3df83   8295: The proof passes on the port. It took 5.7 seconds.
+22:44:26  Examiner    pr:8295@9a3df83   8295: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm regen. It took 21.3 seconds.
+22:44:26  Examiner    pr:8295@9a3df83   8295: The generated files check found nothing the pin did not have. It took 7.7 seconds.
+22:44:26  Examiner    pr:8295@9a3df83   8295: The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have. It took 45.7 seconds.
+22:44:26  Examiner    pr:8295@9a3df83   8295: The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found no failed test the pin did not have. It took 29.8 seconds.
+22:44:26  Examiner    pr:8295@9a3df83   8295: Lint found no error in 15 changed files. It took 11 seconds.
+22:44:26  Examiner    pr:8295@9a3df83   8295: No fixture changed outside sankey. It took 0 seconds.
+22:44:26  Examiner    pr:8295@9a3df83   8295: The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967. It took 0.1 seconds.
+22:44:26  Clerk       pr:8295@9a3df83   Time state: review.
+22:44:26  Reviewer    pr:8295@9a3df83   Reviewer started review.
+22:44:59  Reviewer    pr:8295@9a3df83   Reviewer finished review.
+22:44:59  Clerk       pr:8295@9a3df83   Time state: tirion.
+22:44:59  Porter      pr:8295@9a3df83   Porter started review_send_back.
+22:46:05  Porter      pr:8295@9a3df83   Porter finished review_send_back.
+22:46:05  Reviewer    pr:8295@9a3df83   8295: sent back once. "Correct the `Kind.Error` comment at `packages/diagram-sankey/src/parser/tokens.ts:39-41`, which still lists a non-ASCII character as an error, and add a sankey `.mmd` fixture with non-ASCII labels (such as CJK, accented Latin, Cyrillic and emoji) under `e2e/diagrams/sankey/nightly-check/`, as AGENTS.md requires for a change to rendered output."
+22:46:05  Clerk       pr:8295@9a3df83   Time state: tests.
+22:46:05  Examiner    pr:8295@9a3df83   Examiner started review_examine.
+8295: the conformance package is read in the part the port changed: packages/conformance/src/sankey.
+22:48:03  Examiner    pr:8295@9a3df83   Examiner finished review_examine.
+22:48:03  Examiner    pr:8295@9a3df83   8295: The proof still fails on the port. It took 12.6 seconds.
+22:48:03  Examiner    pr:8295@9a3df83   8295: The generated files check found nothing the pin did not have. It took 15.7 seconds.
+22:48:03  Examiner    pr:8295@9a3df83   8295: The types check of packages/conformance, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have. It took 47.1 seconds.
+22:48:03  Examiner    pr:8295@9a3df83   8295: The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences. It took 28.4 seconds.
+22:48:03  Examiner    pr:8295@9a3df83   8295: Lint found no error in 15 changed files. It took 13.7 seconds.
+22:48:03  Examiner    pr:8295@9a3df83   8295: No fixture changed outside sankey. It took 0 seconds.
+22:48:03  Examiner    pr:8295@9a3df83   8295: The decision file v13/docs/decisions/D967.md is there, in the decisions format, and every divergence entry the port added cites D967. It took 0.3 seconds.
+22:48:05  Examiner    pr:8295@9a3df83   8295: blocked by the Examiner's proof run and package tests check. The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.
+22:48:05  Gate        pr:8295@9a3df83   8295: parked at port (review_examine). The proof still fails on the port. The package tests of packages/conformance/src/sankey, packages/diagram-sankey, packages/language-service-codemirror, packages/language-service-monaco found 10 failed tests the pin did not have: packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in ascii; packages/conformance/src/sankey/ascii-routes.spec.ts > connects each fixture link to its named nodes in unicode; packages/conformance/src/sankey/layout-corpus.spec.ts > sankey layout invariants on parser-produced fixtures hold over the gate corpus, every align and config; packages/conformance/src/sankey/lexer-parity.spec.ts > sankey lexer parity with mermaid@12 (jison) emits the same tokens over the corpus, the cases and their variants; packages/conformance/src/sankey/render.spec.ts > sankey render properties over the parsed corpus renders the corpus in every theme, every linkColor mode and both label styles; packages/conformance/src/sankey/service-symbols.spec.ts > sankey symbols, rename and folding through the service match v12 over the gate corpus; packages/conformance/src/sankey/grammar/differential.spec.ts > sankey grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer builds the lexer input v12 lexed; packages/conformance/src/sankey/grammar/grammar-lexer.spec.ts > sankey grammar lexer emits the jison token stream; packages/conformance/src/sankey/grammar/sentences.spec.ts > sankey grammar differential (generated sentences) agrees on generated sentences.
+Removed the verdict worktree of pull request 8295 to free disk.
+Removed the port worktree of pull request 8295 to free disk.
+22:48:34  Clerk       pr:8362@9bf23ec   Time state: tirion.
+22:48:34  Proof       pr:8362@9bf23ec   Proof started proof.
+22:50:06  Proof       pr:8362@9bf23ec   Proof finished proof.
+22:50:06  Clerk       pr:8362@9bf23ec   Time state: tests.
+22:50:06  Examiner    pr:8362@9bf23ec   Examiner started base_run.
+22:50:10  Examiner    pr:8362@9bf23ec   Examiner finished base_run.
+22:50:10  Examiner    pr:8362@9bf23ec   8362: the contributor's test fails on v13 untouched.
+22:50:10  Clerk       pr:8362@9bf23ec   Time state: tirion.
+22:50:10  Porter      pr:8362@9bf23ec   Porter started port.
+8362: the owner's answer becomes v13/docs/decisions/D968.md.
+8362: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+22:53:40  Porter      pr:8362@9bf23ec   Porter finished port.
+22:53:40  Clerk       pr:8362@9bf23ec   Time state: tests.
+22:53:40  Examiner    pr:8362@9bf23ec   Examiner started examine.
+8362: the conformance package is read in the part the port changed: packages/conformance/src/class.
+22:55:33  Examiner    pr:8362@9bf23ec   Examiner finished examine.
+22:55:33  Examiner    pr:8362@9bf23ec   8362: The proof passes on the port. It took 1.8 seconds.
+22:55:33  Examiner    pr:8362@9bf23ec   8362: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 59 seconds.
+22:55:33  Examiner    pr:8362@9bf23ec   8362: The generated files check found nothing the pin did not have. It took 16.5 seconds.
+22:55:33  Examiner    pr:8362@9bf23ec   8362: The types check of packages/shared was read at the pin. It took 4.9 seconds.
+22:55:33  Examiner    pr:8362@9bf23ec   8362: The types check of packages/conformance, packages/shared, packages/diagram-class found nothing the pin did not have. It took 45.5 seconds.
+22:55:33  Examiner    pr:8362@9bf23ec   8362: The package tests of packages/shared were read at the pin. It took 5.7 seconds.
+22:55:33  Examiner    pr:8362@9bf23ec   8362: The package tests of packages/shared, packages/diagram-class, packages/conformance/src/class found no failed test the pin did not have. It took 29.7 seconds.
+22:55:33  Examiner    pr:8362@9bf23ec   8362: Lint found no error in 3 changed files. It took 7.8 seconds.
+22:55:33  Examiner    pr:8362@9bf23ec   8362: No fixture changed outside class. It took 0 seconds.
+22:55:33  Examiner    pr:8362@9bf23ec   8362: The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968. It took 0.1 seconds.
+22:55:33  Clerk       pr:8362@9bf23ec   Time state: review.
+22:55:33  Reviewer    pr:8362@9bf23ec   Reviewer started review.
+22:56:27  Reviewer    pr:8362@9bf23ec   Reviewer finished review.
+22:56:27  Clerk       pr:8362@9bf23ec   Time state: tirion.
+22:56:27  Porter      pr:8362@9bf23ec   Porter started review_send_back.
+8362: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+8362: The program rewrote the v12 capture of class in 389.5 seconds, as the Porter asked.
+23:05:22  Porter      pr:8362@9bf23ec   Porter finished review_send_back.
+23:05:22  Reviewer    pr:8362@9bf23ec   8362: sent back once. "Add a `patch` changeset for `@mermaid-js/shared`, add a class `.mmd` fixture (in `nightly-check/`, with its v12 capture) showing both generic forms and point the orphaned `class.json` divergence entry at its id and hash, and correct the migration row (then `pnpm regen`) to say v12 drew `fn( Map<A, B> n)`."
+23:05:22  Clerk       pr:8362@9bf23ec   Time state: tests.
+23:05:22  Examiner    pr:8362@9bf23ec   Examiner started review_examine.
+8362: the conformance package is read in the part the port changed: packages/conformance/src/class.
+23:06:36  Examiner    pr:8362@9bf23ec   Examiner finished review_examine.
+23:06:36  Examiner    pr:8362@9bf23ec   8362: The proof passes on the port. It took 0.8 seconds.
+23:06:36  Examiner    pr:8362@9bf23ec   8362: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 44.7 seconds.
+23:06:36  Examiner    pr:8362@9bf23ec   8362: The program rewrote the v12 capture of class in 389.5 seconds, as the Porter asked. It took 389.5 seconds.
+23:06:36  Examiner    pr:8362@9bf23ec   8362: The generated files check found nothing the pin did not have. It took 8.4 seconds.
+23:06:36  Examiner    pr:8362@9bf23ec   8362: The types check of packages/conformance, packages/diagram-class, packages/shared found nothing the pin did not have. It took 35.4 seconds.
+23:06:36  Examiner    pr:8362@9bf23ec   8362: The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings. It took 24.6 seconds.
+23:06:36  Examiner    pr:8362@9bf23ec   8362: Lint found no error in 3 changed files. It took 5.1 seconds.
+23:06:36  Examiner    pr:8362@9bf23ec   8362: No fixture changed outside class. It took 0 seconds.
+23:06:36  Examiner    pr:8362@9bf23ec   8362: The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968. It took 0.1 seconds.
+23:06:36  Clerk       pr:8362@9bf23ec   Time state: tirion.
+23:06:36  Porter      pr:8362@9bf23ec   Porter started late_send_back.
+23:07:41  Porter      pr:8362@9bf23ec   Porter finished late_send_back.
+23:07:41  Examiner    pr:8362@9bf23ec   8362: sent back to the Porter once. The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.
+23:07:41  Clerk       pr:8362@9bf23ec   Time state: tests.
+23:07:41  Examiner    pr:8362@9bf23ec   Examiner started late_examine.
+8362: the conformance package is read in the part the port changed: packages/conformance/src/class.
+23:09:23  Examiner    pr:8362@9bf23ec   Examiner finished late_examine.
+23:09:23  Examiner    pr:8362@9bf23ec   8362: The proof passes on the port. It took 1 seconds.
+23:09:23  Examiner    pr:8362@9bf23ec   8362: The generated files check found nothing the pin did not have. It took 17.2 seconds.
+23:09:23  Examiner    pr:8362@9bf23ec   8362: The types check of packages/conformance, packages/diagram-class, packages/shared found nothing the pin did not have. It took 48.9 seconds.
+23:09:23  Examiner    pr:8362@9bf23ec   8362: The package tests of packages/diagram-class, packages/shared, packages/conformance/src/class found no failed test the pin did not have. It took 29.6 seconds.
+23:09:23  Examiner    pr:8362@9bf23ec   8362: Lint found no error in 3 changed files. It took 5 seconds.
+23:09:23  Examiner    pr:8362@9bf23ec   8362: No fixture changed outside class. It took 0 seconds.
+23:09:23  Examiner    pr:8362@9bf23ec   8362: The decision file v13/docs/decisions/D968.md is there, in the decisions format, and every divergence entry the port added cites D968. It took 0 seconds.
+23:09:23  Clerk       pr:8362@9bf23ec   Time state: review.
+23:09:23  Reviewer    pr:8362@9bf23ec   Reviewer started re_review.
+23:10:06  Reviewer    pr:8362@9bf23ec   Reviewer finished re_review.
+23:10:06  Reviewer    pr:8362@9bf23ec   8362: the Reviewer made 3 notes: No ER spec or fixture covers a type with more than two arguments; a small `typeLabel` assertion in `packages/diagram-er` would pin the behaviour D968 claims for ER. The file header of `generic-types.ts`, the `/parser/generic-types` row in `packages/shared/README.md` and the comment at `prepare.ts:114` still call the function v12's `parseGenericTypes`, and could mention the D968 difference. The doc comment on `memberText` in `packages/diagram-class/src/parser/member.ts` says it gives v12's exact string, which no longer holds for the generics D968 covers.
+23:10:06  Gate        pr:8362@9bf23ec   8362: parked at port (re_review). The Reviewer still asks for a change: Add a D968 row to `v13/docs/migration/040-er-svg-structure.md` (and regenerate `v13/docs/MIGRATION.md`) saying that an ER attribute type with more than two type arguments, such as `Map~K, V, W~`, is now drawn `Map<K, V, W>` where v12 kept its tildes.
+Removed the verdict worktree of pull request 8362 to free disk.
+Removed the port worktree of pull request 8362 to free disk.
+23:10:40  Clerk       pr:8378@17c4c80   Time state: tirion.
+23:10:40  Proof       pr:8378@17c4c80   Proof started proof.
+23:13:08  Proof       pr:8378@17c4c80   Proof finished proof.
+23:13:08  Clerk       pr:8378@17c4c80   Time state: tests.
+23:13:08  Examiner    pr:8378@17c4c80   Examiner started base_run.
+23:13:12  Examiner    pr:8378@17c4c80   Examiner finished base_run.
+23:13:12  Examiner    pr:8378@17c4c80   8378: the contributor's test fails on v13 untouched.
+23:13:12  Clerk       pr:8378@17c4c80   Time state: tirion.
+23:13:12  Porter      pr:8378@17c4c80   Porter started port.
+8378: the owner's answer becomes v13/docs/decisions/D969.md.
+8378: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.
+23:22:02  Porter      pr:8378@17c4c80   Porter finished port.
+23:22:02  Clerk       pr:8378@17c4c80   Time state: tests.
+23:22:02  Examiner    pr:8378@17c4c80   Examiner started examine.
+8378: the conformance package is read in the part the port changed: packages/conformance/src/class.
+23:24:06  Examiner    pr:8378@17c4c80   Examiner finished examine.
+23:24:06  Examiner    pr:8378@17c4c80   8378: The proof passes on the port. It took 2.3 seconds.
+23:24:06  Examiner    pr:8378@17c4c80   8378: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen. It took 49.9 seconds.
+23:24:06  Examiner    pr:8378@17c4c80   8378: The generated files check found nothing the pin did not have. It took 13.4 seconds.
+23:24:06  Examiner    pr:8378@17c4c80   8378: The types check of packages/conformance, packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco found 2 that the pin did not have: packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.. It took 69.5 seconds.
+23:24:06  Examiner    pr:8378@17c4c80   8378: The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found no failed test the pin did not have. It took 28.8 seconds.
+23:24:06  Examiner    pr:8378@17c4c80   8378: Lint found no error in 4 changed files. It took 8.8 seconds.
+23:24:06  Examiner    pr:8378@17c4c80   8378: No fixture changed outside class. It took 0 seconds.
+23:24:06  Examiner    pr:8378@17c4c80   8378: The decision file v13/docs/decisions/D969.md is there, in the decisions format, and every divergence entry the port added cites D969. It took 0 seconds.
+23:24:06  Clerk       pr:8378@17c4c80   Time state: tirion.
+23:24:06  Porter      pr:8378@17c4c80   Porter started send_back.
+23:24:59  Porter      pr:8378@17c4c80   Porter finished send_back.
+23:24:59  Examiner    pr:8378@17c4c80   8378: sent back to the Porter once. The port has 2 type errors the pin did not have: packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'..
+23:24:59  Clerk       pr:8378@17c4c80   Time state: tests.
+23:24:59  Examiner    pr:8378@17c4c80   Examiner started re_examine.
+8378: the conformance package is read in the part the port changed: packages/conformance/src/class.
+23:27:41  Examiner    pr:8378@17c4c80   Examiner finished re_examine.
+23:27:41  Examiner    pr:8378@17c4c80   8378: The proof passes on the port. It took 2.8 seconds.
+23:27:41  Examiner    pr:8378@17c4c80   8378: The generated files check found nothing the pin did not have. It took 20.7 seconds.
+23:27:41  Examiner    pr:8378@17c4c80   8378: The types check of packages/conformance, packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have. It took 93.8 seconds.
+23:27:41  Examiner    pr:8378@17c4c80   8378: The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171. It took 37.4 seconds.
+23:27:41  Examiner    pr:8378@17c4c80   8378: Lint found no error in 4 changed files. It took 7.3 seconds.
+23:27:41  Examiner    pr:8378@17c4c80   8378: No fixture changed outside class. It took 0 seconds.
+23:27:41  Examiner    pr:8378@17c4c80   8378: The decision file v13/docs/decisions/D969.md is there, in the decisions format, and every divergence entry the port added cites D969. It took 0.1 seconds.
+23:27:42  Examiner    pr:8378@17c4c80   8378: blocked by the Examiner's proof changed and package tests check. The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.
+23:27:42  Gate        pr:8378@17c4c80   8378: parked at port (re_examine). The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.
+Removed the verdict worktree of pull request 8378 to free disk.
+Removed the port worktree of pull request 8378 to free disk.
+23:28:14  Clerk       pr:8430@5805188   Time state: tirion.
+23:28:14  Proof       pr:8430@5805188   Proof started proof.
+23:29:34  Proof       pr:8430@5805188   Proof finished proof.
+23:29:34  Clerk       pr:8430@5805188   Time state: tests.
+23:29:34  Examiner    pr:8430@5805188   Examiner started base_run.
+23:29:38  Examiner    pr:8430@5805188   Examiner finished base_run.
+23:29:38  Examiner    pr:8430@5805188   8430: the contributor's test fails on v13 untouched.
+23:29:38  Clerk       pr:8430@5805188   Time state: tirion.
+23:29:38  Porter      pr:8430@5805188   Porter started port.
+8430: the owner's answer becomes v13/docs/decisions/D970.md.
+8430: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.
+23:34:15  Porter      pr:8430@5805188   Porter finished port.
+23:34:15  Clerk       pr:8430@5805188   Time state: tests.
+23:34:15  Examiner    pr:8430@5805188   Examiner started examine.
+8430: the conformance package is read in the part the port changed: packages/conformance/src/gantt.
+23:35:31  Examiner    pr:8430@5805188   Examiner finished examine.
+23:35:31  Examiner    pr:8430@5805188   8430: The proof passes on the port. It took 3.3 seconds.
+23:35:31  Examiner    pr:8430@5805188   8430: The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen. It took 33.9 seconds.
+23:35:31  Examiner    pr:8430@5805188   8430: The generated files check found nothing the pin did not have. It took 8.8 seconds.
+23:35:31  Examiner    pr:8430@5805188   8430: The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have. It took 22.7 seconds.
+23:35:31  Examiner    pr:8430@5805188   8430: The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774). It took 31.3 seconds.
+23:35:31  Examiner    pr:8430@5805188   8430: Lint found no error in 3 changed files. It took 9.6 seconds.
+23:35:31  Examiner    pr:8430@5805188   8430: No fixture changed outside gantt. It took 0 seconds.
+23:35:31  Examiner    pr:8430@5805188   8430: The decision file v13/docs/decisions/D970.md is there, in the decisions format, and the port added no divergence entry. It took 0 seconds.
+23:35:31  Clerk       pr:8430@5805188   Time state: tirion.
+23:35:31  Porter      pr:8430@5805188   Porter started send_back.
+23:36:12  Porter      pr:8430@5805188   Porter finished send_back.
+23:36:12  Examiner    pr:8430@5805188   8430: sent back to the Porter once. The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774).
+23:36:12  Clerk       pr:8430@5805188   Time state: tests.
+23:36:12  Examiner    pr:8430@5805188   Examiner started re_examine.
+8430: the conformance package is read in the part the port changed: packages/conformance/src/gantt.
+23:37:25  Examiner    pr:8430@5805188   Examiner finished re_examine.
+23:37:25  Examiner    pr:8430@5805188   8430: The proof passes on the port. It took 3.4 seconds.
+23:37:25  Examiner    pr:8430@5805188   8430: The generated files check found nothing the pin did not have. It took 8.1 seconds.
+23:37:25  Examiner    pr:8430@5805188   8430: The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have. It took 23.6 seconds.
+23:37:25  Examiner    pr:8430@5805188   8430: The package tests of packages/conformance/src/gantt, packages/diagram-gantt found no failed test the pin did not have. It took 29.3 seconds.
+23:37:25  Examiner    pr:8430@5805188   8430: Lint found no error in 4 changed files. It took 8.9 seconds.
+23:37:25  Examiner    pr:8430@5805188   8430: No fixture changed outside gantt. It took 0 seconds.
+23:37:25  Examiner    pr:8430@5805188   8430: The decision file v13/docs/decisions/D970.md is there, in the decisions format, and the port added no divergence entry. It took 0 seconds.
+23:37:25  Clerk       pr:8430@5805188   Time state: review.
+23:37:25  Reviewer    pr:8430@5805188   Reviewer started review.
+23:38:01  Reviewer    pr:8430@5805188   Reviewer finished review.
+23:38:01  Clerk       pr:8430@5805188   Time state: tirion.
+23:38:01  Porter      pr:8430@5805188   Porter started review_send_back.
+23:38:59  Porter      pr:8430@5805188   Porter finished review_send_back.
+23:38:59  Reviewer    pr:8430@5805188   8430: sent back once. "Update the `manualEnd` comment at `packages/diagram-gantt/src/schedule/types.ts:32`, correct D970's claim that the change is listed in the gantt divergences (it is only in `schedule-parity.spec.ts`), and tighten `d970Explains` so that start, end and renderEnd are still compared with v12 where D970 changes nothing, at least for sources without `excludes`."
+23:38:59  Clerk       pr:8430@5805188   Time state: tests.
+23:38:59  Examiner    pr:8430@5805188   Examiner started review_examine.
+8430: the conformance package is read in the part the port changed: packages/conformance/src/gantt.
+23:39:58  Examiner    pr:8430@5805188   Examiner finished review_examine.
+23:39:58  Examiner    pr:8430@5805188   8430: The proof passes on the port. It took 2.8 seconds.
+23:39:58  Examiner    pr:8430@5805188   8430: The generated files check found nothing the pin did not have. It took 6.9 seconds.
+23:39:58  Examiner    pr:8430@5805188   8430: The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have. It took 16.2 seconds.
+23:39:58  Examiner    pr:8430@5805188   8430: The package tests of packages/conformance/src/gantt, packages/diagram-gantt found no failed test the pin did not have. It took 25.2 seconds.
+23:39:58  Examiner    pr:8430@5805188   8430: Lint found no error in 5 changed files. It took 7.7 seconds.
+23:39:58  Examiner    pr:8430@5805188   8430: No fixture changed outside gantt. It took 0 seconds.
+23:39:58  Examiner    pr:8430@5805188   8430: The decision file v13/docs/decisions/D970.md is there, in the decisions format, and the port added no divergence entry. It took 0 seconds.
+23:39:58  Clerk       pr:8430@5805188   Time state: review.
+23:39:58  Reviewer    pr:8430@5805188   Reviewer started re_review.
+23:40:47  Reviewer    pr:8430@5805188   Reviewer finished re_review.
+23:40:47  Reviewer    pr:8430@5805188   8430: the Reviewer made 5 notes: d970Explains` stops comparing times after the first fixed task when `excludes` is present, so it could also check that a fixed task has no `renderEnd` and ends no later than v12's end. The migration text says the schedule parity "lists the corpus sources it changes", but the spec recognises them by a rule and prints no list or count. The parenthesis in D970's first sentence ("and the start of a task that follows it") is garbled and could be reworded. D970 skips ids, since the highest existing file is D952 and the decisions README asks for the next free one, unless open pull requests hold the ids between. packages/docs/syntax/gantt.md:136` could say that explicit end dates are not extended by `excludes`, though that omission predates this port.
+23:40:47  Gate        pr:8430@5805188   Gate started commit.
+23:40:48  Gate        pr:8430@5805188   Gate finished commit.
+23:40:48  Gate        pr:8430@5805188   Gate started push.
+23:40:51  Gate        pr:8430@5805188   Gate finished push.
+23:40:51  Gate        pr:8430@5805188   Gate started open_pr.
+23:40:55  Gate        pr:8430@5805188   Gate finished open_pr.
+23:40:55  Gate        pr:8430@5805188   8430: pushed port/8430, opened #9 as a draft.
+Removed the verdict worktree of pull request 8430 to free disk.
+23:41:03  Clerk       pr:8437@0e125e7   Time state: tirion.
+23:41:03  Proof       pr:8437@0e125e7   Proof started proof.
+23:42:12  Proof       pr:8437@0e125e7   Proof finished proof.
+23:42:12  Clerk       pr:8437@0e125e7   Time state: tests.
+23:42:12  Examiner    pr:8437@0e125e7   Examiner started base_run.
+23:42:14  Examiner    pr:8437@0e125e7   Examiner finished base_run.
+23:42:14  Examiner    pr:8437@0e125e7   8437: the contributor's test fails on v13 untouched.
+23:42:14  Clerk       pr:8437@0e125e7   Time state: tirion.
+23:42:14  Porter      pr:8437@0e125e7   Porter started port.
+8437: the owner's answer becomes v13/docs/decisions/D971.md.
+23:49:21  Porter      pr:8437@0e125e7   8437: pr:8437@0e125e7/port failed at port on try 1, so it runs again. Tirion did not finish the port step of pr:8437@0e125e7 (failed).
+23:49:21  Porter      pr:8437@0e125e7   Porter started port.
+8437: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.
+8437: The program rewrote the v12 capture of mindmap in 47 seconds, as the Porter asked.
+23:54:36  Porter      pr:8437@0e125e7   Porter finished port.
+23:54:36  Clerk       pr:8437@0e125e7   Time state: tests.
+23:54:36  Examiner    pr:8437@0e125e7   Examiner started examine.
+8437: the conformance package is read in the part the port changed: packages/conformance/src/mindmap.
+23:55:50  Examiner    pr:8437@0e125e7   Examiner finished examine.
+23:55:50  Examiner    pr:8437@0e125e7   8437: The proof passes on the port. It took 3.6 seconds.
+23:55:50  Examiner    pr:8437@0e125e7   8437: The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen. It took 24.1 seconds.
+23:55:50  Examiner    pr:8437@0e125e7   8437: The program rewrote the v12 capture of mindmap in 47 seconds, as the Porter asked. It took 47 seconds.
+23:55:50  Examiner    pr:8437@0e125e7   8437: The generated files check found nothing the pin did not have. It took 6.6 seconds.
+23:55:50  Examiner    pr:8437@0e125e7   8437: The types check of packages/diagram-mindmap was read at the pin. It took 1.7 seconds.
+23:55:50  Examiner    pr:8437@0e125e7   8437: The types check of packages/conformance, packages/diagram-mindmap, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have. It took 25 seconds.
+23:55:50  Examiner    pr:8437@0e125e7   8437: The package tests of packages/conformance/src/mindmap were read at the pin. It took 9.4 seconds.
+23:55:50  Examiner    pr:8437@0e125e7   8437: The package tests of packages/diagram-mindmap were read at the pin. It took 2.3 seconds.
+23:55:50  Examiner    pr:8437@0e125e7   8437: The package tests of packages/conformance/src/mindmap, packages/diagram-mindmap, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/conformance/src/mindmap/lexer-parity.spec.ts > mindmap lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/mindmap/grammar/differential.spec.ts > mindmap grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/mindmap/grammar/grammar-lexer.spec.ts > mindmap grammar lexer emits the jison token stream; packages/conformance/src/mindmap/grammar/sentences.spec.ts > mindmap grammar differential (generated sentences) agrees on generated sentences. It took 15 seconds.
+23:55:50  Examiner    pr:8437@0e125e7   8437: Lint found no error in 11 changed files. It took 10.3 seconds.
+23:55:50  Examiner    pr:8437@0e125e7   8437: No fixture changed outside mindmap. It took 0 seconds.
+23:55:50  Examiner    pr:8437@0e125e7   8437: The decision file v13/docs/decisions/D971.md is there, in the decisions format, and every divergence entry the port added cites D971. It took 0 seconds.
+23:55:50  Clerk       pr:8437@0e125e7   Time state: tirion.
+23:55:50  Porter      pr:8437@0e125e7   Porter started send_back.
+00:00:10  Porter      pr:8437@0e125e7   8437: pr:8437@0e125e7/port failed at send_back on try 2, so it runs again. Tirion did not finish the send_back step of pr:8437@0e125e7 (failed).
+00:00:10  Porter      pr:8437@0e125e7   Porter started send_back.
+00:01:41  Gate        pr:8437@0e125e7   8437: parked at port (send_back). Tirion did not finish the send_back step of pr:8437@0e125e7 (failed).
+Removed the verdict worktree of pull request 8437 to free disk.
+Removed the port worktree of pull request 8437 to free disk.
+00:02:14  Gate        pr:8430@5805188   Gate started gate_decide.
+00:02:14  Gate        pr:8430@5805188   Gate finished gate_decide.
+00:02:14  Gate        pr:8430@5805188   8430: SonarQube passed it on try 1.
+Removed the port worktree of pull request 8430 to free disk.
+00:02:27  Gate        pr:8430@5805188   Gate started check.
+00:02:27  Gate        pr:8430@5805188   Gate finished check.
+00:02:27  Clerk       pr:8430@5805188   Time state: tests.
+00:02:27  Examiner    pr:8430@5805188   Examiner started trial.
+00:02:33  Examiner    pr:8430@5805188   Examiner finished trial.
+00:02:33  Gate        pr:8430@5805188   8430: not merged. port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts. Port it again from the report.
+00:02:34  Clerk                         Time state: idle.
+00:02:34  Clerk                         Ended 00:02. 17 not reached.

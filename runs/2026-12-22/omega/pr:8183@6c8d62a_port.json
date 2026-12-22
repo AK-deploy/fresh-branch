@@ -1,0 +1,2273 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+    "workflowId": "fresh-branch-port",
+    "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T16:29:41.524Z",
+    "updatedAt": "2026-12-22T16:29:41.524Z",
+    "startedAt": "2026-12-22T16:26:00.730Z",
+    "endedAt": "2026-12-22T16:29:41.435Z",
+    "input": {
+      "round": 2,
+      "item": {
+        "id": "pr:8183@6c8d62a",
+        "pr": 8183,
+        "title": "fix(flowchart): warn when a click callback is ignored",
+        "createdAt": "2026-08-31T14:45:42Z",
+        "diagramType": "flowchart",
+        "author": "Kjubikstronk",
+        "verdictSaid": {
+          "verdict": "VALID_TO_PORT",
+          "reason": "The contributor's test fails on v13 untouched, so the bug is still there. Tirion's reading: v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/8183",
+      "fixturesOutsideType": 0,
+      "checksGreen": true,
+      "blockedCheck": null,
+      "carried": false,
+      "sentBack": false,
+      "downgraded": false,
+      "ready": true,
+      "reason": "Opened draft pull request 8 for item 8183.",
+      "headSha": "f4fe167183b519943f5fdc7181b1c6a41537956c",
+      "prNumber": 8,
+      "prUrl": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/8",
+      "proofCarried": false
+    },
+    "supersteps": 18,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:0:input",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T16:26:00.731Z",
+        "endedAt": "2026-12-22T16:26:00.731Z",
+        "input": {
+          "round": 2,
+          "item": {
+            "id": "pr:8183@6c8d62a",
+            "pr": 8183,
+            "title": "fix(flowchart): warn when a click callback is ignored",
+            "createdAt": "2026-08-31T14:45:42Z",
+            "diagramType": "flowchart",
+            "author": "Kjubikstronk",
+            "verdictSaid": {
+              "verdict": "VALID_TO_PORT",
+              "reason": "The contributor's test fails on v13 untouched, so the bug is still there. Tirion's reading: v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+            }
+          }
+        },
+        "output": {
+          "round": 2,
+          "item": {
+            "id": "pr:8183@6c8d62a",
+            "pr": 8183,
+            "title": "fix(flowchart): warn when a click callback is ignored",
+            "createdAt": "2026-08-31T14:45:42Z",
+            "diagramType": "flowchart",
+            "author": "Kjubikstronk",
+            "verdictSaid": {
+              "verdict": "VALID_TO_PORT",
+              "reason": "The contributor's test fails on v13 untouched, so the bug is still there. Tirion's reading: v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a56f8b89-22cd-4b3e-b960-2e3a2c4ca522"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:1:port",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T16:26:00.732Z",
+        "endedAt": "2026-12-22T16:27:50.207Z",
+        "input": {
+          "round": 2,
+          "item": {
+            "id": "pr:8183@6c8d62a",
+            "pr": 8183,
+            "title": "fix(flowchart): warn when a click callback is ignored",
+            "createdAt": "2026-08-31T14:45:42Z",
+            "diagramType": "flowchart",
+            "author": "Kjubikstronk",
+            "verdictSaid": {
+              "verdict": "VALID_TO_PORT",
+              "reason": "The contributor's test fails on v13 untouched, so the bug is still there. Tirion's reading: v13 already warns once per render with `CALLBACK_IGNORED` when click callbacks are ignored outside `securityLevel: 'loose'` (D554, amended by D854; `plugin-interactions` `looseGate`, tested in `security-level.spec.ts`), and the PR's `flowDb.ts` no longer exists."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_58ab3b89-1031-4180-aa56-5f611e7040ab",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 109467,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_58ab3b89-1031-4180-aa56-5f611e7040ab",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 109467,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_94d47a1f-a354-4021-a649-203051614b65"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:2:proof_again",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T16:27:50.209Z",
+        "endedAt": "2026-12-22T16:27:50.214Z",
+        "input": {
+          "id": "tool_call_58ab3b89-1031-4180-aa56-5f611e7040ab",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 109467,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_9cf05bf5-3c55-4662-ae8d-c15101b7abbb",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_9cf05bf5-3c55-4662-ae8d-c15101b7abbb",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_935ef522-ae1a-447c-8198-2335e9956db0"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:3:base_again",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T16:27:50.214Z",
+        "endedAt": "2026-12-22T16:27:50.217Z",
+        "input": {
+          "id": "tool_call_9cf05bf5-3c55-4662-ae8d-c15101b7abbb",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_db66bfa1-9403-4b23-be2c-2137d9bfe75e",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_db66bfa1-9403-4b23-be2c-2137d9bfe75e",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7095f93e-61b6-4965-96e5-a4b7f4e0e9ab"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:4:port_again",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T16:27:50.217Z",
+        "endedAt": "2026-12-22T16:27:50.219Z",
+        "input": {
+          "id": "tool_call_db66bfa1-9403-4b23-be2c-2137d9bfe75e",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_fc50b9a2-5e45-4d2b-9a93-7f601fafe368",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_fc50b9a2-5e45-4d2b-9a93-7f601fafe368",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_67d88b99-4fee-4085-a733-614ff8da4cff"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:5:examine",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T16:27:50.220Z",
+        "endedAt": "2026-12-22T16:29:10.261Z",
+        "input": {
+          "id": "tool_call_fc50b9a2-5e45-4d2b-9a93-7f601fafe368",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bde57011-1f0a-4440-8e4c-f3eab8a28aed",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.2,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 5.5,
+                "sentence": "The types check of packages/plugin-interactions was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.4,
+                "sentence": "The types check of packages/plugin-interactions, packages/conformance found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/plugin-interactions",
+                    "packages/conformance"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 3.3,
+                "sentence": "The package tests of packages/plugin-interactions were read at the pin.",
+                "data": {
+                  "folder": "packages/plugin-interactions"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 13.1,
+                "sentence": "The package tests of packages/conformance/src/flowchart were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/flowchart"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 20.5,
+                "sentence": "The package tests of packages/plugin-interactions, packages/conformance/src/flowchart found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/plugin-interactions",
+                    "packages/conformance/src/flowchart"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 11.1,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside flowchart.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 80030,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bde57011-1f0a-4440-8e4c-f3eab8a28aed",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.2,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 5.5,
+                "sentence": "The types check of packages/plugin-interactions was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.4,
+                "sentence": "The types check of packages/plugin-interactions, packages/conformance found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/plugin-interactions",
+                    "packages/conformance"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 3.3,
+                "sentence": "The package tests of packages/plugin-interactions were read at the pin.",
+                "data": {
+                  "folder": "packages/plugin-interactions"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 13.1,
+                "sentence": "The package tests of packages/conformance/src/flowchart were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/flowchart"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 20.5,
+                "sentence": "The package tests of packages/plugin-interactions, packages/conformance/src/flowchart found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/plugin-interactions",
+                    "packages/conformance/src/flowchart"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 11.1,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside flowchart.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 80030,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c2300e23-8c2c-4fb9-8437-465bddc9b100"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:6:send_back",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T16:29:10.266Z",
+        "endedAt": "2026-12-22T16:29:10.270Z",
+        "input": {
+          "id": "tool_call_bde57011-1f0a-4440-8e4c-f3eab8a28aed",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.2,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 5.5,
+                "sentence": "The types check of packages/plugin-interactions was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.4,
+                "sentence": "The types check of packages/plugin-interactions, packages/conformance found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/plugin-interactions",
+                    "packages/conformance"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 3.3,
+                "sentence": "The package tests of packages/plugin-interactions were read at the pin.",
+                "data": {
+                  "folder": "packages/plugin-interactions"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 13.1,
+                "sentence": "The package tests of packages/conformance/src/flowchart were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/flowchart"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 20.5,
+                "sentence": "The package tests of packages/plugin-interactions, packages/conformance/src/flowchart found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/plugin-interactions",
+                    "packages/conformance/src/flowchart"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 11.1,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside flowchart.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 80030,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_fdffd0e6-4c16-41af-8caa-bf9b9c9d91c7",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_fdffd0e6-4c16-41af-8caa-bf9b9c9d91c7",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0f2496bf-5e07-4940-aa87-a5b640bbf95b"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:7:re_examine",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T16:29:10.271Z",
+        "endedAt": "2026-12-22T16:29:10.277Z",
+        "input": {
+          "id": "tool_call_fdffd0e6-4c16-41af-8caa-bf9b9c9d91c7",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_19dbc419-927b-4f9f-b062-2970299d5634",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_19dbc419-927b-4f9f-b062-2970299d5634",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d5125a04-3322-4398-b45e-51230a6cb8c4"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:8:review",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T16:29:10.278Z",
+        "endedAt": "2026-12-22T16:29:32.552Z",
+        "input": {
+          "id": "tool_call_19dbc419-927b-4f9f-b062-2970299d5634",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_db8c0950-88f7-47f2-a84e-8f3f4de230b7",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "pass",
+            "note": "",
+            "notes": [
+              "The gate also serves class diagrams and gantt, so the message says \"node\" for a gantt task or a class.",
+              "The level shown is the resolved one, so a user who set `sandbox` or `antiscript` reads \"strict\" here, and the separate `SECURITY_LEVEL` warning explains why.",
+              "Only the first ignored node is named, which follows the one-warning-per-render rule, but \"are ignored for node \"A\"\" could read as if only that node is affected.",
+              "The new assertions could sit in `packages/plugin-interactions/src/security-level.spec.ts`, which already covers this gate for flowchart, class and gantt."
+            ]
+          },
+          "metadata": {
+            "durationMs": 22256,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_db8c0950-88f7-47f2-a84e-8f3f4de230b7",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "pass",
+            "note": "",
+            "notes": [
+              "The gate also serves class diagrams and gantt, so the message says \"node\" for a gantt task or a class.",
+              "The level shown is the resolved one, so a user who set `sandbox` or `antiscript` reads \"strict\" here, and the separate `SECURITY_LEVEL` warning explains why.",
+              "Only the first ignored node is named, which follows the one-warning-per-render rule, but \"are ignored for node \"A\"\" could read as if only that node is affected.",
+              "The new assertions could sit in `packages/plugin-interactions/src/security-level.spec.ts`, which already covers this gate for flowchart, class and gantt."
+            ]
+          },
+          "metadata": {
+            "durationMs": 22256,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f8f5e4bc-05ad-4026-9b42-90d9626c46a8"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:9:review_send_back",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T16:29:32.556Z",
+        "endedAt": "2026-12-22T16:29:32.565Z",
+        "input": {
+          "id": "tool_call_db8c0950-88f7-47f2-a84e-8f3f4de230b7",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "pass",
+            "note": "",
+            "notes": [
+              "The gate also serves class diagrams and gantt, so the message says \"node\" for a gantt task or a class.",
+              "The level shown is the resolved one, so a user who set `sandbox` or `antiscript` reads \"strict\" here, and the separate `SECURITY_LEVEL` warning explains why.",
+              "Only the first ignored node is named, which follows the one-warning-per-render rule, but \"are ignored for node \"A\"\" could read as if only that node is affected.",
+              "The new assertions could sit in `packages/plugin-interactions/src/security-level.spec.ts`, which already covers this gate for flowchart, class and gantt."
+            ]
+          },
+          "metadata": {
+            "durationMs": 22256,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6af670de-cd85-4da2-a604-e6fcbe55cd2b",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6af670de-cd85-4da2-a604-e6fcbe55cd2b",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8211538d-7292-4eb8-8607-45ae64766da4"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:10:review_examine",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T16:29:32.566Z",
+        "endedAt": "2026-12-22T16:29:32.573Z",
+        "input": {
+          "id": "tool_call_6af670de-cd85-4da2-a604-e6fcbe55cd2b",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6a79a14d-e5cb-4fc4-8bf2-4a5a7d1c966a",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6a79a14d-e5cb-4fc4-8bf2-4a5a7d1c966a",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bb71f6da-7d6a-4b03-81e8-7c060f7bfda1"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:11:late_send_back",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T16:29:32.574Z",
+        "endedAt": "2026-12-22T16:29:32.578Z",
+        "input": {
+          "id": "tool_call_6a79a14d-e5cb-4fc4-8bf2-4a5a7d1c966a",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ca9f1f56-5be7-478c-b170-99251d5f9f61",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ca9f1f56-5be7-478c-b170-99251d5f9f61",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5d5e43ee-b868-43b4-918a-b20e747a58f0"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:12:late_examine",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T16:29:32.579Z",
+        "endedAt": "2026-12-22T16:29:32.583Z",
+        "input": {
+          "id": "tool_call_ca9f1f56-5be7-478c-b170-99251d5f9f61",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_206760ef-f024-4f41-9b86-768f7e0254c8",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_206760ef-f024-4f41-9b86-768f7e0254c8",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_cc14589c-3c88-4ee3-a6d1-15f2ede4009f"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:13:re_review",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T16:29:32.584Z",
+        "endedAt": "2026-12-22T16:29:32.590Z",
+        "input": {
+          "id": "tool_call_206760ef-f024-4f41-9b86-768f7e0254c8",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_806dadd3-dffb-4b9f-bd49-890aeb7b794c",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "pass",
+            "note": "",
+            "notes": [
+              "The gate also serves class diagrams and gantt, so the message says \"node\" for a gantt task or a class.",
+              "The level shown is the resolved one, so a user who set `sandbox` or `antiscript` reads \"strict\" here, and the separate `SECURITY_LEVEL` warning explains why.",
+              "Only the first ignored node is named, which follows the one-warning-per-render rule, but \"are ignored for node \"A\"\" could read as if only that node is affected.",
+              "The new assertions could sit in `packages/plugin-interactions/src/security-level.spec.ts`, which already covers this gate for flowchart, class and gantt."
+            ]
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_806dadd3-dffb-4b9f-bd49-890aeb7b794c",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "pass",
+            "note": "",
+            "notes": [
+              "The gate also serves class diagrams and gantt, so the message says \"node\" for a gantt task or a class.",
+              "The level shown is the resolved one, so a user who set `sandbox` or `antiscript` reads \"strict\" here, and the separate `SECURITY_LEVEL` warning explains why.",
+              "Only the first ignored node is named, which follows the one-warning-per-render rule, but \"are ignored for node \"A\"\" could read as if only that node is affected.",
+              "The new assertions could sit in `packages/plugin-interactions/src/security-level.spec.ts`, which already covers this gate for flowchart, class and gantt."
+            ]
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5e06eb77-73aa-41b6-8d20-2b7b3dd0e6af"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:14:commit",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T16:29:32.591Z",
+        "endedAt": "2026-12-22T16:29:32.820Z",
+        "input": {
+          "id": "tool_call_806dadd3-dffb-4b9f-bd49-890aeb7b794c",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "pass",
+            "note": "",
+            "notes": [
+              "The gate also serves class diagrams and gantt, so the message says \"node\" for a gantt task or a class.",
+              "The level shown is the resolved one, so a user who set `sandbox` or `antiscript` reads \"strict\" here, and the separate `SECURITY_LEVEL` warning explains why.",
+              "Only the first ignored node is named, which follows the one-warning-per-render rule, but \"are ignored for node \"A\"\" could read as if only that node is affected.",
+              "The new assertions could sit in `packages/plugin-interactions/src/security-level.spec.ts`, which already covers this gate for flowchart, class and gantt."
+            ]
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3b4cfab0-682d-49bb-b261-3010e25fed61",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "created": true,
+            "sha": "f4fe167183b519943f5fdc7181b1c6a41537956c"
+          },
+          "metadata": {
+            "durationMs": 224,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3b4cfab0-682d-49bb-b261-3010e25fed61",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "created": true,
+            "sha": "f4fe167183b519943f5fdc7181b1c6a41537956c"
+          },
+          "metadata": {
+            "durationMs": 224,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9e1a0b0d-8ea4-4836-a78d-9970710ea886"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:15:push",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T16:29:32.821Z",
+        "endedAt": "2026-12-22T16:29:36.079Z",
+        "input": {
+          "id": "tool_call_3b4cfab0-682d-49bb-b261-3010e25fed61",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "created": true,
+            "sha": "f4fe167183b519943f5fdc7181b1c6a41537956c"
+          },
+          "metadata": {
+            "durationMs": 224,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3251dea9-707c-4e60-85da-a1a4a7cbc059",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "pushed": true,
+            "sentence": "Pushed the branch port/8183 to the copy."
+          },
+          "metadata": {
+            "durationMs": 3249,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3251dea9-707c-4e60-85da-a1a4a7cbc059",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "pushed": true,
+            "sentence": "Pushed the branch port/8183 to the copy."
+          },
+          "metadata": {
+            "durationMs": 3249,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5c26516d-17b9-4b18-9585-1aeb8ee65cd9"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:16:open_pr",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T16:29:36.084Z",
+        "endedAt": "2026-12-22T16:29:41.425Z",
+        "input": {
+          "id": "tool_call_3251dea9-707c-4e60-85da-a1a4a7cbc059",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "pushed": true,
+            "sentence": "Pushed the branch port/8183 to the copy."
+          },
+          "metadata": {
+            "durationMs": 3249,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c2722ac0-5c87-45f9-afd0-d25d4604bf65",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8183",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": false,
+            "sentBack": false,
+            "downgraded": false,
+            "ready": true,
+            "reason": "Opened draft pull request 8 for item 8183.",
+            "headSha": "f4fe167183b519943f5fdc7181b1c6a41537956c",
+            "prNumber": 8,
+            "prUrl": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/8",
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 5326,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c2722ac0-5c87-45f9-afd0-d25d4604bf65",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8183",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": false,
+            "sentBack": false,
+            "downgraded": false,
+            "ready": true,
+            "reason": "Opened draft pull request 8 for item 8183.",
+            "headSha": "f4fe167183b519943f5fdc7181b1c6a41537956c",
+            "prNumber": 8,
+            "prUrl": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/8",
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 5326,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1f9eef9f-9777-4c06-bdab-ffe271bea2fb"
+        ]
+      },
+      {
+        "id": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7:17:final",
+        "runId": "workflow_run_e8cdd5e8-9711-404b-be14-fe8a971b33a7",
+        "workflowId": "fresh-branch-port",
+        "traceId": "trace_de662ef2-5374-41cf-81ea-61981cc1589a",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T16:29:41.431Z",
+        "endedAt": "2026-12-22T16:29:41.432Z",
+        "input": {
+          "branch": "port/8183",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": false,
+          "sentBack": false,
+          "downgraded": false,
+          "ready": true,
+          "reason": "Opened draft pull request 8 for item 8183.",
+          "headSha": "f4fe167183b519943f5fdc7181b1c6a41537956c",
+          "prNumber": 8,
+          "prUrl": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/8",
+          "proofCarried": false
+        },
+        "output": {
+          "branch": "port/8183",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": false,
+          "sentBack": false,
+          "downgraded": false,
+          "ready": true,
+          "reason": "Opened draft pull request 8 for item 8183.",
+          "headSha": "f4fe167183b519943f5fdc7181b1c6a41537956c",
+          "prNumber": 8,
+          "prUrl": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/8",
+          "proofCarried": false
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_32e89c29-8ca0-432f-9450-39ab4075fc18",
+          "workflow_checkpoint_8d5ea509-f593-4c98-996b-180c52df8d19"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_a56f8b89-22cd-4b3e-b960-2e3a2c4ca522",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T16:26:00.732Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_94d47a1f-a354-4021-a649-203051614b65",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T16:27:50.209Z",
+        "completedNodeIds": [
+          "input",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_935ef522-ae1a-447c-8198-2335e9956db0",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T16:27:50.214Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_7095f93e-61b6-4965-96e5-a4b7f4e0e9ab",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T16:27:50.217Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_67d88b99-4fee-4085-a733-614ff8da4cff",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T16:27:50.219Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c2300e23-8c2c-4fb9-8437-465bddc9b100",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T16:29:10.264Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0f2496bf-5e07-4940-aa87-a5b640bbf95b",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T16:29:10.270Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d5125a04-3322-4398-b45e-51230a6cb8c4",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T16:29:10.277Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f8f5e4bc-05ad-4026-9b42-90d9626c46a8",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T16:29:32.554Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8211538d-7292-4eb8-8607-45ae64766da4",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T16:29:32.565Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bb71f6da-7d6a-4b03-81e8-7c060f7bfda1",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T16:29:32.573Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5d5e43ee-b868-43b4-918a-b20e747a58f0",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T16:29:32.578Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_cc14589c-3c88-4ee3-a6d1-15f2ede4009f",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T16:29:32.583Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5e06eb77-73aa-41b6-8d20-2b7b3dd0e6af",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T16:29:32.591Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9e1a0b0d-8ea4-4836-a78d-9970710ea886",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T16:29:32.821Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5c26516d-17b9-4b18-9585-1aeb8ee65cd9",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T16:29:36.082Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1f9eef9f-9777-4c06-bdab-ffe271bea2fb",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T16:29:41.428Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_32e89c29-8ca0-432f-9450-39ab4075fc18",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T16:29:41.432Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_8d5ea509-f593-4c98-996b-180c52df8d19",
+        "phase": "finished",
+        "superstep": 17,
+        "createdAt": "2026-12-22T16:29:41.435Z",
+        "completedNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8183@6c8d62a/port",
+      "runId": "pr:8183@6c8d62a/port#round-2"
+    }
+  }
+}

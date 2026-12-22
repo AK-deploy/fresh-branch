@@ -1,0 +1,3110 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T13:37:30.026Z",
+    "updatedAt": "2026-12-22T13:37:30.026Z",
+    "startedAt": "2026-12-22T13:27:04.789Z",
+    "endedAt": "2026-12-22T13:37:29.977Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:7035@6f071ef",
+        "pr": 7035,
+        "title": "Fix for Gantt end date",
+        "createdAt": "2025-10-02T18:21:03Z",
+        "diagramType": "gantt",
+        "author": "EHel00",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+        },
+        "ownerAnswer": {
+          "pr": 7035,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/7035",
+      "fixturesOutsideType": 0,
+      "checksGreen": true,
+      "blockedCheck": null,
+      "carried": true,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner",
+        "reviewer"
+      ],
+      "downgraded": false,
+      "ready": true,
+      "reason": "Opened draft pull request 6 for item 7035.",
+      "headSha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31",
+      "prNumber": 6,
+      "prUrl": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/6",
+      "proofWritten": true,
+      "proofCarried": true
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:0:input",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T13:27:04.790Z",
+        "endedAt": "2026-12-22T13:27:04.790Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7035@6f071ef",
+            "pr": 7035,
+            "title": "Fix for Gantt end date",
+            "createdAt": "2025-10-02T18:21:03Z",
+            "diagramType": "gantt",
+            "author": "EHel00",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+            },
+            "ownerAnswer": {
+              "pr": 7035,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7035@6f071ef",
+            "pr": 7035,
+            "title": "Fix for Gantt end date",
+            "createdAt": "2025-10-02T18:21:03Z",
+            "diagramType": "gantt",
+            "author": "EHel00",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+            },
+            "ownerAnswer": {
+              "pr": 7035,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b9caf89a-4817-478d-af01-b92c11900d5c"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:1:proof",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T13:27:04.790Z",
+        "endedAt": "2026-12-22T13:27:53.666Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7035@6f071ef",
+            "pr": 7035,
+            "title": "Fix for Gantt end date",
+            "createdAt": "2025-10-02T18:21:03Z",
+            "diagramType": "gantt",
+            "author": "EHel00",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+            },
+            "ownerAnswer": {
+              "pr": 7035,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13 keeps v12's fixed `YYYY-MM-DD` manual-end check, so the bug is still there, but the PR would give accepted input a different schedule than v12's runtime (a different `endTime`, `renderEndTime` and `manualEnd`), and no D-id covers that, so a maintainer's `D<n>.md` is needed first."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c73f6998-3b86-473a-88af-d4c9b4378fc0",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 24,
+            "values": 24
+          },
+          "metadata": {
+            "durationMs": 48866,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c73f6998-3b86-473a-88af-d4c9b4378fc0",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 24,
+            "values": 24
+          },
+          "metadata": {
+            "durationMs": 48866,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2d86368e-e52b-42be-8fb1-a34d28965dfd"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:2:base_run",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T13:27:53.667Z",
+        "endedAt": "2026-12-22T13:27:55.475Z",
+        "input": {
+          "id": "tool_call_c73f6998-3b86-473a-88af-d4c9b4378fc0",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 24,
+            "values": 24
+          },
+          "metadata": {
+            "durationMs": 48866,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_90ca4097-c9a5-41f3-b5d6-12b21751b178",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 1805,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_90ca4097-c9a5-41f3-b5d6-12b21751b178",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 1805,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_712ef49d-a463-45b8-b004-42a928399917"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:3:port",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T13:27:55.476Z",
+        "endedAt": "2026-12-22T13:31:28.826Z",
+        "input": {
+          "id": "tool_call_90ca4097-c9a5-41f3-b5d6-12b21751b178",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 1805,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3d4993da-1641-4a49-b7d2-c3e513d0eaa4",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 213345,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3d4993da-1641-4a49-b7d2-c3e513d0eaa4",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 213345,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_04ab72fd-979f-4f49-99b3-0d46dc502a5e"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:4:proof_again",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T13:31:28.828Z",
+        "endedAt": "2026-12-22T13:31:28.831Z",
+        "input": {
+          "id": "tool_call_3d4993da-1641-4a49-b7d2-c3e513d0eaa4",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 213345,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_48f71c81-3cda-4a7c-8453-97731b7cfa79",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_48f71c81-3cda-4a7c-8453-97731b7cfa79",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f23c4c03-f636-4d30-a423-064a6766ffe8"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:5:base_again",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T13:31:28.832Z",
+        "endedAt": "2026-12-22T13:31:28.835Z",
+        "input": {
+          "id": "tool_call_48f71c81-3cda-4a7c-8453-97731b7cfa79",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3bb1d429-870a-4fc4-9ee6-6bac1aa61c9b",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3bb1d429-870a-4fc4-9ee6-6bac1aa61c9b",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_be127ad4-fb2d-4af9-b631-dde080de8c8d"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:6:port_again",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T13:31:28.836Z",
+        "endedAt": "2026-12-22T13:31:28.838Z",
+        "input": {
+          "id": "tool_call_3bb1d429-870a-4fc4-9ee6-6bac1aa61c9b",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0c25617c-78e2-49e0-91ba-b1dad11ac633",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0c25617c-78e2-49e0-91ba-b1dad11ac633",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d4e16ea6-45b0-4b96-91e8-9ecd0f6efb87"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:7:examine",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T13:31:28.839Z",
+        "endedAt": "2026-12-22T13:32:42.104Z",
+        "input": {
+          "id": "tool_call_0c25617c-78e2-49e0-91ba-b1dad11ac633",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_43c996bf-0013-48aa-ad8b-2bd2f7be800e",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774).",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 19.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.4,
+                "sentence": "The types check of packages/diagram-gantt was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-gantt"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 18.9,
+                "sentence": "The package tests of packages/conformance/src/gantt were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/gantt"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 2.7,
+                "sentence": "The package tests of packages/diagram-gantt were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-gantt"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 18.9,
+                "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774).",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/gantt",
+                    "packages/diagram-gantt"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)",
+                    "packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.2,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside gantt.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.2,
+                "sentence": "The decision file v13/docs/decisions/D955.md is there, in the decisions format, and every divergence entry the port added cites D955.",
+                "data": {
+                  "decision": "D955",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)\u000aAssertionError: expected 309600000 to be 396000000 // Object.is equality\u000a    at <worktrees>/pr-7035/packages/diagram-gantt/src/layout/layout.spec.ts:260:55\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)\u000aAssertionError: expected 309600000 to be 396000000 // Object.is equality\u000a    at <worktrees>/pr-7035/packages/diagram-gantt/src/layout/layout.spec.ts:260:55\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 73252,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_43c996bf-0013-48aa-ad8b-2bd2f7be800e",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774).",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 19.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.4,
+                "sentence": "The types check of packages/diagram-gantt was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-gantt"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 18.9,
+                "sentence": "The package tests of packages/conformance/src/gantt were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/gantt"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 2.7,
+                "sentence": "The package tests of packages/diagram-gantt were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-gantt"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 18.9,
+                "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774).",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/gantt",
+                    "packages/diagram-gantt"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)",
+                    "packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.2,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside gantt.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.2,
+                "sentence": "The decision file v13/docs/decisions/D955.md is there, in the decisions format, and every divergence entry the port added cites D955.",
+                "data": {
+                  "decision": "D955",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)\u000aAssertionError: expected 309600000 to be 396000000 // Object.is equality\u000a    at <worktrees>/pr-7035/packages/diagram-gantt/src/layout/layout.spec.ts:260:55\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)\u000aAssertionError: expected 309600000 to be 396000000 // Object.is equality\u000a    at <worktrees>/pr-7035/packages/diagram-gantt/src/layout/layout.spec.ts:260:55\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 73252,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c29c153c-a0b2-4fba-b724-13b39f197f69"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:8:send_back",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T13:32:42.109Z",
+        "endedAt": "2026-12-22T13:33:20.778Z",
+        "input": {
+          "id": "tool_call_43c996bf-0013-48aa-ad8b-2bd2f7be800e",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774).",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 19.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.4,
+                "sentence": "The types check of packages/diagram-gantt was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-gantt"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 18.9,
+                "sentence": "The package tests of packages/conformance/src/gantt were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/gantt"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 2.7,
+                "sentence": "The package tests of packages/diagram-gantt were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-gantt"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 18.9,
+                "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774).",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/gantt",
+                    "packages/diagram-gantt"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)",
+                    "packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.2,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside gantt.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.2,
+                "sentence": "The decision file v13/docs/decisions/D955.md is there, in the decisions format, and every divergence entry the port added cites D955.",
+                "data": {
+                  "decision": "D955",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)\u000aAssertionError: expected 309600000 to be 396000000 // Object.is equality\u000a    at <worktrees>/pr-7035/packages/diagram-gantt/src/layout/layout.spec.ts:260:55\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774)\u000aAssertionError: expected 309600000 to be 396000000 // Object.is equality\u000a    at <worktrees>/pr-7035/packages/diagram-gantt/src/layout/layout.spec.ts:260:55\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7035/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 73252,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2abcab87-575e-484f-a8f5-c4c17385032d",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774).",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 38663,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2abcab87-575e-484f-a8f5-c4c17385032d",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774).",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 38663,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bebfb4de-9df4-4703-a7f0-de3548d83ccc"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:9:re_examine",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T13:33:20.780Z",
+        "endedAt": "2026-12-22T13:34:19.158Z",
+        "input": {
+          "id": "tool_call_2abcab87-575e-484f-a8f5-c4c17385032d",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found 2 failed tests the pin did not have: packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774); packages/diagram-gantt/src/layout/layout.spec.ts > gantt layout follows ganttRenderer.js clamps an excluded run that starts before the plot to its left edge (#774).",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 38663,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_69fdc241-6c5d-43c7-a160-c0125b1de786",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.6,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-gantt"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 20.7,
+                "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/gantt",
+                    "packages/diagram-gantt"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.6,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside gantt.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D955.md is there, in the decisions format, and every divergence entry the port added cites D955.",
+                "data": {
+                  "decision": "D955",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 58370,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_69fdc241-6c5d-43c7-a160-c0125b1de786",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.6,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-gantt"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 20.7,
+                "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/gantt",
+                    "packages/diagram-gantt"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.6,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside gantt.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D955.md is there, in the decisions format, and every divergence entry the port added cites D955.",
+                "data": {
+                  "decision": "D955",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 58370,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d47fdaa5-5630-4047-be88-6ddb8b111318"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:10:review",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T13:34:19.162Z",
+        "endedAt": "2026-12-22T13:35:06.387Z",
+        "input": {
+          "id": "tool_call_69fdc241-6c5d-43c7-a160-c0125b1de786",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.6,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 20.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-gantt"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 20.7,
+                "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/gantt",
+                    "packages/diagram-gantt"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.6,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside gantt.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D955.md is there, in the decisions format, and every divergence entry the port added cites D955.",
+                "data": {
+                  "decision": "D955",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 58370,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_26ad67b8-e4e4-4619-a103-632339609385",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Correct the comments at `packages/diagram-gantt/src/schedule/schedule.ts:8` and `packages/diagram-gantt/src/schedule/types.ts:32`, which still say a `YYYY-MM-DD` end is manual whatever the format, and remove the `gantt-cases/manual-end-in-date-format` entry from `packages/conformance/divergences/gantt.json`, which names a corpus case that does not exist.",
+            "notes": [
+              "listed()` in `schedule-parity.spec.ts:118` skips the whole chart when any `manualEnd` differs, so the other tasks and fields of those charts are no longer compared with v12.",
+              "MANUAL_END_FORMAT` in `schedule.ts:38` is now used only by `isExcluded`, so its name no longer fits.",
+              "The migration note could also say that a `YYYY-MM-DD` end under another `dateFormat` is no longer marked manual."
+            ]
+          },
+          "metadata": {
+            "durationMs": 47203,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_26ad67b8-e4e4-4619-a103-632339609385",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Correct the comments at `packages/diagram-gantt/src/schedule/schedule.ts:8` and `packages/diagram-gantt/src/schedule/types.ts:32`, which still say a `YYYY-MM-DD` end is manual whatever the format, and remove the `gantt-cases/manual-end-in-date-format` entry from `packages/conformance/divergences/gantt.json`, which names a corpus case that does not exist.",
+            "notes": [
+              "listed()` in `schedule-parity.spec.ts:118` skips the whole chart when any `manualEnd` differs, so the other tasks and fields of those charts are no longer compared with v12.",
+              "MANUAL_END_FORMAT` in `schedule.ts:38` is now used only by `isExcluded`, so its name no longer fits.",
+              "The migration note could also say that a `YYYY-MM-DD` end under another `dateFormat` is no longer marked manual."
+            ]
+          },
+          "metadata": {
+            "durationMs": 47203,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_85f79b15-dcf8-4ea5-8e7d-50579a57c43f"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:11:review_send_back",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T13:35:06.397Z",
+        "endedAt": "2026-12-22T13:35:48.022Z",
+        "input": {
+          "id": "tool_call_26ad67b8-e4e4-4619-a103-632339609385",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Correct the comments at `packages/diagram-gantt/src/schedule/schedule.ts:8` and `packages/diagram-gantt/src/schedule/types.ts:32`, which still say a `YYYY-MM-DD` end is manual whatever the format, and remove the `gantt-cases/manual-end-in-date-format` entry from `packages/conformance/divergences/gantt.json`, which names a corpus case that does not exist.",
+            "notes": [
+              "listed()` in `schedule-parity.spec.ts:118` skips the whole chart when any `manualEnd` differs, so the other tasks and fields of those charts are no longer compared with v12.",
+              "MANUAL_END_FORMAT` in `schedule.ts:38` is now used only by `isExcluded`, so its name no longer fits.",
+              "The migration note could also say that a `YYYY-MM-DD` end under another `dateFormat` is no longer marked manual."
+            ]
+          },
+          "metadata": {
+            "durationMs": 47203,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_aafe8842-71e2-434f-ab6a-677acd1bcae6",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Correct the comments at `packages/diagram-gantt/src/schedule/schedule.ts:8` and `packages/diagram-gantt/src/schedule/types.ts:32`, which still say a `YYYY-MM-DD` end is manual whatever the format, and remove the `gantt-cases/manual-end-in-date-format` entry from `packages/conformance/divergences/gantt.json`, which names a corpus case that does not exist.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 41616,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_aafe8842-71e2-434f-ab6a-677acd1bcae6",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Correct the comments at `packages/diagram-gantt/src/schedule/schedule.ts:8` and `packages/diagram-gantt/src/schedule/types.ts:32`, which still say a `YYYY-MM-DD` end is manual whatever the format, and remove the `gantt-cases/manual-end-in-date-format` entry from `packages/conformance/divergences/gantt.json`, which names a corpus case that does not exist.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 41616,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_42061019-8250-4012-8eae-8ab7de43fa93"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:12:review_examine",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T13:35:48.024Z",
+        "endedAt": "2026-12-22T13:36:33.819Z",
+        "input": {
+          "id": "tool_call_aafe8842-71e2-434f-ab6a-677acd1bcae6",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Correct the comments at `packages/diagram-gantt/src/schedule/schedule.ts:8` and `packages/diagram-gantt/src/schedule/types.ts:32`, which still say a `YYYY-MM-DD` end is manual whatever the format, and remove the `gantt-cases/manual-end-in-date-format` entry from `packages/conformance/divergences/gantt.json`, which names a corpus case that does not exist.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 41616,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1aa883fe-1c17-4614-8525-a26f5b2e107b",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 15.3,
+                "sentence": "The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-gantt"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 17.1,
+                "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/gantt",
+                    "packages/diagram-gantt"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.8,
+                "sentence": "Lint found no error in 6 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside gantt.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D955.md is there, in the decisions format, and the port added no divergence entry.",
+                "data": {
+                  "decision": "D955",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 45786,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1aa883fe-1c17-4614-8525-a26f5b2e107b",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 15.3,
+                "sentence": "The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-gantt"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 17.1,
+                "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/gantt",
+                    "packages/diagram-gantt"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.8,
+                "sentence": "Lint found no error in 6 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside gantt.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D955.md is there, in the decisions format, and the port added no divergence entry.",
+                "data": {
+                  "decision": "D955",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 45786,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3cb65c01-443d-437a-b506-0bad73e5255b"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:13:late_send_back",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T13:36:33.821Z",
+        "endedAt": "2026-12-22T13:36:33.825Z",
+        "input": {
+          "id": "tool_call_1aa883fe-1c17-4614-8525-a26f5b2e107b",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 15.3,
+                "sentence": "The types check of packages/conformance, packages/diagram-gantt found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-gantt"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 17.1,
+                "sentence": "The package tests of packages/conformance/src/gantt, packages/diagram-gantt found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/gantt",
+                    "packages/diagram-gantt"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.8,
+                "sentence": "Lint found no error in 6 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside gantt.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D955.md is there, in the decisions format, and the port added no divergence entry.",
+                "data": {
+                  "decision": "D955",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 45786,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_5682e30e-3e3d-435e-8ae7-748395e35f84",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_5682e30e-3e3d-435e-8ae7-748395e35f84",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_49237af6-aead-4616-9844-3934d241630c"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:14:late_examine",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T13:36:33.826Z",
+        "endedAt": "2026-12-22T13:36:33.829Z",
+        "input": {
+          "id": "tool_call_5682e30e-3e3d-435e-8ae7-748395e35f84",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2dff1d61-ca78-466b-a269-5198d9ced312",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2dff1d61-ca78-466b-a269-5198d9ced312",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ee33123c-37f4-46b7-90c5-818ac854a4ac"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:15:re_review",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T13:36:33.830Z",
+        "endedAt": "2026-12-22T13:37:22.386Z",
+        "input": {
+          "id": "tool_call_2dff1d61-ca78-466b-a269-5198d9ced312",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b72fa2ce-8c48-400c-b9e7-7f6ec44cbee6",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "pass",
+            "note": "",
+            "notes": [
+              "packages/diagram-gantt/src/schedule/schedule.ts:203` is 103 characters against Prettier's `printWidth` of 100, so run Prettier on it before pushing.",
+              "The `this.format !== ''` guard at `packages/diagram-gantt/src/schedule/schedule.ts:203` is redundant, because `parseStrict` already returns `undefined` for an empty format.",
+              "MANUAL_END_FORMAT` at `packages/diagram-gantt/src/schedule/schedule.ts:38` is now used only by `isExcluded`, so a name such as `DATE_ONLY_FORMAT` would fit better.",
+              "The new `listed()` case in `schedule-parity.spec.ts` skips a whole chart when any `manualEnd` differs, so comparing the unaffected tasks, as the #4424 case does, would keep more parity coverage.",
+              "The migration note sits under \"Syntax\", though it describes scheduling rather than syntax."
+            ]
+          },
+          "metadata": {
+            "durationMs": 48544,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b72fa2ce-8c48-400c-b9e7-7f6ec44cbee6",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "pass",
+            "note": "",
+            "notes": [
+              "packages/diagram-gantt/src/schedule/schedule.ts:203` is 103 characters against Prettier's `printWidth` of 100, so run Prettier on it before pushing.",
+              "The `this.format !== ''` guard at `packages/diagram-gantt/src/schedule/schedule.ts:203` is redundant, because `parseStrict` already returns `undefined` for an empty format.",
+              "MANUAL_END_FORMAT` at `packages/diagram-gantt/src/schedule/schedule.ts:38` is now used only by `isExcluded`, so a name such as `DATE_ONLY_FORMAT` would fit better.",
+              "The new `listed()` case in `schedule-parity.spec.ts` skips a whole chart when any `manualEnd` differs, so comparing the unaffected tasks, as the #4424 case does, would keep more parity coverage.",
+              "The migration note sits under \"Syntax\", though it describes scheduling rather than syntax."
+            ]
+          },
+          "metadata": {
+            "durationMs": 48544,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3cf3240a-cb33-4058-8e92-8f374e764c3a"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:16:commit",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T13:37:22.392Z",
+        "endedAt": "2026-12-22T13:37:22.782Z",
+        "input": {
+          "id": "tool_call_b72fa2ce-8c48-400c-b9e7-7f6ec44cbee6",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "pass",
+            "note": "",
+            "notes": [
+              "packages/diagram-gantt/src/schedule/schedule.ts:203` is 103 characters against Prettier's `printWidth` of 100, so run Prettier on it before pushing.",
+              "The `this.format !== ''` guard at `packages/diagram-gantt/src/schedule/schedule.ts:203` is redundant, because `parseStrict` already returns `undefined` for an empty format.",
+              "MANUAL_END_FORMAT` at `packages/diagram-gantt/src/schedule/schedule.ts:38` is now used only by `isExcluded`, so a name such as `DATE_ONLY_FORMAT` would fit better.",
+              "The new `listed()` case in `schedule-parity.spec.ts` skips a whole chart when any `manualEnd` differs, so comparing the unaffected tasks, as the #4424 case does, would keep more parity coverage.",
+              "The migration note sits under \"Syntax\", though it describes scheduling rather than syntax."
+            ]
+          },
+          "metadata": {
+            "durationMs": 48544,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f6237959-baa1-41d9-b21c-287c83ddfa3b",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "created": true,
+            "sha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31"
+          },
+          "metadata": {
+            "durationMs": 380,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f6237959-baa1-41d9-b21c-287c83ddfa3b",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "created": true,
+            "sha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31"
+          },
+          "metadata": {
+            "durationMs": 380,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3709525b-05c9-49ff-94a8-50a53c4258b1"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:17:push",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T13:37:22.783Z",
+        "endedAt": "2026-12-22T13:37:25.759Z",
+        "input": {
+          "id": "tool_call_f6237959-baa1-41d9-b21c-287c83ddfa3b",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "created": true,
+            "sha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31"
+          },
+          "metadata": {
+            "durationMs": 380,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4892e279-9bf8-4da5-962f-5f89b6612646",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "pushed": true,
+            "sentence": "Pushed the branch port/7035 to the copy."
+          },
+          "metadata": {
+            "durationMs": 2967,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4892e279-9bf8-4da5-962f-5f89b6612646",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "pushed": true,
+            "sentence": "Pushed the branch port/7035 to the copy."
+          },
+          "metadata": {
+            "durationMs": 2967,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d056eec2-16cf-4795-8ba5-6fceb4853faa"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:18:open_pr",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T13:37:25.764Z",
+        "endedAt": "2026-12-22T13:37:29.968Z",
+        "input": {
+          "id": "tool_call_4892e279-9bf8-4da5-962f-5f89b6612646",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "pushed": true,
+            "sentence": "Pushed the branch port/7035 to the copy."
+          },
+          "metadata": {
+            "durationMs": 2967,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_415a001f-b89c-47db-a19c-0eb23c44067d",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7035",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": true,
+            "reason": "Opened draft pull request 6 for item 7035.",
+            "headSha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31",
+            "prNumber": 6,
+            "prUrl": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/6",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 4187,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_415a001f-b89c-47db-a19c-0eb23c44067d",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7035",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": true,
+            "reason": "Opened draft pull request 6 for item 7035.",
+            "headSha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31",
+            "prNumber": 6,
+            "prUrl": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/6",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 4187,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5e8c6164-4f84-44c0-9d5e-b45cfd34d936"
+        ]
+      },
+      {
+        "id": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2:19:final",
+        "runId": "workflow_run_1b9d4eae-b1d0-45c4-8ba4-20f0ea0342f2",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_97fb3549-69c8-4df7-9748-f738505e0a41",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T13:37:29.972Z",
+        "endedAt": "2026-12-22T13:37:29.974Z",
+        "input": {
+          "branch": "port/7035",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": true,
+          "reason": "Opened draft pull request 6 for item 7035.",
+          "headSha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31",
+          "prNumber": 6,
+          "prUrl": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/6",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "output": {
+          "branch": "port/7035",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": true,
+          "reason": "Opened draft pull request 6 for item 7035.",
+          "headSha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31",
+          "prNumber": 6,
+          "prUrl": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/6",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fe021ca6-5e29-4465-90a7-64a6ae07df7e",
+          "workflow_checkpoint_a9ccd78c-115e-4917-b05d-0879fe331526"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_b9caf89a-4817-478d-af01-b92c11900d5c",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T13:27:04.790Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2d86368e-e52b-42be-8fb1-a34d28965dfd",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T13:27:53.667Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_712ef49d-a463-45b8-b004-42a928399917",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T13:27:55.476Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_04ab72fd-979f-4f49-99b3-0d46dc502a5e",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T13:31:28.827Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f23c4c03-f636-4d30-a423-064a6766ffe8",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T13:31:28.832Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_be127ad4-fb2d-4af9-b631-dde080de8c8d",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T13:31:28.835Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d4e16ea6-45b0-4b96-91e8-9ecd0f6efb87",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T13:31:28.838Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c29c153c-a0b2-4fba-b724-13b39f197f69",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T13:32:42.108Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bebfb4de-9df4-4703-a7f0-de3548d83ccc",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T13:33:20.779Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d47fdaa5-5630-4047-be88-6ddb8b111318",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T13:34:19.160Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_85f79b15-dcf8-4ea5-8e7d-50579a57c43f",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T13:35:06.389Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_42061019-8250-4012-8eae-8ab7de43fa93",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T13:35:48.022Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3cb65c01-443d-437a-b506-0bad73e5255b",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T13:36:33.820Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_49237af6-aead-4616-9844-3934d241630c",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T13:36:33.825Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ee33123c-37f4-46b7-90c5-818ac854a4ac",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T13:36:33.830Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3cf3240a-cb33-4058-8e92-8f374e764c3a",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T13:37:22.389Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3709525b-05c9-49ff-94a8-50a53c4258b1",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T13:37:22.782Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d056eec2-16cf-4795-8ba5-6fceb4853faa",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T13:37:25.761Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5e8c6164-4f84-44c0-9d5e-b45cfd34d936",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T13:37:29.969Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fe021ca6-5e29-4465-90a7-64a6ae07df7e",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T13:37:29.974Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_a9ccd78c-115e-4917-b05d-0879fe331526",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T13:37:29.977Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7035@6f071ef/port",
+      "runId": "pr:7035@6f071ef/port"
+    }
+  }
+}

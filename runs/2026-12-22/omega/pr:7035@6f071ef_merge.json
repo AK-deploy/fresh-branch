@@ -1,0 +1,702 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938",
+    "workflowId": "fresh-branch-merge",
+    "traceId": "trace_e03cd61c-481c-4a30-a96d-36b1a867f624",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T13:54:09.795Z",
+    "updatedAt": "2026-12-22T13:54:09.795Z",
+    "startedAt": "2026-12-22T13:53:40.621Z",
+    "endedAt": "2026-12-22T13:54:09.752Z",
+    "input": {
+      "prNumber": 6,
+      "headSha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31",
+      "candidate": {
+        "pr": 7035,
+        "gatePassed": true,
+        "proofCarried": true,
+        "fixturesOutsideType": 0,
+        "checksGreen": true,
+        "downgraded": false
+      },
+      "ticks": {
+        "prs": [],
+        "oneRunBox": true
+      },
+      "cap": 5,
+      "mergedSoFar": 0,
+      "round": 1,
+      "tickTime": "18:09",
+      "item": {
+        "id": "pr:7035@6f071ef",
+        "pr": 7035,
+        "title": "Fix for Gantt end date",
+        "createdAt": "2025-10-02T18:21:03Z",
+        "diagramType": "gantt",
+        "author": "EHel00"
+      }
+    },
+    "output": {
+      "merged": true,
+      "reason": "one_run_box",
+      "sentence": "Merged pull request 6 as one squash commit.",
+      "mergeCommit": "50b97b0eb9b6b81c949c34761824e65a2260b020"
+    },
+    "supersteps": 7,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938:0:input",
+        "runId": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_e03cd61c-481c-4a30-a96d-36b1a867f624",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T13:53:40.621Z",
+        "endedAt": "2026-12-22T13:53:40.621Z",
+        "input": {
+          "prNumber": 6,
+          "headSha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31",
+          "candidate": {
+            "pr": 7035,
+            "gatePassed": true,
+            "proofCarried": true,
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "downgraded": false
+          },
+          "ticks": {
+            "prs": [],
+            "oneRunBox": true
+          },
+          "cap": 5,
+          "mergedSoFar": 0,
+          "round": 1,
+          "tickTime": "18:09",
+          "item": {
+            "id": "pr:7035@6f071ef",
+            "pr": 7035,
+            "title": "Fix for Gantt end date",
+            "createdAt": "2025-10-02T18:21:03Z",
+            "diagramType": "gantt",
+            "author": "EHel00"
+          }
+        },
+        "output": {
+          "prNumber": 6,
+          "headSha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31",
+          "candidate": {
+            "pr": 7035,
+            "gatePassed": true,
+            "proofCarried": true,
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "downgraded": false
+          },
+          "ticks": {
+            "prs": [],
+            "oneRunBox": true
+          },
+          "cap": 5,
+          "mergedSoFar": 0,
+          "round": 1,
+          "tickTime": "18:09",
+          "item": {
+            "id": "pr:7035@6f071ef",
+            "pr": 7035,
+            "title": "Fix for Gantt end date",
+            "createdAt": "2025-10-02T18:21:03Z",
+            "diagramType": "gantt",
+            "author": "EHel00"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c81d8f38-55ed-42bb-b05f-4b8ba42a4c66"
+        ]
+      },
+      {
+        "id": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938:1:check",
+        "runId": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_e03cd61c-481c-4a30-a96d-36b1a867f624",
+        "nodeId": "check",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T13:53:40.623Z",
+        "endedAt": "2026-12-22T13:53:42.416Z",
+        "input": {
+          "prNumber": 6,
+          "headSha": "862d0c0f70c4fb859bad03f0b6b3c50163de4e31",
+          "candidate": {
+            "pr": 7035,
+            "gatePassed": true,
+            "proofCarried": true,
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "downgraded": false
+          },
+          "ticks": {
+            "prs": [],
+            "oneRunBox": true
+          },
+          "cap": 5,
+          "mergedSoFar": 0,
+          "round": 1,
+          "tickTime": "18:09",
+          "item": {
+            "id": "pr:7035@6f071ef",
+            "pr": 7035,
+            "title": "Fix for Gantt end date",
+            "createdAt": "2025-10-02T18:21:03Z",
+            "diagramType": "gantt",
+            "author": "EHel00"
+          }
+        },
+        "output": {
+          "id": "tool_call_53fbc59a-0a0b-42bc-969c-a17b95f71ff4",
+          "name": "check",
+          "ok": true,
+          "content": {
+            "allowed": true,
+            "reason": "one_run_box",
+            "sentence": "The one-run box covers this port: its proof is carried, no fixture changed outside the diagram type and all checks are green."
+          },
+          "metadata": {
+            "durationMs": 1780,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_53fbc59a-0a0b-42bc-969c-a17b95f71ff4",
+          "name": "check",
+          "ok": true,
+          "content": {
+            "allowed": true,
+            "reason": "one_run_box",
+            "sentence": "The one-run box covers this port: its proof is carried, no fixture changed outside the diagram type and all checks are green."
+          },
+          "metadata": {
+            "durationMs": 1780,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7eacbe45-6a3f-4559-9395-49c3e6682fe8"
+        ]
+      },
+      {
+        "id": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938:2:trial",
+        "runId": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_e03cd61c-481c-4a30-a96d-36b1a867f624",
+        "nodeId": "trial",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T13:53:42.418Z",
+        "endedAt": "2026-12-22T13:53:58.576Z",
+        "input": {
+          "id": "tool_call_53fbc59a-0a0b-42bc-969c-a17b95f71ff4",
+          "name": "check",
+          "ok": true,
+          "content": {
+            "allowed": true,
+            "reason": "one_run_box",
+            "sentence": "The one-run box covers this port: its proof is carried, no fixture changed outside the diagram type and all checks are green."
+          },
+          "metadata": {
+            "durationMs": 1780,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b8899c65-a59b-413b-9db9-d1fe8017421d",
+          "name": "trial",
+          "ok": true,
+          "content": {
+            "outcome": "clean",
+            "proof": "pass",
+            "sentence": "The proof passes on port/7035 merged with the current develop."
+          },
+          "metadata": {
+            "durationMs": 16129,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b8899c65-a59b-413b-9db9-d1fe8017421d",
+          "name": "trial",
+          "ok": true,
+          "content": {
+            "outcome": "clean",
+            "proof": "pass",
+            "sentence": "The proof passes on port/7035 merged with the current develop."
+          },
+          "metadata": {
+            "durationMs": 16129,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e8bf4370-cc4a-4a0f-be5c-be69129d0acb"
+        ]
+      },
+      {
+        "id": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938:3:ready",
+        "runId": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_e03cd61c-481c-4a30-a96d-36b1a867f624",
+        "nodeId": "ready",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T13:53:58.582Z",
+        "endedAt": "2026-12-22T13:54:01.123Z",
+        "input": {
+          "id": "tool_call_b8899c65-a59b-413b-9db9-d1fe8017421d",
+          "name": "trial",
+          "ok": true,
+          "content": {
+            "outcome": "clean",
+            "proof": "pass",
+            "sentence": "The proof passes on port/7035 merged with the current develop."
+          },
+          "metadata": {
+            "durationMs": 16129,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_fc8821d4-878c-4c92-8dc0-3b63df1c1fd3",
+          "name": "ready",
+          "ok": true,
+          "content": {
+            "changed": true,
+            "sentence": "Marked pull request 6 ready for review."
+          },
+          "metadata": {
+            "durationMs": 2533,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_fc8821d4-878c-4c92-8dc0-3b63df1c1fd3",
+          "name": "ready",
+          "ok": true,
+          "content": {
+            "changed": true,
+            "sentence": "Marked pull request 6 ready for review."
+          },
+          "metadata": {
+            "durationMs": 2533,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c17cf41c-cf5e-4916-9b91-7bf8020434d6"
+        ]
+      },
+      {
+        "id": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938:4:merge",
+        "runId": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_e03cd61c-481c-4a30-a96d-36b1a867f624",
+        "nodeId": "merge",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T13:54:01.125Z",
+        "endedAt": "2026-12-22T13:54:06.003Z",
+        "input": {
+          "id": "tool_call_fc8821d4-878c-4c92-8dc0-3b63df1c1fd3",
+          "name": "ready",
+          "ok": true,
+          "content": {
+            "changed": true,
+            "sentence": "Marked pull request 6 ready for review."
+          },
+          "metadata": {
+            "durationMs": 2533,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d523b1f8-62dd-4455-840c-93b85a3870f1",
+          "name": "merge",
+          "ok": true,
+          "content": {
+            "merged": true,
+            "reason": "one_run_box",
+            "sentence": "Merged pull request 6 as one squash commit."
+          },
+          "metadata": {
+            "durationMs": 4864,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d523b1f8-62dd-4455-840c-93b85a3870f1",
+          "name": "merge",
+          "ok": true,
+          "content": {
+            "merged": true,
+            "reason": "one_run_box",
+            "sentence": "Merged pull request 6 as one squash commit."
+          },
+          "metadata": {
+            "durationMs": 4864,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f77df4a3-9476-43f5-8b0f-10018a20a12c"
+        ]
+      },
+      {
+        "id": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938:5:issue_edit",
+        "runId": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_e03cd61c-481c-4a30-a96d-36b1a867f624",
+        "nodeId": "issue_edit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T13:54:06.007Z",
+        "endedAt": "2026-12-22T13:54:09.746Z",
+        "input": {
+          "id": "tool_call_d523b1f8-62dd-4455-840c-93b85a3870f1",
+          "name": "merge",
+          "ok": true,
+          "content": {
+            "merged": true,
+            "reason": "one_run_box",
+            "sentence": "Merged pull request 6 as one squash commit."
+          },
+          "metadata": {
+            "durationMs": 4864,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_42898d78-dcc6-44d1-9a8e-d7280d2be434",
+          "name": "issue_edit",
+          "ok": true,
+          "content": {
+            "merged": true,
+            "reason": "one_run_box",
+            "sentence": "Merged pull request 6 as one squash commit.",
+            "mergeCommit": "50b97b0eb9b6b81c949c34761824e65a2260b020"
+          },
+          "metadata": {
+            "durationMs": 3727,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_42898d78-dcc6-44d1-9a8e-d7280d2be434",
+          "name": "issue_edit",
+          "ok": true,
+          "content": {
+            "merged": true,
+            "reason": "one_run_box",
+            "sentence": "Merged pull request 6 as one squash commit.",
+            "mergeCommit": "50b97b0eb9b6b81c949c34761824e65a2260b020"
+          },
+          "metadata": {
+            "durationMs": 3727,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5f13d7ce-89e8-42ac-870f-de7f2bd7503f"
+        ]
+      },
+      {
+        "id": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938:6:final",
+        "runId": "workflow_run_c2991010-c569-4fd2-87c4-a6ea8c69b938",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_e03cd61c-481c-4a30-a96d-36b1a867f624",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T13:54:09.750Z",
+        "endedAt": "2026-12-22T13:54:09.750Z",
+        "input": {
+          "merged": true,
+          "reason": "one_run_box",
+          "sentence": "Merged pull request 6 as one squash commit.",
+          "mergeCommit": "50b97b0eb9b6b81c949c34761824e65a2260b020"
+        },
+        "output": {
+          "merged": true,
+          "reason": "one_run_box",
+          "sentence": "Merged pull request 6 as one squash commit.",
+          "mergeCommit": "50b97b0eb9b6b81c949c34761824e65a2260b020"
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0383495c-aa43-4da6-9298-018bcee33ccb",
+          "workflow_checkpoint_533660b1-2235-4a48-8f92-95e87a2f87b5"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_c81d8f38-55ed-42bb-b05f-4b8ba42a4c66",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T13:53:40.621Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-check"
+        ],
+        "nextNodeIds": [
+          "check"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_7eacbe45-6a3f-4559-9395-49c3e6682fe8",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T13:53:42.417Z",
+        "completedNodeIds": [
+          "input",
+          "check"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial"
+        ],
+        "nextNodeIds": [
+          "trial"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e8bf4370-cc4a-4a0f-be5c-be69129d0acb",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T13:53:58.581Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready"
+        ],
+        "nextNodeIds": [
+          "ready"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c17cf41c-cf5e-4916-9b91-7bf8020434d6",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T13:54:01.124Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge"
+        ],
+        "nextNodeIds": [
+          "merge"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f77df4a3-9476-43f5-8b0f-10018a20a12c",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T13:54:06.004Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit"
+        ],
+        "nextNodeIds": [
+          "issue_edit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5f13d7ce-89e8-42ac-870f-de7f2bd7503f",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T13:54:09.748Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit",
+          "issue-edit-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0383495c-aa43-4da6-9298-018bcee33ccb",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T13:54:09.750Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit",
+          "issue-edit-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_533660b1-2235-4a48-8f92-95e87a2f87b5",
+        "phase": "finished",
+        "superstep": 6,
+        "createdAt": "2026-12-22T13:54:09.752Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit",
+          "issue-edit-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7035@6f071ef/merge",
+      "runId": "pr:7035@6f071ef/merge"
+    }
+  }
+}

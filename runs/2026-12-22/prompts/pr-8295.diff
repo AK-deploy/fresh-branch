@@ -1,0 +1,86 @@
+diff --git a/.changeset/sankey-non-ascii-labels.md b/.changeset/sankey-non-ascii-labels.md
+new file mode 100644
+index 00000000000..459f0c08fc8
+--- /dev/null
++++ b/.changeset/sankey-non-ascii-labels.md
+@@ -0,0 +1,18 @@
++---
++'mermaid': patch
++---
++
++fix(sankey): allow non-ASCII characters in labels
++
++The `TEXTDATA` lexer rule only covered U+0020-U+007E, so any label containing a non-ASCII
++character (CJK, accented Latin, Cyrillic, emoji) failed to parse: quoted it reported
++`Expecting 'DQUOTE', got 'ESCAPED_TEXT'`, unquoted `got 'NON_ESCAPED_TEXT'`. Both rules that
++reference the macro end in `*`, so on a non-ASCII character they matched the empty string —
++emitting a token without consuming any input, which left the parser waiting for the closing
++quote.
++
++The character class now extends to U+FFFF. The added range is disjoint from the existing
++ones, so `"` and `,` remain excluded and CSV parsing is unchanged. Astral-plane characters
++(emoji) are covered too, since a surrogate pair falls inside the new range.
++
++Fixes #6155.
+diff --git a/packages/mermaid/src/diagrams/sankey/parser/sankey.jison b/packages/mermaid/src/diagrams/sankey/parser/sankey.jison
+index d531c438a45..0781da0d486 100644
+--- a/packages/mermaid/src/diagrams/sankey/parser/sankey.jison
++++ b/packages/mermaid/src/diagrams/sankey/parser/sankey.jison
+@@ -22,7 +22,7 @@ LF \u000A
+ CRLF \u000D\u000A
+ ESCAPED_QUOTE \u0022
+ DQUOTE \u0022
+-TEXTDATA [\u0020-\u0021\u0023-\u002B\u002D-\u007E]
++TEXTDATA [\u0020-\u0021\u0023-\u002B\u002D-\u007E\u0080-\uFFFF]
+ 
+ %%
+ 
+diff --git a/packages/mermaid/src/diagrams/sankey/parser/sankey.spec.ts b/packages/mermaid/src/diagrams/sankey/parser/sankey.spec.ts
+index 68ef0c01857..e9d1f457cc6 100644
+--- a/packages/mermaid/src/diagrams/sankey/parser/sankey.spec.ts
++++ b/packages/mermaid/src/diagrams/sankey/parser/sankey.spec.ts
+@@ -47,6 +47,44 @@ describe('Sankey diagram', function () {
+       );
+     });
+ 
++    // Non-ASCII labels used to fail with "Expecting 'DQUOTE', got 'ESCAPED_TEXT'",
++    // because the TEXTDATA lexer rule only covered U+0020-U+007E.
++    // Built as a line array rather than an indented template literal so that no
++    // leading whitespace is introduced: leading indentation before a quoted field
++    // is a separate, pre-existing limitation (the indent lexes as an empty field).
++    const nonAsciiDiagram = [
++      '网站,注册,40',
++      '"注册","免费试用",30',
++      '"Café","Départ",20',
++      'Дом,Уход,10',
++      '"网站,主站","跳出",5',
++      'b😀,c,1', // astral plane: a surrogate pair, matched one half at a time
++    ].join('\n');
++
++    const nonAsciiNodes = [
++      '网站',
++      '注册',
++      '免费试用',
++      'Café',
++      'Départ',
++      'Дом',
++      'Уход',
++      '网站,主站',
++      '跳出',
++      'b😀',
++      'c',
++    ];
++
++    for (const syntax of ['sankey-beta', 'sankey'] as const) {
++      it(`parses non-ASCII labels with ${syntax} syntax`, function () {
++        sankey.parser.parse(prepareTextForParsing(`${syntax}\n${nonAsciiDiagram}`));
++
++        const graph = sankey.parser.yy.getGraph();
++        expect(graph.links).toHaveLength(6);
++        expect(graph.nodes).toEqual(expect.arrayContaining(nonAsciiNodes.map((id) => ({ id }))));
++      });
++    }
++
+     const issue7528PerformanceDiagram = `
+       Agricultural 'waste',Bio-conversion,124.729
+       Bio-conversion,Liquid,0.597

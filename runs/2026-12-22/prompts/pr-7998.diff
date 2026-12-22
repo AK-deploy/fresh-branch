@@ -1,0 +1,57 @@
+diff --git a/.changeset/sankey-non-ascii-nodes.md b/.changeset/sankey-non-ascii-nodes.md
+new file mode 100644
+index 00000000000..f564a43a7da
+--- /dev/null
++++ b/.changeset/sankey-non-ascii-nodes.md
+@@ -0,0 +1,11 @@
++---
++'mermaid': patch
++---
++
++fix(sankey): allow non-ASCII characters in unquoted node names
++
++The sankey `TEXTDATA` terminal only accepted printable ASCII, so a node name with
++Chinese (or other non-ASCII) characters triggered a `got 'NON_ESCAPED_TEXT'`
++lexer error. It now also accepts the non-ASCII BMP range, so these node names
++parse correctly. Quoted names, the `,` and `"` delimiters, and previously-valid
++input are unchanged.
+diff --git a/packages/mermaid/src/diagrams/sankey/parser/sankey.jison b/packages/mermaid/src/diagrams/sankey/parser/sankey.jison
+index d531c438a45..c2cb7714756 100644
+--- a/packages/mermaid/src/diagrams/sankey/parser/sankey.jison
++++ b/packages/mermaid/src/diagrams/sankey/parser/sankey.jison
+@@ -22,7 +22,7 @@ LF \u000A
+ CRLF \u000D\u000A
+ ESCAPED_QUOTE \u0022
+ DQUOTE \u0022
+-TEXTDATA [\u0020-\u0021\u0023-\u002B\u002D-\u007E]
++TEXTDATA [\u0020-\u0021\u0023-\u002B\u002D-\u007E\u00A0-\uFFFF]
+ 
+ %%
+ 
+diff --git a/packages/mermaid/src/diagrams/sankey/parser/sankey.spec.ts b/packages/mermaid/src/diagrams/sankey/parser/sankey.spec.ts
+index 68ef0c01857..8a04988b672 100644
+--- a/packages/mermaid/src/diagrams/sankey/parser/sankey.spec.ts
++++ b/packages/mermaid/src/diagrams/sankey/parser/sankey.spec.ts
+@@ -87,5 +87,22 @@ describe('Sankey diagram', function () {
+         );
+       });
+     }
++
++    for (const syntax of ['sankey-beta', 'sankey'] as const) {
++      it(`parses non-ASCII node names with ${syntax} syntax (issue #7996)`, function () {
++        sankey.parser.parse(
++          prepareTextForParsing(`${syntax}
++      中文,普通话,100
++      中文,粤语,100
++      `)
++        );
++
++        const graph = sankey.parser.yy.getGraph();
++        expect(graph.links).toHaveLength(2);
++        expect(graph.nodes).toEqual(
++          expect.arrayContaining([{ id: '中文' }, { id: '普通话' }, { id: '粤语' }])
++        );
++      });
++    }
+   });
+ });

@@ -1,0 +1,694 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190",
+    "workflowId": "fresh-branch-merge",
+    "traceId": "trace_1eefeb3c-f5bd-4e01-a183-d43f96062cd1",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T18:32:33.955Z",
+    "updatedAt": "2026-12-22T18:32:33.955Z",
+    "startedAt": "2026-12-22T18:32:27.060Z",
+    "endedAt": "2026-12-22T18:32:33.543Z",
+    "input": {
+      "prNumber": 9,
+      "headSha": "4e900633a65a836722ae203eae6c8361cb97967a",
+      "candidate": {
+        "pr": 8430,
+        "gatePassed": true,
+        "proofCarried": true,
+        "fixturesOutsideType": 0,
+        "checksGreen": true,
+        "downgraded": false
+      },
+      "ticks": {
+        "prs": [],
+        "oneRunBox": true
+      },
+      "cap": 5,
+      "mergedSoFar": 1,
+      "round": 1,
+      "tickTime": "18:09",
+      "item": {
+        "id": "pr:8430@5805188",
+        "pr": 8430,
+        "title": "fix(gantt): honor explicit end dates with custom formats",
+        "createdAt": "2026-10-12T18:55:25Z",
+        "diagramType": "gantt",
+        "author": "Arthur031221"
+      }
+    },
+    "output": {
+      "merged": false,
+      "reason": "conflict",
+      "sentence": "port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts."
+    },
+    "supersteps": 7,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190:0:input",
+        "runId": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_1eefeb3c-f5bd-4e01-a183-d43f96062cd1",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T18:32:27.060Z",
+        "endedAt": "2026-12-22T18:32:27.061Z",
+        "input": {
+          "prNumber": 9,
+          "headSha": "4e900633a65a836722ae203eae6c8361cb97967a",
+          "candidate": {
+            "pr": 8430,
+            "gatePassed": true,
+            "proofCarried": true,
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "downgraded": false
+          },
+          "ticks": {
+            "prs": [],
+            "oneRunBox": true
+          },
+          "cap": 5,
+          "mergedSoFar": 1,
+          "round": 1,
+          "tickTime": "18:09",
+          "item": {
+            "id": "pr:8430@5805188",
+            "pr": 8430,
+            "title": "fix(gantt): honor explicit end dates with custom formats",
+            "createdAt": "2026-10-12T18:55:25Z",
+            "diagramType": "gantt",
+            "author": "Arthur031221"
+          }
+        },
+        "output": {
+          "prNumber": 9,
+          "headSha": "4e900633a65a836722ae203eae6c8361cb97967a",
+          "candidate": {
+            "pr": 8430,
+            "gatePassed": true,
+            "proofCarried": true,
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "downgraded": false
+          },
+          "ticks": {
+            "prs": [],
+            "oneRunBox": true
+          },
+          "cap": 5,
+          "mergedSoFar": 1,
+          "round": 1,
+          "tickTime": "18:09",
+          "item": {
+            "id": "pr:8430@5805188",
+            "pr": 8430,
+            "title": "fix(gantt): honor explicit end dates with custom formats",
+            "createdAt": "2026-10-12T18:55:25Z",
+            "diagramType": "gantt",
+            "author": "Arthur031221"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_25b0657e-d74a-42b0-9510-38af59ec357d"
+        ]
+      },
+      {
+        "id": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190:1:check",
+        "runId": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_1eefeb3c-f5bd-4e01-a183-d43f96062cd1",
+        "nodeId": "check",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T18:32:27.061Z",
+        "endedAt": "2026-12-22T18:32:27.693Z",
+        "input": {
+          "prNumber": 9,
+          "headSha": "4e900633a65a836722ae203eae6c8361cb97967a",
+          "candidate": {
+            "pr": 8430,
+            "gatePassed": true,
+            "proofCarried": true,
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "downgraded": false
+          },
+          "ticks": {
+            "prs": [],
+            "oneRunBox": true
+          },
+          "cap": 5,
+          "mergedSoFar": 1,
+          "round": 1,
+          "tickTime": "18:09",
+          "item": {
+            "id": "pr:8430@5805188",
+            "pr": 8430,
+            "title": "fix(gantt): honor explicit end dates with custom formats",
+            "createdAt": "2026-10-12T18:55:25Z",
+            "diagramType": "gantt",
+            "author": "Arthur031221"
+          }
+        },
+        "output": {
+          "id": "tool_call_a9f73fa0-3072-47b1-a63d-7502999aad2c",
+          "name": "check",
+          "ok": true,
+          "content": {
+            "allowed": true,
+            "reason": "one_run_box",
+            "sentence": "The one-run box covers this port: its proof is carried, no fixture changed outside the diagram type and all checks are green."
+          },
+          "metadata": {
+            "durationMs": 624,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a9f73fa0-3072-47b1-a63d-7502999aad2c",
+          "name": "check",
+          "ok": true,
+          "content": {
+            "allowed": true,
+            "reason": "one_run_box",
+            "sentence": "The one-run box covers this port: its proof is carried, no fixture changed outside the diagram type and all checks are green."
+          },
+          "metadata": {
+            "durationMs": 624,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ee306adb-e92a-4081-b9e7-fec8e6a3a49e"
+        ]
+      },
+      {
+        "id": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190:2:trial",
+        "runId": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_1eefeb3c-f5bd-4e01-a183-d43f96062cd1",
+        "nodeId": "trial",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T18:32:27.695Z",
+        "endedAt": "2026-12-22T18:32:33.473Z",
+        "input": {
+          "id": "tool_call_a9f73fa0-3072-47b1-a63d-7502999aad2c",
+          "name": "check",
+          "ok": true,
+          "content": {
+            "allowed": true,
+            "reason": "one_run_box",
+            "sentence": "The one-run box covers this port: its proof is carried, no fixture changed outside the diagram type and all checks are green."
+          },
+          "metadata": {
+            "durationMs": 624,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_93ce5b54-7e99-44b8-a148-9cf69d552a0d",
+          "name": "trial",
+          "ok": true,
+          "content": {
+            "outcome": "conflict",
+            "proof": "not_run",
+            "sentence": "port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts."
+          },
+          "metadata": {
+            "durationMs": 5757,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_93ce5b54-7e99-44b8-a148-9cf69d552a0d",
+          "name": "trial",
+          "ok": true,
+          "content": {
+            "outcome": "conflict",
+            "proof": "not_run",
+            "sentence": "port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts."
+          },
+          "metadata": {
+            "durationMs": 5757,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_01d49856-2b48-49c7-ad4a-68097d1dba55"
+        ]
+      },
+      {
+        "id": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190:3:ready",
+        "runId": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_1eefeb3c-f5bd-4e01-a183-d43f96062cd1",
+        "nodeId": "ready",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T18:32:33.483Z",
+        "endedAt": "2026-12-22T18:32:33.511Z",
+        "input": {
+          "id": "tool_call_93ce5b54-7e99-44b8-a148-9cf69d552a0d",
+          "name": "trial",
+          "ok": true,
+          "content": {
+            "outcome": "conflict",
+            "proof": "not_run",
+            "sentence": "port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts."
+          },
+          "metadata": {
+            "durationMs": 5757,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d4e07bb6-434a-4446-8be7-3c72cedaf03b",
+          "name": "ready",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d4e07bb6-434a-4446-8be7-3c72cedaf03b",
+          "name": "ready",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_dc192578-d150-4784-9426-e912e2f8b872"
+        ]
+      },
+      {
+        "id": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190:4:merge",
+        "runId": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_1eefeb3c-f5bd-4e01-a183-d43f96062cd1",
+        "nodeId": "merge",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T18:32:33.512Z",
+        "endedAt": "2026-12-22T18:32:33.520Z",
+        "input": {
+          "id": "tool_call_d4e07bb6-434a-4446-8be7-3c72cedaf03b",
+          "name": "ready",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7582abcf-94f1-4cc1-801e-6d5e688b6ec7",
+          "name": "merge",
+          "ok": true,
+          "content": {
+            "merged": false,
+            "reason": "conflict",
+            "sentence": "port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7582abcf-94f1-4cc1-801e-6d5e688b6ec7",
+          "name": "merge",
+          "ok": true,
+          "content": {
+            "merged": false,
+            "reason": "conflict",
+            "sentence": "port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5db42c53-af69-4fec-b6e4-73dfb556142f"
+        ]
+      },
+      {
+        "id": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190:5:issue_edit",
+        "runId": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_1eefeb3c-f5bd-4e01-a183-d43f96062cd1",
+        "nodeId": "issue_edit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T18:32:33.521Z",
+        "endedAt": "2026-12-22T18:32:33.536Z",
+        "input": {
+          "id": "tool_call_7582abcf-94f1-4cc1-801e-6d5e688b6ec7",
+          "name": "merge",
+          "ok": true,
+          "content": {
+            "merged": false,
+            "reason": "conflict",
+            "sentence": "port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c681a5e7-0b14-4dc8-8993-cbc0f751512d",
+          "name": "issue_edit",
+          "ok": true,
+          "content": {
+            "merged": false,
+            "reason": "conflict",
+            "sentence": "port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c681a5e7-0b14-4dc8-8993-cbc0f751512d",
+          "name": "issue_edit",
+          "ok": true,
+          "content": {
+            "merged": false,
+            "reason": "conflict",
+            "sentence": "port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_eb6a60c2-0032-4424-8f91-19d6372bde72"
+        ]
+      },
+      {
+        "id": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190:6:final",
+        "runId": "workflow_run_b5780538-55a6-47d7-88e0-41e220b14190",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_1eefeb3c-f5bd-4e01-a183-d43f96062cd1",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T18:32:33.540Z",
+        "endedAt": "2026-12-22T18:32:33.541Z",
+        "input": {
+          "merged": false,
+          "reason": "conflict",
+          "sentence": "port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts."
+        },
+        "output": {
+          "merged": false,
+          "reason": "conflict",
+          "sentence": "port/8430 conflicts with develop in packages/conformance/src/gantt/schedule-parity.spec.ts, packages/diagram-gantt/src/layout/layout.spec.ts, packages/diagram-gantt/src/schedule/schedule.ts, packages/diagram-gantt/src/schedule/types.ts."
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a2a16f91-c589-4bce-b742-7a6b9aff7094",
+          "workflow_checkpoint_89a2eb90-2f8f-4160-a474-6f4298de54c6"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_25b0657e-d74a-42b0-9510-38af59ec357d",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T18:32:27.061Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-check"
+        ],
+        "nextNodeIds": [
+          "check"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ee306adb-e92a-4081-b9e7-fec8e6a3a49e",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T18:32:27.694Z",
+        "completedNodeIds": [
+          "input",
+          "check"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial"
+        ],
+        "nextNodeIds": [
+          "trial"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_01d49856-2b48-49c7-ad4a-68097d1dba55",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T18:32:33.478Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready"
+        ],
+        "nextNodeIds": [
+          "ready"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_dc192578-d150-4784-9426-e912e2f8b872",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T18:32:33.511Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge"
+        ],
+        "nextNodeIds": [
+          "merge"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5db42c53-af69-4fec-b6e4-73dfb556142f",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T18:32:33.520Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit"
+        ],
+        "nextNodeIds": [
+          "issue_edit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_eb6a60c2-0032-4424-8f91-19d6372bde72",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T18:32:33.539Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit",
+          "issue-edit-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a2a16f91-c589-4bce-b742-7a6b9aff7094",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T18:32:33.541Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit",
+          "issue-edit-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_89a2eb90-2f8f-4160-a474-6f4298de54c6",
+        "phase": "finished",
+        "superstep": 6,
+        "createdAt": "2026-12-22T18:32:33.543Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit",
+          "issue-edit-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8430@5805188/merge",
+      "runId": "pr:8430@5805188/merge"
+    }
+  }
+}

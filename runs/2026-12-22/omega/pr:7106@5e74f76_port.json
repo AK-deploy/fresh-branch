@@ -1,0 +1,3111 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T13:53:16.311Z",
+    "updatedAt": "2026-12-22T13:53:16.311Z",
+    "startedAt": "2026-12-22T13:37:48.541Z",
+    "endedAt": "2026-12-22T13:53:16.255Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:7106@5e74f76",
+        "pr": 7106,
+        "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+        "createdAt": "2025-10-27T08:09:36Z",
+        "diagramType": "architecture",
+        "author": "darshanr0107",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+        },
+        "ownerAnswer": {
+          "pr": 7106,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/7106",
+      "fixturesOutsideType": 0,
+      "checksGreen": true,
+      "blockedCheck": null,
+      "carried": true,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner",
+        "reviewer"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The Reviewer still asks for a change: Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+      "parkStep": "re_review",
+      "proofWritten": true,
+      "proofCarried": true
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:0:input",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T13:37:48.542Z",
+        "endedAt": "2026-12-22T13:37:48.542Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7106@5e74f76",
+            "pr": 7106,
+            "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+            "createdAt": "2025-10-27T08:09:36Z",
+            "diagramType": "architecture",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+            },
+            "ownerAnswer": {
+              "pr": 7106,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7106@5e74f76",
+            "pr": 7106,
+            "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+            "createdAt": "2025-10-27T08:09:36Z",
+            "diagramType": "architecture",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+            },
+            "ownerAnswer": {
+              "pr": 7106,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6221508e-2196-431f-b51f-6ac2598a9f10"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:1:proof",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T13:37:48.542Z",
+        "endedAt": "2026-12-22T13:38:35.075Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7106@5e74f76",
+            "pr": 7106,
+            "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+            "createdAt": "2025-10-27T08:09:36Z",
+            "diagramType": "architecture",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+            },
+            "ownerAnswer": {
+              "pr": 7106,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1224ed5f-b4c5-41bc-b7f2-06c032d2e289",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 14,
+            "values": 14
+          },
+          "metadata": {
+            "durationMs": 46520,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1224ed5f-b4c5-41bc-b7f2-06c032d2e289",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 14,
+            "values": 14
+          },
+          "metadata": {
+            "durationMs": 46520,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8c420237-b33b-440c-ac6d-cd193e7b382d"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:2:base_run",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T13:38:35.078Z",
+        "endedAt": "2026-12-22T13:38:37.196Z",
+        "input": {
+          "id": "tool_call_1224ed5f-b4c5-41bc-b7f2-06c032d2e289",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 14,
+            "values": 14
+          },
+          "metadata": {
+            "durationMs": 46520,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7c6ea2a1-613c-4dfb-85c3-bf28439c776f",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2113,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7c6ea2a1-613c-4dfb-85c3-bf28439c776f",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2113,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_16f828e2-7605-4285-b742-596325cae6f2"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:3:port",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T13:38:37.197Z",
+        "endedAt": "2026-12-22T13:44:29.196Z",
+        "input": {
+          "id": "tool_call_7c6ea2a1-613c-4dfb-85c3-bf28439c776f",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2113,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_14b3ff9e-f447-43e2-9fd4-10eeb02967ef",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 351993,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_14b3ff9e-f447-43e2-9fd4-10eeb02967ef",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 351993,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f5c38cc5-5bb1-4d5f-a769-411d2158efa7"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:4:proof_again",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T13:44:29.198Z",
+        "endedAt": "2026-12-22T13:44:29.201Z",
+        "input": {
+          "id": "tool_call_14b3ff9e-f447-43e2-9fd4-10eeb02967ef",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 351993,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e8330868-29b0-4ab1-8040-03d10ae5ee6f",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e8330868-29b0-4ab1-8040-03d10ae5ee6f",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f1603764-676e-4806-a906-72abe9592fab"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:5:base_again",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T13:44:29.201Z",
+        "endedAt": "2026-12-22T13:44:29.204Z",
+        "input": {
+          "id": "tool_call_e8330868-29b0-4ab1-8040-03d10ae5ee6f",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_522dcb53-8e36-457d-844e-261a99870740",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_522dcb53-8e36-457d-844e-261a99870740",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e8541ccc-3060-4c2e-beea-9ccf76568888"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:6:port_again",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T13:44:29.204Z",
+        "endedAt": "2026-12-22T13:44:29.207Z",
+        "input": {
+          "id": "tool_call_522dcb53-8e36-457d-844e-261a99870740",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_eb942b44-4df6-44cd-b785-44e7b714a4bc",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_eb942b44-4df6-44cd-b785-44e7b714a4bc",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e3641a99-8691-4d5e-93e2-0e6ffff2e243"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:7:examine",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T13:44:29.208Z",
+        "endedAt": "2026-12-22T13:45:38.720Z",
+        "input": {
+          "id": "tool_call_eb942b44-4df6-44cd-b785-44e7b714a4bc",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b9bdb0c3-caab-447a-8f7f-476fed7d0aa7",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "weakened spec",
+            "sentence": "An existing spec was weakened (tests-dropped, expects-dropped).",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 16.8,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 3.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.6,
+                "sentence": "The types check of packages/diagram-architecture was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 16.2,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 17.4,
+                "sentence": "The package tests of packages/conformance/src/architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/architecture"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The package tests of packages/diagram-architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-architecture"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 18.5,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.4,
+                "sentence": "Lint found no error in 10 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 69507,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b9bdb0c3-caab-447a-8f7f-476fed7d0aa7",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "weakened spec",
+            "sentence": "An existing spec was weakened (tests-dropped, expects-dropped).",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 16.8,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 3.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.6,
+                "sentence": "The types check of packages/diagram-architecture was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 16.2,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 17.4,
+                "sentence": "The package tests of packages/conformance/src/architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/architecture"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The package tests of packages/diagram-architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-architecture"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 18.5,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.4,
+                "sentence": "Lint found no error in 10 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 69507,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_36ac40f2-a3a9-41d5-a17c-1d14bc348514"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:8:send_back",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T13:45:38.722Z",
+        "endedAt": "2026-12-22T13:46:42.784Z",
+        "input": {
+          "id": "tool_call_b9bdb0c3-caab-447a-8f7f-476fed7d0aa7",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "weakened spec",
+            "sentence": "An existing spec was weakened (tests-dropped, expects-dropped).",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 16.8,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 3.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.6,
+                "sentence": "The types check of packages/diagram-architecture was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 16.2,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 17.4,
+                "sentence": "The package tests of packages/conformance/src/architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/architecture"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The package tests of packages/diagram-architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-architecture"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 18.5,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.4,
+                "sentence": "Lint found no error in 10 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 69507,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2d8c3de8-d509-4508-a429-a405a8324bbd",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "An existing spec was weakened (tests-dropped, expects-dropped).",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 64056,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2d8c3de8-d509-4508-a429-a405a8324bbd",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "An existing spec was weakened (tests-dropped, expects-dropped).",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 64056,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_de12d546-bb03-4fb0-9526-8b421b043ee4"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:9:re_examine",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T13:46:42.786Z",
+        "endedAt": "2026-12-22T13:47:31.077Z",
+        "input": {
+          "id": "tool_call_2d8c3de8-d509-4508-a429-a405a8324bbd",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "An existing spec was weakened (tests-dropped, expects-dropped).",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 64056,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_eaa52ebf-de32-4948-aa87-b39ea4d289eb",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 19.5,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.9,
+                "sentence": "Lint found no error in 10 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 48283,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_eaa52ebf-de32-4948-aa87-b39ea4d289eb",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 19.5,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.9,
+                "sentence": "Lint found no error in 10 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 48283,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_57c6f252-d551-452f-8657-8ea3d11f14f9"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:10:review",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T13:47:31.079Z",
+        "endedAt": "2026-12-22T13:48:15.683Z",
+        "input": {
+          "id": "tool_call_eaa52ebf-de32-4948-aa87-b39ea4d289eb",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 14.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 19.5,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 6.9,
+                "sentence": "Lint found no error in 10 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 48283,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_39c1fe8e-3c1e-46b9-96e4-82e277487fff",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Update the stale language-service goldens (`goldens/architecture/diagnostics/errors.out`, and `rename/refused.out` with a name that is still refused), and correct the text that still says ids cannot start with L, R, T or B in `architecture.ebnf` (then regenerate `v13/docs/syntax/architecture.md`) and `parser.ts`.",
+            "notes": [
+              "The `parser-stress.spec.ts:89` case \"a syntax error on every line\" uses `service Backend`, which now gives duplicate-id errors, so it needs another source to keep testing syntax recovery.",
+              "The `Direction` comment at `tokens.ts:29` (\"even at the start of a name (`Backend`)\") now describes only `lexV12`.",
+              "The PR body should name an e2e fixture that shows an id starting with L, R, T or B, or say why none is needed.",
+              "The `parity.spec.ts` comment now reads \"and D812's bare `architecture` header, and D956's ids\", with a doubled \"and\"."
+            ]
+          },
+          "metadata": {
+            "durationMs": 44595,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_39c1fe8e-3c1e-46b9-96e4-82e277487fff",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Update the stale language-service goldens (`goldens/architecture/diagnostics/errors.out`, and `rename/refused.out` with a name that is still refused), and correct the text that still says ids cannot start with L, R, T or B in `architecture.ebnf` (then regenerate `v13/docs/syntax/architecture.md`) and `parser.ts`.",
+            "notes": [
+              "The `parser-stress.spec.ts:89` case \"a syntax error on every line\" uses `service Backend`, which now gives duplicate-id errors, so it needs another source to keep testing syntax recovery.",
+              "The `Direction` comment at `tokens.ts:29` (\"even at the start of a name (`Backend`)\") now describes only `lexV12`.",
+              "The PR body should name an e2e fixture that shows an id starting with L, R, T or B, or say why none is needed.",
+              "The `parity.spec.ts` comment now reads \"and D812's bare `architecture` header, and D956's ids\", with a doubled \"and\"."
+            ]
+          },
+          "metadata": {
+            "durationMs": 44595,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8953cbed-b577-452d-9a83-e2cbe000d10a"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:11:review_send_back",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T13:48:15.687Z",
+        "endedAt": "2026-12-22T13:49:34.003Z",
+        "input": {
+          "id": "tool_call_39c1fe8e-3c1e-46b9-96e4-82e277487fff",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Update the stale language-service goldens (`goldens/architecture/diagnostics/errors.out`, and `rename/refused.out` with a name that is still refused), and correct the text that still says ids cannot start with L, R, T or B in `architecture.ebnf` (then regenerate `v13/docs/syntax/architecture.md`) and `parser.ts`.",
+            "notes": [
+              "The `parser-stress.spec.ts:89` case \"a syntax error on every line\" uses `service Backend`, which now gives duplicate-id errors, so it needs another source to keep testing syntax recovery.",
+              "The `Direction` comment at `tokens.ts:29` (\"even at the start of a name (`Backend`)\") now describes only `lexV12`.",
+              "The PR body should name an e2e fixture that shows an id starting with L, R, T or B, or say why none is needed.",
+              "The `parity.spec.ts` comment now reads \"and D812's bare `architecture` header, and D956's ids\", with a doubled \"and\"."
+            ]
+          },
+          "metadata": {
+            "durationMs": 44595,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c31ff17d-935c-406f-8616-fe26d96c53d7",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Update the stale language-service goldens (`goldens/architecture/diagnostics/errors.out`, and `rename/refused.out` with a name that is still refused), and correct the text that still says ids cannot start with L, R, T or B in `architecture.ebnf` (then regenerate `v13/docs/syntax/architecture.md`) and `parser.ts`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 78306,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c31ff17d-935c-406f-8616-fe26d96c53d7",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Update the stale language-service goldens (`goldens/architecture/diagnostics/errors.out`, and `rename/refused.out` with a name that is still refused), and correct the text that still says ids cannot start with L, R, T or B in `architecture.ebnf` (then regenerate `v13/docs/syntax/architecture.md`) and `parser.ts`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 78306,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3b1ab1ae-e711-4b8c-846d-caaa97d0d0b8"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:12:review_examine",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T13:49:34.006Z",
+        "endedAt": "2026-12-22T13:52:13.222Z",
+        "input": {
+          "id": "tool_call_c31ff17d-935c-406f-8616-fe26d96c53d7",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "Update the stale language-service goldens (`goldens/architecture/diagnostics/errors.out`, and `rename/refused.out` with a name that is still refused), and correct the text that still says ids cannot start with L, R, T or B in `architecture.ebnf` (then regenerate `v13/docs/syntax/architecture.md`) and `parser.ts`.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 78306,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e89e3cdc-f8b3-4e68-8d84-93a20e43275f",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 17.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 127.4,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture",
+                    "packages/language-service"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7,
+                "sentence": "Lint found no error in 11 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 159210,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e89e3cdc-f8b3-4e68-8d84-93a20e43275f",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 17.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 127.4,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture",
+                    "packages/language-service"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7,
+                "sentence": "Lint found no error in 11 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 159210,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3c5ea737-9538-42b0-be71-4050dfa06c8a"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:13:late_send_back",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T13:52:13.225Z",
+        "endedAt": "2026-12-22T13:52:13.232Z",
+        "input": {
+          "id": "tool_call_e89e3cdc-f8b3-4e68-8d84-93a20e43275f",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 17.7,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 127.4,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture",
+                    "packages/language-service"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7,
+                "sentence": "Lint found no error in 11 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 159210,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_8c2af0d8-8ef4-477a-becd-e53955cfc2fe",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_8c2af0d8-8ef4-477a-becd-e53955cfc2fe",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b3840178-6c5d-4ecf-8eda-535a59437873"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:14:late_examine",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T13:52:13.232Z",
+        "endedAt": "2026-12-22T13:52:13.238Z",
+        "input": {
+          "id": "tool_call_8c2af0d8-8ef4-477a-becd-e53955cfc2fe",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_5943702d-7b80-4a7b-ae11-d51edd6eb3af",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_5943702d-7b80-4a7b-ae11-d51edd6eb3af",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a19d3b1f-0b7f-47ab-a461-becf42b40699"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:15:re_review",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T13:52:13.239Z",
+        "endedAt": "2026-12-22T13:53:16.213Z",
+        "input": {
+          "id": "tool_call_5943702d-7b80-4a7b-ae11-d51edd6eb3af",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bcdf7e1f-3b53-4413-b728-d43ca7ad92ca",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+            "notes": [
+              "The `T.Direction` branch of `notAnId()` (`parser.ts:410-415`) looks unreachable now that `lex` gives a side only where a side goes, so its reworded message, and the one saying a side cannot be an id, could be removed.",
+              "packages/diagram-architecture/src/language.ts:11` still says `isValidId` refuses a name v12 cannot lex as an id, which no longer holds for `Backend`.",
+              "No `.mmd` fixture under `e2e/diagrams/architecture` has an id starting with a capital `L`, `R`, `T` or `B`, so the PR body should say why none is needed, or one should be added in `nightly-check`.",
+              "parse.spec.ts` covers these ids only in declarations, so a parser-level case with them on both edge ends, after `in` and in `align` would test the rest of what D956 promises."
+            ]
+          },
+          "metadata": {
+            "durationMs": 62958,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bcdf7e1f-3b53-4413-b728-d43ca7ad92ca",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+            "notes": [
+              "The `T.Direction` branch of `notAnId()` (`parser.ts:410-415`) looks unreachable now that `lex` gives a side only where a side goes, so its reworded message, and the one saying a side cannot be an id, could be removed.",
+              "packages/diagram-architecture/src/language.ts:11` still says `isValidId` refuses a name v12 cannot lex as an id, which no longer holds for `Backend`.",
+              "No `.mmd` fixture under `e2e/diagrams/architecture` has an id starting with a capital `L`, `R`, `T` or `B`, so the PR body should say why none is needed, or one should be added in `nightly-check`.",
+              "parse.spec.ts` covers these ids only in declarations, so a parser-level case with them on both edge ends, after `in` and in `align` would test the rest of what D956 promises."
+            ]
+          },
+          "metadata": {
+            "durationMs": 62958,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5b4d6b7d-48c0-465e-8091-5486fac89df2"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:16:commit",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T13:53:16.219Z",
+        "endedAt": "2026-12-22T13:53:16.230Z",
+        "input": {
+          "id": "tool_call_bcdf7e1f-3b53-4413-b728-d43ca7ad92ca",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+            "notes": [
+              "The `T.Direction` branch of `notAnId()` (`parser.ts:410-415`) looks unreachable now that `lex` gives a side only where a side goes, so its reworded message, and the one saying a side cannot be an id, could be removed.",
+              "packages/diagram-architecture/src/language.ts:11` still says `isValidId` refuses a name v12 cannot lex as an id, which no longer holds for `Backend`.",
+              "No `.mmd` fixture under `e2e/diagrams/architecture` has an id starting with a capital `L`, `R`, `T` or `B`, so the PR body should say why none is needed, or one should be added in `nightly-check`.",
+              "parse.spec.ts` covers these ids only in declarations, so a parser-level case with them on both edge ends, after `in` and in `align` would test the rest of what D956 promises."
+            ]
+          },
+          "metadata": {
+            "durationMs": 62958,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c1831008-9400-4427-a02c-a29604011741",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c1831008-9400-4427-a02c-a29604011741",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e5c36829-f12b-48d3-a48a-502afd0a7d0a"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:17:push",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T13:53:16.232Z",
+        "endedAt": "2026-12-22T13:53:16.241Z",
+        "input": {
+          "id": "tool_call_c1831008-9400-4427-a02c-a29604011741",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ac6bfc9d-ee1a-4dd3-8cb7-2d9816d3a22e",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ac6bfc9d-ee1a-4dd3-8cb7-2d9816d3a22e",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_303e605c-9373-4d16-ad4c-f21327376754"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:18:open_pr",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T13:53:16.243Z",
+        "endedAt": "2026-12-22T13:53:16.250Z",
+        "input": {
+          "id": "tool_call_ac6bfc9d-ee1a-4dd3-8cb7-2d9816d3a22e",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b52fb236-8fd4-494f-8261-41a427431a07",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7106",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Reviewer still asks for a change: Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+            "parkStep": "re_review",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b52fb236-8fd4-494f-8261-41a427431a07",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7106",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Reviewer still asks for a change: Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+            "parkStep": "re_review",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f88e49b5-de6b-4385-a82a-181b98f18fb6"
+        ]
+      },
+      {
+        "id": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629:19:final",
+        "runId": "workflow_run_0ed2675b-f805-4a2b-82e0-b2417b607629",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_04e80c7a-a043-47e6-8d16-72fc97a58093",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T13:53:16.251Z",
+        "endedAt": "2026-12-22T13:53:16.251Z",
+        "input": {
+          "branch": "port/7106",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Reviewer still asks for a change: Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+          "parkStep": "re_review",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "output": {
+          "branch": "port/7106",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Reviewer still asks for a change: Make the rules in `packages/diagram-architecture/grammar/architecture.ebnf` accept ids starting with `L`, `R`, `T` or `B` as D956 and the file's own prose say (R-PARSE-9, DESIGN §4.4), run `pnpm regen` for the highlighters and syntax page, normalise only that split in the v12 grammar-lexer gate as D812 did, drop the `HAND_ONLY` exemption, and correct the `parser.ts:19` comment that says the parser accepts and rejects what v12's does.",
+          "parkStep": "re_review",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ff379514-b4fb-49a1-92f8-fb67e6c80b5a",
+          "workflow_checkpoint_3f28cd7b-0c6a-4bb3-bfb5-1cfb50136ce7"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_6221508e-2196-431f-b51f-6ac2598a9f10",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T13:37:48.542Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8c420237-b33b-440c-ac6d-cd193e7b382d",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T13:38:35.077Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_16f828e2-7605-4285-b742-596325cae6f2",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T13:38:37.197Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f5c38cc5-5bb1-4d5f-a769-411d2158efa7",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T13:44:29.197Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f1603764-676e-4806-a906-72abe9592fab",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T13:44:29.201Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e8541ccc-3060-4c2e-beea-9ccf76568888",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T13:44:29.204Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e3641a99-8691-4d5e-93e2-0e6ffff2e243",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T13:44:29.207Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_36ac40f2-a3a9-41d5-a17c-1d14bc348514",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T13:45:38.722Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_de12d546-bb03-4fb0-9526-8b421b043ee4",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T13:46:42.785Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_57c6f252-d551-452f-8657-8ea3d11f14f9",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T13:47:31.078Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8953cbed-b577-452d-9a83-e2cbe000d10a",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T13:48:15.685Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3b1ab1ae-e711-4b8c-846d-caaa97d0d0b8",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T13:49:34.004Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3c5ea737-9538-42b0-be71-4050dfa06c8a",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T13:52:13.224Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b3840178-6c5d-4ecf-8eda-535a59437873",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T13:52:13.232Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a19d3b1f-0b7f-47ab-a461-becf42b40699",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T13:52:13.238Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5b4d6b7d-48c0-465e-8091-5486fac89df2",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T13:53:16.215Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e5c36829-f12b-48d3-a48a-502afd0a7d0a",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T13:53:16.230Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_303e605c-9373-4d16-ad4c-f21327376754",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T13:53:16.241Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f88e49b5-de6b-4385-a82a-181b98f18fb6",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T13:53:16.250Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ff379514-b4fb-49a1-92f8-fb67e6c80b5a",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T13:53:16.253Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_3f28cd7b-0c6a-4bb3-bfb5-1cfb50136ce7",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T13:53:16.255Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7106@5e74f76/port",
+      "runId": "pr:7106@5e74f76/port"
+    }
+  }
+}

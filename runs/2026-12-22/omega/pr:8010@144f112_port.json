@@ -1,0 +1,2437 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T16:25:45.892Z",
+    "updatedAt": "2026-12-22T16:25:45.892Z",
+    "startedAt": "2026-12-22T16:23:59.259Z",
+    "endedAt": "2026-12-22T16:25:45.848Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:8010@144f112",
+        "pr": 8010,
+        "title": "fix(class): reuse declared classes in lollipop relationships",
+        "createdAt": "2026-07-29T16:30:04Z",
+        "diagramType": "class",
+        "author": "JamesNguyen42",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+        },
+        "ownerAnswer": {
+          "pr": 8010,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/8010",
+      "fixturesOutsideType": 0,
+      "checksGreen": true,
+      "blockedCheck": null,
+      "carried": false,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner",
+        "reviewer"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The Reviewer still asks for a change: Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+      "parkStep": "re_review",
+      "proofWritten": true,
+      "proofCarried": false
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:0:input",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T16:10:23.972Z",
+        "endedAt": "2026-12-22T16:10:23.973Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8010@144f112",
+            "pr": 8010,
+            "title": "fix(class): reuse declared classes in lollipop relationships",
+            "createdAt": "2026-07-29T16:30:04Z",
+            "diagramType": "class",
+            "author": "JamesNguyen42",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+            },
+            "ownerAnswer": {
+              "pr": 8010,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8010@144f112",
+            "pr": 8010,
+            "title": "fix(class): reuse declared classes in lollipop relationships",
+            "createdAt": "2026-07-29T16:30:04Z",
+            "diagramType": "class",
+            "author": "JamesNguyen42",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+            },
+            "ownerAnswer": {
+              "pr": 8010,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:1:proof",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T16:10:23.974Z",
+        "endedAt": "2026-12-22T16:11:21.799Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8010@144f112",
+            "pr": 8010,
+            "title": "fix(class): reuse declared classes in lollipop relationships",
+            "createdAt": "2026-07-29T16:30:04Z",
+            "diagramType": "class",
+            "author": "JamesNguyen42",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+            },
+            "ownerAnswer": {
+              "pr": 8010,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The bug still reproduces in v13, which copies v12's always-create-an-interface behaviour for lollipop ends, so the PR gives accepted input a different model than v12's runtime. Under \"v12 decides syntax\" and \"Escalate decisions\" that needs a maintainer's answer as a new `D<n>.md` (D636), and no existing D-id covers it."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_19429fb5-a8bb-47fb-a8bb-c429551c70f1",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 12,
+            "values": 13
+          },
+          "metadata": {
+            "durationMs": 57818,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:2:base_run",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T16:11:21.805Z",
+        "endedAt": "2026-12-22T16:11:23.848Z",
+        "input": {
+          "id": "tool_call_19429fb5-a8bb-47fb-a8bb-c429551c70f1",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 12,
+            "values": 13
+          },
+          "metadata": {
+            "durationMs": 57818,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0ba2bef2-289d-47d8-802e-44579c8f4c6c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2028,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:3:port",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T16:11:23.850Z",
+        "endedAt": "2026-12-22T16:16:54.543Z",
+        "input": {
+          "id": "tool_call_0ba2bef2-289d-47d8-802e-44579c8f4c6c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2028,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_293a4022-25bb-4e18-aea9-9cb8b77126fe",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 330686,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:4:proof_again",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T16:16:54.545Z",
+        "endedAt": "2026-12-22T16:16:54.549Z",
+        "input": {
+          "id": "tool_call_293a4022-25bb-4e18-aea9-9cb8b77126fe",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 330686,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_cc981ad3-7290-464d-94b1-6918d94ebc4a",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:5:base_again",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T16:16:54.549Z",
+        "endedAt": "2026-12-22T16:16:54.553Z",
+        "input": {
+          "id": "tool_call_cc981ad3-7290-464d-94b1-6918d94ebc4a",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_71c10d0c-8c43-4014-a2b6-3e77bce756f2",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:6:port_again",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T16:16:54.553Z",
+        "endedAt": "2026-12-22T16:16:54.556Z",
+        "input": {
+          "id": "tool_call_71c10d0c-8c43-4014-a2b6-3e77bce756f2",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_fef2501f-15fc-4ec2-a018-c330bba25c7d",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:7:examine",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T16:16:54.557Z",
+        "endedAt": "2026-12-22T16:17:29.957Z",
+        "input": {
+          "id": "tool_call_fef2501f-15fc-4ec2-a018-c330bba25c7d",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_5fd9429f-d254-4001-a88a-614dafeac9da",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 19.3,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 209.9,
+                "sentence": "The program rewrote the v12 capture of class in 209.9 seconds, as the Porter asked.",
+                "data": {
+                  "type": "class",
+                  "seconds": 209.9,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 15.3,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 9.2,
+                "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D965.md is there, in the decisions format, and every divergence entry the port added cites D965.",
+                "data": {
+                  "decision": "D965",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings\u000aError: Snapshot `layered over parser-produced class graphs > lays out every corpus graph validly, nested and flat, and records crossings 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-8010/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-8010/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-8010/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-8010/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-8010/packages/conformance/src/class-layout.spec.ts:223:23"
+          },
+          "metadata": {
+            "durationMs": 35395,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:8:send_back",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T16:17:29.959Z",
+        "endedAt": "2026-12-22T16:21:35.959Z",
+        "input": {
+          "id": "tool_call_5fd9429f-d254-4001-a88a-614dafeac9da",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 19.3,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 209.9,
+                "sentence": "The program rewrote the v12 capture of class in 209.9 seconds, as the Porter asked.",
+                "data": {
+                  "type": "class",
+                  "seconds": 209.9,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 15.3,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 9.2,
+                "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 4.2,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D965.md is there, in the decisions format, and every divergence entry the port added cites D965.",
+                "data": {
+                  "decision": "D965",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings\u000aError: Snapshot `layered over parser-produced class graphs > lays out every corpus graph validly, nested and flat, and records crossings 1` mismatched\u000a    at assertMatchResult (file://<worktrees>/pr-8010/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-8010/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3883:10)\u000a    at Proxy.<anonymous> (file://<worktrees>/pr-8010/node_modules/.pnpm/@vitest+expect@4.1.12/node_modules/@vitest/expect/dist/index.js:1156:15)\u000a    at Proxy.methodWrapper (file://<worktrees>/pr-8010/node_modules/.pnpm/chai@6.3.0/node_modules/chai/index.js:1737:25)\u000a    at <worktrees>/pr-8010/packages/conformance/src/class-layout.spec.ts:223:23"
+          },
+          "metadata": {
+            "durationMs": 35395,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_dcf9bb44-ba10-4bfe-b636-98a20fe697e5",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/diagram-class, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 245992,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:9:re_examine",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T16:21:35.962Z",
+        "endedAt": "2026-12-22T16:22:09.968Z",
+        "input": {
+          "id": "tool_call_dcf9bb44-ba10-4bfe-b636-98a20fe697e5",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/diagram-class, packages/conformance/src/class found 1 failed test the pin did not have: packages/conformance/src/class-layout.spec.ts > layered over parser-produced class graphs lays out every corpus graph validly, nested and flat, and records crossings.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 245992,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f8428a93-acfb-4413-a162-a1bb2c644bc8",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 206.4,
+                "sentence": "The program rewrote the v12 capture of class in 206.4 seconds, as the Porter asked.",
+                "data": {
+                  "type": "class",
+                  "seconds": 206.4,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 15,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 9.3,
+                "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 3,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D965.md is there, in the decisions format, and every divergence entry the port added cites D965.",
+                "data": {
+                  "decision": "D965",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 33999,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:10:review",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T16:22:09.972Z",
+        "endedAt": "2026-12-22T16:22:44.876Z",
+        "input": {
+          "id": "tool_call_f8428a93-acfb-4413-a162-a1bb2c644bc8",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 206.4,
+                "sentence": "The program rewrote the v12 capture of class in 206.4 seconds, as the Porter asked.",
+                "data": {
+                  "type": "class",
+                  "seconds": 206.4,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.2,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 15,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 9.3,
+                "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 3,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D965.md is there, in the decisions format, and every divergence entry the port added cites D965.",
+                "data": {
+                  "decision": "D965",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 33999,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7c390ba3-4fa3-4110-b2be-5fc21aecf330",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "In `packages/diagram-class/src/parser/parser.ts`, make a lollipop end that reuses a declared class a `ClassRef` with a `class` reference symbol instead of an `InterfaceRef` with a non-existent `interfaceId`, update the comments there and in `ast.ts`, and add a parser spec for its AST and symbols.",
+            "notes": [
+              "endOf` in `layout/prepare.ts:385` looks up interface ids first for a lollipop end, so a reused class literally named `interface0` is joined to another relationship's synthetic `interface0` node.",
+              "packages/docs/syntax/classDiagram.md` still says each lollipop interface is unique and not shared, and could say that a class declared earlier is reused.",
+              "With `A ()-- A` and `A` undeclared, the other end creates `A` first, so the lollipop end is now a self-loop where v12 drew an interface; no test or doc mentions this.",
+              "No test covers the generic name (`A~T~`) or the \"declared by an earlier relationship\" case that D965 describes."
+            ]
+          },
+          "metadata": {
+            "durationMs": 34885,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6d6d4adb-f637-47aa-8547-b926301da9f6"
+        ]
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:11:review_send_back",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T16:23:59.259Z",
+        "endedAt": "2026-12-22T16:24:33.851Z",
+        "input": {
+          "id": "tool_call_7c390ba3-4fa3-4110-b2be-5fc21aecf330",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "In `packages/diagram-class/src/parser/parser.ts`, make a lollipop end that reuses a declared class a `ClassRef` with a `class` reference symbol instead of an `InterfaceRef` with a non-existent `interfaceId`, update the comments there and in `ast.ts`, and add a parser spec for its AST and symbols.",
+            "notes": [
+              "endOf` in `layout/prepare.ts:385` looks up interface ids first for a lollipop end, so a reused class literally named `interface0` is joined to another relationship's synthetic `interface0` node.",
+              "packages/docs/syntax/classDiagram.md` still says each lollipop interface is unique and not shared, and could say that a class declared earlier is reused.",
+              "With `A ()-- A` and `A` undeclared, the other end creates `A` first, so the lollipop end is now a self-loop where v12 drew an interface; no test or doc mentions this.",
+              "No test covers the generic name (`A~T~`) or the \"declared by an earlier relationship\" case that D965 describes."
+            ]
+          },
+          "metadata": {
+            "durationMs": 34885,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4ad79add-f639-4354-8e90-7bf84b04753e",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "In `packages/diagram-class/src/parser/parser.ts`, make a lollipop end that reuses a declared class a `ClassRef` with a `class` reference symbol instead of an `InterfaceRef` with a non-existent `interfaceId`, update the comments there and in `ast.ts`, and add a parser spec for its AST and symbols.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 34590,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4ad79add-f639-4354-8e90-7bf84b04753e",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "In `packages/diagram-class/src/parser/parser.ts`, make a lollipop end that reuses a declared class a `ClassRef` with a `class` reference symbol instead of an `InterfaceRef` with a non-existent `interfaceId`, update the comments there and in `ast.ts`, and add a parser spec for its AST and symbols.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 34590,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8fcbba80-bd0e-4495-a59e-f88b62ec3356"
+        ]
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:12:review_examine",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T16:24:33.853Z",
+        "endedAt": "2026-12-22T16:25:07.513Z",
+        "input": {
+          "id": "tool_call_4ad79add-f639-4354-8e90-7bf84b04753e",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "In `packages/diagram-class/src/parser/parser.ts`, make a lollipop end that reuses a declared class a `ClassRef` with a `class` reference symbol instead of an `InterfaceRef` with a non-existent `interfaceId`, update the comments there and in `ast.ts`, and add a parser spec for its AST and symbols.",
+            "by": "reviewer"
+          },
+          "metadata": {
+            "durationMs": 34590,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b7eb1cb8-7038-4e39-baae-68d790c6fb3b",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 0.9,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 16.1,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 9.1,
+                "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 2.9,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D965.md is there, in the decisions format, and every divergence entry the port added cites D965.",
+                "data": {
+                  "decision": "D965",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 33653,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b7eb1cb8-7038-4e39-baae-68d790c6fb3b",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 0.9,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 16.1,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 9.1,
+                "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 2.9,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D965.md is there, in the decisions format, and every divergence entry the port added cites D965.",
+                "data": {
+                  "decision": "D965",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 33653,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5ded7c91-88f3-4ca5-859c-d5ae7eb1c204"
+        ]
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:13:late_send_back",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T16:25:07.515Z",
+        "endedAt": "2026-12-22T16:25:07.518Z",
+        "input": {
+          "id": "tool_call_b7eb1cb8-7038-4e39-baae-68d790c6fb3b",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 0.9,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 4.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 16.1,
+                "sentence": "The types check of packages/conformance, packages/diagram-class found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 9.1,
+                "sentence": "The package tests of packages/diagram-class, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 2.9,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D965.md is there, in the decisions format, and every divergence entry the port added cites D965.",
+                "data": {
+                  "decision": "D965",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 33653,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_af34e98b-3d09-47e0-a008-262b8e5514bb",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_af34e98b-3d09-47e0-a008-262b8e5514bb",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4de64edc-e2ab-467b-9366-b06fc4bb8776"
+        ]
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:14:late_examine",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T16:25:07.519Z",
+        "endedAt": "2026-12-22T16:25:07.522Z",
+        "input": {
+          "id": "tool_call_af34e98b-3d09-47e0-a008-262b8e5514bb",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_fd19eff9-7d18-41fa-84d1-6e2d389f4608",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_fd19eff9-7d18-41fa-84d1-6e2d389f4608",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_dc3722f1-3779-49be-9ff9-6783272cb76c"
+        ]
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:15:re_review",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T16:25:07.522Z",
+        "endedAt": "2026-12-22T16:25:45.815Z",
+        "input": {
+          "id": "tool_call_fd19eff9-7d18-41fa-84d1-6e2d389f4608",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": true,
+            "fixturesOutsideType": 0,
+            "sentence": "The proof passes and nothing was weakened.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2026f154-771b-4f9c-a5f9-c076686524e1",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+            "notes": [
+              "The arrow hover (`packages/diagram-class/src/facet/hover.ts:136-137`) has the same id lookup, and its comment \"A lollipop end is an interface node\" is no longer always true.",
+              "packages/docs/syntax/classDiagram.md` still says each lollipop interface is unique and not meant to be shared; one sentence on reusing a declared class would help users.",
+              "The `ClassEdgeKind` comment at `packages/diagram-class/src/layout/prepare.ts:109` still describes `lollipop` as a relationship with an interface at one end.",
+              "No test covers the `A~T~` name reading or the self-relation `A ()-- A`, though D965 states the first and the `interfaceEnds` comment states the second."
+            ]
+          },
+          "metadata": {
+            "durationMs": 38281,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2026f154-771b-4f9c-a5f9-c076686524e1",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+            "notes": [
+              "The arrow hover (`packages/diagram-class/src/facet/hover.ts:136-137`) has the same id lookup, and its comment \"A lollipop end is an interface node\" is no longer always true.",
+              "packages/docs/syntax/classDiagram.md` still says each lollipop interface is unique and not meant to be shared; one sentence on reusing a declared class would help users.",
+              "The `ClassEdgeKind` comment at `packages/diagram-class/src/layout/prepare.ts:109` still describes `lollipop` as a relationship with an interface at one end.",
+              "No test covers the `A~T~` name reading or the self-relation `A ()-- A`, though D965 states the first and the `interfaceEnds` comment states the second."
+            ]
+          },
+          "metadata": {
+            "durationMs": 38281,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e660dc97-d31c-460b-a830-d693098dbda8"
+        ]
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:16:commit",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T16:25:45.819Z",
+        "endedAt": "2026-12-22T16:25:45.829Z",
+        "input": {
+          "id": "tool_call_2026f154-771b-4f9c-a5f9-c076686524e1",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "fix",
+            "note": "Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+            "notes": [
+              "The arrow hover (`packages/diagram-class/src/facet/hover.ts:136-137`) has the same id lookup, and its comment \"A lollipop end is an interface node\" is no longer always true.",
+              "packages/docs/syntax/classDiagram.md` still says each lollipop interface is unique and not meant to be shared; one sentence on reusing a declared class would help users.",
+              "The `ClassEdgeKind` comment at `packages/diagram-class/src/layout/prepare.ts:109` still describes `lollipop` as a relationship with an interface at one end.",
+              "No test covers the `A~T~` name reading or the self-relation `A ()-- A`, though D965 states the first and the `interfaceEnds` comment states the second."
+            ]
+          },
+          "metadata": {
+            "durationMs": 38281,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_5b83e1eb-694b-491b-ada2-7614e77efbf1",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_5b83e1eb-694b-491b-ada2-7614e77efbf1",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_67e0a6ff-c940-4c44-80cd-429a980f6dd4"
+        ]
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:17:push",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T16:25:45.831Z",
+        "endedAt": "2026-12-22T16:25:45.837Z",
+        "input": {
+          "id": "tool_call_5b83e1eb-694b-491b-ada2-7614e77efbf1",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_94650691-f3b3-4a69-a58b-d2b040859551",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_94650691-f3b3-4a69-a58b-d2b040859551",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2a758c34-65bd-47c9-b579-6b2cc067e9aa"
+        ]
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:18:open_pr",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T16:25:45.838Z",
+        "endedAt": "2026-12-22T16:25:45.845Z",
+        "input": {
+          "id": "tool_call_94650691-f3b3-4a69-a58b-d2b040859551",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_95d31713-cc34-4a70-8240-1c4b094fab3d",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8010",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Reviewer still asks for a change: Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+            "parkStep": "re_review",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_95d31713-cc34-4a70-8240-1c4b094fab3d",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8010",
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "blockedCheck": null,
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner",
+              "reviewer"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Reviewer still asks for a change: Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+            "parkStep": "re_review",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ae5df273-64a7-4ef4-9a7f-054b4bbfec01"
+        ]
+      },
+      {
+        "id": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7:19:final",
+        "runId": "workflow_run_8029a5fe-0b4a-426c-8519-f72d7854d6b7",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ba8f305f-60bc-4703-8703-7be0dfd0618e",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T16:25:45.846Z",
+        "endedAt": "2026-12-22T16:25:45.846Z",
+        "input": {
+          "branch": "port/8010",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Reviewer still asks for a change: Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+          "parkStep": "re_review",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "output": {
+          "branch": "port/8010",
+          "fixturesOutsideType": 0,
+          "checksGreen": true,
+          "blockedCheck": null,
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner",
+            "reviewer"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Reviewer still asks for a change: Make `endOf` in `packages/diagram-class/src/layout/prepare.ts` tell a reused class from a synthetic interface at a lollipop end (for example with a marker on the relation end), correct its now-untrue comment, and add a test where a declared `class interface0` is itself a lollipop end beside a synthetic `interface0`.",
+          "parkStep": "re_review",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_86f81a38-444a-4916-92fb-82dbecc42c7c",
+          "workflow_checkpoint_1f5f1f33-d5e4-461a-b1ed-ed76510ec103"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_6d6d4adb-f637-47aa-8547-b926301da9f6",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T16:22:44.878Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8fcbba80-bd0e-4495-a59e-f88b62ec3356",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T16:24:33.852Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5ded7c91-88f3-4ca5-859c-d5ae7eb1c204",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T16:25:07.514Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4de64edc-e2ab-467b-9366-b06fc4bb8776",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T16:25:07.518Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_dc3722f1-3779-49be-9ff9-6783272cb76c",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T16:25:07.522Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e660dc97-d31c-460b-a830-d693098dbda8",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T16:25:45.817Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_67e0a6ff-c940-4c44-80cd-429a980f6dd4",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T16:25:45.829Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2a758c34-65bd-47c9-b579-6b2cc067e9aa",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T16:25:45.837Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ae5df273-64a7-4ef4-9a7f-054b4bbfec01",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T16:25:45.845Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_86f81a38-444a-4916-92fb-82dbecc42c7c",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T16:25:45.847Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_1f5f1f33-d5e4-461a-b1ed-ed76510ec103",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T16:25:45.848Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8010@144f112/port",
+      "runId": "pr:8010@144f112/port"
+    }
+  }
+}

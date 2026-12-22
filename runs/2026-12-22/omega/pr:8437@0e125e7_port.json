@@ -1,0 +1,786 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_c49784ae-ff5d-4115-b23a-86cb93195890",
+    "status": "failed",
+    "createdAt": "2026-12-22T18:31:41.018Z",
+    "updatedAt": "2026-12-22T18:31:41.018Z",
+    "startedAt": "2026-12-22T18:30:10.472Z",
+    "endedAt": "2026-12-22T18:31:40.160Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:8437@0e125e7",
+        "pr": 8437,
+        "title": "feat(mindmap): support accTitle and accDescr",
+        "createdAt": "2026-10-14T03:16:01Z",
+        "diagramType": "mindmap",
+        "author": "ninadsutrave",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+        },
+        "ownerAnswer": {
+          "pr": 8437,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+        }
+      }
+    },
+    "output": {
+      "error": "Tirion did not finish the send_back step of pr:8437@0e125e7 (failed)."
+    },
+    "supersteps": 9,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1:0:input",
+        "runId": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c49784ae-ff5d-4115-b23a-86cb93195890",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T18:11:03.003Z",
+        "endedAt": "2026-12-22T18:11:03.004Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8437@0e125e7",
+            "pr": 8437,
+            "title": "feat(mindmap): support accTitle and accDescr",
+            "createdAt": "2026-10-14T03:16:01Z",
+            "diagramType": "mindmap",
+            "author": "ninadsutrave",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+            },
+            "ownerAnswer": {
+              "pr": 8437,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8437@0e125e7",
+            "pr": 8437,
+            "title": "feat(mindmap): support accTitle and accDescr",
+            "createdAt": "2026-10-14T03:16:01Z",
+            "diagramType": "mindmap",
+            "author": "ninadsutrave",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+            },
+            "ownerAnswer": {
+              "pr": 8437,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1:1:proof",
+        "runId": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c49784ae-ff5d-4115-b23a-86cb93195890",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T18:11:03.005Z",
+        "endedAt": "2026-12-22T18:12:12.070Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8437@0e125e7",
+            "pr": 8437,
+            "title": "feat(mindmap): support accTitle and accDescr",
+            "createdAt": "2026-10-14T03:16:01Z",
+            "diagramType": "mindmap",
+            "author": "ninadsutrave",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+            },
+            "ownerAnswer": {
+              "pr": 8437,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v12's runtime rejects `accTitle` and `accDescr` in mindmap and v13 mirrors that, so porting would make v13 accept input v12 rejects. That is new syntax with no D-id approving it, so it needs a maintainer's `D<n>.md` under \"v12 decides syntax\" and \"Escalate decisions\"."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7ca5a49f-daee-456c-9989-025fbee2f52b",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 12,
+            "values": 12
+          },
+          "metadata": {
+            "durationMs": 69050,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1:2:base_run",
+        "runId": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c49784ae-ff5d-4115-b23a-86cb93195890",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T18:12:12.073Z",
+        "endedAt": "2026-12-22T18:12:14.275Z",
+        "input": {
+          "id": "tool_call_7ca5a49f-daee-456c-9989-025fbee2f52b",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 12,
+            "values": 12
+          },
+          "metadata": {
+            "durationMs": 69050,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_8babba8a-d876-403b-95cb-f725bf293373",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2196,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1:3:port",
+        "runId": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c49784ae-ff5d-4115-b23a-86cb93195890",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T18:19:21.171Z",
+        "endedAt": "2026-12-22T18:24:36.144Z",
+        "input": {
+          "id": "tool_call_8babba8a-d876-403b-95cb-f725bf293373",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2196,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_cdedd0b2-105a-4dc9-b245-f12fffcc0f30",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 314969,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1:4:proof_again",
+        "runId": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c49784ae-ff5d-4115-b23a-86cb93195890",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T18:24:36.150Z",
+        "endedAt": "2026-12-22T18:24:36.160Z",
+        "input": {
+          "id": "tool_call_cdedd0b2-105a-4dc9-b245-f12fffcc0f30",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 314969,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_8ed44a95-5915-48ff-a715-278a0ede58b9",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1:5:base_again",
+        "runId": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c49784ae-ff5d-4115-b23a-86cb93195890",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T18:24:36.161Z",
+        "endedAt": "2026-12-22T18:24:36.165Z",
+        "input": {
+          "id": "tool_call_8ed44a95-5915-48ff-a715-278a0ede58b9",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6ff7755b-93b1-4240-9b23-a3c9c58743b3",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1:6:port_again",
+        "runId": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c49784ae-ff5d-4115-b23a-86cb93195890",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T18:24:36.165Z",
+        "endedAt": "2026-12-22T18:24:36.168Z",
+        "input": {
+          "id": "tool_call_6ff7755b-93b1-4240-9b23-a3c9c58743b3",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4d83db61-e352-4877-9336-a58a5dddb32b",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1:7:examine",
+        "runId": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c49784ae-ff5d-4115-b23a-86cb93195890",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T18:24:36.169Z",
+        "endedAt": "2026-12-22T18:25:50.490Z",
+        "input": {
+          "id": "tool_call_4d83db61-e352-4877-9336-a58a5dddb32b",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_52347fab-76cb-41b8-b856-1ebf43d9f6f2",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/mindmap, packages/diagram-mindmap, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/conformance/src/mindmap/lexer-parity.spec.ts > mindmap lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/mindmap/grammar/differential.spec.ts > mindmap grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/mindmap/grammar/grammar-lexer.spec.ts > mindmap grammar lexer emits the jison token stream; packages/conformance/src/mindmap/grammar/sentences.spec.ts > mindmap grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 24.1,
+                "sentence": "The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 47,
+                "sentence": "The program rewrote the v12 capture of mindmap in 47 seconds, as the Porter asked.",
+                "data": {
+                  "type": "mindmap",
+                  "seconds": 47,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 6.6,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.7,
+                "sentence": "The types check of packages/diagram-mindmap was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 25,
+                "sentence": "The types check of packages/conformance, packages/diagram-mindmap, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-mindmap",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 9.4,
+                "sentence": "The package tests of packages/conformance/src/mindmap were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/mindmap"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 2.3,
+                "sentence": "The package tests of packages/diagram-mindmap were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-mindmap"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 15,
+                "sentence": "The package tests of packages/conformance/src/mindmap, packages/diagram-mindmap, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/conformance/src/mindmap/lexer-parity.spec.ts > mindmap lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/mindmap/grammar/differential.spec.ts > mindmap grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/mindmap/grammar/grammar-lexer.spec.ts > mindmap grammar lexer emits the jison token stream; packages/conformance/src/mindmap/grammar/sentences.spec.ts > mindmap grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/mindmap",
+                    "packages/diagram-mindmap",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 4,
+                  "failed": [
+                    "packages/conformance/src/mindmap/lexer-parity.spec.ts > mindmap lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings",
+                    "packages/conformance/src/mindmap/grammar/differential.spec.ts > mindmap grammar differential agrees with the hand-written parser and mermaid@12 over the corpus",
+                    "packages/conformance/src/mindmap/grammar/grammar-lexer.spec.ts > mindmap grammar lexer emits the jison token stream",
+                    "packages/conformance/src/mindmap/grammar/sentences.spec.ts > mindmap grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 10.3,
+                "sentence": "Lint found no error in 11 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside mindmap.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D971.md is there, in the decisions format, and every divergence entry the port added cites D971.",
+                "data": {
+                  "decision": "D971",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/mindmap/lexer-parity.spec.ts > mindmap lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings\u000aAssertionError: expected 114 to be 113 // Object.is equality\u000a    at <worktrees>/pr-8437/packages/conformance/src/mindmap/lexer-parity.spec.ts:90:17\u000a    at async file://<worktrees>/pr-8437/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/mindmap/grammar/differential.spec.ts > mindmap grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aAssertionError: expected [ …(4) ] to deeply equal []\u000a    at <worktrees>/pr-8437/packages/conformance/src/mindmap/grammar/differential.spec.ts:40:32\u000a    at async file://<worktrees>/pr-8437/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/mindmap/grammar/grammar-lexer.spec.ts > mindmap grammar lexer emits the jison token stream\u000aAssertionError: expected [ …(4) ] to deeply equal []\u000a    at <worktrees>/pr-8437/packages/conformance/src/mindmap/grammar/grammar-lexer.spec.ts:45:32\u000a    at async file://<worktrees>/pr-8437/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/mindmap/grammar/sentences.spec.ts > mindmap grammar differential (generated sentences) agrees on generated sentences\u000aAssertionError: expected [ …(30) ] to deeply equal []\u000a    at checkSentences (<worktrees>/pr-8437/packages/conformance/src/grammar-sentences.ts:78:30)\u000a    at <worktrees>/pr-8437/packages/conformance/src/mindmap/grammar/sentences.spec.ts:17:7\u000a    at async file://<worktrees>/pr-8437/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 74305,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_901c7237-ddb3-48cd-b8a5-a46479ad5588"
+        ]
+      },
+      {
+        "id": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1:8:send_back",
+        "runId": "workflow_run_40dc10a3-2305-4ad2-a99d-0f19a2c627d1",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_c49784ae-ff5d-4115-b23a-86cb93195890",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "failed",
+        "superstep": 8,
+        "startedAt": "2026-12-22T18:30:10.472Z",
+        "endedAt": "2026-12-22T18:31:40.099Z",
+        "input": {
+          "id": "tool_call_52347fab-76cb-41b8-b856-1ebf43d9f6f2",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/mindmap, packages/diagram-mindmap, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/conformance/src/mindmap/lexer-parity.spec.ts > mindmap lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/mindmap/grammar/differential.spec.ts > mindmap grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/mindmap/grammar/grammar-lexer.spec.ts > mindmap grammar lexer emits the jison token stream; packages/conformance/src/mindmap/grammar/sentences.spec.ts > mindmap grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 3.6,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 24.1,
+                "sentence": "The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 47,
+                "sentence": "The program rewrote the v12 capture of mindmap in 47 seconds, as the Porter asked.",
+                "data": {
+                  "type": "mindmap",
+                  "seconds": 47,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 6.6,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.7,
+                "sentence": "The types check of packages/diagram-mindmap was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 25,
+                "sentence": "The types check of packages/conformance, packages/diagram-mindmap, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-mindmap",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 9.4,
+                "sentence": "The package tests of packages/conformance/src/mindmap were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/mindmap"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 2.3,
+                "sentence": "The package tests of packages/diagram-mindmap were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-mindmap"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 15,
+                "sentence": "The package tests of packages/conformance/src/mindmap, packages/diagram-mindmap, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/conformance/src/mindmap/lexer-parity.spec.ts > mindmap lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings; packages/conformance/src/mindmap/grammar/differential.spec.ts > mindmap grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/mindmap/grammar/grammar-lexer.spec.ts > mindmap grammar lexer emits the jison token stream; packages/conformance/src/mindmap/grammar/sentences.spec.ts > mindmap grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/mindmap",
+                    "packages/diagram-mindmap",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 4,
+                  "failed": [
+                    "packages/conformance/src/mindmap/lexer-parity.spec.ts > mindmap lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings",
+                    "packages/conformance/src/mindmap/grammar/differential.spec.ts > mindmap grammar differential agrees with the hand-written parser and mermaid@12 over the corpus",
+                    "packages/conformance/src/mindmap/grammar/grammar-lexer.spec.ts > mindmap grammar lexer emits the jison token stream",
+                    "packages/conformance/src/mindmap/grammar/sentences.spec.ts > mindmap grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 10.3,
+                "sentence": "Lint found no error in 11 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside mindmap.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D971.md is there, in the decisions format, and every divergence entry the port added cites D971.",
+                "data": {
+                  "decision": "D971",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/mindmap/lexer-parity.spec.ts > mindmap lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures and the v12 spec strings\u000aAssertionError: expected 114 to be 113 // Object.is equality\u000a    at <worktrees>/pr-8437/packages/conformance/src/mindmap/lexer-parity.spec.ts:90:17\u000a    at async file://<worktrees>/pr-8437/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/mindmap/grammar/differential.spec.ts > mindmap grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aAssertionError: expected [ …(4) ] to deeply equal []\u000a    at <worktrees>/pr-8437/packages/conformance/src/mindmap/grammar/differential.spec.ts:40:32\u000a    at async file://<worktrees>/pr-8437/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/mindmap/grammar/grammar-lexer.spec.ts > mindmap grammar lexer emits the jison token stream\u000aAssertionError: expected [ …(4) ] to deeply equal []\u000a    at <worktrees>/pr-8437/packages/conformance/src/mindmap/grammar/grammar-lexer.spec.ts:45:32\u000a    at async file://<worktrees>/pr-8437/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/mindmap/grammar/sentences.spec.ts > mindmap grammar differential (generated sentences) agrees on generated sentences\u000aAssertionError: expected [ …(30) ] to deeply equal []\u000a    at checkSentences (<worktrees>/pr-8437/packages/conformance/src/grammar-sentences.ts:78:30)\u000a    at <worktrees>/pr-8437/packages/conformance/src/mindmap/grammar/sentences.spec.ts:17:7\u000a    at async file://<worktrees>/pr-8437/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 74305,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "error": "Tirion did not finish the send_back step of pr:8437@0e125e7 (failed).",
+        "checkpointIds": [
+          "workflow_checkpoint_08eb1649-f09e-4d52-8a49-c97303fa1562"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_901c7237-ddb3-48cd-b8a5-a46479ad5588",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T18:25:50.497Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_08eb1649-f09e-4d52-8a49-c97303fa1562",
+        "phase": "failed",
+        "superstep": 8,
+        "createdAt": "2026-12-22T18:31:40.109Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8437@0e125e7/port",
+      "runId": "pr:8437@0e125e7/port"
+    }
+  }
+}

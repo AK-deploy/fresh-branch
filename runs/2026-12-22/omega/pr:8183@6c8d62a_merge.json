@@ -1,0 +1,688 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d",
+    "workflowId": "fresh-branch-merge",
+    "traceId": "trace_6941a4c5-7638-4987-90ed-532f7ade3204",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T16:53:15.282Z",
+    "updatedAt": "2026-12-22T16:53:15.282Z",
+    "startedAt": "2026-12-22T16:53:13.747Z",
+    "endedAt": "2026-12-22T16:53:15.191Z",
+    "input": {
+      "prNumber": 8,
+      "headSha": "f4fe167183b519943f5fdc7181b1c6a41537956c",
+      "candidate": {
+        "pr": 8183,
+        "gatePassed": true,
+        "proofCarried": false,
+        "fixturesOutsideType": 0,
+        "checksGreen": true,
+        "downgraded": false
+      },
+      "ticks": {
+        "prs": [],
+        "oneRunBox": true
+      },
+      "cap": 5,
+      "mergedSoFar": 1,
+      "round": 2,
+      "tickTime": "18:09",
+      "item": {
+        "id": "pr:8183@6c8d62a",
+        "pr": 8183,
+        "title": "fix(flowchart): warn when a click callback is ignored",
+        "createdAt": "2026-08-31T14:45:42Z",
+        "diagramType": "flowchart",
+        "author": "Kjubikstronk"
+      }
+    },
+    "output": {
+      "merged": false,
+      "reason": "proof_rewritten",
+      "sentence": "The proof was rewritten, so only a tick on this port covers it."
+    },
+    "supersteps": 7,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d:0:input",
+        "runId": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_6941a4c5-7638-4987-90ed-532f7ade3204",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T16:53:13.747Z",
+        "endedAt": "2026-12-22T16:53:13.748Z",
+        "input": {
+          "prNumber": 8,
+          "headSha": "f4fe167183b519943f5fdc7181b1c6a41537956c",
+          "candidate": {
+            "pr": 8183,
+            "gatePassed": true,
+            "proofCarried": false,
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "downgraded": false
+          },
+          "ticks": {
+            "prs": [],
+            "oneRunBox": true
+          },
+          "cap": 5,
+          "mergedSoFar": 1,
+          "round": 2,
+          "tickTime": "18:09",
+          "item": {
+            "id": "pr:8183@6c8d62a",
+            "pr": 8183,
+            "title": "fix(flowchart): warn when a click callback is ignored",
+            "createdAt": "2026-08-31T14:45:42Z",
+            "diagramType": "flowchart",
+            "author": "Kjubikstronk"
+          }
+        },
+        "output": {
+          "prNumber": 8,
+          "headSha": "f4fe167183b519943f5fdc7181b1c6a41537956c",
+          "candidate": {
+            "pr": 8183,
+            "gatePassed": true,
+            "proofCarried": false,
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "downgraded": false
+          },
+          "ticks": {
+            "prs": [],
+            "oneRunBox": true
+          },
+          "cap": 5,
+          "mergedSoFar": 1,
+          "round": 2,
+          "tickTime": "18:09",
+          "item": {
+            "id": "pr:8183@6c8d62a",
+            "pr": 8183,
+            "title": "fix(flowchart): warn when a click callback is ignored",
+            "createdAt": "2026-08-31T14:45:42Z",
+            "diagramType": "flowchart",
+            "author": "Kjubikstronk"
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c111ad31-503d-4816-afc3-cf7384faafbc"
+        ]
+      },
+      {
+        "id": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d:1:check",
+        "runId": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_6941a4c5-7638-4987-90ed-532f7ade3204",
+        "nodeId": "check",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T16:53:13.749Z",
+        "endedAt": "2026-12-22T16:53:15.160Z",
+        "input": {
+          "prNumber": 8,
+          "headSha": "f4fe167183b519943f5fdc7181b1c6a41537956c",
+          "candidate": {
+            "pr": 8183,
+            "gatePassed": true,
+            "proofCarried": false,
+            "fixturesOutsideType": 0,
+            "checksGreen": true,
+            "downgraded": false
+          },
+          "ticks": {
+            "prs": [],
+            "oneRunBox": true
+          },
+          "cap": 5,
+          "mergedSoFar": 1,
+          "round": 2,
+          "tickTime": "18:09",
+          "item": {
+            "id": "pr:8183@6c8d62a",
+            "pr": 8183,
+            "title": "fix(flowchart): warn when a click callback is ignored",
+            "createdAt": "2026-08-31T14:45:42Z",
+            "diagramType": "flowchart",
+            "author": "Kjubikstronk"
+          }
+        },
+        "output": {
+          "id": "tool_call_01d69426-aafb-4f6f-8a66-1dd1082e9e99",
+          "name": "check",
+          "ok": true,
+          "content": {
+            "allowed": false,
+            "reason": "proof_rewritten",
+            "sentence": "The proof was rewritten, so only a tick on this port covers it."
+          },
+          "metadata": {
+            "durationMs": 1396,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_01d69426-aafb-4f6f-8a66-1dd1082e9e99",
+          "name": "check",
+          "ok": true,
+          "content": {
+            "allowed": false,
+            "reason": "proof_rewritten",
+            "sentence": "The proof was rewritten, so only a tick on this port covers it."
+          },
+          "metadata": {
+            "durationMs": 1396,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7f50a633-405b-45df-a022-f0371d78da6d"
+        ]
+      },
+      {
+        "id": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d:2:trial",
+        "runId": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_6941a4c5-7638-4987-90ed-532f7ade3204",
+        "nodeId": "trial",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T16:53:15.162Z",
+        "endedAt": "2026-12-22T16:53:15.172Z",
+        "input": {
+          "id": "tool_call_01d69426-aafb-4f6f-8a66-1dd1082e9e99",
+          "name": "check",
+          "ok": true,
+          "content": {
+            "allowed": false,
+            "reason": "proof_rewritten",
+            "sentence": "The proof was rewritten, so only a tick on this port covers it."
+          },
+          "metadata": {
+            "durationMs": 1396,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_70b21b70-ab89-4170-9b3f-df7c54990a47",
+          "name": "trial",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_70b21b70-ab89-4170-9b3f-df7c54990a47",
+          "name": "trial",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b190a1ab-8519-40d3-87e7-178ce7a41f34"
+        ]
+      },
+      {
+        "id": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d:3:ready",
+        "runId": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_6941a4c5-7638-4987-90ed-532f7ade3204",
+        "nodeId": "ready",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T16:53:15.172Z",
+        "endedAt": "2026-12-22T16:53:15.178Z",
+        "input": {
+          "id": "tool_call_70b21b70-ab89-4170-9b3f-df7c54990a47",
+          "name": "trial",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ee0f965e-aa82-436d-b9d5-85f2c46f79e4",
+          "name": "ready",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ee0f965e-aa82-436d-b9d5-85f2c46f79e4",
+          "name": "ready",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2f9c7e6d-c6cb-4615-b054-f6837514ee77"
+        ]
+      },
+      {
+        "id": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d:4:merge",
+        "runId": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_6941a4c5-7638-4987-90ed-532f7ade3204",
+        "nodeId": "merge",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T16:53:15.178Z",
+        "endedAt": "2026-12-22T16:53:15.184Z",
+        "input": {
+          "id": "tool_call_ee0f965e-aa82-436d-b9d5-85f2c46f79e4",
+          "name": "ready",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_cd384d3c-9523-4f13-bf32-ae6dc026d30d",
+          "name": "merge",
+          "ok": true,
+          "content": {
+            "merged": false,
+            "reason": "proof_rewritten",
+            "sentence": "The proof was rewritten, so only a tick on this port covers it."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_cd384d3c-9523-4f13-bf32-ae6dc026d30d",
+          "name": "merge",
+          "ok": true,
+          "content": {
+            "merged": false,
+            "reason": "proof_rewritten",
+            "sentence": "The proof was rewritten, so only a tick on this port covers it."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c0e3e6d0-37bc-45e7-ae96-67d60c8232f6"
+        ]
+      },
+      {
+        "id": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d:5:issue_edit",
+        "runId": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_6941a4c5-7638-4987-90ed-532f7ade3204",
+        "nodeId": "issue_edit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T16:53:15.184Z",
+        "endedAt": "2026-12-22T16:53:15.190Z",
+        "input": {
+          "id": "tool_call_cd384d3c-9523-4f13-bf32-ae6dc026d30d",
+          "name": "merge",
+          "ok": true,
+          "content": {
+            "merged": false,
+            "reason": "proof_rewritten",
+            "sentence": "The proof was rewritten, so only a tick on this port covers it."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_de579b08-8e4d-4419-8e58-ba7ce7ec3ed0",
+          "name": "issue_edit",
+          "ok": true,
+          "content": {
+            "merged": false,
+            "reason": "proof_rewritten",
+            "sentence": "The proof was rewritten, so only a tick on this port covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_de579b08-8e4d-4419-8e58-ba7ce7ec3ed0",
+          "name": "issue_edit",
+          "ok": true,
+          "content": {
+            "merged": false,
+            "reason": "proof_rewritten",
+            "sentence": "The proof was rewritten, so only a tick on this port covers it."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0ada7ef7-9f5a-46ea-b19e-13622b339e29"
+        ]
+      },
+      {
+        "id": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d:6:final",
+        "runId": "workflow_run_edc02e92-3e17-4837-87f8-eb540a17623d",
+        "workflowId": "fresh-branch-merge",
+        "traceId": "trace_6941a4c5-7638-4987-90ed-532f7ade3204",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T16:53:15.191Z",
+        "endedAt": "2026-12-22T16:53:15.191Z",
+        "input": {
+          "merged": false,
+          "reason": "proof_rewritten",
+          "sentence": "The proof was rewritten, so only a tick on this port covers it."
+        },
+        "output": {
+          "merged": false,
+          "reason": "proof_rewritten",
+          "sentence": "The proof was rewritten, so only a tick on this port covers it."
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_00ebcc50-4c28-4d59-810c-3cdc2a8271ad",
+          "workflow_checkpoint_b2ea24a2-0081-4f88-89f4-6d7dfc92fd9c"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_c111ad31-503d-4816-afc3-cf7384faafbc",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T16:53:13.748Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-check"
+        ],
+        "nextNodeIds": [
+          "check"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_7f50a633-405b-45df-a022-f0371d78da6d",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T16:53:15.161Z",
+        "completedNodeIds": [
+          "input",
+          "check"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial"
+        ],
+        "nextNodeIds": [
+          "trial"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b190a1ab-8519-40d3-87e7-178ce7a41f34",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T16:53:15.172Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready"
+        ],
+        "nextNodeIds": [
+          "ready"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2f9c7e6d-c6cb-4615-b054-f6837514ee77",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T16:53:15.178Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge"
+        ],
+        "nextNodeIds": [
+          "merge"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c0e3e6d0-37bc-45e7-ae96-67d60c8232f6",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T16:53:15.184Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit"
+        ],
+        "nextNodeIds": [
+          "issue_edit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0ada7ef7-9f5a-46ea-b19e-13622b339e29",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T16:53:15.190Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit",
+          "issue-edit-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_00ebcc50-4c28-4d59-810c-3cdc2a8271ad",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T16:53:15.191Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit",
+          "issue-edit-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_b2ea24a2-0081-4f88-89f4-6d7dfc92fd9c",
+        "phase": "finished",
+        "superstep": 6,
+        "createdAt": "2026-12-22T16:53:15.191Z",
+        "completedNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "check",
+          "trial",
+          "ready",
+          "merge",
+          "issue_edit",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-check",
+          "check-trial",
+          "trial-ready",
+          "ready-merge",
+          "merge-issue-edit",
+          "issue-edit-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8183@6c8d62a/merge",
+      "runId": "pr:8183@6c8d62a/merge#round-2"
+    }
+  }
+}

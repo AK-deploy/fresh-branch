@@ -1,0 +1,2560 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T16:52:42.751Z",
+    "updatedAt": "2026-12-22T16:52:42.751Z",
+    "startedAt": "2026-12-22T16:46:22.414Z",
+    "endedAt": "2026-12-22T16:52:42.675Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:8256@b1e8a26",
+        "pr": 8256,
+        "title": "fix(xychart): support accented Latin axis labels",
+        "createdAt": "2026-09-12T17:03:42Z",
+        "diagramType": "xychart",
+        "author": "pentaoa",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+        },
+        "ownerAnswer": {
+          "pr": 8256,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/8256",
+      "fixturesOutsideType": 0,
+      "checksGreen": false,
+      "blockedCheck": "package tests",
+      "carried": false,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+      "parkStep": "re_examine",
+      "proofWritten": true,
+      "proofCarried": false
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:0:input",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T16:29:41.589Z",
+        "endedAt": "2026-12-22T16:29:41.589Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8256@b1e8a26",
+            "pr": 8256,
+            "title": "fix(xychart): support accented Latin axis labels",
+            "createdAt": "2026-09-12T17:03:42Z",
+            "diagramType": "xychart",
+            "author": "pentaoa",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+            },
+            "ownerAnswer": {
+              "pr": 8256,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8256@b1e8a26",
+            "pr": 8256,
+            "title": "fix(xychart): support accented Latin axis labels",
+            "createdAt": "2026-09-12T17:03:42Z",
+            "diagramType": "xychart",
+            "author": "pentaoa",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+            },
+            "ownerAnswer": {
+              "pr": 8256,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:1:proof",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T16:29:41.589Z",
+        "endedAt": "2026-12-22T16:30:48.273Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8256@b1e8a26",
+            "pr": 8256,
+            "title": "fix(xychart): support accented Latin axis labels",
+            "createdAt": "2026-09-12T17:03:42Z",
+            "diagramType": "xychart",
+            "author": "pentaoa",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+            },
+            "ownerAnswer": {
+              "pr": 8256,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "v13's xychart grammar still has `ALPHA /[A-Za-z]+/` like v12, so accepting accented Latin letters makes v13 accept input v12's runtime rejects. That is a syntax change that needs a maintainer's `D<n>.md`, and none exists for this pull request."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_27d27204-45ca-47de-a554-33002e11a251",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 10,
+            "values": 11
+          },
+          "metadata": {
+            "durationMs": 66677,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:2:base_run",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T16:30:48.275Z",
+        "endedAt": "2026-12-22T16:30:50.615Z",
+        "input": {
+          "id": "tool_call_27d27204-45ca-47de-a554-33002e11a251",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 10,
+            "values": 11
+          },
+          "metadata": {
+            "durationMs": 66677,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_60918bfc-fff1-494b-a61b-ed51054c873d",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2335,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:3:port",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T16:37:17.788Z",
+        "endedAt": "2026-12-22T16:43:41.805Z",
+        "input": {
+          "id": "tool_call_60918bfc-fff1-494b-a61b-ed51054c873d",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 2335,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_307f667c-4238-4b9e-9b40-9763949b2ff1",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 384015,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:4:proof_again",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T16:43:41.808Z",
+        "endedAt": "2026-12-22T16:43:41.813Z",
+        "input": {
+          "id": "tool_call_307f667c-4238-4b9e-9b40-9763949b2ff1",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 384015,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d5cfb1e4-8138-4789-9c91-513ab2c29a72",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:5:base_again",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T16:43:41.814Z",
+        "endedAt": "2026-12-22T16:43:41.817Z",
+        "input": {
+          "id": "tool_call_d5cfb1e4-8138-4789-9c91-513ab2c29a72",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_9cef8b15-2172-4898-a09f-0cd354fd1a74",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:6:port_again",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T16:43:41.817Z",
+        "endedAt": "2026-12-22T16:43:41.820Z",
+        "input": {
+          "id": "tool_call_9cef8b15-2172-4898-a09f-0cd354fd1a74",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0a8665c9-616a-4179-a53f-5874441c6ed7",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:7:examine",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T16:43:41.821Z",
+        "endedAt": "2026-12-22T16:44:48.559Z",
+        "input": {
+          "id": "tool_call_0a8665c9-616a-4179-a53f-5874441c6ed7",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_9acc24a8-cc16-410d-abd6-fa129a2fdabb",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 8 failed tests the pin did not have: packages/conformance/src/xychart/layout-corpus.spec.ts > xychart layout invariants on parser-produced fixtures hold over the corpus and every config; packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px; packages/conformance/src/xychart/lexer-parity.spec.ts > xychart lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants; packages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'; packages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels; packages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream; packages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 22,
+                "sentence": "The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 254.2,
+                "sentence": "The program rewrote the v12 capture of xychart in 254.2 seconds, as the Porter asked.",
+                "data": {
+                  "type": "xychart",
+                  "seconds": 254.2,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The types check of packages/diagram-xychart was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 23.6,
+                "sentence": "The types check of packages/conformance, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-xychart",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 10.2,
+                "sentence": "The package tests of packages/conformance/src/xychart were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/xychart"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 1.8,
+                "sentence": "The package tests of packages/diagram-xychart were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-xychart"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 13.6,
+                "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 8 failed tests the pin did not have: packages/conformance/src/xychart/layout-corpus.spec.ts > xychart layout invariants on parser-produced fixtures hold over the corpus and every config; packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px; packages/conformance/src/xychart/lexer-parity.spec.ts > xychart lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants; packages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'; packages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels; packages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream; packages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/xychart",
+                    "packages/diagram-xychart",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 8,
+                  "failed": [
+                    "packages/conformance/src/xychart/layout-corpus.spec.ts > xychart layout invariants on parser-produced fixtures hold over the corpus and every config",
+                    "packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px",
+                    "packages/conformance/src/xychart/lexer-parity.spec.ts > xychart lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants",
+                    "packages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'",
+                    "packages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels",
+                    "packages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus",
+                    "packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream",
+                    "packages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.5,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside xychart.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D966.md is there, in the decisions format, and every divergence entry the port added cites D966.",
+                "data": {
+                  "decision": "D966",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000athe same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/lexer-parity.spec.ts:102:17\u000a    at async file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'\u000aAssertionError: expected [ [ 'UNEXPECTED_CHARACTER', 2 ] ] to deeply equal [ [ 'UNEXPECTED_CHARACTER', 2 ], …(1) ]\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/recovery.spec.ts:37:17\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a\u000apackages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/render.spec.ts:102:66\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aAssertionError: expected [ …(16) ] to deeply equal []\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/grammar/differential.spec.ts:43:32\u000a    at async file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream\u000aAssertionError: expected [ …(16) ] to deeply equal []\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts:48:32\u000a    at async file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences\u000aAssertionError: expected [ …(21) ] to deeply equal []\u000a    at checkSentences (<worktrees>/pr-8256/packages/conformance/src/grammar-sentences.ts:78:30)\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/grammar/sentences.spec.ts:17:7\u000a    at async file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 66731,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c8f36d27-daf9-4e02-8587-98e398636a11"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:8:send_back",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T16:46:22.414Z",
+        "endedAt": "2026-12-22T16:51:43.823Z",
+        "input": {
+          "id": "tool_call_9acc24a8-cc16-410d-abd6-fa129a2fdabb",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 8 failed tests the pin did not have: packages/conformance/src/xychart/layout-corpus.spec.ts > xychart layout invariants on parser-produced fixtures hold over the corpus and every config; packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px; packages/conformance/src/xychart/lexer-parity.spec.ts > xychart lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants; packages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'; packages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels; packages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream; packages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 22,
+                "sentence": "The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 254.2,
+                "sentence": "The program rewrote the v12 capture of xychart in 254.2 seconds, as the Porter asked.",
+                "data": {
+                  "type": "xychart",
+                  "seconds": 254.2,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 5.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 1.5,
+                "sentence": "The types check of packages/diagram-xychart was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 23.6,
+                "sentence": "The types check of packages/conformance, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-xychart",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 10.2,
+                "sentence": "The package tests of packages/conformance/src/xychart were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/xychart"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 1.8,
+                "sentence": "The package tests of packages/diagram-xychart were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-xychart"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 13.6,
+                "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 8 failed tests the pin did not have: packages/conformance/src/xychart/layout-corpus.spec.ts > xychart layout invariants on parser-produced fixtures hold over the corpus and every config; packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px; packages/conformance/src/xychart/lexer-parity.spec.ts > xychart lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants; packages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'; packages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels; packages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream; packages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/xychart",
+                    "packages/diagram-xychart",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 8,
+                  "failed": [
+                    "packages/conformance/src/xychart/layout-corpus.spec.ts > xychart layout invariants on parser-produced fixtures hold over the corpus and every config",
+                    "packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px",
+                    "packages/conformance/src/xychart/lexer-parity.spec.ts > xychart lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants",
+                    "packages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'",
+                    "packages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels",
+                    "packages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus",
+                    "packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream",
+                    "packages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.5,
+                "sentence": "Lint found no error in 3 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside xychart.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D966.md is there, in the decisions format, and every divergence entry the port added cites D966.",
+                "data": {
+                  "decision": "D966",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000athe same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/lexer-parity.spec.ts:102:17\u000a    at async file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'\u000aAssertionError: expected [ [ 'UNEXPECTED_CHARACTER', 2 ] ] to deeply equal [ [ 'UNEXPECTED_CHARACTER', 2 ], …(1) ]\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/recovery.spec.ts:37:17\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a\u000apackages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/render.spec.ts:102:66\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus\u000aAssertionError: expected [ …(16) ] to deeply equal []\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/grammar/differential.spec.ts:43:32\u000a    at async file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream\u000aAssertionError: expected [ …(16) ] to deeply equal []\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts:48:32\u000a    at async file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20\u000a\u000apackages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences\u000aAssertionError: expected [ …(21) ] to deeply equal []\u000a    at checkSentences (<worktrees>/pr-8256/packages/conformance/src/grammar-sentences.ts:78:30)\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/grammar/sentences.spec.ts:17:7\u000a    at async file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 66731,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_98fbf9d5-a8f0-43aa-867b-afa88976403c",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 8 failed tests the pin did not have: packages/conformance/src/xychart/layout-corpus.spec.ts > xychart layout invariants on parser-produced fixtures hold over the corpus and every config; packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px; packages/conformance/src/xychart/lexer-parity.spec.ts > xychart lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants; packages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'; packages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels; packages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream; packages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 321407,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_98fbf9d5-a8f0-43aa-867b-afa88976403c",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 8 failed tests the pin did not have: packages/conformance/src/xychart/layout-corpus.spec.ts > xychart layout invariants on parser-produced fixtures hold over the corpus and every config; packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px; packages/conformance/src/xychart/lexer-parity.spec.ts > xychart lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants; packages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'; packages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels; packages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream; packages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 321407,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f98d6b59-885c-459e-947c-3d59e519afbc"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:9:re_examine",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T16:51:43.827Z",
+        "endedAt": "2026-12-22T16:52:42.605Z",
+        "input": {
+          "id": "tool_call_98fbf9d5-a8f0-43aa-867b-afa88976403c",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 8 failed tests the pin did not have: packages/conformance/src/xychart/layout-corpus.spec.ts > xychart layout invariants on parser-produced fixtures hold over the corpus and every config; packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px; packages/conformance/src/xychart/lexer-parity.spec.ts > xychart lexer parity with mermaid@12 (jison) emits the same tokens over the e2e fixtures, the v12 spec strings, the cases and their variants; packages/conformance/src/xychart/recovery.spec.ts > xychart recovery set (R-PARSE-4) 'a backtick and a non-ASCII letter out…'; packages/conformance/src/xychart/render.spec.ts > xychart render properties over the parsed corpus renders the corpus in every theme, with bars, lines, legends and data labels; packages/conformance/src/xychart/grammar/differential.spec.ts > xychart grammar differential agrees with the hand-written parser and mermaid@12 over the corpus; packages/conformance/src/xychart/grammar/grammar-lexer.spec.ts > xychart grammar lexer emits the jison token stream; packages/conformance/src/xychart/grammar/sentences.spec.ts > xychart grammar differential (generated sentences) agrees on generated sentences.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 321407,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_44075611-17e6-4aba-8232-16c62099f7d8",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.4,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 249.4,
+                "sentence": "The program rewrote the v12 capture of xychart in 249.4 seconds, as the Porter asked.",
+                "data": {
+                  "type": "xychart",
+                  "seconds": 249.4,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 8.5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 23.9,
+                "sentence": "The types check of packages/conformance, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-xychart",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 15.7,
+                "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/xychart",
+                    "packages/diagram-xychart",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.7,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside xychart.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D966.md is there, in the decisions format, and every divergence entry the port added cites D966.",
+                "data": {
+                  "decision": "D966",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/layout-parity.spec.ts:508:27\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 58765,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_44075611-17e6-4aba-8232-16c62099f7d8",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.4,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 249.4,
+                "sentence": "The program rewrote the v12 capture of xychart in 249.4 seconds, as the Porter asked.",
+                "data": {
+                  "type": "xychart",
+                  "seconds": 249.4,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 8.5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 23.9,
+                "sentence": "The types check of packages/conformance, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-xychart",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 15.7,
+                "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/xychart",
+                    "packages/diagram-xychart",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.7,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside xychart.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D966.md is there, in the decisions format, and every divergence entry the port added cites D966.",
+                "data": {
+                  "decision": "D966",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/layout-parity.spec.ts:508:27\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 58765,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1ffd287e-c84b-4c8e-90d9-38a037a80dcb"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:10:review",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T16:52:42.609Z",
+        "endedAt": "2026-12-22T16:52:42.615Z",
+        "input": {
+          "id": "tool_call_44075611-17e6-4aba-8232-16c62099f7d8",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 1.4,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 249.4,
+                "sentence": "The program rewrote the v12 capture of xychart in 249.4 seconds, as the Porter asked.",
+                "data": {
+                  "type": "xychart",
+                  "seconds": 249.4,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 8.5,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 23.9,
+                "sentence": "The types check of packages/conformance, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-xychart",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 15.7,
+                "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/xychart",
+                    "packages/diagram-xychart",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.7,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside xychart.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D966.md is there, in the decisions format, and every divergence entry the port added cites D966.",
+                "data": {
+                  "decision": "D966",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/layout-parity.spec.ts:508:27\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 58765,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4bf4991b-6096-4c38-b968-b26f06db289f",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4bf4991b-6096-4c38-b968-b26f06db289f",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a7c08cb5-e3fe-4ee7-bfc3-3916b4b58b17"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:11:review_send_back",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T16:52:42.616Z",
+        "endedAt": "2026-12-22T16:52:42.621Z",
+        "input": {
+          "id": "tool_call_4bf4991b-6096-4c38-b968-b26f06db289f",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e323b96c-17e4-4074-8b48-1e0e948b6470",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e323b96c-17e4-4074-8b48-1e0e948b6470",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c341c565-78cf-427d-9aeb-a122d984e879"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:12:review_examine",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T16:52:42.622Z",
+        "endedAt": "2026-12-22T16:52:42.628Z",
+        "input": {
+          "id": "tool_call_e323b96c-17e4-4074-8b48-1e0e948b6470",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7b9526ae-8067-4a28-a614-01c7c6b24fc1",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/layout-parity.spec.ts:508:27\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7b9526ae-8067-4a28-a614-01c7c6b24fc1",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/layout-parity.spec.ts:508:27\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f9511d2a-d8e8-45c5-8e1e-86f2e1016f7a"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:13:late_send_back",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T16:52:42.629Z",
+        "endedAt": "2026-12-22T16:52:42.633Z",
+        "input": {
+          "id": "tool_call_7b9526ae-8067-4a28-a614-01c7c6b24fc1",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/layout-parity.spec.ts:508:27\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1c3d0716-2312-453e-8d7b-122d9d8776fe",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1c3d0716-2312-453e-8d7b-122d9d8776fe",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3429e559-8ca4-49b1-9f3d-b26e8340f89a"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:14:late_examine",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T16:52:42.634Z",
+        "endedAt": "2026-12-22T16:52:42.640Z",
+        "input": {
+          "id": "tool_call_1c3d0716-2312-453e-8d7b-122d9d8776fe",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_db58261a-1855-46a7-af6a-44c76591c58e",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/layout-parity.spec.ts:508:27\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_db58261a-1855-46a7-af6a-44c76591c58e",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/layout-parity.spec.ts:508:27\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f8009212-4454-4f7c-aaf5-2909d8aca1cf"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:15:re_review",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T16:52:42.641Z",
+        "endedAt": "2026-12-22T16:52:42.647Z",
+        "input": {
+          "id": "tool_call_db58261a-1855-46a7-af6a-44c76591c58e",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px\u000aAssertionError: expected 69 to be 68 // Object.is equality\u000a    at <worktrees>/pr-8256/packages/conformance/src/xychart/layout-parity.spec.ts:508:27\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8256/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_67d8b5f5-d110-4f21-b997-0723cc0a4272",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_67d8b5f5-d110-4f21-b997-0723cc0a4272",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c4dc58de-d61d-418e-b4b6-5b10fad6f008"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:16:commit",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T16:52:42.650Z",
+        "endedAt": "2026-12-22T16:52:42.655Z",
+        "input": {
+          "id": "tool_call_67d8b5f5-d110-4f21-b997-0723cc0a4272",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_320d45f1-5380-42ef-adc5-87bc23ad23ca",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_320d45f1-5380-42ef-adc5-87bc23ad23ca",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3006c422-aa69-4cdb-90a8-d792d202aa49"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:17:push",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T16:52:42.656Z",
+        "endedAt": "2026-12-22T16:52:42.663Z",
+        "input": {
+          "id": "tool_call_320d45f1-5380-42ef-adc5-87bc23ad23ca",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_39dfb102-707d-4a99-99c5-35fa1c55027f",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_39dfb102-707d-4a99-99c5-35fa1c55027f",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4c61eab0-07ce-4961-a49f-67a2ffb8ee78"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:18:open_pr",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T16:52:42.664Z",
+        "endedAt": "2026-12-22T16:52:42.670Z",
+        "input": {
+          "id": "tool_call_39dfb102-707d-4a99-99c5-35fa1c55027f",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_326d1089-d4a8-444a-889a-0bab5239b23e",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8256",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "package tests",
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "parkStep": "re_examine",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_326d1089-d4a8-444a-889a-0bab5239b23e",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8256",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "package tests",
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+            "parkStep": "re_examine",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c5e11ef7-a063-4eae-8fa6-57cdfed5cad7"
+        ]
+      },
+      {
+        "id": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b:19:final",
+        "runId": "workflow_run_cca7f862-8f29-4511-adbd-3d199edffb5b",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_11cacfd9-7e9f-43d3-830d-7a35b958bb29",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T16:52:42.672Z",
+        "endedAt": "2026-12-22T16:52:42.672Z",
+        "input": {
+          "branch": "port/8256",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "package tests",
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+          "parkStep": "re_examine",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "output": {
+          "branch": "port/8256",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "package tests",
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The package tests of packages/conformance/src/xychart, packages/diagram-xychart, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/xychart/layout-parity.spec.ts > xychart layout parity with v12 equals v12 on the e2e corpus, to 0.01 px.",
+          "parkStep": "re_examine",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_32d3c165-7cf1-4ded-94f6-820606c1f42e",
+          "workflow_checkpoint_f78a92f7-bf4d-4500-bc12-31448adde0cc"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_c8f36d27-daf9-4e02-8587-98e398636a11",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T16:44:48.562Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f98d6b59-885c-459e-947c-3d59e519afbc",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T16:51:43.825Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1ffd287e-c84b-4c8e-90d9-38a037a80dcb",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T16:52:42.607Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a7c08cb5-e3fe-4ee7-bfc3-3916b4b58b17",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T16:52:42.615Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c341c565-78cf-427d-9aeb-a122d984e879",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T16:52:42.621Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f9511d2a-d8e8-45c5-8e1e-86f2e1016f7a",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T16:52:42.628Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3429e559-8ca4-49b1-9f3d-b26e8340f89a",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T16:52:42.633Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f8009212-4454-4f7c-aaf5-2909d8aca1cf",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T16:52:42.640Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c4dc58de-d61d-418e-b4b6-5b10fad6f008",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T16:52:42.647Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3006c422-aa69-4cdb-90a8-d792d202aa49",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T16:52:42.655Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4c61eab0-07ce-4961-a49f-67a2ffb8ee78",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T16:52:42.663Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c5e11ef7-a063-4eae-8fa6-57cdfed5cad7",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T16:52:42.670Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_32d3c165-7cf1-4ded-94f6-820606c1f42e",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T16:52:42.673Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_f78a92f7-bf4d-4500-bc12-31448adde0cc",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T16:52:42.675Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8256@b1e8a26/port",
+      "runId": "pr:8256@b1e8a26/port"
+    }
+  }
+}

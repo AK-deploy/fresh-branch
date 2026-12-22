@@ -1,0 +1,232 @@
+diff --git a/.changeset/mindmap-acc-title-descr.md b/.changeset/mindmap-acc-title-descr.md
+new file mode 100644
+index 00000000000..1bafe5609ab
+--- /dev/null
++++ b/.changeset/mindmap-acc-title-descr.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': minor
++---
++
++feat: Add `accTitle` and `accDescr` support to mindmaps
+diff --git a/docs/syntax/mindmap.md b/docs/syntax/mindmap.md
+index d9d8c9359e7..b8735e09bee 100644
+--- a/docs/syntax/mindmap.md
++++ b/docs/syntax/mindmap.md
+@@ -395,6 +395,34 @@ Formatting:
+ - For italics, use single asterisks \* before and after the text.
+ - With traditional strings, you needed to add <br> tags for text to wrap in nodes. However, markdown strings automatically wrap text when it becomes too long and allows you to start a new line by simply using a newline character instead of a <br> tag.
+ 
++## Accessibility (v\<MERMAID_RELEASE_VERSION>+)
++
++Mindmaps support the `accTitle` and `accDescr` keywords for adding an accessible title and description to the diagram. See [Accessibility Options](../config/accessibility.md) for more details.
++
++```mermaid-example
++mindmap
++  accTitle: Mindmap accessibility title
++  accDescr {
++    A mindmap with a root
++    and two children
++  }
++  root((mindmap))
++    Origins
++    Research
++```
++
++```mermaid
++mindmap
++  accTitle: Mindmap accessibility title
++  accDescr {
++    A mindmap with a root
++    and two children
++  }
++  root((mindmap))
++    Origins
++    Research
++```
++
+ ## Integrating with your library/website.
+ 
+ Mindmap uses the experimental lazy loading & async rendering features which could change in the future. From version 9.4.0 this diagram is included in mermaid but use lazy loading in order to keep the size of mermaid down. This is important in order to be able to add additional diagrams going forward.
+diff --git a/e2e/diagrams/mindmap/pr-check/7-should-render-a-mindmap-with-acctitle-and-accdescr-issue-4167.mmd b/e2e/diagrams/mindmap/pr-check/7-should-render-a-mindmap-with-acctitle-and-accdescr-issue-4167.mmd
+new file mode 100644
+index 00000000000..7207c7df013
+--- /dev/null
++++ b/e2e/diagrams/mindmap/pr-check/7-should-render-a-mindmap-with-acctitle-and-accdescr-issue-4167.mmd
+@@ -0,0 +1,9 @@
++mindmap
++  accTitle: Mindmap accessibility title
++  accDescr {
++    A mindmap with a root
++    and two children
++  }
++  root((mindmap))
++    Origins
++    Research
+diff --git a/packages/mermaid/src/diagrams/mindmap/mindmap.spec.ts b/packages/mermaid/src/diagrams/mindmap/mindmap.spec.ts
+index b912e1b8c38..6be62ad7f77 100644
+--- a/packages/mermaid/src/diagrams/mindmap/mindmap.spec.ts
++++ b/packages/mermaid/src/diagrams/mindmap/mindmap.spec.ts
+@@ -362,4 +362,48 @@ root
+     const child2 = mm.children[1];
+     expect(child2.nodeId).toEqual('B');
+   });
++  describe('accessibility', function () {
++    it('MMP-26 should handle accTitle and accDescr', function () {
++      const str = `mindmap
++  accTitle: My title
++  accDescr: My description
++  root((mindmap))
++    Origins`;
++      mindmap.parse(str);
++      expect(mindmap.yy.getAccTitle()).toEqual('My title');
++      expect(mindmap.yy.getAccDescription()).toEqual('My description');
++      const mm = mindmap.yy.getMindmap();
++      expect(mm.nodeId).toEqual('root');
++      expect(mm.children.length).toEqual(1);
++      expect(mm.children[0].nodeId).toEqual('Origins');
++    });
++    it('MMP-27 should handle a multiline accDescr', function () {
++      const str = `mindmap
++accTitle: My title
++accDescr {
++  This is my
++  multiline description
++}
++root
++  A`;
++      mindmap.parse(str);
++      expect(mindmap.yy.getAccTitle()).toEqual('My title');
++      expect(mindmap.yy.getAccDescription()).toEqual('This is my\nmultiline description');
++      const mm = mindmap.yy.getMindmap();
++      expect(mm.nodeId).toEqual('root');
++      expect(mm.children.length).toEqual(1);
++      expect(mm.children[0].nodeId).toEqual('A');
++    });
++    it('MMP-28 should not consume the next line when accTitle is empty', function () {
++      const str = `mindmap
++accTitle:
++root
++  A`;
++      mindmap.parse(str);
++      expect(mindmap.yy.getAccTitle()).toEqual('');
++      const mm = mindmap.yy.getMindmap();
++      expect(mm.nodeId).toEqual('root');
++      expect(mm.children[0].nodeId).toEqual('A');
++    });
++  });
+ });
+diff --git a/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts b/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts
+index dfc80f98019..89c76d9f273 100644
+--- a/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts
++++ b/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts
+@@ -8,6 +8,13 @@ import defaultConfig from '../../defaultConfig.js';
+ import type { LayoutData, Node, Edge } from '../../rendering-util/types.js';
+ import { getUserDefinedConfig } from '../../config.js';
+ import { MAX_SECTIONS } from './svgDraw.js';
++import {
++  clear as commonClear,
++  getAccDescription,
++  getAccTitle,
++  setAccDescription,
++  setAccTitle,
++} from '../common/commonDb.js';
+ 
+ // Extend Node type for mindmap-specific properties
+ export type MindmapLayoutNode = Node & {
+@@ -57,6 +64,7 @@ export class MindmapDB {
+     this.count = 0;
+     this.elements = {};
+     this.baseLevel = undefined;
++    commonClear();
+   }
+ 
+   public getParent(level: number): MindmapNode | null {
+@@ -421,4 +429,9 @@ export class MindmapDB {
+   public getLogger() {
+     return log;
+   }
++
++  public setAccTitle = setAccTitle;
++  public getAccTitle = getAccTitle;
++  public setAccDescription = setAccDescription;
++  public getAccDescription = getAccDescription;
+ }
+diff --git a/packages/mermaid/src/diagrams/mindmap/parser/mindmap.jison b/packages/mermaid/src/diagrams/mindmap/parser/mindmap.jison
+index afd5e2300d5..9ad9b5eb885 100644
+--- a/packages/mermaid/src/diagrams/mindmap/parser/mindmap.jison
++++ b/packages/mermaid/src/diagrams/mindmap/parser/mindmap.jison
+@@ -15,12 +15,22 @@
+ %x NSTR2
+ %x ICON
+ %x CLASS
++%x acc_title
++%x acc_descr
++%x acc_descr_multiline
+ 
+ %%
+ 
+ \s*\%\%.*          {yy.getLogger().trace('Found comment',yytext); return 'SPACELINE';}
+ // \%\%[^\n]*\n                             /* skip comments */
+ "mindmap"		       return 'MINDMAP';
++accTitle\s*":"[ \t]*                             { this.begin("acc_title");return 'acc_title'; }
++<acc_title>(?!\n|;|#)*[^\n]*                     { this.popState(); return "acc_title_value"; }
++accDescr\s*":"[ \t]*                             { this.begin("acc_descr");return 'acc_descr'; }
++<acc_descr>(?!\n|;|#)*[^\n]*                     { this.popState(); return "acc_descr_value"; }
++accDescr\s*"{"\s*                                { this.begin("acc_descr_multiline");}
++<acc_descr_multiline>[\}]                       { this.popState(); }
++<acc_descr_multiline>[^\}]*                     return "acc_descr_multiline_value";
+ ":::"              { this.begin('CLASS'); }
+ <CLASS>.+			     { this.popState();return 'CLASS'; }
+ <CLASS>\n				   { this.popState();}
+@@ -100,15 +110,23 @@ statement
+ 	: SPACELIST node       { yy.getLogger().info('Node: ',$2.id);yy.addNode($1.length, $2.id, $2.descr, $2.type);  }
+ 	| SPACELIST ICON       { yy.getLogger().trace('Icon: ',$2);yy.decorateNode({icon: $2}); }
+ 	| SPACELIST CLASS      { yy.decorateNode({class: $2}); }
++	| SPACELIST accStatement
+   | SPACELINE { yy.getLogger().trace('SPACELIST');}
+ 	| node					       { yy.getLogger().trace('Node: ',$1.id);yy.addNode(0, $1.id, $1.descr, $1.type);  }
+ 	| ICON                 { yy.decorateNode({icon: $1}); }
+ 	| CLASS                { yy.decorateNode({class: $1}); }
++	| accStatement
+   | SPACELIST
+ 	;
+ 
+ 
+ 
++accStatement
++	: acc_title acc_title_value  { $$=$2.trim();yy.setAccTitle($$); }
++	| acc_descr acc_descr_value  { $$=$2.trim();yy.setAccDescription($$); }
++	| acc_descr_multiline_value  { $$=$1.trim();yy.setAccDescription($$); }
++	;
++
+ node
+   :nodeWithId
+   |nodeWithoutId
+diff --git a/packages/mermaid/src/docs/syntax/mindmap.md b/packages/mermaid/src/docs/syntax/mindmap.md
+index bc21b129ea6..747005b930b 100644
+--- a/packages/mermaid/src/docs/syntax/mindmap.md
++++ b/packages/mermaid/src/docs/syntax/mindmap.md
+@@ -245,6 +245,22 @@ Formatting:
+ - For italics, use single asterisks \* before and after the text.
+ - With traditional strings, you needed to add <br> tags for text to wrap in nodes. However, markdown strings automatically wrap text when it becomes too long and allows you to start a new line by simply using a newline character instead of a <br> tag.
+ 
++## Accessibility (v<MERMAID_RELEASE_VERSION>+)
++
++Mindmaps support the `accTitle` and `accDescr` keywords for adding an accessible title and description to the diagram. See [Accessibility Options](../config/accessibility.md) for more details.
++
++```mermaid-example
++mindmap
++  accTitle: Mindmap accessibility title
++  accDescr {
++    A mindmap with a root
++    and two children
++  }
++  root((mindmap))
++    Origins
++    Research
++```
++
+ ## Integrating with your library/website.
+ 
+ Mindmap uses the experimental lazy loading & async rendering features which could change in the future. From version 9.4.0 this diagram is included in mermaid but use lazy loading in order to keep the size of mermaid down. This is important in order to be able to add additional diagrams going forward.

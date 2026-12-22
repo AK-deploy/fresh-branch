@@ -1,0 +1,2857 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T17:57:42.456Z",
+    "updatedAt": "2026-12-22T17:57:42.456Z",
+    "startedAt": "2026-12-22T17:40:40.859Z",
+    "endedAt": "2026-12-22T17:57:42.199Z",
+    "input": {
+      "round": 1,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:8378@17c4c80",
+        "pr": 8378,
+        "title": "feat(class): accept guillemet annotation delimiters",
+        "createdAt": "2026-10-04T04:29:55Z",
+        "diagramType": "class",
+        "author": "pasmud",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR adds new class-annotation syntax (`«»`, `&laquo;`/`&raquo;` and numeric references) that v13's `class.ebnf` doesn't accept and no D-id covers, and a port that changes accepted input beyond what v12's runtime accepts needs a maintainer's answer per `AGENTS.md` (\"v12 decides syntax\", \"Escalate decisions\") and D636."
+        },
+        "ownerAnswer": {
+          "pr": 8378,
+          "login": "AkashKumar7902",
+          "at": "2026-12-22T12:39:03Z",
+          "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+          "question": "The PR adds new class-annotation syntax (`«»`, `&laquo;`/`&raquo;` and numeric references) that v13's `class.ebnf` doesn't accept and no D-id covers, and a port that changes accepted input beyond what v12's runtime accepts needs a maintainer's answer per `AGENTS.md` (\"v12 decides syntax\", \"Escalate decisions\") and D636."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/8378",
+      "fixturesOutsideType": 0,
+      "checksGreen": false,
+      "blockedCheck": "proof changed and package tests",
+      "carried": false,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+      "parkStep": "re_examine",
+      "proofWritten": true,
+      "proofCarried": false
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:0:input",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T17:40:40.860Z",
+        "endedAt": "2026-12-22T17:40:40.862Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8378@17c4c80",
+            "pr": 8378,
+            "title": "feat(class): accept guillemet annotation delimiters",
+            "createdAt": "2026-10-04T04:29:55Z",
+            "diagramType": "class",
+            "author": "pasmud",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR adds new class-annotation syntax (`«»`, `&laquo;`/`&raquo;` and numeric references) that v13's `class.ebnf` doesn't accept and no D-id covers, and a port that changes accepted input beyond what v12's runtime accepts needs a maintainer's answer per `AGENTS.md` (\"v12 decides syntax\", \"Escalate decisions\") and D636."
+            },
+            "ownerAnswer": {
+              "pr": 8378,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The PR adds new class-annotation syntax (`«»`, `&laquo;`/`&raquo;` and numeric references) that v13's `class.ebnf` doesn't accept and no D-id covers, and a port that changes accepted input beyond what v12's runtime accepts needs a maintainer's answer per `AGENTS.md` (\"v12 decides syntax\", \"Escalate decisions\") and D636."
+            }
+          }
+        },
+        "output": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8378@17c4c80",
+            "pr": 8378,
+            "title": "feat(class): accept guillemet annotation delimiters",
+            "createdAt": "2026-10-04T04:29:55Z",
+            "diagramType": "class",
+            "author": "pasmud",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR adds new class-annotation syntax (`«»`, `&laquo;`/`&raquo;` and numeric references) that v13's `class.ebnf` doesn't accept and no D-id covers, and a port that changes accepted input beyond what v12's runtime accepts needs a maintainer's answer per `AGENTS.md` (\"v12 decides syntax\", \"Escalate decisions\") and D636."
+            },
+            "ownerAnswer": {
+              "pr": 8378,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The PR adds new class-annotation syntax (`«»`, `&laquo;`/`&raquo;` and numeric references) that v13's `class.ebnf` doesn't accept and no D-id covers, and a port that changes accepted input beyond what v12's runtime accepts needs a maintainer's answer per `AGENTS.md` (\"v12 decides syntax\", \"Escalate decisions\") and D636."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8f1c31ca-64cb-40a5-a8c3-fd3775d14c6e"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:1:proof",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T17:40:40.866Z",
+        "endedAt": "2026-12-22T17:43:08.091Z",
+        "input": {
+          "round": 1,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:8378@17c4c80",
+            "pr": 8378,
+            "title": "feat(class): accept guillemet annotation delimiters",
+            "createdAt": "2026-10-04T04:29:55Z",
+            "diagramType": "class",
+            "author": "pasmud",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR adds new class-annotation syntax (`«»`, `&laquo;`/`&raquo;` and numeric references) that v13's `class.ebnf` doesn't accept and no D-id covers, and a port that changes accepted input beyond what v12's runtime accepts needs a maintainer's answer per `AGENTS.md` (\"v12 decides syntax\", \"Escalate decisions\") and D636."
+            },
+            "ownerAnswer": {
+              "pr": 8378,
+              "login": "AkashKumar7902",
+              "at": "2026-12-22T12:39:03Z",
+              "url": "https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2",
+              "question": "The PR adds new class-annotation syntax (`«»`, `&laquo;`/`&raquo;` and numeric references) that v13's `class.ebnf` doesn't accept and no D-id covers, and a port that changes accepted input beyond what v12's runtime accepts needs a maintainer's answer per `AGENTS.md` (\"v12 decides syntax\", \"Escalate decisions\") and D636."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b3a92797-2c6b-4185-b84f-4e50aaf9e921",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 39,
+            "values": 51
+          },
+          "metadata": {
+            "durationMs": 147184,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b3a92797-2c6b-4185-b84f-4e50aaf9e921",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 39,
+            "values": 51
+          },
+          "metadata": {
+            "durationMs": 147184,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_84faa13a-6598-4fef-941e-a787bbdadec3"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:2:base_run",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T17:43:08.098Z",
+        "endedAt": "2026-12-22T17:43:12.272Z",
+        "input": {
+          "id": "tool_call_b3a92797-2c6b-4185-b84f-4e50aaf9e921",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 39,
+            "values": 51
+          },
+          "metadata": {
+            "durationMs": 147184,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_847d6749-4d0b-4025-904c-b428b18de377",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 4129,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_847d6749-4d0b-4025-904c-b428b18de377",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 4129,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5fccdf41-6036-41cd-8d1e-7fd725e65858"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:3:port",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T17:43:12.274Z",
+        "endedAt": "2026-12-22T17:52:02.819Z",
+        "input": {
+          "id": "tool_call_847d6749-4d0b-4025-904c-b428b18de377",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 4129,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a5edc16c-efcd-4391-8fc6-4bda1deeb5c5",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 530485,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a5edc16c-efcd-4391-8fc6-4bda1deeb5c5",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 530485,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9a6ad4b7-2584-4645-9e9f-da6a4aff2e1c"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:4:proof_again",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T17:52:02.830Z",
+        "endedAt": "2026-12-22T17:52:02.852Z",
+        "input": {
+          "id": "tool_call_a5edc16c-efcd-4391-8fc6-4bda1deeb5c5",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 530485,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a9e0ac9a-9b31-44e9-ab5b-1fa13afdfbb2",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a9e0ac9a-9b31-44e9-ab5b-1fa13afdfbb2",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_94b3878f-a5b5-43d6-9b18-2d30b89a1e83"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:5:base_again",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T17:52:02.854Z",
+        "endedAt": "2026-12-22T17:52:02.864Z",
+        "input": {
+          "id": "tool_call_a9e0ac9a-9b31-44e9-ab5b-1fa13afdfbb2",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_9448d98e-7e37-4cb8-8b6a-02c5419d7613",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_9448d98e-7e37-4cb8-8b6a-02c5419d7613",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_45955e12-a65b-42cc-9383-4c68140db8b6"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:6:port_again",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T17:52:02.865Z",
+        "endedAt": "2026-12-22T17:52:02.886Z",
+        "input": {
+          "id": "tool_call_9448d98e-7e37-4cb8-8b6a-02c5419d7613",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ed7a5959-13e6-43cb-a159-219ca1835078",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ed7a5959-13e6-43cb-a159-219ca1835078",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e31f7270-48c9-421c-8081-05ccb837f992"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:7:examine",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T17:52:02.888Z",
+        "endedAt": "2026-12-22T17:54:06.279Z",
+        "input": {
+          "id": "tool_call_ed7a5959-13e6-43cb-a159-219ca1835078",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_59b2349f-7553-4a27-a473-1e80c8fa679f",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "types",
+            "sentence": "The port has 2 type errors the pin did not have: packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'..",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 49.9,
+                "sentence": "The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 13.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "blocked",
+                "seconds": 69.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco found 2 that the pin did not have: packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'..",
+                "data": {
+                  "found": [
+                    "packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'."
+                  ],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 28.8,
+                "sentence": "The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.8,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D969.md is there, in the decisions format, and every divergence entry the port added cites D969.",
+                "data": {
+                  "decision": "D969",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The types check printed:\u000apackages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'."
+          },
+          "metadata": {
+            "durationMs": 123380,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_59b2349f-7553-4a27-a473-1e80c8fa679f",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "types",
+            "sentence": "The port has 2 type errors the pin did not have: packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'..",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 49.9,
+                "sentence": "The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 13.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "blocked",
+                "seconds": 69.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco found 2 that the pin did not have: packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'..",
+                "data": {
+                  "found": [
+                    "packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'."
+                  ],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 28.8,
+                "sentence": "The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.8,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D969.md is there, in the decisions format, and every divergence entry the port added cites D969.",
+                "data": {
+                  "decision": "D969",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The types check printed:\u000apackages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'."
+          },
+          "metadata": {
+            "durationMs": 123380,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a647e763-f020-40e1-a207-88a12480d2fa"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:8:send_back",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T17:54:06.284Z",
+        "endedAt": "2026-12-22T17:54:59.379Z",
+        "input": {
+          "id": "tool_call_59b2349f-7553-4a27-a473-1e80c8fa679f",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "types",
+            "sentence": "The port has 2 type errors the pin did not have: packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'..",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.3,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 49.9,
+                "sentence": "The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 13.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "blocked",
+                "seconds": 69.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco found 2 that the pin did not have: packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'..",
+                "data": {
+                  "found": [
+                    "packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'."
+                  ],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "pass",
+                "seconds": 28.8,
+                "sentence": "The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found no failed test the pin did not have.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 0,
+                  "failed": []
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.8,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "The decision file v13/docs/decisions/D969.md is there, in the decisions format, and every divergence entry the port added cites D969.",
+                "data": {
+                  "decision": "D969",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The types check printed:\u000apackages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'."
+          },
+          "metadata": {
+            "durationMs": 123380,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b1c94763-af9e-4ca0-9a94-92cef1a894e6",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The port has 2 type errors the pin did not have: packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'..",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 53064,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b1c94763-af9e-4ca0-9a94-92cef1a894e6",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The port has 2 type errors the pin did not have: packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'..",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 53064,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_f28abc83-ad72-482a-8c5d-e0eb102b4455"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:9:re_examine",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T17:54:59.387Z",
+        "endedAt": "2026-12-22T17:57:41.961Z",
+        "input": {
+          "id": "tool_call_b1c94763-af9e-4ca0-9a94-92cef1a894e6",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The port has 2 type errors the pin did not have: packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/diagram-class/src/parser/annotation-delimiters.spec.ts: error TS2532: Object is possibly 'undefined'..",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 53064,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_519c3421-6a1a-4679-843d-89fa33f2dae2",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 20.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 93.8,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 37.4,
+                "sentence": "The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.3,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D969.md is there, in the decisions format, and every divergence entry the port added cites D969.",
+                "data": {
+                  "decision": "D969",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 279.054541 to be less than 220\u000a    at <worktrees>/pr-8378/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 162536,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_519c3421-6a1a-4679-843d-89fa33f2dae2",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 20.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 93.8,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 37.4,
+                "sentence": "The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.3,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D969.md is there, in the decisions format, and every divergence entry the port added cites D969.",
+                "data": {
+                  "decision": "D969",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 279.054541 to be less than 220\u000a    at <worktrees>/pr-8378/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 162536,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2f76e665-a2a7-4c13-9686-59b47eb21916"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:10:review",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T17:57:41.970Z",
+        "endedAt": "2026-12-22T17:57:41.991Z",
+        "input": {
+          "id": "tool_call_519c3421-6a1a-4679-843d-89fa33f2dae2",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 2.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 20.7,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 93.8,
+                "sentence": "The types check of packages/conformance, packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 37.4,
+                "sentence": "The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-class",
+                    "packages/docs",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco",
+                    "packages/conformance/src/class"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 7.3,
+                "sentence": "Lint found no error in 4 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside class.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D969.md is there, in the decisions format, and every divergence entry the port added cites D969.",
+                "data": {
+                  "decision": "D969",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 279.054541 to be less than 220\u000a    at <worktrees>/pr-8378/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 162536,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1ffc519d-c704-4e96-9ce9-daf88a22b3bd",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1ffc519d-c704-4e96-9ce9-daf88a22b3bd",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2975d4ad-46dd-4da2-aee6-e4e106f9bb8c"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:11:review_send_back",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T17:57:41.998Z",
+        "endedAt": "2026-12-22T17:57:42.024Z",
+        "input": {
+          "id": "tool_call_1ffc519d-c704-4e96-9ce9-daf88a22b3bd",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_812f970a-824a-4bbd-b0e0-08fd3291b156",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_812f970a-824a-4bbd-b0e0-08fd3291b156",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7342a2ed-8307-4108-b158-3721542fa607"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:12:review_examine",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T17:57:42.031Z",
+        "endedAt": "2026-12-22T17:57:42.047Z",
+        "input": {
+          "id": "tool_call_812f970a-824a-4bbd-b0e0-08fd3291b156",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bf6f5ef0-1b36-4a2c-9d4c-206218d9a0a5",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 279.054541 to be less than 220\u000a    at <worktrees>/pr-8378/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bf6f5ef0-1b36-4a2c-9d4c-206218d9a0a5",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 279.054541 to be less than 220\u000a    at <worktrees>/pr-8378/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_67f615ac-649c-41d2-bcac-5b0073c9a987"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:13:late_send_back",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T17:57:42.050Z",
+        "endedAt": "2026-12-22T17:57:42.068Z",
+        "input": {
+          "id": "tool_call_bf6f5ef0-1b36-4a2c-9d4c-206218d9a0a5",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 279.054541 to be less than 220\u000a    at <worktrees>/pr-8378/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_49eaf62d-abaf-48ce-a399-86cf73f28641",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_49eaf62d-abaf-48ce-a399-86cf73f28641",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6b922d3b-9127-40df-80b2-af6392e9d8a9"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:14:late_examine",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T17:57:42.071Z",
+        "endedAt": "2026-12-22T17:57:42.096Z",
+        "input": {
+          "id": "tool_call_49eaf62d-abaf-48ce-a399-86cf73f28641",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_44a64941-7ef6-478f-8424-45205cf7a453",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 279.054541 to be less than 220\u000a    at <worktrees>/pr-8378/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_44a64941-7ef6-478f-8424-45205cf7a453",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 279.054541 to be less than 220\u000a    at <worktrees>/pr-8378/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_728b7ade-039c-4fd1-bb48-9789b0bd2096"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:15:re_review",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T17:57:42.098Z",
+        "endedAt": "2026-12-22T17:57:42.116Z",
+        "input": {
+          "id": "tool_call_44a64941-7ef6-478f-8424-45205cf7a453",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 279.054541 to be less than 220\u000a    at <worktrees>/pr-8378/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-8378/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e6c8081d-ee83-41a5-8b71-f4955727a96b",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e6c8081d-ee83-41a5-8b71-f4955727a96b",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_db2a506f-4e0f-4970-8fb1-9e4636e1fb67"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:16:commit",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T17:57:42.120Z",
+        "endedAt": "2026-12-22T17:57:42.134Z",
+        "input": {
+          "id": "tool_call_e6c8081d-ee83-41a5-8b71-f4955727a96b",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_785f3663-e210-4dc8-a621-06d9eea01e8a",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_785f3663-e210-4dc8-a621-06d9eea01e8a",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_75c8974c-0d14-4874-b39b-f705bf02f32f"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:17:push",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T17:57:42.138Z",
+        "endedAt": "2026-12-22T17:57:42.164Z",
+        "input": {
+          "id": "tool_call_785f3663-e210-4dc8-a621-06d9eea01e8a",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_add54a86-4c5c-46c1-96b6-7db198ab339c",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_add54a86-4c5c-46c1-96b6-7db198ab339c",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_96c08674-1cd2-44cc-815c-45dcd4b2b15f"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:18:open_pr",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T17:57:42.166Z",
+        "endedAt": "2026-12-22T17:57:42.189Z",
+        "input": {
+          "id": "tool_call_add54a86-4c5c-46c1-96b6-7db198ab339c",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_5eda4f03-ab89-4857-894a-9ca2f7917d1b",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8378",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "proof changed and package tests",
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "parkStep": "re_examine",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 4,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_5eda4f03-ab89-4857-894a-9ca2f7917d1b",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/8378",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "proof changed and package tests",
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+            "parkStep": "re_examine",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 4,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fc16aecc-43c4-4ca2-a352-219a6a1497d5"
+        ]
+      },
+      {
+        "id": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9:19:final",
+        "runId": "workflow_run_4a251da8-cae6-46fa-8532-3937f6b504e9",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ea2e1e04-b7a7-4491-ba04-7746469405ae",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T17:57:42.194Z",
+        "endedAt": "2026-12-22T17:57:42.196Z",
+        "input": {
+          "branch": "port/8378",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "proof changed and package tests",
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+          "parkStep": "re_examine",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "output": {
+          "branch": "port/8378",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "proof changed and package tests",
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Porter changed the proof. The package tests of packages/diagram-class, packages/docs, packages/language-service-codemirror, packages/language-service-monaco, packages/conformance/src/class found 1 failed test the pin did not have: packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171.",
+          "parkStep": "re_examine",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_479ef7fa-172b-453c-8783-fc6997d8310a",
+          "workflow_checkpoint_4ccc6380-78f4-4784-aecf-de5eebaef6f7"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_8f1c31ca-64cb-40a5-a8c3-fd3775d14c6e",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T17:40:40.864Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_84faa13a-6598-4fef-941e-a787bbdadec3",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T17:43:08.095Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5fccdf41-6036-41cd-8d1e-7fd725e65858",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T17:43:12.273Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9a6ad4b7-2584-4645-9e9f-da6a4aff2e1c",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T17:52:02.826Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_94b3878f-a5b5-43d6-9b18-2d30b89a1e83",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T17:52:02.852Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_45955e12-a65b-42cc-9383-4c68140db8b6",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T17:52:02.864Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e31f7270-48c9-421c-8081-05ccb837f992",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T17:52:02.886Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a647e763-f020-40e1-a207-88a12480d2fa",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T17:54:06.283Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_f28abc83-ad72-482a-8c5d-e0eb102b4455",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T17:54:59.383Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2f76e665-a2a7-4c13-9686-59b47eb21916",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T17:57:41.965Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2975d4ad-46dd-4da2-aee6-e4e106f9bb8c",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T17:57:41.991Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_7342a2ed-8307-4108-b158-3721542fa607",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T17:57:42.024Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_67f615ac-649c-41d2-bcac-5b0073c9a987",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T17:57:42.047Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6b922d3b-9127-40df-80b2-af6392e9d8a9",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T17:57:42.069Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_728b7ade-039c-4fd1-bb48-9789b0bd2096",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T17:57:42.097Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_db2a506f-4e0f-4970-8fb1-9e4636e1fb67",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T17:57:42.116Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_75c8974c-0d14-4874-b39b-f705bf02f32f",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T17:57:42.136Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_96c08674-1cd2-44cc-815c-45dcd4b2b15f",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T17:57:42.164Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fc16aecc-43c4-4ca2-a352-219a6a1497d5",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T17:57:42.190Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_479ef7fa-172b-453c-8783-fc6997d8310a",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T17:57:42.197Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_4ccc6380-78f4-4784-aecf-de5eebaef6f7",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T17:57:42.199Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:8378@17c4c80/port",
+      "runId": "pr:8378@17c4c80/port"
+    }
+  }
+}
