@@ -611,6 +611,36 @@ describe("the worker", () => {
     expect(keptEndSentence({ endAt: "nonsense" }, "10:00")).toBeNull();
   });
 
+  describe("the pull requests the last report offered", () => {
+    const node = (JSON.parse(readFileSync(fixture("github-pull.json"), "utf8")) as { data: { repository: { pullRequest: object } } }).data.repository.pullRequest;
+    /** The live list is empty, as the labels were removed; getPull answers for any number with a conflicting pull request. */
+    const withPulls = (file: string, args: string[]) => {
+      if (file === "gh" && args[1] === "graphql" && args.some((a) => a.includes("pullRequest(number"))) {
+        const number = Number(args.find((a) => a.startsWith("number="))?.slice(7));
+        return ok(JSON.stringify({ data: { repository: { pullRequest: { ...node, number } } } }));
+      }
+      return quiet(file, args);
+    };
+    const offeredAnyway: LastReport = { runId: "2026-12-20", runDate: "2026-12-20", mergeCap: 5, mergeCapNext: 8, offered: [{ marker: "2026-12-20:port-anyway:6100", kind: "port-anyway", pr: 6100, headSha: null }, { marker: "2026-12-20:retry:8183", kind: "retry", pr: 8183, headSha: null }] };
+
+    it("keeps them in the queue, says so in the log, and counts them in the saved queue", async () => {
+      writeLastReport(root, offeredAnyway);
+      await workerCommand(cmd, fakeIo(root, { env: ENV, exec: withPulls }));
+      const paths = runPaths(root, DATE);
+      expect(readJson<SavedQueue>(paths.queue)).toMatchObject({ total: 2 });
+      expect(readJson<SavedQueue>(paths.queue)!.items.map((i) => i.pr)).toEqual([6100, 8183]);
+      expect(readFileSync(paths.log, "utf8")).toContain("Kept 2 pull requests the 2026-12-20 report offered: 6100, 8183.");
+    });
+
+    it("keeps none of them when the night is for one named pull request", async () => {
+      writeLastReport(root, offeredAnyway);
+      await workerCommand({ ...cmd, onlyPr: 7000 }, fakeIo(root, { env: ENV, exec: withPulls }));
+      const paths = runPaths(root, DATE);
+      expect(readJson<SavedQueue>(paths.queue)!.items.map((i) => i.pr)).toEqual([7000]);
+      expect(readFileSync(paths.log, "utf8")).not.toContain("Kept ");
+    });
+  });
+
   it("says there was no earlier report when none was recorded, in the ledger and in the log", async () => {
     rmSync(lastReportPath(root), { force: true });
     const io = fakeIo(root, { env: ENV, exec: quiet });

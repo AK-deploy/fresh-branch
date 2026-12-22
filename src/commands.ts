@@ -24,7 +24,7 @@ import { recordKills } from "./kills.js";
 import { appendLine, readLedger, toIstIso } from "./ledger.js";
 import type { LedgerLine } from "./ledger.js";
 import { publishRun, selfRepoOf, stripUrlOf } from "./publish.js";
-import { BASE_MERGE_CAP, CAP_STEP, buildQueue, mergeableUnknownSentence, ownMergeTick, pinDateOf, portAgainForAnswers, readBack, refusalSentence, resetAttempts } from "./queue.js";
+import { BASE_MERGE_CAP, CAP_STEP, buildQueue, carryOffered, mergeableUnknownSentence, ownMergeTick, pinDateOf, portAgainForAnswers, readBack, refusalSentence, resetAttempts } from "./queue.js";
 import type { ReadBack } from "./queue.js";
 import { ghCommandRunner, shellFrom, sonarFetchJson, tirionSpawnFrom, toolRunner } from "./realDeps.js";
 import type { Io } from "./realDeps.js";
@@ -586,13 +586,19 @@ export async function workerCommand(cmd: Extract<Command, { name: "worker" }>, i
     if (!saved) {
       // The cutoff is the day the pin was committed, never the day of the run.
       const rule = { pinDate: await pinDateOf(tools, info.pin, io.env), sweepLogins: (io.env["FRESH_BRANCH_SWEEP_LOGINS"] ?? "").split(",").filter((s) => s !== "") };
-      const queue = await buildQueue(reader, info.upstream, info.pin, rule, cmd.onlyPr, (ms) => io.sleep(ms));
+      // What the last report offered is read before the queue is built; its boxes keep their pull requests in the queue.
+      const last = readLastReport(root);
+      const live = await buildQueue(reader, info.upstream, info.pin, rule, cmd.onlyPr, (ms) => io.sleep(ms));
+      const queue = cmd.onlyPr === undefined ? await carryOffered(reader, info.upstream, info.pin, rule, last, live) : live;
+      if (last && queue.items.length > live.items.length) {
+        const kept = queue.items.slice(live.items.length).map((item) => item.pr);
+        appendFileSync(paths.log, `Kept ${kept.length} pull ${kept.length === 1 ? "request" : "requests"} the ${last.runDate} report offered: ${kept.join(", ")}.\n`, "utf8");
+      }
       for (const item of queue.items) {
         if (item.mergeableUnknown) appendFileSync(paths.log, `${mergeableUnknownSentence(item.pr)}\n`, "utf8");
       }
       let back = EMPTY_BACK;
       let readDone: string[] = [];
-      const last = readLastReport(root);
       try {
         const config = { copy: info.copy, upstream: info.upstream, project: info.project, issue: info.issue, pin: info.pin };
         const deps = { tools, reader, git, sonar, history: ghIssueHistory(ghCommandRunner(tools)), store: checkpoints, items: queue.items, last, consumed: readConsumed(root), unread: readUnread(root) };

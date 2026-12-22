@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { GitHubReader } from "../src/github.js";
 import type { GitOps, PrInfo, ToolRunner } from "../src/gitOps.js";
 import type { PullRecord } from "../src/intake.js";
-import { buildQueue, decisionQuestion, diagramTypeOf, isTypeName, issueUrl, istHm, mergeableUnknownSentence, ownMergeTick, pinDateOf, portEndedNeedsDecision, readBack, recordedChecks, refusalSentence, resetAttempts, toItem } from "../src/queue.js";
+import type { SavedQueue } from "../src/runFolder.js";
+import { buildQueue, carryOffered, decisionQuestion, diagramTypeOf, isTypeName, issueUrl, istHm, mergeableUnknownSentence, ownMergeTick, pinDateOf, portEndedNeedsDecision, readBack, recordedChecks, refusalSentence, resetAttempts, toItem } from "../src/queue.js";
 import type { ReadBackDeps } from "../src/queue.js";
 import type { SonarClient } from "../src/sonar.js";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -74,6 +75,80 @@ describe("buildQueue", () => {
   });
 });
 
+describe("carryOffered", () => {
+  const offer = (...boxes: [string, number | null][]): LastReport => ({
+    runId: "2026-12-20",
+    runDate: "2026-12-20",
+    mergeCap: 5,
+    mergeCapNext: 8,
+    offered: boxes.map(([kind, pr]) => ({ marker: `2026-12-20:${kind}:${pr}`, kind: kind as LastReport["offered"][number]["kind"], pr, headSha: null })),
+  });
+  const empty: SavedQueue = { items: [], refused: [], total: 0 };
+  /** A reader that counts the pull requests it was asked for. */
+  function counting(pulls: PullRecord[]) {
+    const asked: number[] = [];
+    const base = reader(pulls);
+    return { asked, reader: { ...base, getPull: async (repo: string, n: number) => (asked.push(n), base.getPull(repo, n)) } as GitHubReader };
+  }
+  // No label, no linked issue and no test file: the queue rule would take none of them.
+  const bare = (n: number, over: Partial<PullRecord> = {}): PullRecord => pull(n, { linkedIssues: [], files: ["a.ts"], additions: 900, ...over });
+  const boxes = offer(["port-anyway", 6100], ["retry", 8183], ["port-anyway", 7106], ["merge", 7513]);
+
+  it("carries each pull request a port, sweep or retry box named, oldest first, and not a merge box's", async () => {
+    const pulls = [bare(6100, { createdAt: "2025-05-01T00:00:00Z" }), bare(8183, { createdAt: "2025-03-01T00:00:00Z" }), bare(7106, { createdAt: "2025-04-01T00:00:00Z" }), bare(7513)];
+    const { reader: r, asked } = counting(pulls);
+    const queue = await carryOffered(r, "up/stream", "08e038d", rule, boxes, empty);
+    expect(queue.items.map((i) => i.pr)).toEqual([8183, 7106, 6100]);
+    expect(queue.items[0]).toMatchObject({ id: "pr:8183@08e038d" });
+    expect(queue.total).toBe(3);
+    expect(asked.sort()).toEqual([6100, 7106, 8183]);
+  });
+
+  it("puts the carried items after the live ones, counts all, and does not read or repeat one already queued", async () => {
+    const live = await buildQueue(reader([pull(10)]), "up/stream", "08e038d", rule);
+    const { reader: r, asked } = counting([bare(6100), bare(10)]);
+    const queue = await carryOffered(r, "up/stream", "08e038d", rule, offer(["port-anyway", 6100], ["retry", 10], ["sweep-port", 6100]), live);
+    expect(queue.items.map((i) => i.pr)).toEqual([10, 6100]);
+    expect(queue.total).toBe(2);
+    expect(asked).toEqual([6100]);
+  });
+
+  it("drops a closed, merged, draft, mergeable, maintainer or bot pull request without a word, and lists a refused one", async () => {
+    const pulls = [
+      bare(1, { state: "CLOSED" }),
+      bare(2, { state: "MERGED" }),
+      bare(3, { isDraft: true }),
+      bare(4, { mergeable: "MERGEABLE" }),
+      bare(5, { isMaintainer: true }),
+      bare(6, { authorType: "Bot" }),
+      bare(7, { files: ["docs/config/setup/x.md"] }),
+      bare(8, { mergeable: "UNKNOWN" }),
+    ];
+    const queue = await carryOffered(reader(pulls), "up/stream", "08e038d", rule, offer(...pulls.map((p): [string, number] => ["retry", p.number])), empty);
+    expect(queue.items.map((i) => i.pr)).toEqual([8]);
+    expect(queue.items[0]!.mergeableUnknown).toBe(true);
+    expect(queue.refused).toEqual([{ pr: 7, reason: "generated_file" }]);
+    expect(queue.total).toBe(1);
+  });
+
+  it("does not list a refusal twice when the live queue already refused it", async () => {
+    const refusedLive: SavedQueue = { items: [], refused: [{ pr: 7, reason: "generated_file" }], total: 0 };
+    const queue = await carryOffered(reader([bare(7, { files: ["docs/config/setup/x.md"] })]), "up/stream", "08e038d", rule, offer(["retry", 7]), refusedLive);
+    expect(queue).toEqual(refusedLive);
+  });
+
+  it("gives the queue back as it is, and asks for nothing, with no last report or none of those boxes", async () => {
+    const { reader: r, asked } = counting([bare(7513)]);
+    const live: SavedQueue = { items: [toItem(pull(10), "08e038d")], refused: [], total: 1 };
+    expect(await carryOffered(r, "up/stream", "08e038d", rule, null, live)).toBe(live);
+    expect(await carryOffered(r, "up/stream", "08e038d", rule, offer(["merge", 7513], ["cap", null]), live)).toBe(live);
+    expect(asked).toEqual([]);
+  });
+
+  it("does not catch an error from getPull", async () => {
+    await expect(carryOffered(reader([]), "up/stream", "08e038d", rule, offer(["retry", 99]), empty)).rejects.toThrow("not found");
+  });
+});
 describe("a pull request whose merge state is unknown", () => {
   /** A reader whose getPull answers from a script: the merge state for each fetch of a pull request, the last one repeating. */
   function scripted(pulls: PullRecord[], later: Record<number, PullRecord["mergeable"][]>) {
@@ -379,6 +454,19 @@ describe("readBack", () => {
     ],
   };
   const queued = (...prs: number[]): Item[] => prs.map((pr) => toItem(pull(pr), "08e038d"));
+
+  it("queues a tick on a carried item, which tonight's queue lacked before the carry", async () => {
+    const issue = JSON.stringify({ body: "- [x] Port 6100 anyway. <!-- fb:2026-12-20:port-anyway:6100 -->\n- [x] Try 8183 again. <!-- fb:2026-12-20:retry:8183 -->" });
+    const edit: IssueEdit = { login: "fresh-branch", editedAt: "2026-12-20T03:00:00Z", body: (JSON.parse(issue) as { body: string }).body };
+    const owner: IssueHistory = { issueEdits: async () => [edit], repoOwner: async () => "fresh-branch" };
+    const offered: LastReport = { ...last, offered: [{ marker: "2026-12-20:port-anyway:6100", kind: "port-anyway", pr: 6100, headSha: null }, { marker: "2026-12-20:retry:8183", kind: "retry", pr: 8183, headSha: null }] };
+    const bare = (n: number) => pull(n, { linkedIssues: [] });
+    const before = await readBack(config, deps({}, "OK", issue, portedBoth, { history: owner, last: offered, items: [] }));
+    expect(before.record.actions[0]!.sentence).toBe("6100: it is not in tonight's queue, so nothing was queued.");
+    const carried = await carryOffered(reader([bare(6100), bare(8183)]), "u/u", "08e038d", { pinDate: "2026-01-01T00:00:00Z" }, offered, { items: [], refused: [], total: 0 });
+    const back = await readBack(config, deps({}, "OK", issue, portedBoth, { history: owner, last: offered, items: carried.items }));
+    expect(back).toMatchObject({ portAnyway: [6100], retries: [8183] });
+  });
 
   it("queues the port and the retry of items in tonight's queue, and says so for the rest", async () => {
     const back = await readBack(config, deps({}, "OK", retryIssue, portedBoth, { history: ownerHistory, last: offeredAll, items: queued(6100, 7234, 7610) }));
