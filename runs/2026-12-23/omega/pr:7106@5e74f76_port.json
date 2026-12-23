@@ -1,0 +1,3072 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T21:57:16.520Z",
+    "updatedAt": "2026-12-22T21:57:16.520Z",
+    "startedAt": "2026-12-22T20:58:07.877Z",
+    "endedAt": "2026-12-22T21:57:15.753Z",
+    "input": {
+      "round": 2,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:7106@5e74f76",
+        "pr": 7106,
+        "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+        "createdAt": "2025-10-27T08:09:36Z",
+        "diagramType": "architecture",
+        "author": "darshanr0107",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/7106",
+      "fixturesOutsideType": 0,
+      "checksGreen": false,
+      "blockedCheck": "proof changed and package tests",
+      "carried": false,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+      "parkStep": "re_examine",
+      "proofWritten": true,
+      "proofCarried": false
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:0:input",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T20:58:07.878Z",
+        "endedAt": "2026-12-22T20:58:07.878Z",
+        "input": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7106@5e74f76",
+            "pr": 7106,
+            "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+            "createdAt": "2025-10-27T08:09:36Z",
+            "diagramType": "architecture",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+            }
+          }
+        },
+        "output": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7106@5e74f76",
+            "pr": 7106,
+            "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+            "createdAt": "2025-10-27T08:09:36Z",
+            "diagramType": "architecture",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_85db361c-14f9-4807-8a48-f64cd8d0c2d5"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:1:proof",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T20:58:07.882Z",
+        "endedAt": "2026-12-22T21:02:54.758Z",
+        "input": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7106@5e74f76",
+            "pr": 7106,
+            "title": "7022: Fix parser error when service IDs start with edge direction letters (L, R, T, B)",
+            "createdAt": "2025-10-27T08:09:36Z",
+            "diagramType": "architecture",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v13's architecture lexer deliberately matches the v12 runtime (D213, D508), which rejects ids starting with L, R, T or B, so accepting them changes syntax and needs a maintainer's `v13/docs/decisions/D<n>.md` answer and a divergence entry, even though v12 treats it as a bug."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_efeba358-02ad-484c-8d73-8defb6118a72",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 13,
+            "values": 14
+          },
+          "metadata": {
+            "durationMs": 286831,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_efeba358-02ad-484c-8d73-8defb6118a72",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 13,
+            "values": 14
+          },
+          "metadata": {
+            "durationMs": 286831,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c01c9ba0-dfcf-468a-a0ff-a43a7348a77b"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:2:base_run",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T21:02:54.771Z",
+        "endedAt": "2026-12-22T21:03:11.937Z",
+        "input": {
+          "id": "tool_call_efeba358-02ad-484c-8d73-8defb6118a72",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 13,
+            "values": 14
+          },
+          "metadata": {
+            "durationMs": 286831,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7b68b29a-d9f4-4bf0-a6ca-6467556dcb67",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 17127,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7b68b29a-d9f4-4bf0-a6ca-6467556dcb67",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 17127,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_23fb794c-f0c9-4d61-ad51-86e1b7ee9d35"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:3:port",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T21:03:11.947Z",
+        "endedAt": "2026-12-22T21:20:52.546Z",
+        "input": {
+          "id": "tool_call_7b68b29a-d9f4-4bf0-a6ca-6467556dcb67",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 17127,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_54ee40f1-4abf-4cd0-a1ea-2b84a86818fc",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 1060514,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_54ee40f1-4abf-4cd0-a1ea-2b84a86818fc",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 1060514,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b1452a5c-5437-4dcc-9beb-53b4ba357153"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:4:proof_again",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T21:20:52.567Z",
+        "endedAt": "2026-12-22T21:20:52.592Z",
+        "input": {
+          "id": "tool_call_54ee40f1-4abf-4cd0-a1ea-2b84a86818fc",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 1060514,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_95e24787-2f55-42bf-af34-7be2590e1d4b",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_95e24787-2f55-42bf-af34-7be2590e1d4b",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_766990b9-91bb-4528-abdb-983f522cce05"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:5:base_again",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T21:20:52.594Z",
+        "endedAt": "2026-12-22T21:20:52.611Z",
+        "input": {
+          "id": "tool_call_95e24787-2f55-42bf-af34-7be2590e1d4b",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bc2cfb68-649b-43ce-bfb9-e6ce61d6b845",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bc2cfb68-649b-43ce-bfb9-e6ce61d6b845",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9c5eee03-9d2d-46e5-ad45-5dca40680aae"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:6:port_again",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T21:20:52.613Z",
+        "endedAt": "2026-12-22T21:20:52.635Z",
+        "input": {
+          "id": "tool_call_bc2cfb68-649b-43ce-bfb9-e6ce61d6b845",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4c8783db-7fa3-4522-ae87-faab90920939",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4c8783db-7fa3-4522-ae87-faab90920939",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6e5e84d5-2d2f-4c8a-a994-79e692ed1f2e"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:7:examine",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T21:20:52.636Z",
+        "endedAt": "2026-12-22T21:35:45.640Z",
+        "input": {
+          "id": "tool_call_4c8783db-7fa3-4522-ae87-faab90920939",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6f63e063-e82b-497c-b7a7-f65d2f4e1386",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof run and types and package tests",
+            "sentence": "The proof still fails on the port. The port has 11 type errors the pin did not have: packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; and more. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "blocked",
+                "seconds": 20,
+                "sentence": "The proof still fails on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 73.2,
+                "sentence": "The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 102.5,
+                "sentence": "The program rewrote the v12 capture of architecture in 102.5 seconds, as the Porter asked.",
+                "data": {
+                  "type": "architecture",
+                  "seconds": 102.5,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 17.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 55,
+                "sentence": "The types check of packages/conformance was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 16,
+                "sentence": "The types check of packages/diagram-architecture was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 30.1,
+                "sentence": "The types check of packages/language-service-codemirror was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 72.1,
+                "sentence": "The types check of packages/language-service-monaco was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "blocked",
+                "seconds": 252.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 11 that the pin did not have: packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'..",
+                "data": {
+                  "found": [
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'."
+                  ],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 182.3,
+                "sentence": "The package tests of packages/conformance/src/architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/architecture"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 4.4,
+                "sentence": "The package tests of packages/diagram-architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-architecture"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 5.8,
+                "sentence": "The package tests of packages/language-service-codemirror were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-codemirror"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 10.2,
+                "sentence": "The package tests of packages/language-service-monaco were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-monaco"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 102.5,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 123.3,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The types check printed:\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000a\u000aThe package tests check printed:\u000apackages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences\u000aAssertionError: expected [ …(4) ] to deeply equal []\u000a    at checkSentences (<worktrees>/pr-7106/packages/conformance/src/grammar-sentences.ts:78:30)\u000a    at <worktrees>/pr-7106/packages/conformance/src/architecture/grammar/sentences.spec.ts:21:7\u000a    at async file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 892914,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6f63e063-e82b-497c-b7a7-f65d2f4e1386",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof run and types and package tests",
+            "sentence": "The proof still fails on the port. The port has 11 type errors the pin did not have: packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; and more. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "blocked",
+                "seconds": 20,
+                "sentence": "The proof still fails on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 73.2,
+                "sentence": "The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 102.5,
+                "sentence": "The program rewrote the v12 capture of architecture in 102.5 seconds, as the Porter asked.",
+                "data": {
+                  "type": "architecture",
+                  "seconds": 102.5,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 17.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 55,
+                "sentence": "The types check of packages/conformance was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 16,
+                "sentence": "The types check of packages/diagram-architecture was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 30.1,
+                "sentence": "The types check of packages/language-service-codemirror was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 72.1,
+                "sentence": "The types check of packages/language-service-monaco was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "blocked",
+                "seconds": 252.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 11 that the pin did not have: packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'..",
+                "data": {
+                  "found": [
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'."
+                  ],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 182.3,
+                "sentence": "The package tests of packages/conformance/src/architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/architecture"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 4.4,
+                "sentence": "The package tests of packages/diagram-architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-architecture"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 5.8,
+                "sentence": "The package tests of packages/language-service-codemirror were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-codemirror"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 10.2,
+                "sentence": "The package tests of packages/language-service-monaco were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-monaco"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 102.5,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 123.3,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The types check printed:\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000a\u000aThe package tests check printed:\u000apackages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences\u000aAssertionError: expected [ …(4) ] to deeply equal []\u000a    at checkSentences (<worktrees>/pr-7106/packages/conformance/src/grammar-sentences.ts:78:30)\u000a    at <worktrees>/pr-7106/packages/conformance/src/architecture/grammar/sentences.spec.ts:21:7\u000a    at async file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 892914,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2416565e-f0c6-4879-993d-7f939b8bcf6c"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:8:send_back",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T21:35:45.765Z",
+        "endedAt": "2026-12-22T21:43:45.220Z",
+        "input": {
+          "id": "tool_call_6f63e063-e82b-497c-b7a7-f65d2f4e1386",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof run and types and package tests",
+            "sentence": "The proof still fails on the port. The port has 11 type errors the pin did not have: packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; and more. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "blocked",
+                "seconds": 20,
+                "sentence": "The proof still fails on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 73.2,
+                "sentence": "The program regenerated 3 generated-files steps after the Porter's edit: pnpm gen:grammar; pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:grammar",
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "capture",
+                "result": "pass",
+                "seconds": 102.5,
+                "sentence": "The program rewrote the v12 capture of architecture in 102.5 seconds, as the Porter asked.",
+                "data": {
+                  "type": "architecture",
+                  "seconds": 102.5,
+                  "exit_code": 0
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 17.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 55,
+                "sentence": "The types check of packages/conformance was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 16,
+                "sentence": "The types check of packages/diagram-architecture was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 30.1,
+                "sentence": "The types check of packages/language-service-codemirror was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 72.1,
+                "sentence": "The types check of packages/language-service-monaco was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "blocked",
+                "seconds": 252.5,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 11 that the pin did not have: packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'..",
+                "data": {
+                  "found": [
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.",
+                    "packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'."
+                  ],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 182.3,
+                "sentence": "The package tests of packages/conformance/src/architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/architecture"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 4.4,
+                "sentence": "The package tests of packages/diagram-architecture were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-architecture"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 5.8,
+                "sentence": "The package tests of packages/language-service-codemirror were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-codemirror"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 10.2,
+                "sentence": "The package tests of packages/language-service-monaco were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service-monaco"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 102.5,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 123.3,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The types check printed:\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000apackages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.\u000a\u000aThe package tests check printed:\u000apackages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences\u000aAssertionError: expected [ …(4) ] to deeply equal []\u000a    at checkSentences (<worktrees>/pr-7106/packages/conformance/src/grammar-sentences.ts:78:30)\u000a    at <worktrees>/pr-7106/packages/conformance/src/architecture/grammar/sentences.spec.ts:21:7\u000a    at async file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          },
+          "metadata": {
+            "durationMs": 892914,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_05227a64-e57d-4d4f-8aa5-239ae90ea297",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The proof still fails on the port. The port has 11 type errors the pin did not have: packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; and more. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 478991,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_05227a64-e57d-4d4f-8aa5-239ae90ea297",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The proof still fails on the port. The port has 11 type errors the pin did not have: packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; and more. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 478991,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_56460624-9b6e-4789-bf90-5a9ff5efa84b"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:9:re_examine",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T21:43:45.482Z",
+        "endedAt": "2026-12-22T21:57:15.260Z",
+        "input": {
+          "id": "tool_call_05227a64-e57d-4d4f-8aa5-239ae90ea297",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The proof still fails on the port. The port has 11 type errors the pin did not have: packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; packages/conformance/src/architecture/service-ids.spec.ts: error TS2532: Object is possibly 'undefined'.; and more. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 1 failed test the pin did not have: packages/conformance/src/architecture/grammar/sentences.spec.ts > architecture grammar differential (generated sentences) agrees on generated sentences.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 478991,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_662768bf-6a2d-45f8-acdf-bd0931725ca2",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 171.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 40.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 352,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 194,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 4,
+                  "failed": [
+                    "packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete",
+                    "packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171",
+                    "packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)",
+                    "packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 45.6,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000a: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/adapter.spec.ts:39:3\u000a\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 390.43933300000026 to be less than 220\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)"
+          },
+          "metadata": {
+            "durationMs": 809413,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_662768bf-6a2d-45f8-acdf-bd0931725ca2",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 171.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 40.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 352,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 194,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 4,
+                  "failed": [
+                    "packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete",
+                    "packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171",
+                    "packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)",
+                    "packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 45.6,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000a: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/adapter.spec.ts:39:3\u000a\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 390.43933300000026 to be less than 220\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)"
+          },
+          "metadata": {
+            "durationMs": 809413,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_18fbcca5-b5e3-43ce-b386-8fe56cb2e155"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:10:review",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T21:57:15.322Z",
+        "endedAt": "2026-12-22T21:57:15.373Z",
+        "input": {
+          "id": "tool_call_662768bf-6a2d-45f8-acdf-bd0931725ca2",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 171.8,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 40.1,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 352,
+                "sentence": "The types check of packages/conformance, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 194,
+                "sentence": "The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/architecture",
+                    "packages/diagram-architecture",
+                    "packages/language-service-codemirror",
+                    "packages/language-service-monaco"
+                  ],
+                  "count": 4,
+                  "failed": [
+                    "packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete",
+                    "packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171",
+                    "packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)",
+                    "packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 45.6,
+                "sentence": "Lint found no error in 14 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside architecture.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D956.md is there, in the decisions format, and every divergence entry the port added cites D956.",
+                "data": {
+                  "decision": "D956",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000a: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/adapter.spec.ts:39:3\u000a\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 390.43933300000026 to be less than 220\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)"
+          },
+          "metadata": {
+            "durationMs": 809413,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b5d94ca9-9f9e-456b-9e17-a5d58fb6d315",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider."
+          },
+          "metadata": {
+            "durationMs": 3,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b5d94ca9-9f9e-456b-9e17-a5d58fb6d315",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider."
+          },
+          "metadata": {
+            "durationMs": 3,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5d2730c3-7b40-4140-b14a-c1fc19b3c88f"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:11:review_send_back",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T21:57:15.382Z",
+        "endedAt": "2026-12-22T21:57:15.452Z",
+        "input": {
+          "id": "tool_call_b5d94ca9-9f9e-456b-9e17-a5d58fb6d315",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider."
+          },
+          "metadata": {
+            "durationMs": 3,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f84eee74-8fd3-4cec-9bcc-30cc30c09dec",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f84eee74-8fd3-4cec-9bcc-30cc30c09dec",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9188151d-32c2-43cd-a534-e7d1d6a3bd56"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:12:review_examine",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T21:57:15.471Z",
+        "endedAt": "2026-12-22T21:57:15.503Z",
+        "input": {
+          "id": "tool_call_f84eee74-8fd3-4cec-9bcc-30cc30c09dec",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_5a64182c-8f36-4842-bf8d-d5603c7fb1ca",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "checks": [],
+            "output": "The package tests check printed:\u000a: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/adapter.spec.ts:39:3\u000a\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 390.43933300000026 to be less than 220\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_5a64182c-8f36-4842-bf8d-d5603c7fb1ca",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "checks": [],
+            "output": "The package tests check printed:\u000a: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/adapter.spec.ts:39:3\u000a\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 390.43933300000026 to be less than 220\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_69d1e400-8d9b-4701-9702-b7295fa6f623"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:13:late_send_back",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T21:57:15.507Z",
+        "endedAt": "2026-12-22T21:57:15.537Z",
+        "input": {
+          "id": "tool_call_5a64182c-8f36-4842-bf8d-d5603c7fb1ca",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "checks": [],
+            "output": "The package tests check printed:\u000a: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/adapter.spec.ts:39:3\u000a\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 390.43933300000026 to be less than 220\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3698d5eb-6813-444d-847a-668e1e143e71",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3698d5eb-6813-444d-847a-668e1e143e71",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_37998263-8c88-4d02-a19f-9f367d70ba16"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:14:late_examine",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T21:57:15.543Z",
+        "endedAt": "2026-12-22T21:57:15.586Z",
+        "input": {
+          "id": "tool_call_3698d5eb-6813-444d-847a-668e1e143e71",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c7a36dfa-73d3-4d7d-bd09-8f2360d39746",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "checks": [],
+            "output": "The package tests check printed:\u000a: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/adapter.spec.ts:39:3\u000a\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 390.43933300000026 to be less than 220\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c7a36dfa-73d3-4d7d-bd09-8f2360d39746",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "checks": [],
+            "output": "The package tests check printed:\u000a: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/adapter.spec.ts:39:3\u000a\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 390.43933300000026 to be less than 220\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_04fe3bb1-7a6e-40d3-b44f-2db7504ce32f"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:15:re_review",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T21:57:15.598Z",
+        "endedAt": "2026-12-22T21:57:15.627Z",
+        "input": {
+          "id": "tool_call_c7a36dfa-73d3-4d7d-bd09-8f2360d39746",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "proof changed and package tests",
+            "sentence": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "checks": [],
+            "output": "The package tests check printed:\u000a: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/adapter.spec.ts:39:3\u000a\u000apackages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171\u000aAssertionError: expected 390.43933300000026 to be less than 220\u000a    at <worktrees>/pr-7106/packages/language-service-codemirror/src/language.spec.ts:126:18\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a    at new Promise (<anonymous>)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155)\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)\u000a\u000apackages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider\u000aError: STACK_TRACE_ERROR\u000a    at beforeEach (file://<worktrees>/pr-7106/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:719:26)\u000a    at <worktrees>/pr-7106/packages/language-service-monaco/src/monaco.spec.ts:20:1\u000a    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\u000a    at async VitestModuleEvaluator._runInlinedModule (file://<worktrees>/pr-7106/node_modules/.pnpm/vitest@4.1.12_@types+node@22.20.1_@vitest+coverage-v8@4.1.12_vite@8.3.5_@types+node@22._8c88296c226e1a43267e0ccbd1f081ca/node_modules/vitest/dist/module-evaluator.js:206:4)\u000a    at async VitestModuleRunner.directRequest (file://<worktrees>/pr-7106/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.1_esbuild@0.25.12_jiti@2.6.1_tsx@4.20.6_yaml@2.9.1/node_modules/vite/dist/node/module-runner.js:1281:59)"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_549ababd-61c0-4eb1-95fc-af3477f16656",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_549ababd-61c0-4eb1-95fc-af3477f16656",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_210909ce-c326-4cd5-9009-b8a4d4ba959d"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:16:commit",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T21:57:15.634Z",
+        "endedAt": "2026-12-22T21:57:15.662Z",
+        "input": {
+          "id": "tool_call_549ababd-61c0-4eb1-95fc-af3477f16656",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3d142e35-ab0f-491e-b04a-b19b5edee243",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3d142e35-ab0f-491e-b04a-b19b5edee243",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_1c4b7bdd-c52e-47d7-bf00-f46f6cb2a630"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:17:push",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T21:57:15.668Z",
+        "endedAt": "2026-12-22T21:57:15.688Z",
+        "input": {
+          "id": "tool_call_3d142e35-ab0f-491e-b04a-b19b5edee243",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ee1b0569-73d7-43ff-83ac-436f914bfa7c",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ee1b0569-73d7-43ff-83ac-436f914bfa7c",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bbf66ae5-8fd8-481f-af67-d6b5fde801cb"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:18:open_pr",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T21:57:15.695Z",
+        "endedAt": "2026-12-22T21:57:15.734Z",
+        "input": {
+          "id": "tool_call_ee1b0569-73d7-43ff-83ac-436f914bfa7c",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_9db4db4f-e32c-4bb5-a531-198f1a1a65e9",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7106",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "proof changed and package tests",
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "parkStep": "re_examine",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 7,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_9db4db4f-e32c-4bb5-a531-198f1a1a65e9",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7106",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "proof changed and package tests",
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+            "parkStep": "re_examine",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 7,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a44e99fa-e8e6-4e1d-980e-c88a3707632d"
+        ]
+      },
+      {
+        "id": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb:19:final",
+        "runId": "workflow_run_edd4b2b8-a5be-4ba6-9016-b689862398fb",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_75a1d759-90ff-4c23-aa14-b78500245fa1",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T21:57:15.740Z",
+        "endedAt": "2026-12-22T21:57:15.745Z",
+        "input": {
+          "branch": "port/7106",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "proof changed and package tests",
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+          "parkStep": "re_examine",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "output": {
+          "branch": "port/7106",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "proof changed and package tests",
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The Porter changed the proof. The package tests of packages/conformance/src/architecture, packages/diagram-architecture, packages/language-service-codemirror, packages/language-service-monaco found 4 failed tests the pin did not have: packages/language-service-codemirror/src/adapter.spec.ts > mermaidService (D155) waits for the facets, so the first snapshot is complete; packages/language-service-codemirror/src/language.spec.ts > the Lezer language (#21 grammar) parses the 50k bench fixture at least 5× faster than before #171; packages/language-service-monaco/src/monaco.spec.ts > registerMermaid awaits the service preload before registering anything (D155); packages/language-service-monaco/src/monaco.spec.ts > registerMermaid registers the language id, Monarch tokens, configuration and every provider.",
+          "parkStep": "re_examine",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0e66d32b-0f19-4e6f-ada5-2a6b851ba8bf",
+          "workflow_checkpoint_900b8548-9adb-4055-a8b5-e58675c36873"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_85db361c-14f9-4807-8a48-f64cd8d0c2d5",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T20:58:07.879Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c01c9ba0-dfcf-468a-a0ff-a43a7348a77b",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T21:02:54.766Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_23fb794c-f0c9-4d61-ad51-86e1b7ee9d35",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T21:03:11.943Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b1452a5c-5437-4dcc-9beb-53b4ba357153",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T21:20:52.556Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_766990b9-91bb-4528-abdb-983f522cce05",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T21:20:52.593Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9c5eee03-9d2d-46e5-ad45-5dca40680aae",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T21:20:52.612Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6e5e84d5-2d2f-4c8a-a994-79e692ed1f2e",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T21:20:52.635Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2416565e-f0c6-4879-993d-7f939b8bcf6c",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T21:35:45.699Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_56460624-9b6e-4789-bf90-5a9ff5efa84b",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T21:43:45.351Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_18fbcca5-b5e3-43ce-b386-8fe56cb2e155",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T21:57:15.298Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5d2730c3-7b40-4140-b14a-c1fc19b3c88f",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T21:57:15.373Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9188151d-32c2-43cd-a534-e7d1d6a3bd56",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T21:57:15.453Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_69d1e400-8d9b-4701-9702-b7295fa6f623",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T21:57:15.503Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_37998263-8c88-4d02-a19f-9f367d70ba16",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T21:57:15.537Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_04fe3bb1-7a6e-40d3-b44f-2db7504ce32f",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T21:57:15.586Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_210909ce-c326-4cd5-9009-b8a4d4ba959d",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T21:57:15.627Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_1c4b7bdd-c52e-47d7-bf00-f46f6cb2a630",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T21:57:15.662Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bbf66ae5-8fd8-481f-af67-d6b5fde801cb",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T21:57:15.689Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a44e99fa-e8e6-4e1d-980e-c88a3707632d",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T21:57:15.735Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0e66d32b-0f19-4e6f-ada5-2a6b851ba8bf",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T21:57:15.745Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_900b8548-9adb-4055-a8b5-e58675c36873",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T21:57:15.753Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7106@5e74f76/port",
+      "runId": "pr:7106@5e74f76/port#round-2"
+    }
+  }
+}

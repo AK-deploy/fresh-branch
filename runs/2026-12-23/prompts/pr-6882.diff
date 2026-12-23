@@ -1,0 +1,226 @@
+diff --git a/.changeset/angry-trains-fall.md b/.changeset/angry-trains-fall.md
+new file mode 100644
+index 00000000000..7d53ec5c860
+--- /dev/null
++++ b/.changeset/angry-trains-fall.md
+@@ -0,0 +1,5 @@
++---
++'mermaid': patch
++---
++
++fix: Make relationship-label optional in ER diagrams
+diff --git a/cypress/integration/rendering/erDiagram.spec.js b/cypress/integration/rendering/erDiagram.spec.js
+index 6df44932d23..fc2ae9919c3 100644
+--- a/cypress/integration/rendering/erDiagram.spec.js
++++ b/cypress/integration/rendering/erDiagram.spec.js
+@@ -322,6 +322,18 @@ ORDER ||--|{ LINE-ITEM : contains
+     );
+   });
+ 
++  it('should render an ER diagram  without labels also', () => {
++    imgSnapshotTest(
++      `
++    erDiagram
++        BOOK }|..|{ AUTHOR 
++        BOOK }|..|{ GENRE
++        AUTHOR }|..|{ GENRE 
++      `,
++      { logLevel: 1 }
++    );
++  });
++
+   it('should render relationship labels with line breaks', () => {
+     imgSnapshotTest(
+       `
+diff --git a/docs/syntax/entityRelationshipDiagram.md b/docs/syntax/entityRelationshipDiagram.md
+index e31a00eb2da..3d17fe532c8 100644
+--- a/docs/syntax/entityRelationshipDiagram.md
++++ b/docs/syntax/entityRelationshipDiagram.md
+@@ -135,6 +135,44 @@ erDiagram
+     "This **is** _Markdown_"
+ ```
+ 
++#### Optional Relationship Labels (v\<MERMAID_RELEASE_VERSION>+)
++
++The relationship label in ER diagrams is optional. You can define relationships without specifying a label, and the diagram will render correctly.
++
++For example, the following is valid:
++
++```mermaid-example
++erDiagram
++    BOOK }|..|{ AUTHOR
++    BOOK }|..|{ GENRE
++    AUTHOR }|..|{ GENRE
++```
++
++```mermaid
++erDiagram
++    BOOK }|..|{ AUTHOR
++    BOOK }|..|{ GENRE
++    AUTHOR }|..|{ GENRE
++```
++
++This will show the relationships between the entities without any labels on the connecting lines.
++
++You can still add a label if you want to describe the relationship:
++
++```mermaid-example
++erDiagram
++    BOOK }|..|{ AUTHOR : written_by
++    BOOK }|..|{ GENRE : categorized_as
++    AUTHOR }|..|{ GENRE : specializes_in
++```
++
++```mermaid
++erDiagram
++    BOOK }|..|{ AUTHOR : written_by
++    BOOK }|..|{ GENRE : categorized_as
++    AUTHOR }|..|{ GENRE : specializes_in
++```
++
+ ### Relationship Syntax
+ 
+ The `relationship` part of each statement can be broken down into three sub-components:
+diff --git a/packages/mermaid/src/diagrams/er/parser/erDiagram.jison b/packages/mermaid/src/diagrams/er/parser/erDiagram.jison
+index f581c6777fa..d9e215c4714 100644
+--- a/packages/mermaid/src/diagrams/er/parser/erDiagram.jison
++++ b/packages/mermaid/src/diagrams/er/parser/erDiagram.jison
+@@ -99,6 +99,22 @@ start
+     : 'ER_DIAGRAM' document 'EOF' { /*console.log('finished parsing');*/ }
+     ;
+ 
++relationship
++  : ENTITY relationType ENTITY maybeRole
++    {
++      yy.addRelationship($1, $4, $3, $2);
++    };
++
++maybeRole
++  : COLON role
++    {
++      $$ = $2;
++    }
++  | /* empty */
++    {
++      $$ = '';
++    };
++
+ document
+ 	: /* empty */ { $$ = [] }
+ 	| document line {$1.push($2);$$ = $1}
+@@ -113,32 +129,34 @@ line
+ 
+ 
+ statement
+-    : entityName relSpec entityName COLON role
++    : entityName relSpec entityName maybeRole
+       {
+           yy.addEntity($1);
+           yy.addEntity($3);
+-          yy.addRelationship($1, $5, $3, $2);
++          yy.addRelationship($1, $4, $3, $2);
+       }
+-    | entityName STYLE_SEPARATOR idList relSpec entityName STYLE_SEPARATOR idList COLON role
++    | entityName STYLE_SEPARATOR idList relSpec entityName STYLE_SEPARATOR idList maybeRole
++
+       {
+           yy.addEntity($1);
+           yy.addEntity($5);
+-          yy.addRelationship($1, $9, $5, $4);
++          yy.addRelationship($1, $8, $5, $4);
+           yy.setClass([$1], $3);
+           yy.setClass([$5], $7);
+       }
+-    | entityName STYLE_SEPARATOR idList relSpec entityName COLON role
++    | entityName STYLE_SEPARATOR idList relSpec entityName maybeRole
++
+       {
+           yy.addEntity($1);
+           yy.addEntity($5);
+-          yy.addRelationship($1, $7, $5, $4);
++          yy.addRelationship($1, $6, $5, $4);
+           yy.setClass([$1], $3);
+       }
+-    | entityName relSpec entityName STYLE_SEPARATOR idList COLON role
++    | entityName relSpec entityName STYLE_SEPARATOR idList maybeRole
+       {
+           yy.addEntity($1);
+           yy.addEntity($3);
+-          yy.addRelationship($1, $7, $3, $2);
++          yy.addRelationship($1, $6, $3, $2);
+           yy.setClass([$3], $5);
+       }
+     | entityName BLOCK_START attributes BLOCK_STOP
+diff --git a/packages/mermaid/src/diagrams/er/parser/erDiagram.spec.js b/packages/mermaid/src/diagrams/er/parser/erDiagram.spec.js
+index 05948988d92..a0a00b7145e 100644
+--- a/packages/mermaid/src/diagrams/er/parser/erDiagram.spec.js
++++ b/packages/mermaid/src/diagrams/er/parser/erDiagram.spec.js
+@@ -981,6 +981,12 @@ describe('when parsing ER diagram it...', function () {
+       expect(rels[0].roleA).toBe('places');
+     });
+ 
++    it('should allow label as optional', function () {
++      erDiagram.parser.parse('erDiagram\nCUSTOMER ||--|{ ORDER');
++      const rels = erDb.getRelationships();
++      expect(rels[0].roleA).toBe('');
++    });
++
+     it('should represent parent-child relationship correctly', function () {
+       erDiagram.parser.parse('erDiagram\nPROJECT u--o{ TEAM_MEMBER : "parent"');
+       const rels = erDb.getRelationships();
+@@ -989,6 +995,20 @@ describe('when parsing ER diagram it...', function () {
+       expect(rels[0].relSpec.cardB).toBe(erDb.Cardinality.MD_PARENT);
+       expect(rels[0].relSpec.cardA).toBe(erDb.Cardinality.ZERO_OR_MORE);
+     });
++
++    it('should handle whitespace-only relationship labels', function () {
++      erDiagram.parser.parse('erDiagram\nBOOK }|..|{ AUTHOR : "   "');
++      let rels = erDb.getRelationships();
++      expect(rels[rels.length - 1].roleA).toBe('   ');
++
++      erDiagram.parser.parse('erDiagram\nBOOK }|..|{ GENRE : "\t"');
++      rels = erDb.getRelationships();
++      expect(rels[rels.length - 1].roleA).toBe('\t');
++
++      erDiagram.parser.parse('erDiagram\nAUTHOR }|..|{ GENRE : "      "');
++      rels = erDb.getRelationships();
++      expect(rels[rels.length - 1].roleA).toBe('      ');
++    });
+   });
+ 
+   describe('prototype properties', function () {
+diff --git a/packages/mermaid/src/docs/syntax/entityRelationshipDiagram.md b/packages/mermaid/src/docs/syntax/entityRelationshipDiagram.md
+index f9ed8df9be4..ae5695f0a94 100644
+--- a/packages/mermaid/src/docs/syntax/entityRelationshipDiagram.md
++++ b/packages/mermaid/src/docs/syntax/entityRelationshipDiagram.md
+@@ -89,6 +89,30 @@ erDiagram
+     "This **is** _Markdown_"
+ ```
+ 
++#### Optional Relationship Labels (v<MERMAID_RELEASE_VERSION>+)
++
++The relationship label in ER diagrams is optional. You can define relationships without specifying a label, and the diagram will render correctly.
++
++For example, the following is valid:
++
++```mermaid-example
++erDiagram
++    BOOK }|..|{ AUTHOR
++    BOOK }|..|{ GENRE
++    AUTHOR }|..|{ GENRE
++```
++
++This will show the relationships between the entities without any labels on the connecting lines.
++
++You can still add a label if you want to describe the relationship:
++
++```mermaid-example
++erDiagram
++    BOOK }|..|{ AUTHOR : written_by
++    BOOK }|..|{ GENRE : categorized_as
++    AUTHOR }|..|{ GENRE : specializes_in
++```
++
+ ### Relationship Syntax
+ 
+ The `relationship` part of each statement can be broken down into three sub-components:

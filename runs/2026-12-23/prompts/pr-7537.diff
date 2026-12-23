@@ -1,0 +1,242 @@
+diff --git a/docs/syntax/gantt.md b/docs/syntax/gantt.md
+index 4ed7acbaa06..349b1d6469e 100644
+--- a/docs/syntax/gantt.md
++++ b/docs/syntax/gantt.md
+@@ -549,6 +549,22 @@ mermaid.ganttConfig = {
+ };
+ ```
+ 
++### Font size precedence and proportional scaling
++
++Gantt uses an effective font size in this order:
++
++1. `gantt.fontSize`
++2. `themeVariables.fontSize`
++3. default Gantt font size
++
++The effective font size drives proportional scaling of default Gantt layout values (for example `barHeight`, `barGap`, and paddings).
++
++When both `themeVariables` and `gantt` config are present, explicit `gantt` values still have priority for each field:
++
++- `gantt.fontSize` takes precedence over `themeVariables.fontSize`
++- Explicitly set layout values such as `gantt.barHeight` are used as-is
++- Layout values left at defaults are scaled from the effective font size
++
+ ### Possible configuration params:
+ 
+ | Param           | Description                                                                                                                                | Default value |
+diff --git a/packages/mermaid/src/diagrams/gantt/ganttRenderer.js b/packages/mermaid/src/diagrams/gantt/ganttRenderer.js
+index fe95ad02a11..6541d4c3c16 100644
+--- a/packages/mermaid/src/diagrams/gantt/ganttRenderer.js
++++ b/packages/mermaid/src/diagrams/gantt/ganttRenderer.js
+@@ -26,7 +26,7 @@ import {
+   timeMonth,
+ } from 'd3';
+ import common from '../common/common.js';
+-import { getConfig } from '../../diagram-api/diagramAPI.js';
++import { defaultConfig, getConfig } from '../../diagram-api/diagramAPI.js';
+ import { configureSvgSize } from '../../setupGraphViewbox.js';
+ 
+ dayjs.extend(dayjsDuration);
+@@ -82,12 +82,71 @@ const getMaxIntersections = (tasks, orderOffset) => {
+ 
+ let w;
+ const MAX_TICK_COUNT = 10000;
++const DEFAULT_GANTT_FONT_SIZE = 11;
++
++const parseFontSize = (value) => {
++  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
++    return value;
++  }
++
++  if (typeof value === 'string') {
++    const parsed = parseFloat(value);
++    if (Number.isFinite(parsed) && parsed > 0) {
++      return parsed;
++    }
++  }
++
++  return undefined;
++};
++
++const scaleIfDefault = (current, fallback, scaleFactor) =>
++  current === fallback ? fallback * scaleFactor : current;
++
++const resolveGanttConfig = (fullConfig) => {
++  const conf = fullConfig.gantt;
++  const defaultGanttConfig = defaultConfig.gantt;
++
++  const defaultFontSize = parseFontSize(defaultGanttConfig.fontSize) ?? DEFAULT_GANTT_FONT_SIZE;
++  const configuredFontSize = parseFontSize(conf.fontSize) ?? defaultFontSize;
++  const themeFontSize = parseFontSize(fullConfig.themeVariables?.fontSize);
++
++  // Preserve explicit Gantt font configuration, but let themeVariables.fontSize drive defaults.
++  const usesDefaultGanttFontSize = conf.fontSize === defaultGanttConfig.fontSize;
++  const fontSize = usesDefaultGanttFontSize && themeFontSize ? themeFontSize : configuredFontSize;
++  const scaleFactor = fontSize / defaultFontSize;
++
++  return {
++    ...conf,
++    fontSize,
++    sectionFontSize:
++      conf.sectionFontSize === defaultGanttConfig.sectionFontSize ? fontSize : conf.sectionFontSize,
++    titleTopMargin: scaleIfDefault(
++      conf.titleTopMargin,
++      defaultGanttConfig.titleTopMargin,
++      scaleFactor
++    ),
++    barHeight: scaleIfDefault(conf.barHeight, defaultGanttConfig.barHeight, scaleFactor),
++    barGap: scaleIfDefault(conf.barGap, defaultGanttConfig.barGap, scaleFactor),
++    topPadding: scaleIfDefault(conf.topPadding, defaultGanttConfig.topPadding, scaleFactor),
++    rightPadding: scaleIfDefault(conf.rightPadding, defaultGanttConfig.rightPadding, scaleFactor),
++    leftPadding: scaleIfDefault(conf.leftPadding, defaultGanttConfig.leftPadding, scaleFactor),
++    gridLineStartPadding: scaleIfDefault(
++      conf.gridLineStartPadding,
++      defaultGanttConfig.gridLineStartPadding,
++      scaleFactor
++    ),
++  };
++};
++
+ export const draw = function (text, id, version, diagObj) {
+-  const conf = getConfig().gantt;
++  const fullConfig = getConfig();
++  const conf = resolveGanttConfig(fullConfig);
++  const axisLabelFontSize = (10 / DEFAULT_GANTT_FONT_SIZE) * conf.fontSize;
++  const vertTaskLabelOffset = (60 / DEFAULT_GANTT_FONT_SIZE) * conf.fontSize;
+ 
+   diagObj.db.setDiagramId(id);
+ 
+-  const securityLevel = getConfig().securityLevel;
++  const securityLevel = fullConfig.securityLevel;
+   // Handle root and Document for when rendering in sandbox mode
+   let sandboxElement;
+   if (securityLevel === 'sandbox') {
+@@ -422,7 +481,11 @@ export const draw = function (text, id, version, diagObj) {
+       .attr('y', function (d, i) {
+         // Ignore the incoming i value and use our order instead
+         if (d.vert) {
+-          return conf.gridLineStartPadding + taskArray.length * (conf.barHeight + conf.barGap) + 60;
++          return (
++            conf.gridLineStartPadding +
++            taskArray.length * (conf.barHeight + conf.barGap) +
++            vertTaskLabelOffset
++          );
+         }
+         i = d.order;
+         return i * theGap + conf.barHeight / 2 + (conf.fontSize / 2 - 2) + theTopPad;
+@@ -711,13 +774,13 @@ export const draw = function (text, id, version, diagObj) {
+     svg
+       .append('g')
+       .attr('class', 'grid')
+-      .attr('transform', 'translate(' + theSidePad + ', ' + (h - 50) + ')')
++      .attr('transform', 'translate(' + theSidePad + ', ' + (h - conf.topPadding) + ')')
+       .call(bottomXAxis)
+       .selectAll('text')
+       .style('text-anchor', 'middle')
+       .attr('fill', '#000')
+       .attr('stroke', 'none')
+-      .attr('font-size', 10)
++      .attr('font-size', axisLabelFontSize)
+       .attr('dy', '1em');
+ 
+     if (diagObj.db.topAxisEnabled() || conf.topAxis) {
+@@ -780,7 +843,7 @@ export const draw = function (text, id, version, diagObj) {
+         .style('text-anchor', 'middle')
+         .attr('fill', '#000')
+         .attr('stroke', 'none')
+-        .attr('font-size', 10);
++        .attr('font-size', axisLabelFontSize);
+       // .attr('dy', '1em');
+     }
+   }
+diff --git a/packages/mermaid/src/diagrams/gantt/styles.js b/packages/mermaid/src/diagrams/gantt/styles.js
+index 24cb9d9f648..a571620b6e0 100644
+--- a/packages/mermaid/src/diagrams/gantt/styles.js
++++ b/packages/mermaid/src/diagrams/gantt/styles.js
+@@ -267,7 +267,6 @@ const getStyles = (options) =>
+   }
+ 
+   .vertText {
+-    font-size: 15px;
+     text-anchor: middle;
+     fill: ${options.vertLineColor} !important;
+   }
+@@ -281,7 +280,7 @@ const getStyles = (options) =>
+ 
+   .titleText {
+     text-anchor: middle;
+-    font-size: 18px;
++    font-size: 1.125em;
+     fill: ${options.titleColor || options.textColor};
+     font-family: ${options.fontFamily};
+   }
+diff --git a/packages/mermaid/src/docs/syntax/gantt.md b/packages/mermaid/src/docs/syntax/gantt.md
+index be1930407eb..d5a3b53de5e 100644
+--- a/packages/mermaid/src/docs/syntax/gantt.md
++++ b/packages/mermaid/src/docs/syntax/gantt.md
+@@ -428,6 +428,22 @@ mermaid.ganttConfig = {
+ };
+ ```
+ 
++### Font size precedence and proportional scaling
++
++Gantt uses an effective font size in this order:
++
++1. `gantt.fontSize`
++2. `themeVariables.fontSize`
++3. default Gantt font size
++
++The effective font size drives proportional scaling of default Gantt layout values (for example `barHeight`, `barGap`, and paddings).
++
++When both `themeVariables` and `gantt` config are present, explicit `gantt` values still have priority for each field:
++
++- `gantt.fontSize` takes precedence over `themeVariables.fontSize`
++- Explicitly set layout values such as `gantt.barHeight` are used as-is
++- Layout values left at defaults are scaled from the effective font size
++
+ ### Possible configuration params:
+ 
+ | Param           | Description                                                                                                                                | Default value |
+diff --git a/packages/mermaid/src/mermaidAPI.spec.ts b/packages/mermaid/src/mermaidAPI.spec.ts
+index 6d6235cfc57..8e61f776a8e 100644
+--- a/packages/mermaid/src/mermaidAPI.spec.ts
++++ b/packages/mermaid/src/mermaidAPI.spec.ts
+@@ -1156,4 +1156,37 @@ flowchart TD
+       }
+     );
+   });
++
++  describe('gantt font-size scaling', () => {
++    const id = 'mermaid-gantt-font-size-test';
++
++    beforeEach(() => {
++      mermaidAPI.globalReset();
++    });
++
++    jsdomIt('uses themeVariables.fontSize and scales default gantt spacing', async () => {
++      mermaid.initialize({
++        theme: 'base',
++        themeVariables: { fontSize: '22px' },
++      });
++
++      const diagramText = `
++gantt
++  dateFormat YYYY-MM-DD
++  section A
++  Task 1 :a1, 2026-01-01, 1d
++`;
++
++      const { svg } = await mermaidAPI.render(id, diagramText);
++      const svgDoc = new JSDOM(svg).window.document;
++
++      const taskBar = ensureNodeFromSelector('rect.task', svgDoc);
++      const taskLabel = ensureNodeFromSelector('text[id$="-text"]', svgDoc);
++      const sectionRow = ensureNodeFromSelector('rect.section', svgDoc);
++
++      expect(Number(taskBar.getAttribute('height'))).toBeCloseTo(40, 5);
++      expect(Number(sectionRow.getAttribute('height'))).toBeCloseTo(48, 5);
++      expect(taskLabel.getAttribute('font-size')).toBe('22');
++    });
++  });
+ });

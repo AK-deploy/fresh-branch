@@ -1,0 +1,2251 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T20:54:12.929Z",
+    "updatedAt": "2026-12-22T20:54:12.929Z",
+    "startedAt": "2026-12-22T20:45:46.196Z",
+    "endedAt": "2026-12-22T20:54:10.843Z",
+    "input": {
+      "round": 2,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:6882@ee0d320",
+        "pr": 6882,
+        "title": "6777: Make relationship-label optional in ER diagrams",
+        "createdAt": "2025-08-20T13:07:23Z",
+        "diagramType": "er",
+        "author": "darshanr0107",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/6882",
+      "fixturesOutsideType": 0,
+      "checksGreen": false,
+      "blockedCheck": null,
+      "carried": true,
+      "sentBack": false,
+      "downgraded": false,
+      "ready": false,
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "proofWritten": true,
+      "proofCarried": true,
+      "reason": "The port needs a decision: making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change.",
+      "decision": "The port needs a decision: making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change."
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:0:input",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T20:45:46.204Z",
+        "endedAt": "2026-12-22T20:45:46.218Z",
+        "input": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:6882@ee0d320",
+            "pr": 6882,
+            "title": "6777: Make relationship-label optional in ER diagrams",
+            "createdAt": "2025-08-20T13:07:23Z",
+            "diagramType": "er",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+            }
+          }
+        },
+        "output": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:6882@ee0d320",
+            "pr": 6882,
+            "title": "6777: Make relationship-label optional in ER diagrams",
+            "createdAt": "2025-08-20T13:07:23Z",
+            "diagramType": "er",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_aef91f46-b5b6-4c33-9602-5a943e87a9a8"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:1:proof",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T20:45:46.220Z",
+        "endedAt": "2026-12-22T20:50:27.926Z",
+        "input": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:6882@ee0d320",
+            "pr": 6882,
+            "title": "6777: Make relationship-label optional in ER diagrams",
+            "createdAt": "2025-08-20T13:07:23Z",
+            "diagramType": "er",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes `COLON role` optional, so v13 would accept label-less ER relationships that v12's runtime rejects (the v13 grammar is fixed to match v12), and no D-id in `v13/docs/decisions/` approves it; AGENTS.md \"v12 decides syntax\" and \"Escalate decisions\" require a new `D<n>.md` first."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0a756add-fad9-4686-973c-c1c865960f18",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 0,
+            "values": 0
+          },
+          "metadata": {
+            "durationMs": 281406,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0a756add-fad9-4686-973c-c1c865960f18",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 0,
+            "values": 0
+          },
+          "metadata": {
+            "durationMs": 281406,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6f4a3b59-e4d9-4d96-bbaf-16a48d7a08f7"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:2:base_run",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T20:50:27.936Z",
+        "endedAt": "2026-12-22T20:50:36.424Z",
+        "input": {
+          "id": "tool_call_0a756add-fad9-4686-973c-c1c865960f18",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 0,
+            "values": 0
+          },
+          "metadata": {
+            "durationMs": 281406,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_72c7a44c-472e-420f-99b6-f9f6608497b6",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 8444,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_72c7a44c-472e-420f-99b6-f9f6608497b6",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 8444,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_327b936b-76a3-40d5-b880-73befc010887"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:3:port",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T20:50:36.428Z",
+        "endedAt": "2026-12-22T20:54:08.732Z",
+        "input": {
+          "id": "tool_call_72c7a44c-472e-420f-99b6-f9f6608497b6",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 8444,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a942b11d-9323-4dd0-b7f8-f6f50d13b3ae",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "said": {
+              "kind": "needs_decision",
+              "sentence": "making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change."
+            },
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 211972,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a942b11d-9323-4dd0-b7f8-f6f50d13b3ae",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "said": {
+              "kind": "needs_decision",
+              "sentence": "making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change."
+            },
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 211972,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_512fa0ab-e70d-4af8-aa13-da73524d1ff2"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:4:proof_again",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T20:54:08.754Z",
+        "endedAt": "2026-12-22T20:54:08.833Z",
+        "input": {
+          "id": "tool_call_a942b11d-9323-4dd0-b7f8-f6f50d13b3ae",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "said": {
+              "kind": "needs_decision",
+              "sentence": "making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change."
+            },
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 211972,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_28bd588c-037a-45f2-b659-3aa83bb15377",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_28bd588c-037a-45f2-b659-3aa83bb15377",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4711b017-2d5a-4504-91b2-1b4b099e600b"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:5:base_again",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T20:54:08.847Z",
+        "endedAt": "2026-12-22T20:54:09.104Z",
+        "input": {
+          "id": "tool_call_28bd588c-037a-45f2-b659-3aa83bb15377",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c98910d6-e7a0-48a1-954f-0b5c619ebb12",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c98910d6-e7a0-48a1-954f-0b5c619ebb12",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_57a551fd-3882-4a9e-a31f-8ed550014d9b"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:6:port_again",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T20:54:09.110Z",
+        "endedAt": "2026-12-22T20:54:09.270Z",
+        "input": {
+          "id": "tool_call_c98910d6-e7a0-48a1-954f-0b5c619ebb12",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0829ca3a-90d7-410c-8fbf-004879f0d321",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0829ca3a-90d7-410c-8fbf-004879f0d321",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d6fc367a-d06e-453d-90f6-4a876a4f032e"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:7:examine",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T20:54:09.273Z",
+        "endedAt": "2026-12-22T20:54:09.438Z",
+        "input": {
+          "id": "tool_call_0829ca3a-90d7-410c-8fbf-004879f0d321",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a8ca3ef6-f78c-40bc-8d94-1083eff1ef2b",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a8ca3ef6-f78c-40bc-8d94-1083eff1ef2b",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_4d45f20f-06d3-4afb-898c-37eae65031d7"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:8:send_back",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T20:54:09.480Z",
+        "endedAt": "2026-12-22T20:54:09.528Z",
+        "input": {
+          "id": "tool_call_a8ca3ef6-f78c-40bc-8d94-1083eff1ef2b",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_71201782-ae7d-42c3-bfaf-559908fa9217",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_71201782-ae7d-42c3-bfaf-559908fa9217",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_31ec038f-bb8a-48eb-9e30-91875e376e54"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:9:re_examine",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T20:54:09.532Z",
+        "endedAt": "2026-12-22T20:54:09.570Z",
+        "input": {
+          "id": "tool_call_71201782-ae7d-42c3-bfaf-559908fa9217",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1fa7579b-0f3e-46f9-be05-56fc67d0e16d",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1fa7579b-0f3e-46f9-be05-56fc67d0e16d",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c8800e4b-98ba-489f-a959-38ae5ccac8a2"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:10:review",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T20:54:09.574Z",
+        "endedAt": "2026-12-22T20:54:09.946Z",
+        "input": {
+          "id": "tool_call_1fa7579b-0f3e-46f9-be05-56fc67d0e16d",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_512efb52-3989-4338-b383-f2fbda5f7b10",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_512efb52-3989-4338-b383-f2fbda5f7b10",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b9ea6c02-26d9-4ac9-bb7b-d522beb49809"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:11:review_send_back",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T20:54:09.948Z",
+        "endedAt": "2026-12-22T20:54:10.074Z",
+        "input": {
+          "id": "tool_call_512efb52-3989-4338-b383-f2fbda5f7b10",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_5527b87f-6d17-49c2-9bca-4f92eea77749",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_5527b87f-6d17-49c2-9bca-4f92eea77749",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_254fcf53-6b03-4d57-bfd6-6f6aa2235aeb"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:12:review_examine",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T20:54:10.078Z",
+        "endedAt": "2026-12-22T20:54:10.277Z",
+        "input": {
+          "id": "tool_call_5527b87f-6d17-49c2-9bca-4f92eea77749",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_62598fc6-cfec-45fa-bba2-c45d593d32aa",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_62598fc6-cfec-45fa-bba2-c45d593d32aa",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fa7b02c0-dc2d-4526-a29b-349bd69c28a0"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:13:late_send_back",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T20:54:10.285Z",
+        "endedAt": "2026-12-22T20:54:10.320Z",
+        "input": {
+          "id": "tool_call_62598fc6-cfec-45fa-bba2-c45d593d32aa",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bb3bcfb9-78c4-4eac-9165-43b04233b0c8",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bb3bcfb9-78c4-4eac-9165-43b04233b0c8",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_804e35ad-183f-4dce-bd5a-a611afa9354a"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:14:late_examine",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T20:54:10.323Z",
+        "endedAt": "2026-12-22T20:54:10.383Z",
+        "input": {
+          "id": "tool_call_bb3bcfb9-78c4-4eac-9165-43b04233b0c8",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b752b2df-eba8-48be-a0ff-4b6aee640eeb",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b752b2df-eba8-48be-a0ff-4b6aee640eeb",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bf8d709b-09be-4a9a-b93c-6ab13b29e48d"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:15:re_review",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T20:54:10.391Z",
+        "endedAt": "2026-12-22T20:54:10.435Z",
+        "input": {
+          "id": "tool_call_b752b2df-eba8-48be-a0ff-4b6aee640eeb",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_665ddb00-26d3-4b65-9be6-c037ba92b54a",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_665ddb00-26d3-4b65-9be6-c037ba92b54a",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ee65097d-e6d4-4370-bbaf-af7374ccc784"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:16:commit",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T20:54:10.437Z",
+        "endedAt": "2026-12-22T20:54:10.613Z",
+        "input": {
+          "id": "tool_call_665ddb00-26d3-4b65-9be6-c037ba92b54a",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "skipped",
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ba637efd-e049-4f0e-8e81-9fe55752f5d6",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ba637efd-e049-4f0e-8e81-9fe55752f5d6",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_81ec662a-a203-4d1e-8827-11f12eb1c0cc"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:17:push",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T20:54:10.697Z",
+        "endedAt": "2026-12-22T20:54:10.752Z",
+        "input": {
+          "id": "tool_call_ba637efd-e049-4f0e-8e81-9fe55752f5d6",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1b1af4d7-1632-4771-b4c2-60f03b5933d9",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1b1af4d7-1632-4771-b4c2-60f03b5933d9",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_64551867-01c8-461a-ae6f-23484b1d4b0b"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:18:open_pr",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T20:54:10.754Z",
+        "endedAt": "2026-12-22T20:54:10.826Z",
+        "input": {
+          "id": "tool_call_1b1af4d7-1632-4771-b4c2-60f03b5933d9",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_45009813-f402-456c-bad0-277efcff55ba",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/6882",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": null,
+            "carried": true,
+            "sentBack": false,
+            "downgraded": false,
+            "ready": false,
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "proofWritten": true,
+            "proofCarried": true,
+            "reason": "The port needs a decision: making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change.",
+            "decision": "The port needs a decision: making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_45009813-f402-456c-bad0-277efcff55ba",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/6882",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": null,
+            "carried": true,
+            "sentBack": false,
+            "downgraded": false,
+            "ready": false,
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "proofWritten": true,
+            "proofCarried": true,
+            "reason": "The port needs a decision: making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change.",
+            "decision": "The port needs a decision: making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change."
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9bf3061f-5a53-4a0a-9fff-44bd07ab9aef"
+        ]
+      },
+      {
+        "id": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5:19:final",
+        "runId": "workflow_run_740955a4-b850-4283-98f6-ac07a8e1ffb5",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_eec7cc09-ada7-4a19-b157-55be77a1b439",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T20:54:10.833Z",
+        "endedAt": "2026-12-22T20:54:10.838Z",
+        "input": {
+          "branch": "port/6882",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": null,
+          "carried": true,
+          "sentBack": false,
+          "downgraded": false,
+          "ready": false,
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "proofWritten": true,
+          "proofCarried": true,
+          "reason": "The port needs a decision: making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change.",
+          "decision": "The port needs a decision: making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change."
+        },
+        "output": {
+          "branch": "port/6882",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": null,
+          "carried": true,
+          "sentBack": false,
+          "downgraded": false,
+          "ready": false,
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "proofWritten": true,
+          "proofCarried": true,
+          "reason": "The port needs a decision: making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change.",
+          "decision": "The port needs a decision: making the relationship label optional in ER diagrams makes v13 accept `A ||--|{ B` with no label, which v12.2.0's runtime rejects, and no decision file authorizes that change."
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_90b7e2e3-3365-4fb1-af56-83bf48ec42e4",
+          "workflow_checkpoint_a4f539c6-23c0-40b3-8917-4589c9a3c262"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_aef91f46-b5b6-4c33-9602-5a943e87a9a8",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T20:45:46.219Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6f4a3b59-e4d9-4d96-bbaf-16a48d7a08f7",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T20:50:27.931Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_327b936b-76a3-40d5-b880-73befc010887",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T20:50:36.426Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_512fa0ab-e70d-4af8-aa13-da73524d1ff2",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T20:54:08.737Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4711b017-2d5a-4504-91b2-1b4b099e600b",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T20:54:08.834Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_57a551fd-3882-4a9e-a31f-8ed550014d9b",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T20:54:09.104Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d6fc367a-d06e-453d-90f6-4a876a4f032e",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T20:54:09.270Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_4d45f20f-06d3-4afb-898c-37eae65031d7",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T20:54:09.438Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_31ec038f-bb8a-48eb-9e30-91875e376e54",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T20:54:09.529Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c8800e4b-98ba-489f-a959-38ae5ccac8a2",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T20:54:09.570Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b9ea6c02-26d9-4ac9-bb7b-d522beb49809",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T20:54:09.946Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_254fcf53-6b03-4d57-bfd6-6f6aa2235aeb",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T20:54:10.076Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fa7b02c0-dc2d-4526-a29b-349bd69c28a0",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T20:54:10.278Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_804e35ad-183f-4dce-bd5a-a611afa9354a",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T20:54:10.320Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bf8d709b-09be-4a9a-b93c-6ab13b29e48d",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T20:54:10.383Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ee65097d-e6d4-4370-bbaf-af7374ccc784",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T20:54:10.435Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_81ec662a-a203-4d1e-8827-11f12eb1c0cc",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T20:54:10.683Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_64551867-01c8-461a-ae6f-23484b1d4b0b",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T20:54:10.752Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9bf3061f-5a53-4a0a-9fff-44bd07ab9aef",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T20:54:10.829Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_90b7e2e3-3365-4fb1-af56-83bf48ec42e4",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T20:54:10.838Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_a4f539c6-23c0-40b3-8917-4589c9a3c262",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T20:54:10.843Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:6882@ee0d320/port",
+      "runId": "pr:6882@ee0d320/port#round-2"
+    }
+  }
+}
