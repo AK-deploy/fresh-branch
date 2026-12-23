@@ -54,7 +54,7 @@ npm run pull-the-plug -- --kill-at push --target <an empty repo of yours>
 
 ## Built with
 
-- **Tirion** built this program: every commit names the Tirion sessions that wrote it. At night Tirion proposes the verdicts, writes the proofs and ports the changes.
+- **Tirion** wrote this program's code: every commit that changes it names the Tirion sessions behind it, 69 sessions in 61 commits. At night Tirion proposes the verdicts, writes the proofs and ports the changes.
 - **Omega** runs every leg (`<pr>@<sha>/verdict`, `port`, `gate-<n>`, `merge`) as a checkpointed workflow; each night's evidence is in `runs/<date>/omega/`.
 - **SonarQube Cloud** gates every port and every pull request to this repository.
 - Other AI tools: Claude Code wrote the task specifications Tirion built from, ran the reviews of the code, set up the repositories and SonarQube Cloud, started each night, ticked the boxes on the owner's instruction (above) and merged the run-folder pull requests. At night `claude -p` (Opus) is the reviewer of each port.
