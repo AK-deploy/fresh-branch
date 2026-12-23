@@ -1,0 +1,257 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_a78ad564-c1a6-487d-80c6-6055b9be2f7a",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_71fb096c-61e7-4e44-8960-5b5a0c677723",
+    "status": "failed",
+    "createdAt": "2026-12-22T22:19:57.205Z",
+    "updatedAt": "2026-12-22T22:19:57.205Z",
+    "startedAt": "2026-12-22T22:14:29.349Z",
+    "endedAt": "2026-12-22T22:19:51.836Z",
+    "input": {
+      "round": 2,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:7155@256e81b",
+        "pr": 7155,
+        "title": "7125: Support merging master/main into other branches in GitGraph",
+        "createdAt": "2025-11-11T14:54:14Z",
+        "diagramType": "git",
+        "author": "darshanr0107",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+        }
+      }
+    },
+    "output": {
+      "error": "Tirion did not finish the port step of pr:7155@256e81b (provider_dropped). provider stream failed: Claude Code stopped before it answered · try again; try again"
+    },
+    "supersteps": 4,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_a78ad564-c1a6-487d-80c6-6055b9be2f7a:0:input",
+        "runId": "workflow_run_a78ad564-c1a6-487d-80c6-6055b9be2f7a",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71fb096c-61e7-4e44-8960-5b5a0c677723",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T21:58:29.568Z",
+        "endedAt": "2026-12-22T21:58:29.569Z",
+        "input": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7155@256e81b",
+            "pr": 7155,
+            "title": "7125: Support merging master/main into other branches in GitGraph",
+            "createdAt": "2025-11-11T14:54:14Z",
+            "diagramType": "git",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+            }
+          }
+        },
+        "output": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7155@256e81b",
+            "pr": 7155,
+            "title": "7125: Support merging master/main into other branches in GitGraph",
+            "createdAt": "2025-11-11T14:54:14Z",
+            "diagramType": "git",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_a78ad564-c1a6-487d-80c6-6055b9be2f7a:1:proof",
+        "runId": "workflow_run_a78ad564-c1a6-487d-80c6-6055b9be2f7a",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71fb096c-61e7-4e44-8960-5b5a0c677723",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T21:58:29.570Z",
+        "endedAt": "2026-12-22T22:04:03.964Z",
+        "input": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7155@256e81b",
+            "pr": 7155,
+            "title": "7125: Support merging master/main into other branches in GitGraph",
+            "createdAt": "2025-11-11T14:54:14Z",
+            "diagramType": "git",
+            "author": "darshanr0107",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The PR makes v13 accept `merge` input that v12's runtime rejects (`GIT_MERGE_INTO_ITSELF` and `GIT_MERGE_SAME_HEAD`, still enforced in `packages/diagram-gitgraph/src/parser/build.ts`), which changes v12 semantics under AGENTS.md's \"v12 decides syntax\" and \"Escalate decisions\" rules, and no D-id answers it."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_911a3639-8e4d-4a1a-9489-53656deb4188",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 11,
+            "values": 12
+          },
+          "metadata": {
+            "durationMs": 334220,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": []
+      },
+      {
+        "id": "workflow_run_a78ad564-c1a6-487d-80c6-6055b9be2f7a:2:base_run",
+        "runId": "workflow_run_a78ad564-c1a6-487d-80c6-6055b9be2f7a",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71fb096c-61e7-4e44-8960-5b5a0c677723",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T22:04:04.084Z",
+        "endedAt": "2026-12-22T22:04:14.175Z",
+        "input": {
+          "id": "tool_call_911a3639-8e4d-4a1a-9489-53656deb4188",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 11,
+            "values": 12
+          },
+          "metadata": {
+            "durationMs": 334220,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d421275f-dfd6-4f24-a5ab-6c663b27ceaa",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 10003,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6aab5740-288b-437c-b61e-fafbb7253806"
+        ]
+      },
+      {
+        "id": "workflow_run_a78ad564-c1a6-487d-80c6-6055b9be2f7a:3:port",
+        "runId": "workflow_run_a78ad564-c1a6-487d-80c6-6055b9be2f7a",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_71fb096c-61e7-4e44-8960-5b5a0c677723",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "failed",
+        "superstep": 3,
+        "startedAt": "2026-12-22T22:14:29.361Z",
+        "endedAt": "2026-12-22T22:19:51.796Z",
+        "input": {
+          "id": "tool_call_d421275f-dfd6-4f24-a5ab-6c663b27ceaa",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 10003,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "error": "Tirion did not finish the port step of pr:7155@256e81b (provider_dropped). provider stream failed: Claude Code stopped before it answered · try again; try again",
+        "checkpointIds": [
+          "workflow_checkpoint_aaacc1f9-8f1c-4098-bd33-196ddf8888f3"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_6aab5740-288b-437c-b61e-fafbb7253806",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T22:04:14.179Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_aaacc1f9-8f1c-4098-bd33-196ddf8888f3",
+        "phase": "failed",
+        "superstep": 3,
+        "createdAt": "2026-12-22T22:19:51.807Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7155@256e81b/port",
+      "runId": "pr:7155@256e81b/port#round-2"
+    }
+  }
+}

@@ -1,0 +1,3024 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T20:44:28.062Z",
+    "updatedAt": "2026-12-22T20:44:28.062Z",
+    "startedAt": "2026-12-22T18:40:04.158Z",
+    "endedAt": "2026-12-22T20:44:27.623Z",
+    "input": {
+      "round": 2,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:6100@b264dbc",
+        "pr": 6100,
+        "title": "#5858 - fix: Timeline node width made dynamic",
+        "createdAt": "2024-11-30T00:26:51Z",
+        "diagramType": "timeline",
+        "author": "afmireski",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/6100",
+      "fixturesOutsideType": 0,
+      "checksGreen": false,
+      "blockedCheck": "package tests",
+      "carried": false,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+      "parkStep": "re_examine",
+      "proofWritten": true,
+      "proofCarried": false
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:0:input",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T18:40:04.200Z",
+        "endedAt": "2026-12-22T18:40:04.421Z",
+        "input": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:6100@b264dbc",
+            "pr": 6100,
+            "title": "#5858 - fix: Timeline node width made dynamic",
+            "createdAt": "2024-11-30T00:26:51Z",
+            "diagramType": "timeline",
+            "author": "afmireski",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+            }
+          }
+        },
+        "output": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:6100@b264dbc",
+            "pr": 6100,
+            "title": "#5858 - fix: Timeline node width made dynamic",
+            "createdAt": "2024-11-30T00:26:51Z",
+            "diagramType": "timeline",
+            "author": "afmireski",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6b97ef48-16e6-4e7c-a8bf-f54bc3699218"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:1:proof",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T18:40:04.448Z",
+        "endedAt": "2026-12-22T18:45:41.371Z",
+        "input": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:6100@b264dbc",
+            "pr": 6100,
+            "title": "#5858 - fix: Timeline node width made dynamic",
+            "createdAt": "2024-11-30T00:26:51Z",
+            "diagramType": "timeline",
+            "author": "afmireski",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "v12's runtime hardcoded the width at 150 and ignored `timeline.width`, and v13 deliberately ignores it too (MIGRATION.md line 419, `070-timeline-config.md`), so honouring it changes a result from v12's and needs a maintainer's `D<n>.md`; no D-id answers it."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_05dbeb04-3884-4389-b3b4-b0e1fb512803",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 8,
+            "values": 10
+          },
+          "metadata": {
+            "durationMs": 335549,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_05dbeb04-3884-4389-b3b4-b0e1fb512803",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 8,
+            "values": 10
+          },
+          "metadata": {
+            "durationMs": 335549,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_03aaaecf-0df6-4d45-a324-75a2a2903d03"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:2:base_run",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T18:45:41.387Z",
+        "endedAt": "2026-12-22T18:45:57.980Z",
+        "input": {
+          "id": "tool_call_05dbeb04-3884-4389-b3b4-b0e1fb512803",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": false,
+            "kept": 8,
+            "values": 10
+          },
+          "metadata": {
+            "durationMs": 335549,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3b805a74-9fcb-4215-85f6-cf388eaa8f4c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 16535,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3b805a74-9fcb-4215-85f6-cf388eaa8f4c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 16535,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0f857ea4-f502-4e0e-b8db-3158d064943b"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:3:port",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T18:45:57.991Z",
+        "endedAt": "2026-12-22T18:55:45.168Z",
+        "input": {
+          "id": "tool_call_3b805a74-9fcb-4215-85f6-cf388eaa8f4c",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 16535,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_52ee661f-5c64-4b51-8e1c-84605c3224ad",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 587056,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_52ee661f-5c64-4b51-8e1c-84605c3224ad",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 587056,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bc7ae403-8c7c-468b-953b-8f90ee01ae95"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:4:proof_again",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T18:55:45.202Z",
+        "endedAt": "2026-12-22T18:55:45.356Z",
+        "input": {
+          "id": "tool_call_52ee661f-5c64-4b51-8e1c-84605c3224ad",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 587056,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_4fb2b5c3-0563-4b33-82b3-c7fd5b1e7067",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_4fb2b5c3-0563-4b33-82b3-c7fd5b1e7067",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_bddee34f-5726-42c9-abc3-036a34ae4c4f"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:5:base_again",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T18:55:45.362Z",
+        "endedAt": "2026-12-22T18:55:45.396Z",
+        "input": {
+          "id": "tool_call_4fb2b5c3-0563-4b33-82b3-c7fd5b1e7067",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_52fc8e82-a86a-4d35-b6ba-38e9d0664d2d",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_52fc8e82-a86a-4d35-b6ba-38e9d0664d2d",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9e7b027f-13e8-4912-a9e1-d75c2832a07f"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:6:port_again",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T18:55:45.399Z",
+        "endedAt": "2026-12-22T18:55:45.435Z",
+        "input": {
+          "id": "tool_call_52fc8e82-a86a-4d35-b6ba-38e9d0664d2d",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_9a059ab4-cd25-4bba-b89c-9da85445e999",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_9a059ab4-cd25-4bba-b89c-9da85445e999",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b6f30e10-0f93-427a-9b1c-48045f126d3f"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:7:examine",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T18:55:45.438Z",
+        "endedAt": "2026-12-22T19:46:38.398Z",
+        "input": {
+          "id": "tool_call_9a059ab4-cd25-4bba-b89c-9da85445e999",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_41899235-fd8e-4182-a8c2-f693666e6f5b",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 23.4,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files at the pin",
+                "result": "pass",
+                "seconds": 24.5,
+                "sentence": "The generated files check was read at the pin."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 168.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 61.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "not_run",
+                "seconds": 600.7,
+                "sentence": "The types check of packages/conformance did not finish at the pin in 10 minutes."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 66.1,
+                "sentence": "The types check of packages/core was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 33,
+                "sentence": "The types check of packages/diagram-timeline was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 41.1,
+                "sentence": "The types check of packages/language-service was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 605.5,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 89.2,
+                "sentence": "The package tests of packages/conformance/src/timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "not_run",
+                "seconds": 600.6,
+                "sentence": "The package tests of packages/core did not finish in 10 minutes at the pin, so they were not checked.",
+                "data": {
+                  "folder": "packages/core"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 31.1,
+                "sentence": "The package tests of packages/diagram-timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 133.3,
+                "sentence": "The package tests of packages/language-service were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 600.4,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "timed_out": true
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 163.5,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.2,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 3052798,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_41899235-fd8e-4182-a8c2-f693666e6f5b",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 23.4,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files at the pin",
+                "result": "pass",
+                "seconds": 24.5,
+                "sentence": "The generated files check was read at the pin."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 168.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 61.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "not_run",
+                "seconds": 600.7,
+                "sentence": "The types check of packages/conformance did not finish at the pin in 10 minutes."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 66.1,
+                "sentence": "The types check of packages/core was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 33,
+                "sentence": "The types check of packages/diagram-timeline was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 41.1,
+                "sentence": "The types check of packages/language-service was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 605.5,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 89.2,
+                "sentence": "The package tests of packages/conformance/src/timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "not_run",
+                "seconds": 600.6,
+                "sentence": "The package tests of packages/core did not finish in 10 minutes at the pin, so they were not checked.",
+                "data": {
+                  "folder": "packages/core"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 31.1,
+                "sentence": "The package tests of packages/diagram-timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 133.3,
+                "sentence": "The package tests of packages/language-service were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 600.4,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "timed_out": true
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 163.5,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.2,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 3052798,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_6dc92d86-7c4f-42d3-a760-e94147c4534d"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:8:send_back",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T19:46:38.474Z",
+        "endedAt": "2026-12-22T19:54:18.571Z",
+        "input": {
+          "id": "tool_call_41899235-fd8e-4182-a8c2-f693666e6f5b",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 23.4,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files at the pin",
+                "result": "pass",
+                "seconds": 24.5,
+                "sentence": "The generated files check was read at the pin."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 168.5,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 61.3,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "not_run",
+                "seconds": 600.7,
+                "sentence": "The types check of packages/conformance did not finish at the pin in 10 minutes."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 66.1,
+                "sentence": "The types check of packages/core was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 33,
+                "sentence": "The types check of packages/diagram-timeline was read at the pin."
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 41.1,
+                "sentence": "The types check of packages/language-service was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 605.5,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 89.2,
+                "sentence": "The package tests of packages/conformance/src/timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "not_run",
+                "seconds": 600.6,
+                "sentence": "The package tests of packages/core did not finish in 10 minutes at the pin, so they were not checked.",
+                "data": {
+                  "folder": "packages/core"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 31.1,
+                "sentence": "The package tests of packages/diagram-timeline were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-timeline"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 133.3,
+                "sentence": "The package tests of packages/language-service were read at the pin.",
+                "data": {
+                  "folder": "packages/language-service"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 600.4,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "timed_out": true
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 163.5,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.2,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 3052798,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1374ae19-bcea-4c82-9758-10e746eb4e78",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 459930,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1374ae19-bcea-4c82-9758-10e746eb4e78",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 459930,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2b382a2d-5641-479f-92a0-0aab20ec71dc"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:9:re_examine",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T19:54:18.603Z",
+        "endedAt": "2026-12-22T20:44:27.218Z",
+        "input": {
+          "id": "tool_call_1374ae19-bcea-4c82-9758-10e746eb4e78",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 459930,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_3e966260-4198-4fbc-bacf-3651417c3b2a",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 52.7,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 124.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "not_run",
+                "seconds": 601,
+                "sentence": "The types check of packages/conformance did not finish at the pin in 10 minutes."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 1003.8,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "not_run",
+                "seconds": 600.3,
+                "sentence": "The package tests of packages/core did not finish in 10 minutes at the pin, so they were not checked.",
+                "data": {
+                  "folder": "packages/core"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 600.2,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "timed_out": true
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 22.4,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.6,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 3008215,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_3e966260-4198-4fbc-bacf-3651417c3b2a",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 52.7,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 124.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "not_run",
+                "seconds": 601,
+                "sentence": "The types check of packages/conformance did not finish at the pin in 10 minutes."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 1003.8,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "not_run",
+                "seconds": 600.3,
+                "sentence": "The package tests of packages/core did not finish in 10 minutes at the pin, so they were not checked.",
+                "data": {
+                  "folder": "packages/core"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 600.2,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "timed_out": true
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 22.4,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.6,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 3008215,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_073e8c94-ee4b-4e76-bebf-ac992e00f2e2"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:10:review",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T20:44:27.442Z",
+        "endedAt": "2026-12-22T20:44:27.523Z",
+        "input": {
+          "id": "tool_call_3e966260-4198-4fbc-bacf-3651417c3b2a",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 52.7,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 124.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "not_run",
+                "seconds": 601,
+                "sentence": "The types check of packages/conformance did not finish at the pin in 10 minutes."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 1003.8,
+                "sentence": "The types check of packages/conformance, packages/core, packages/diagram-timeline, packages/language-service found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "not_run",
+                "seconds": 600.3,
+                "sentence": "The package tests of packages/core did not finish in 10 minutes at the pin, so they were not checked.",
+                "data": {
+                  "folder": "packages/core"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 600.2,
+                "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+                "data": {
+                  "folders": [
+                    "packages/conformance/src/timeline",
+                    "packages/core",
+                    "packages/diagram-timeline",
+                    "packages/language-service"
+                  ],
+                  "timed_out": true
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 22.4,
+                "sentence": "Lint found no error in 5 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside timeline.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.6,
+                "sentence": "The decision file v13/docs/decisions/D953.md is there, in the decisions format, and every divergence entry the port added cites D953.",
+                "data": {
+                  "decision": "D953",
+                  "missing": []
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 3008215,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_2bebf674-d487-4796-aac8-c4bff7073d4e",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked."
+          },
+          "metadata": {
+            "durationMs": 3,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_2bebf674-d487-4796-aac8-c4bff7073d4e",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked."
+          },
+          "metadata": {
+            "durationMs": 3,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_c6415ce2-b8ab-4a93-8ad2-cdfb16e0ba8b"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:11:review_send_back",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T20:44:27.529Z",
+        "endedAt": "2026-12-22T20:44:27.542Z",
+        "input": {
+          "id": "tool_call_2bebf674-d487-4796-aac8-c4bff7073d4e",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked."
+          },
+          "metadata": {
+            "durationMs": 3,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c3bd1291-b188-40a0-b65d-5b67463530b3",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c3bd1291-b188-40a0-b65d-5b67463530b3",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ec5263ed-deae-4199-a023-4f35655dd857"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:12:review_examine",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T20:44:27.543Z",
+        "endedAt": "2026-12-22T20:44:27.549Z",
+        "input": {
+          "id": "tool_call_c3bd1291-b188-40a0-b65d-5b67463530b3",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0903a9d4-18d3-4435-93dd-f69ea7c027ec",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0903a9d4-18d3-4435-93dd-f69ea7c027ec",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_72905482-3bd8-40c1-b0e1-ea1273c988a7"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:13:late_send_back",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T20:44:27.549Z",
+        "endedAt": "2026-12-22T20:44:27.558Z",
+        "input": {
+          "id": "tool_call_0903a9d4-18d3-4435-93dd-f69ea7c027ec",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b8c67ae0-bc61-45c8-a68f-29af9a71e213",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b8c67ae0-bc61-45c8-a68f-29af9a71e213",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e8de1c8f-c1d4-49b2-88e6-bad0a2218c6d"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:14:late_examine",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T20:44:27.559Z",
+        "endedAt": "2026-12-22T20:44:27.564Z",
+        "input": {
+          "id": "tool_call_b8c67ae0-bc61-45c8-a68f-29af9a71e213",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1dba4582-d6b9-44d9-948b-b0f3a80f39fc",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1dba4582-d6b9-44d9-948b-b0f3a80f39fc",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_fb5739bb-52e9-4fa0-84bf-9895d37e7ed1"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:15:re_review",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T20:44:27.566Z",
+        "endedAt": "2026-12-22T20:44:27.573Z",
+        "input": {
+          "id": "tool_call_1dba4582-d6b9-44d9-948b-b0f3a80f39fc",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "checks": []
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1ceefd87-ba1a-4c2c-a774-30aade72e1f7",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1ceefd87-ba1a-4c2c-a774-30aade72e1f7",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d5ec9b2d-e7f6-4d1a-80d3-159ca7a5c314"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:16:commit",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T20:44:27.575Z",
+        "endedAt": "2026-12-22T20:44:27.581Z",
+        "input": {
+          "id": "tool_call_1ceefd87-ba1a-4c2c-a774-30aade72e1f7",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_41f74e04-b0d9-4699-8cde-2ee579d06085",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_41f74e04-b0d9-4699-8cde-2ee579d06085",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2c5a4eae-92c7-4c0d-ae4e-c3efe818e7e0"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:17:push",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T20:44:27.583Z",
+        "endedAt": "2026-12-22T20:44:27.595Z",
+        "input": {
+          "id": "tool_call_41f74e04-b0d9-4699-8cde-2ee579d06085",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_30c19359-3e9c-4540-a3c8-84740d551d20",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_30c19359-3e9c-4540-a3c8-84740d551d20",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_ed4242cc-ea4b-4c99-8828-be6009e9bfcc"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:18:open_pr",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T20:44:27.597Z",
+        "endedAt": "2026-12-22T20:44:27.614Z",
+        "input": {
+          "id": "tool_call_30c19359-3e9c-4540-a3c8-84740d551d20",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bf9e5b4f-bfda-46fc-8e37-e76427f74513",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/6100",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "package tests",
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "parkStep": "re_examine",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 4,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bf9e5b4f-bfda-46fc-8e37-e76427f74513",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/6100",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "package tests",
+            "carried": false,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+            "parkStep": "re_examine",
+            "proofWritten": true,
+            "proofCarried": false
+          },
+          "metadata": {
+            "durationMs": 4,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e672013c-865d-47c2-8f17-e1a9eb187b26"
+        ]
+      },
+      {
+        "id": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e:19:final",
+        "runId": "workflow_run_b9379b7b-a667-4df6-b352-fe4493f1fd9e",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ceb674b1-bfba-41aa-ae79-844b12b01068",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T20:44:27.616Z",
+        "endedAt": "2026-12-22T20:44:27.620Z",
+        "input": {
+          "branch": "port/6100",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "package tests",
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+          "parkStep": "re_examine",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "output": {
+          "branch": "port/6100",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "package tests",
+          "carried": false,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The package tests of packages/conformance/src/timeline, packages/core, packages/diagram-timeline, packages/language-service did not finish in 10 minutes, so they were not checked.",
+          "parkStep": "re_examine",
+          "proofWritten": true,
+          "proofCarried": false
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_a37c0f14-c730-4fe3-99c7-db66ec391aa5",
+          "workflow_checkpoint_66161cb4-a2b9-4abd-8eb8-cb82f5c70c5c"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_6b97ef48-16e6-4e7c-a8bf-f54bc3699218",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T18:40:04.435Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_03aaaecf-0df6-4d45-a324-75a2a2903d03",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T18:45:41.382Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_0f857ea4-f502-4e0e-b8db-3158d064943b",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T18:45:57.988Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bc7ae403-8c7c-468b-953b-8f90ee01ae95",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T18:55:45.185Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_bddee34f-5726-42c9-abc3-036a34ae4c4f",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T18:55:45.358Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9e7b027f-13e8-4912-a9e1-d75c2832a07f",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T18:55:45.397Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b6f30e10-0f93-427a-9b1c-48045f126d3f",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T18:55:45.436Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_6dc92d86-7c4f-42d3-a760-e94147c4534d",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T19:46:38.449Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2b382a2d-5641-479f-92a0-0aab20ec71dc",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T19:54:18.584Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_073e8c94-ee4b-4e76-bebf-ac992e00f2e2",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T20:44:27.366Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_c6415ce2-b8ab-4a93-8ad2-cdfb16e0ba8b",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T20:44:27.523Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ec5263ed-deae-4199-a023-4f35655dd857",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T20:44:27.542Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_72905482-3bd8-40c1-b0e1-ea1273c988a7",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T20:44:27.549Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e8de1c8f-c1d4-49b2-88e6-bad0a2218c6d",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T20:44:27.558Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_fb5739bb-52e9-4fa0-84bf-9895d37e7ed1",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T20:44:27.565Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d5ec9b2d-e7f6-4d1a-80d3-159ca7a5c314",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T20:44:27.574Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2c5a4eae-92c7-4c0d-ae4e-c3efe818e7e0",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T20:44:27.581Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_ed4242cc-ea4b-4c99-8828-be6009e9bfcc",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T20:44:27.595Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e672013c-865d-47c2-8f17-e1a9eb187b26",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T20:44:27.615Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_a37c0f14-c730-4fe3-99c7-db66ec391aa5",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T20:44:27.620Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_66161cb4-a2b9-4abd-8eb8-cb82f5c70c5c",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T20:44:27.623Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:6100@b264dbc/port",
+      "runId": "pr:6100@b264dbc/port#round-2"
+    }
+  }
+}

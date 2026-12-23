@@ -1,0 +1,2862 @@
+{
+  "path": "<root>/state/omega/runs.json",
+  "evidence": {
+    "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+    "workflowId": "fresh-branch-port-with-proof",
+    "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+    "status": "succeeded",
+    "createdAt": "2026-12-22T23:12:19.561Z",
+    "updatedAt": "2026-12-22T23:12:19.561Z",
+    "startedAt": "2026-12-22T22:25:40.331Z",
+    "endedAt": "2026-12-22T23:12:17.511Z",
+    "input": {
+      "round": 2,
+      "proofFirst": true,
+      "item": {
+        "id": "pr:7513@6ce8daa",
+        "pr": 7513,
+        "title": "fix: allow spaces between cardinality and connector in ER relationships",
+        "createdAt": "2026-03-22T00:45:32Z",
+        "diagramType": "er",
+        "author": "nabila401",
+        "verdictSaid": {
+          "verdict": "NEEDS_DECISION",
+          "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+        }
+      }
+    },
+    "output": {
+      "branch": "port/7513",
+      "fixturesOutsideType": 0,
+      "checksGreen": false,
+      "blockedCheck": "package tests",
+      "carried": true,
+      "sentBack": true,
+      "sentBackBy": [
+        "examiner"
+      ],
+      "downgraded": false,
+      "ready": false,
+      "reason": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+      "headSha": null,
+      "prNumber": null,
+      "prUrl": null,
+      "parkReason": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+      "parkStep": "re_examine",
+      "proofWritten": true,
+      "proofCarried": true
+    },
+    "supersteps": 20,
+    "agentRuns": 0,
+    "steps": [
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:0:input",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "input",
+        "kind": "input",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-22T22:25:40.335Z",
+        "endedAt": "2026-12-22T22:25:40.339Z",
+        "input": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7513@6ce8daa",
+            "pr": 7513,
+            "title": "fix: allow spaces between cardinality and connector in ER relationships",
+            "createdAt": "2026-03-22T00:45:32Z",
+            "diagramType": "er",
+            "author": "nabila401",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+            }
+          }
+        },
+        "output": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7513@6ce8daa",
+            "pr": 7513,
+            "title": "fix: allow spaces between cardinality and connector in ER relationships",
+            "createdAt": "2026-03-22T00:45:32Z",
+            "diagramType": "er",
+            "author": "nabila401",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_0ee906ae-d129-4b45-ab62-72d009537140"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:1:proof",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "proof",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-22T22:25:40.353Z",
+        "endedAt": "2026-12-22T22:29:32.727Z",
+        "input": {
+          "round": 2,
+          "proofFirst": true,
+          "item": {
+            "id": "pr:7513@6ce8daa",
+            "pr": 7513,
+            "title": "fix: allow spaces between cardinality and connector in ER relationships",
+            "createdAt": "2026-03-22T00:45:32Z",
+            "diagramType": "er",
+            "author": "nabila401",
+            "verdictSaid": {
+              "verdict": "NEEDS_DECISION",
+              "reason": "The bug still exists on v13, because the ported lexer rule `oneBeforeLink` (lexer.ts:210-211, same as the v12 Jison rule) rejects `1 --`. Fixing it makes v13 accept input v12's runtime rejects, so under \"v12 decides syntax\" and D636 it needs a maintainer-written `D<n>.md`, and no existing D-id or divergence entry covers it."
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_e7314044-dfa3-404c-80d4-6cdfada5d415",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 0,
+            "values": 0
+          },
+          "metadata": {
+            "durationMs": 232239,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_e7314044-dfa3-404c-80d4-6cdfada5d415",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 0,
+            "values": 0
+          },
+          "metadata": {
+            "durationMs": 232239,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_39ca1969-4dda-40eb-a62a-c0674503f983"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:2:base_run",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "base_run",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-22T22:29:32.774Z",
+        "endedAt": "2026-12-22T22:29:47.519Z",
+        "input": {
+          "id": "tool_call_e7314044-dfa3-404c-80d4-6cdfada5d415",
+          "name": "proof",
+          "ok": true,
+          "content": {
+            "ran": true,
+            "carried": true,
+            "kept": 0,
+            "values": 0
+          },
+          "metadata": {
+            "durationMs": 232239,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_57a15422-9157-457e-a46d-dd6f27a9f8ea",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 14549,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_57a15422-9157-457e-a46d-dd6f27a9f8ea",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 14549,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_15ff028a-91ba-4791-975e-902fb99b1208"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:3:port",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "port",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-22T22:29:47.531Z",
+        "endedAt": "2026-12-22T22:38:40.308Z",
+        "input": {
+          "id": "tool_call_57a15422-9157-457e-a46d-dd6f27a9f8ea",
+          "name": "base_run",
+          "ok": true,
+          "content": {
+            "result": "fail"
+          },
+          "metadata": {
+            "durationMs": 14549,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_b163f1ed-74a5-4233-b23d-2ec61a2b0461",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 532666,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_b163f1ed-74a5-4233-b23d-2ec61a2b0461",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 532666,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_5dc87edf-8e1a-4510-a602-0d70c829723c"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:4:proof_again",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "proof_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-22T22:38:40.351Z",
+        "endedAt": "2026-12-22T22:38:40.403Z",
+        "input": {
+          "id": "tool_call_b163f1ed-74a5-4233-b23d-2ec61a2b0461",
+          "name": "port",
+          "ok": true,
+          "content": {
+            "done": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 532666,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a34d8005-f83c-4477-a306-4a97299345a6",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a34d8005-f83c-4477-a306-4a97299345a6",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_3b934cdc-335a-44cd-ab35-0bae2b276c43"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:5:base_again",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "base_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 5,
+        "startedAt": "2026-12-22T22:38:40.405Z",
+        "endedAt": "2026-12-22T22:38:40.432Z",
+        "input": {
+          "id": "tool_call_a34d8005-f83c-4477-a306-4a97299345a6",
+          "name": "proof_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_1f71a25d-0a93-4ea4-8f54-1eb73654e253",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_1f71a25d-0a93-4ea4-8f54-1eb73654e253",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_8605bc37-9444-402f-b834-fdbf1536e200"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:6:port_again",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "port_again",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 6,
+        "startedAt": "2026-12-22T22:38:40.435Z",
+        "endedAt": "2026-12-22T22:38:40.507Z",
+        "input": {
+          "id": "tool_call_1f71a25d-0a93-4ea4-8f54-1eb73654e253",
+          "name": "base_again",
+          "ok": true,
+          "content": {
+            "result": "not_run"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_7f4218af-4f35-4d14-925e-a14c837449f8",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_7f4218af-4f35-4d14-925e-a14c837449f8",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_23f6887c-af64-4ee3-8f5f-e7989c8deeac"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:7:examine",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 7,
+        "startedAt": "2026-12-22T22:38:40.515Z",
+        "endedAt": "2026-12-22T22:57:41.311Z",
+        "input": {
+          "id": "tool_call_7f4218af-4f35-4d14-925e-a14c837449f8",
+          "name": "port_again",
+          "ok": true,
+          "content": {
+            "ran": false
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_ff08524e-ced7-4f43-a2f6-101f17a93c6c",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 2 failed tests the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list; packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 7.5,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 126.2,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 37.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 14.8,
+                "sentence": "The types check of packages/diagram-er was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 259.2,
+                "sentence": "The types check of packages/conformance, packages/diagram-er found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 9.9,
+                "sentence": "The package tests of packages/diagram-er were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-er"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 370.9,
+                "sentence": "The package tests of packages/conformance/src/er were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/er"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 430.4,
+                "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 2 failed tests the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list; packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-er",
+                    "packages/conformance/src/er"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list",
+                    "packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.6,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list\u000aAssertionError: expected 66.2231943178137 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a\u000apackages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list\u000aError: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7513/packages/conformance/src/er-render.spec.ts:87:3"
+          },
+          "metadata": {
+            "durationMs": 1140678,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_ff08524e-ced7-4f43-a2f6-101f17a93c6c",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 2 failed tests the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list; packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 7.5,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 126.2,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 37.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 14.8,
+                "sentence": "The types check of packages/diagram-er was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 259.2,
+                "sentence": "The types check of packages/conformance, packages/diagram-er found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 9.9,
+                "sentence": "The package tests of packages/diagram-er were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-er"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 370.9,
+                "sentence": "The package tests of packages/conformance/src/er were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/er"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 430.4,
+                "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 2 failed tests the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list; packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-er",
+                    "packages/conformance/src/er"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list",
+                    "packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.6,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list\u000aAssertionError: expected 66.2231943178137 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a\u000apackages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list\u000aError: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7513/packages/conformance/src/er-render.spec.ts:87:3"
+          },
+          "metadata": {
+            "durationMs": 1140678,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_060eb814-4118-451f-8fcd-9f63352dcf7e"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:8:send_back",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 8,
+        "startedAt": "2026-12-22T22:57:41.408Z",
+        "endedAt": "2026-12-22T23:02:24.015Z",
+        "input": {
+          "id": "tool_call_ff08524e-ced7-4f43-a2f6-101f17a93c6c",
+          "name": "examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 2 failed tests the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list; packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 7.5,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "regenerated",
+                "result": "pass",
+                "seconds": 126.2,
+                "sentence": "The program regenerated 2 generated-files steps after the Porter's edit: pnpm gen:config; pnpm regen.",
+                "data": {
+                  "ran": [
+                    "pnpm gen:config",
+                    "pnpm regen"
+                  ],
+                  "failed": []
+                }
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 37.4,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types at the pin",
+                "result": "pass",
+                "seconds": 14.8,
+                "sentence": "The types check of packages/diagram-er was read at the pin."
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 259.2,
+                "sentence": "The types check of packages/conformance, packages/diagram-er found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er"
+                  ]
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 9.9,
+                "sentence": "The package tests of packages/diagram-er were read at the pin.",
+                "data": {
+                  "folder": "packages/diagram-er"
+                }
+              },
+              {
+                "check": "package tests at the pin",
+                "result": "pass",
+                "seconds": 370.9,
+                "sentence": "The package tests of packages/conformance/src/er were read at the pin.",
+                "data": {
+                  "folder": "packages/conformance/src/er"
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 430.4,
+                "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 2 failed tests the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list; packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-er",
+                    "packages/conformance/src/er"
+                  ],
+                  "count": 2,
+                  "failed": [
+                    "packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list",
+                    "packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 8.6,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list\u000aAssertionError: expected 66.2231943178137 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\u000a\u000apackages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list\u000aError: STACK_TRACE_ERROR\u000a    at task (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\u000a    at Object.<anonymous> (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\u000a    at chain (file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\u000a    at <worktrees>/pr-7513/packages/conformance/src/er-render.spec.ts:87:3"
+          },
+          "metadata": {
+            "durationMs": 1140678,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_a3b8d8b2-6e5b-410d-ac54-98009a9b190d",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/diagram-er, packages/conformance/src/er found 2 failed tests the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list; packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 282491,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_a3b8d8b2-6e5b-410d-ac54-98009a9b190d",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/diagram-er, packages/conformance/src/er found 2 failed tests the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list; packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 282491,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_2fcf1c4d-f0da-41af-b8c8-1d08d2d063ad"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:9:re_examine",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "re_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 9,
+        "startedAt": "2026-12-22T23:02:24.052Z",
+        "endedAt": "2026-12-22T23:12:16.754Z",
+        "input": {
+          "id": "tool_call_a3b8d8b2-6e5b-410d-ac54-98009a9b190d",
+          "name": "send_back",
+          "ok": true,
+          "content": {
+            "sent": true,
+            "note": "The package tests of packages/diagram-er, packages/conformance/src/er found 2 failed tests the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear a long class list; packages/conformance/src/er-render.spec.ts > ER render properties over the e2e corpus writes well-formed XML that passes the allow-list.",
+            "by": "examiner"
+          },
+          "metadata": {
+            "durationMs": 282491,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_f26daf36-cc59-48fb-9354-592b60fba789",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 7.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 30.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 221.4,
+                "sentence": "The types check of packages/conformance, packages/diagram-er found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 240.8,
+                "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-er",
+                    "packages/conformance/src/er"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 91.1,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity\u000aAssertionError: expected 72.29535421860659 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+          },
+          "metadata": {
+            "durationMs": 592621,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_f26daf36-cc59-48fb-9354-592b60fba789",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 7.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 30.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 221.4,
+                "sentence": "The types check of packages/conformance, packages/diagram-er found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 240.8,
+                "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-er",
+                    "packages/conformance/src/er"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 91.1,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity\u000aAssertionError: expected 72.29535421860659 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+          },
+          "metadata": {
+            "durationMs": 592621,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_dcdff31c-71d9-462f-86d9-17e2cf9d1fac"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:10:review",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 10,
+        "startedAt": "2026-12-22T23:12:16.876Z",
+        "endedAt": "2026-12-22T23:12:16.971Z",
+        "input": {
+          "id": "tool_call_f26daf36-cc59-48fb-9354-592b60fba789",
+          "name": "re_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "checks": [
+              {
+                "check": "proof run",
+                "result": "pass",
+                "seconds": 7.1,
+                "sentence": "The proof passes on the port."
+              },
+              {
+                "check": "generated files",
+                "result": "pass",
+                "seconds": 30.8,
+                "sentence": "The generated files check found nothing the pin did not have.",
+                "data": {
+                  "found": []
+                }
+              },
+              {
+                "check": "types",
+                "result": "pass",
+                "seconds": 221.4,
+                "sentence": "The types check of packages/conformance, packages/diagram-er found nothing the pin did not have.",
+                "data": {
+                  "found": [],
+                  "packages": [
+                    "packages/conformance",
+                    "packages/diagram-er"
+                  ]
+                }
+              },
+              {
+                "check": "package tests",
+                "result": "blocked",
+                "seconds": 240.8,
+                "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+                "data": {
+                  "folders": [
+                    "packages/diagram-er",
+                    "packages/conformance/src/er"
+                  ],
+                  "count": 1,
+                  "failed": [
+                    "packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity"
+                  ]
+                }
+              },
+              {
+                "check": "lint",
+                "result": "pass",
+                "seconds": 91.1,
+                "sentence": "Lint found no error in 2 changed files."
+              },
+              {
+                "check": "fixtures outside the type",
+                "result": "pass",
+                "seconds": 0,
+                "sentence": "No fixture changed outside er.",
+                "data": {
+                  "count": 0,
+                  "files": []
+                }
+              },
+              {
+                "check": "decision file",
+                "result": "pass",
+                "seconds": 0.1,
+                "sentence": "The decision file v13/docs/decisions/D958.md is there, in the decisions format, and every divergence entry the port added cites D958.",
+                "data": {
+                  "decision": "D958",
+                  "missing": []
+                }
+              }
+            ],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity\u000aAssertionError: expected 72.29535421860659 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+          },
+          "metadata": {
+            "durationMs": 592621,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bf9a0e98-616f-40f8-805a-b0afc6347f42",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity."
+          },
+          "metadata": {
+            "durationMs": 5,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_bf9a0e98-616f-40f8-805a-b0afc6347f42",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity."
+          },
+          "metadata": {
+            "durationMs": 5,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b19742d1-0e83-4017-ad14-b7d91a8c3fb1"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:11:review_send_back",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "review_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 11,
+        "startedAt": "2026-12-22T23:12:16.983Z",
+        "endedAt": "2026-12-22T23:12:17.045Z",
+        "input": {
+          "id": "tool_call_bf9a0e98-616f-40f8-805a-b0afc6347f42",
+          "name": "review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity."
+          },
+          "metadata": {
+            "durationMs": 5,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_61f305e1-8d76-479e-8e59-9e48bf303f34",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_61f305e1-8d76-479e-8e59-9e48bf303f34",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_7758c5d4-758d-427f-8d4e-aa84eb03de7c"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:12:review_examine",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "review_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 12,
+        "startedAt": "2026-12-22T23:12:17.070Z",
+        "endedAt": "2026-12-22T23:12:17.103Z",
+        "input": {
+          "id": "tool_call_61f305e1-8d76-479e-8e59-9e48bf303f34",
+          "name": "review_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_6810f213-a42f-496a-bc04-fe663ecea89b",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity\u000aAssertionError: expected 72.29535421860659 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_6810f213-a42f-496a-bc04-fe663ecea89b",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity\u000aAssertionError: expected 72.29535421860659 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_9d5b0269-11d5-4e69-978b-63b8aa6047b2"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:13:late_send_back",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "late_send_back",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 13,
+        "startedAt": "2026-12-22T23:12:17.108Z",
+        "endedAt": "2026-12-22T23:12:17.175Z",
+        "input": {
+          "id": "tool_call_6810f213-a42f-496a-bc04-fe663ecea89b",
+          "name": "review_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity\u000aAssertionError: expected 72.29535421860659 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_52caafe0-78f9-4047-947c-2d1b1411a087",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_52caafe0-78f9-4047-947c-2d1b1411a087",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_e1e58c05-a946-465f-9e3a-5209a6d87b17"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:14:late_examine",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "late_examine",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 14,
+        "startedAt": "2026-12-22T23:12:17.178Z",
+        "endedAt": "2026-12-22T23:12:17.217Z",
+        "input": {
+          "id": "tool_call_52caafe0-78f9-4047-947c-2d1b1411a087",
+          "name": "late_send_back",
+          "ok": true,
+          "content": {
+            "sent": false,
+            "note": ""
+          },
+          "metadata": {
+            "durationMs": 1,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_efd77233-e3ee-45ab-8757-fbdf2edf08ee",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity\u000aAssertionError: expected 72.29535421860659 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_efd77233-e3ee-45ab-8757-fbdf2edf08ee",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity\u000aAssertionError: expected 72.29535421860659 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_d2e08ccc-e166-4d72-9baa-cec7bfc260d7"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:15:re_review",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "re_review",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 15,
+        "startedAt": "2026-12-22T23:12:17.223Z",
+        "endedAt": "2026-12-22T23:12:17.262Z",
+        "input": {
+          "id": "tool_call_efd77233-e3ee-45ab-8757-fbdf2edf08ee",
+          "name": "late_examine",
+          "ok": true,
+          "content": {
+            "green": false,
+            "fixturesOutsideType": 0,
+            "check": "package tests",
+            "sentence": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "checks": [],
+            "output": "The package tests check printed:\u000apackages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity\u000aAssertionError: expected 72.29535421860659 to be less than 64\u000a    at <worktrees>/pr-7513/packages/conformance/src/er/parser-stress.spec.ts:53:42\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\u000a    at file://<worktrees>/pr-7513/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+          },
+          "metadata": {
+            "durationMs": 2,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_c5d6ee9e-c4c7-4399-8455-008816257b4f",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_c5d6ee9e-c4c7-4399-8455-008816257b4f",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_41e54b35-5694-4f1f-9b0e-fe7945e5d355"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:16:commit",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "commit",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 16,
+        "startedAt": "2026-12-22T23:12:17.271Z",
+        "endedAt": "2026-12-22T23:12:17.323Z",
+        "input": {
+          "id": "tool_call_c5d6ee9e-c4c7-4399-8455-008816257b4f",
+          "name": "re_review",
+          "ok": true,
+          "content": {
+            "outcome": "blocked",
+            "note": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity."
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_0b4acb66-06e4-4b6c-835f-38137e8df3e9",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_0b4acb66-06e4-4b6c-835f-38137e8df3e9",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_39779578-9fb9-42e4-8ea8-9b7c0dde3010"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:17:push",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "push",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 17,
+        "startedAt": "2026-12-22T23:12:17.329Z",
+        "endedAt": "2026-12-22T23:12:17.352Z",
+        "input": {
+          "id": "tool_call_0b4acb66-06e4-4b6c-835f-38137e8df3e9",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "skipped": true,
+            "sha": null
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_8364dd57-bf99-4198-8284-a7d600f5d76b",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_8364dd57-bf99-4198-8284-a7d600f5d76b",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_76352139-8a67-4f90-bc8e-2e593153793f"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:18:open_pr",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "open_pr",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 18,
+        "startedAt": "2026-12-22T23:12:17.357Z",
+        "endedAt": "2026-12-22T23:12:17.460Z",
+        "input": {
+          "id": "tool_call_8364dd57-bf99-4198-8284-a7d600f5d76b",
+          "name": "push",
+          "ok": true,
+          "content": {
+            "skipped": true
+          },
+          "metadata": {
+            "durationMs": 0,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_d657ab79-094a-4c9b-984a-3aadd2aa5594",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7513",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "package tests",
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "parkStep": "re_examine",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 18,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_d657ab79-094a-4c9b-984a-3aadd2aa5594",
+          "name": "open_pr",
+          "ok": true,
+          "content": {
+            "branch": "port/7513",
+            "fixturesOutsideType": 0,
+            "checksGreen": false,
+            "blockedCheck": "package tests",
+            "carried": true,
+            "sentBack": true,
+            "sentBackBy": [
+              "examiner"
+            ],
+            "downgraded": false,
+            "ready": false,
+            "reason": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "headSha": null,
+            "prNumber": null,
+            "prUrl": null,
+            "parkReason": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+            "parkStep": "re_examine",
+            "proofWritten": true,
+            "proofCarried": true
+          },
+          "metadata": {
+            "durationMs": 18,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_970c2dd6-2db3-4f67-b548-0577d11c342d"
+        ]
+      },
+      {
+        "id": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f:19:final",
+        "runId": "workflow_run_83e148b5-903b-4884-add6-19b1160f516f",
+        "workflowId": "fresh-branch-port-with-proof",
+        "traceId": "trace_ef770cd7-e2e6-4dde-bfe7-693235b05da6",
+        "nodeId": "final",
+        "kind": "output",
+        "status": "succeeded",
+        "superstep": 19,
+        "startedAt": "2026-12-22T23:12:17.478Z",
+        "endedAt": "2026-12-22T23:12:17.493Z",
+        "input": {
+          "branch": "port/7513",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "package tests",
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+          "parkStep": "re_examine",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "output": {
+          "branch": "port/7513",
+          "fixturesOutsideType": 0,
+          "checksGreen": false,
+          "blockedCheck": "package tests",
+          "carried": true,
+          "sentBack": true,
+          "sentBackBy": [
+            "examiner"
+          ],
+          "downgraded": false,
+          "ready": false,
+          "reason": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+          "headSha": null,
+          "prNumber": null,
+          "prUrl": null,
+          "parkReason": "The package tests of packages/diagram-er, packages/conformance/src/er found 1 failed test the pin did not have: packages/conformance/src/er/parser-stress.spec.ts > ER parser is linear attributes of one entity.",
+          "parkStep": "re_examine",
+          "proofWritten": true,
+          "proofCarried": true
+        },
+        "checkpointIds": [
+          "workflow_checkpoint_b2562fea-d35d-4c3f-b516-5942b973a5e0",
+          "workflow_checkpoint_59c23fa9-0367-43ee-b1c8-5fc91470ac6d"
+        ]
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "workflow_checkpoint_0ee906ae-d129-4b45-ab62-72d009537140",
+        "phase": "after_superstep",
+        "superstep": 0,
+        "createdAt": "2026-12-22T22:25:40.351Z",
+        "completedNodeIds": [
+          "input"
+        ],
+        "scheduledNodeIds": [
+          "input"
+        ],
+        "matchedEdgeIds": [
+          "input-proof"
+        ],
+        "nextNodeIds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_39ca1969-4dda-40eb-a62a-c0674503f983",
+        "phase": "after_superstep",
+        "superstep": 1,
+        "createdAt": "2026-12-22T22:29:32.763Z",
+        "completedNodeIds": [
+          "input",
+          "proof"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run"
+        ],
+        "nextNodeIds": [
+          "base_run"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_15ff028a-91ba-4791-975e-902fb99b1208",
+        "phase": "after_superstep",
+        "superstep": 2,
+        "createdAt": "2026-12-22T22:29:47.527Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port"
+        ],
+        "nextNodeIds": [
+          "port"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_5dc87edf-8e1a-4510-a602-0d70c829723c",
+        "phase": "after_superstep",
+        "superstep": 3,
+        "createdAt": "2026-12-22T22:38:40.337Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again"
+        ],
+        "nextNodeIds": [
+          "proof_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_3b934cdc-335a-44cd-ab35-0bae2b276c43",
+        "phase": "after_superstep",
+        "superstep": 4,
+        "createdAt": "2026-12-22T22:38:40.403Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again"
+        ],
+        "nextNodeIds": [
+          "base_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_8605bc37-9444-402f-b834-fdbf1536e200",
+        "phase": "after_superstep",
+        "superstep": 5,
+        "createdAt": "2026-12-22T22:38:40.433Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again"
+        ],
+        "nextNodeIds": [
+          "port_again"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_23f6887c-af64-4ee3-8f5f-e7989c8deeac",
+        "phase": "after_superstep",
+        "superstep": 6,
+        "createdAt": "2026-12-22T22:38:40.507Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine"
+        ],
+        "nextNodeIds": [
+          "examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_060eb814-4118-451f-8fcd-9f63352dcf7e",
+        "phase": "after_superstep",
+        "superstep": 7,
+        "createdAt": "2026-12-22T22:57:41.362Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back"
+        ],
+        "nextNodeIds": [
+          "send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_2fcf1c4d-f0da-41af-b8c8-1d08d2d063ad",
+        "phase": "after_superstep",
+        "superstep": 8,
+        "createdAt": "2026-12-22T23:02:24.032Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine"
+        ],
+        "nextNodeIds": [
+          "re_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_dcdff31c-71d9-462f-86d9-17e2cf9d1fac",
+        "phase": "after_superstep",
+        "superstep": 9,
+        "createdAt": "2026-12-22T23:12:16.803Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review"
+        ],
+        "nextNodeIds": [
+          "review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b19742d1-0e83-4017-ad14-b7d91a8c3fb1",
+        "phase": "after_superstep",
+        "superstep": 10,
+        "createdAt": "2026-12-22T23:12:16.972Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back"
+        ],
+        "nextNodeIds": [
+          "review_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_7758c5d4-758d-427f-8d4e-aa84eb03de7c",
+        "phase": "after_superstep",
+        "superstep": 11,
+        "createdAt": "2026-12-22T23:12:17.054Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine"
+        ],
+        "nextNodeIds": [
+          "review_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_9d5b0269-11d5-4e69-978b-63b8aa6047b2",
+        "phase": "after_superstep",
+        "superstep": 12,
+        "createdAt": "2026-12-22T23:12:17.103Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back"
+        ],
+        "nextNodeIds": [
+          "late_send_back"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_e1e58c05-a946-465f-9e3a-5209a6d87b17",
+        "phase": "after_superstep",
+        "superstep": 13,
+        "createdAt": "2026-12-22T23:12:17.175Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine"
+        ],
+        "nextNodeIds": [
+          "late_examine"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_d2e08ccc-e166-4d72-9baa-cec7bfc260d7",
+        "phase": "after_superstep",
+        "superstep": 14,
+        "createdAt": "2026-12-22T23:12:17.218Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review"
+        ],
+        "nextNodeIds": [
+          "re_review"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_41e54b35-5694-4f1f-9b0e-fe7945e5d355",
+        "phase": "after_superstep",
+        "superstep": 15,
+        "createdAt": "2026-12-22T23:12:17.263Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit"
+        ],
+        "nextNodeIds": [
+          "commit"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_39779578-9fb9-42e4-8ea8-9b7c0dde3010",
+        "phase": "after_superstep",
+        "superstep": 16,
+        "createdAt": "2026-12-22T23:12:17.323Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push"
+        ],
+        "nextNodeIds": [
+          "push"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_76352139-8a67-4f90-bc8e-2e593153793f",
+        "phase": "after_superstep",
+        "superstep": 17,
+        "createdAt": "2026-12-22T23:12:17.353Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr"
+        ],
+        "nextNodeIds": [
+          "open_pr"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_970c2dd6-2db3-4f67-b548-0577d11c342d",
+        "phase": "after_superstep",
+        "superstep": 18,
+        "createdAt": "2026-12-22T23:12:17.462Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": [
+          "final"
+        ]
+      },
+      {
+        "id": "workflow_checkpoint_b2562fea-d35d-4c3f-b516-5942b973a5e0",
+        "phase": "after_superstep",
+        "superstep": 19,
+        "createdAt": "2026-12-22T23:12:17.493Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      },
+      {
+        "id": "workflow_checkpoint_59c23fa9-0367-43ee-b1c8-5fc91470ac6d",
+        "phase": "finished",
+        "superstep": 19,
+        "createdAt": "2026-12-22T23:12:17.511Z",
+        "completedNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "proof",
+          "base_run",
+          "port",
+          "proof_again",
+          "base_again",
+          "port_again",
+          "examine",
+          "send_back",
+          "re_examine",
+          "review",
+          "review_send_back",
+          "review_examine",
+          "late_send_back",
+          "late_examine",
+          "re_review",
+          "commit",
+          "push",
+          "open_pr",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-proof",
+          "proof-base-run",
+          "base-run-port",
+          "port-proof-again",
+          "proof-again-base-again",
+          "base-again-port-again",
+          "port-again-examine",
+          "examine-send-back",
+          "send-back-re-examine",
+          "re-examine-review",
+          "review-review-send-back",
+          "review-send-back-review-examine",
+          "review-examine-late-send-back",
+          "late-send-back-late-examine",
+          "late-examine-re-review",
+          "re-review-commit",
+          "commit-push",
+          "push-open-pr",
+          "open-pr-final"
+        ],
+        "nextNodeIds": []
+      }
+    ],
+    "streamEvents": [],
+    "metadata": {
+      "legId": "pr:7513@6ce8daa/port",
+      "runId": "pr:7513@6ce8daa/port#round-2"
+    }
+  }
+}
