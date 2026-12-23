@@ -7,6 +7,7 @@ Mermaid moved to v13 and left its v12 pull requests behind. Overnight, Fresh Bra
 - The copy: [AkashKumar7902/fresh-branch-mermaid-copy](https://github.com/AkashKumar7902/fresh-branch-mermaid-copy), pinned at Mermaid `develop` 08e038d.
 - The morning report, with the boxes the owner ticks: [issue #2](https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/issues/2).
 - Every night's log, ledger, report and Omega evidence: [`runs/`](runs/).
+- The demo video, 2 min 27 s: [`demo/fresh-branch-demo.mp4`](demo/fresh-branch-demo.mp4).
 
 ## The nights
 
@@ -15,7 +16,7 @@ Times are IST. Each night's log, ledger, report and Omega evidence is in [`runs/
 | Night | Ran | Legs | What it did | Plug pulled |
 | --- | --- | --- | --- | --- |
 | [19 Dec](runs/2026-12-19/report.md) | 18:28 to 20:16 (1 h 48 m) | 41 | 40 verdicts and one port attempt (6100). No box was ticked yet, so nothing else was ported. | SIGKILL at 18:28:56 during `propose`; resumed at `propose`, attempt 2 |
-| [22 Dec](runs/2026-12-22/report.md) | 18:09 to 00:02 (5 h 53 m) | 28 | 5 ports opened as draft pull requests on the copy, 5 passed SonarQube, 1 merged (7035, [#6](https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/6)); 13 parked with a reason; 17 not reached | SIGKILL at 18:56:41 during `push` on 6970; back in 6 s, nothing redone |
+| [22 Dec](runs/2026-12-22/report.md) | 18:09 to 00:02 (5 h 53 m) | 28 | 5 ports opened as draft pull requests on the copy, 5 passed SonarQube, 1 merged (7035, [#6](https://github.com/AkashKumar7902/fresh-branch-mermaid-copy/pull/6)); 13 parked with a reason; 17 not reached | SIGKILL at 18:56:41 during `push` on 6970; worker restarted 18:56:44, push resumed at 18:56:47 (attempt 2), nothing redone |
 | [23 Dec](runs/2026-12-23/report.md) | 00:06 to 07:13 (7 h 07 m) | 7 | 7 parked, none ported, 25 not reached. The package tests of the touched packages ran past the 10-minute limit on a machine that was busy with other work, so the Examiner would not pass them. | none: no push started before the 03:00 cut-off |
 
 The 23 Dec night is the six-hour unattended run. Nobody touched the program from the moment it started until it wrote its report.
